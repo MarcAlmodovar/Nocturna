@@ -201,6 +201,10 @@ class DClient:
                                                              (sx + math.cos(a + 0.24) * (r + 4), sy + math.sin(a + 0.24) * (r + 4))])
             if 'a' in acode:
                 glows.append((sx + self.ox, sy + self.oy, r * 1.8, (255, 90, 20)))
+            if d[1] in HUNTERS:
+                glows.append((sx + self.ox, sy + self.oy, r * 2.4, (200, 30, 60)))
+                if self.rng.random() < 0.25:
+                    self.parts.add(sx + self.ox + self.rng.uniform(-r, r), sy + self.oy + r * 0.5, 0, -24, 0.8, 4, (60, 10, 30), 3)
             if 'm' in acode and self.rng.random() < 0.15:
                 self.parts.add(sx + self.ox + self.rng.uniform(-r, r), sy + self.oy, 0, -30, 0.6, 3, (220, 40, 70), 1)
             if 'v' in acode and self.rng.random() < 0.3:
@@ -219,6 +223,8 @@ class DClient:
             names = [AFFIXES[AFFIX_BY_CODE[c]] for c in acode if c in AFFIX_BY_CODE]
             y0 = sy - r - 46 - (8 if shape == 'flyer' else 0)
             kind = d[1]
+            if kind in HUNTERS:
+                self.F.blit(s, 'small', HUNTER_NAMES[d[0] % len(HUNTER_NAMES)], sx, y0 - 30, (255, 90, 110), 'tc')
             self.F.blit(s, 'tiny', ENEMIES[kind]['n'], sx, y0 - 14, (250, 215, 130), 'tc')
             total = sum(self.F.f['tiny'].size(a[1])[0] for a in names) + 8 * (len(names) - 1)
             x = sx - total / 2
@@ -280,10 +286,10 @@ class DClient:
                         pygame.draw.circle(s, mix((255, 240, 200), (255, 80, 20), i / 8),
                                            (mx + i * 22 * 0.58, my - i * 22 * 0.82), max(2, 18 - i * 2))
                     add_glow(s, mx, my, 70, (255, 140, 60))
-                if st < 2 and k != 'errante':
+                if st < 2 and k not in ('errante', 'cazador'):
                     b = self._beam(col)
                     s.blit(b, (sx - 18, sy - 360), special_flags=pygame.BLEND_ADD)
-                if k != 'errante':
+                if k not in ('errante', 'cazador'):
                     self.F.blit(s, 'small', EVENT_NAMES[k], sx, sy - 80 - 6 * math.sin(t * 2), col, 'tc')
                 continue
             if k == 'meteoro' and st == 0:
@@ -393,6 +399,8 @@ class DClient:
                 txt = f'Impacto en {tm}' if st == 0 else 'Cráter con botín'
             elif k in ('caravana', 'grieta'):
                 txt = (f'Ve allí · {tm}' if st == 0 else f'Oleada {min(3, wave + 1)}/3 · {tm}') if st < 2 else '¡Superado!'
+            elif k == 'cazador':
+                txt = f'Te persigue · {tm}' if st < 2 else 'Derrotado'
             else:
                 txt = f'Vaga por la isla · {tm}' if st < 2 else 'Derrotado'
             ww = max(F.f['small'].size(EVENT_NAMES[k])[0], F.f['tiny'].size(txt)[0]) + 34

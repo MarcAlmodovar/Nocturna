@@ -282,3 +282,28 @@ WEATHERS = {
 WX_BIOME = {6: ('ventisca', 'Ventisca', 'Velocidad -12 %  ·  Regen. de aguante -20 %'),
             5: ('arena', 'Tormenta de arena', 'Velocidad -10 %  ·  Poca visibilidad'),
             7: ('ceniza', 'Lluvia de ceniza', 'Fuego +25 %')}
+
+# --------------------------------------------------------------------------- cazadores de la noche (D12)
+HUNTERS = {
+    'cazador_hoja': {'n': 'Cazador de la Noche', 'hp': 420, 'dmg': 17, 'spd': 205, 'r': 14, 'ai': 'pattern', 'move': 'duel',
+                     'shape': 'humanoid', 'style': 'duelista', 'col': (40, 30, 50), 'col2': (200, 40, 70), 'wpn': 'katana',
+                     'pats': ['combo3', 'sidestep', 'lunge', 'vanish_stab', 'guard'], 'cd': 0.9, 'rng': 40, 'wu': 0.25,
+                     'runes': 380, 'human': True, 'hunter': True},
+    'cazador_arco': {'n': 'Cazadora de la Noche', 'hp': 330, 'dmg': 20, 'spd': 190, 'r': 14, 'ai': 'pattern', 'move': 'kite',
+                     'keep': 320, 'shape': 'humanoid', 'style': 'ballestero', 'col': (36, 40, 46), 'col2': (160, 40, 60),
+                     'wpn': 'arco', 'pats': ['snipe', 'retreat_shot', 'knives', 'smoke'], 'cd': 1.1, 'rng': 40, 'wu': 0.25,
+                     'runes': 380, 'human': True, 'hunter': True},
+    'cazador_brujo': {'n': 'Brujo de la Noche', 'hp': 350, 'dmg': 17, 'spd': 175, 'r': 14, 'ai': 'pattern', 'move': 'kite',
+                      'keep': 280, 'shape': 'humanoid', 'style': 'brujo', 'col': (50, 24, 60), 'col2': (230, 80, 120),
+                      'wpn': 'vara', 'pats': ['orb_ring', 'curse_lines', 'blink', 'fire_trail'], 'cd': 1.3, 'rng': 40, 'wu': 0.25,
+                      'elem': 'fuego', 'runes': 380, 'human': True, 'hunter': True},
+}
+HUNTER_NAMES = ['Varek el Despiadado', 'Ysolde la Silenciosa', 'Morgath sin Sombra', 'Elric Mano Gris', 'Sira de las Cenizas',
+                'Thane el Último', 'Brena Ojos de Lobo', 'Corvin el Paciente']
+ENEMY_LORE.update({
+    'cazador_hoja': 'Peregrinos que juraron servir a la Noche a cambio de no morir nunca. Cazan a quienes intentan apagarla.',
+    'cazador_arco': 'Acecha desde lejos y no falla dos veces. Si la pierdes de vista, ya es tarde.',
+    'cazador_brujo': 'Brujos que beben de la Noche Eterna. Aparecen y desaparecen entre llamas negras.',
+})
+WORLD_EVENTS['cazador'] = ('CAZADOR DE LA NOCHE', 'Alguien te persigue', (255, 60, 90), 0)
+EVENT_NAMES['cazador'] = 'Cazador de la noche'

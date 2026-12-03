@@ -726,3 +726,5 @@ BOSSES.update(DBOSSES)
 from contenido_d import TALISMAN_EXTRA, TAL_FAMILY, TAL_FAMILIES  # noqa: E402
 for _k, (_n, _s, _v, _f) in TALISMAN_EXTRA.items():
     TALISMANS[_k] = dict(name=_n, stat=_s, val=_v)
+from contenido_d import HUNTERS  # noqa: E402
+ENEMIES.update(HUNTERS)

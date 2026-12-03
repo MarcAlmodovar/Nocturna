@@ -79,6 +79,8 @@ class DMixin:
 
     def d_tick_ent(self, e, dt):
         """Cada tick por entidad: recuperación de postura, escudo y rasgos de élite."""
+        if e.team == 'e' and getattr(e, 'hunter', False):
+            self.d_hunter_tick(e, dt)
         if getattr(e, 'post', 0) > 0 and self.time - getattr(e, 'post_t', 0) > POSTURE_DELAY:
             e.post = max(0.0, e.post - self.d_pmax(e) * 0.3 * dt)
         aff = getattr(e, 'affixes', None)
@@ -167,6 +169,7 @@ class DMixin:
         if aff and p is not None:
             p.rs['elites'] = p.rs.get('elites', 0) + 1
         self.d_errant_loot(e)
+        self.d_hunter_loot(e)
         self.d_loot_drops(e, p)
         if p is not None:
             kk = p.rs.setdefault('kk', {})
@@ -229,7 +232,7 @@ class DMixin:
 
     def d_start_event(self, k=None):
         if k is None:
-            opts = [(kk, v[3]) for kk, v in WORLD_EVENTS.items() if not any(w['k'] == kk for w in self.wevs)]
+            opts = [(kk, v[3]) for kk, v in WORLD_EVENTS.items() if v[3] > 0 and not any(w['k'] == kk for w in self.wevs)]
             if not opts:
                 return None
             tot = sum(w for _, w in opts)
@@ -329,8 +332,9 @@ class DMixin:
             self.wev_next -= dt
             if self.wev_next <= 0:
                 self.wev_next = self.rnd.uniform(70, 120) * self.speed
-                if sum(1 for w in self.wevs if w['k'] != 'luna') < 2:
+                if sum(1 for w in self.wevs if w['k'] not in ('luna', 'cazador')) < 2:
                     self.d_start_event()
+            self.d_hunter_update(dt)
         elif self.phase_name in ('noche', 'final', 'alba'):
             for w in self.wevs:
                 if w['k'] in ('caravana', 'grieta', 'meteoro') and w['st'] < 2:
@@ -370,6 +374,11 @@ class DMixin:
                         self.d_reward(w)
                     else:
                         self.d_spawn_wave(w)
+            elif k == 'cazador':
+                self.d_hunter_events(w)
+                if w['st'] < 2:
+                    keep.append(w)
+                    continue
             elif k == 'errante':
                 b = self.ents.get(w.get('boss'))
                 if b is None or not b.alive:
@@ -790,3 +799,85 @@ class DMixin:
             s['stregen'] *= 0.8
         elif w == 'arena':
             s['spd'] *= 0.9
+
+    # ================================================================ cazadores de la noche (D12)
+    def d_hunter_update(self, dt):
+        if self.mode == 'pvp' or self.day < 2 or self.phase_name not in ('explora', 'cierre'):
+            return
+        self.hunt_t = getattr(self, 'hunt_t', self.rnd.uniform(60, 120)) - dt
+        if self.hunt_t > 0:
+            return
+        self.hunt_t = self.rnd.uniform(200, 320) * self.speed
+        if any(w['k'] == 'cazador' for w in self.wevs):
+            return
+        self.d_spawn_hunter()
+
+    def d_spawn_hunter(self, target=None):
+        pl = [p for p in self.plist() if p.alive and not self.gm.in_dungeon(p.x, p.y)]
+        if not pl:
+            return None
+        p = target or self.rnd.choice(pl)
+        for i in range(30):
+            a = self.rnd.random() * TAU
+            x, y = p.x + math.cos(a) * 750, p.y + math.sin(a) * 750
+            if self.gm.in_dungeon(x, y) or self.gm.tile_at(x, y) in (T_DEEP, T_SHALLOW, T_LAVA):
+                continue
+            x, y = self.free_spot_near(x, y, 16, 60)
+            break
+        else:
+            x, y = self.free_spot_near(p.x + 500, p.y, 16, 200)
+        kind = self.rnd.choice(list(HUNTERS))
+        e = self.spawn_enemy(kind, x, y, 3 + 2 * self.day + self.nl // 2)
+        self.d_make_elite(e, 1 + (1 if self.day >= 3 else 0))
+        if 'gigante' in e.affixes:
+            e.affixes.remove('gigante')
+            e.acode = e.acode.replace('g', '')
+        e.hunter = True
+        e.flasks = 3
+        e.active = True
+        e.target = p.id
+        e.state = 'chase'
+        self.wev_id += 1
+        w = {'id': self.wev_id, 'k': 'cazador', 'x': x, 'y': y, 'st': 1, 'wave': 0, 'end': self.time + 300, 'boss': e.id}
+        self.wevs.append(w)
+        name = HUNTER_NAMES[e.id % len(HUNTER_NAMES)]
+        self.banner('CAZADOR DE LA NOCHE', f'{name} persigue a {p.name}')
+        self.ev('wev', 'cazador', int(x), int(y))
+        return e
+
+    def d_hunter_tick(self, e, dt):
+        if not getattr(e, 'hunter', False):
+            return
+        p = self.players.get(e.target) if e.target is not None else None
+        if p is None or not p.alive:
+            pl = [q for q in self.plist() if q.alive]
+            if pl:
+                e.target = min(pl, key=lambda q: (q.x - e.x) ** 2 + (q.y - e.y) ** 2).id
+        e.active = True
+        if e.hp < e.mhp * 0.4 and e.flasks > 0 and 'stun' not in e.status and self.time > getattr(e, 'flask_t', 0):
+            e.flask_t = self.time + 2.0
+            e.flasks -= 1
+            e.hp = min(e.mhp, e.hp + e.mhp * 0.35)
+            self.ev('eheal', e.x, e.y)
+            self.ev('txt', e.x, e.y - 40, 'Bebe un frasco', 255, 150, 160)
+
+    def d_hunter_events(self, w):
+        e = self.ents.get(w.get('boss'))
+        if e is None or not e.alive:
+            if w['st'] < 2:
+                w['st'] = 2
+                w['end'] = self.time + 4
+                self.ev('wevok', 'cazador', int(w['x']), int(w['y']))
+            return
+        w['x'], w['y'] = e.x, e.y
+        if self.time >= w['end']:
+            e.alive = False
+            self.ev('fade', int(e.x), int(e.y))
+            self.note('El cazador se retira entre las sombras', (200, 150, 170))
+
+    def d_hunter_loot(self, e):
+        if getattr(e, 'hunter', False):
+            pw = 1 + 0.1 * (self.day - 1)
+            self.add_loot(e.x, e.y + 20, make_weapon(self.rnd, 4 if self.rnd.random() < 0.35 else 3, power=pw))
+            self.add_loot(e.x - 30, e.y, self.d_random_cons())
+            self.add_loot(e.x + 30, e.y, self.d_random_cons())

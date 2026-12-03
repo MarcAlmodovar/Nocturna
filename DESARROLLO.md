@@ -117,7 +117,9 @@ Tanda 2:
       rombo de color de la familia en el icono, texto en la ficha, el inventario y el HUD.
 - [x] D8. Invocaciones: cenizas de la manada (3 lobos), del caballero y del gran títere. No se gastan: tienen
       recarga (90-120 s). Las sueltan jefes de campo (50 %) y cofres buenos.
-- [ ] D12. Cazadores de la noche (invasor con equipo de jugador).
+- [x] D12. Cazadores de la noche (`contenido_d.HUNTERS`: espada, arco y brujo) desde el día 2, cada 3-5 min:
+      persiguen a un jugador, son élites con rasgos, beben hasta 3 frascos y se retiran a los 5 min. Nombre propio
+      (`HUNTER_NAMES[id % n]`), seguimiento en el panel de eventos. Sueltan arma épica/legendaria y 2 consumibles.
 - [ ] D14. Reto diario (semilla + pactos del día, récord).
 - [ ] D16. Ampliar el Bastión con Ecos.
 - [x] D17. Clima global que cambia cada 2-3 min de día (`server_d.d_wx_update`): lluvia (fuego -25 %, rayo +20 %),
@@ -136,6 +138,8 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-03** — D12 cazadores de la noche. Prueba `pruebas/t_cazador.py`.
 
 - **2026-12-03** — D17 clima que afecta al juego. Prueba `pruebas/t_clima.py`; el fuzz empieza con tormenta.
 

@@ -493,6 +493,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if self.shop:
             self.shop_event(ev)
             return
+        if self.smith:
+            self.smith_event(ev)
+            return
         if self.hub and ev.type == pygame.KEYDOWN and ev.key == pygame.K_b and not self.over:
             self.open_arsenal('armas')
             return
@@ -890,7 +893,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
 
     def ui_blocking(self):
         return self.show_map or self.grace_menu or self.pause or self.show_inv or bool(self.over) or self.table_menu or self.meta_blocking() or \
-            bool(self.me.get('drop')) or bool(self.arsenal) or bool(self.shop)
+            bool(self.me.get('drop')) or bool(self.arsenal) or bool(self.shop) or bool(self.smith)
 
     def try_roll(self):
         me = self.me
@@ -932,7 +935,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         keys = pygame.key.get_pressed()
         ix = (keys[pygame.K_d] or keys[pygame.K_RIGHT]) - (keys[pygame.K_a] or keys[pygame.K_LEFT])
         iy = (keys[pygame.K_s] or keys[pygame.K_DOWN]) - (keys[pygame.K_w] or keys[pygame.K_UP])
-        if (self.ui_blocking() and not self.show_inv) or self.table_menu or self.arsenal or self.shop or self.meta_blocking() or self.cine_lock():
+        if (self.ui_blocking() and not self.show_inv) or self.table_menu or self.arsenal or self.shop or self.smith or self.meta_blocking() or self.cine_lock():
             ix = iy = 0
         l = math.hypot(ix, iy)
         if l:
@@ -1074,6 +1077,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
 
     def on_pev(self, pe):
         k = pe[0]
+        if self.d_on_pev(pe):
+            return
         if k == 'tp':
             self.px, self.py = pe[1], pe[2]
             self.tq = pe[3]
@@ -2081,6 +2086,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 glows.append((mx + 16, my - 16, 26, (255, 190, 90)))
                 lights.append((mx, my, 220, (255, 200, 130)))
                 self.F.blit(s, 'small', 'Mercader', sx, sy + 20, (255, 214, 120), 'tc')
+        self.draw_d_smiths(s, ox, oy, lights, glows)
         for i, (cx, cy) in enumerate(self.gm.churches):
             sx, sy = cx - ox, cy - oy
             if -120 < sx < W + 120 and -120 < sy < H + 120:
@@ -3421,6 +3427,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.draw_overlay(s, 'caliz', self.caliz, self.draw_caliz)
         self.draw_overlay(s, 'arsenal', self.arsenal, lambda surf: self.draw_arsenal(surf, me))
         self.draw_overlay(s, 'shop', self.shop, lambda surf: self.draw_shop(surf, me))
+        self.draw_overlay(s, 'smith', self.smith, lambda surf: self.draw_smith(surf, me))
         if me.get('drop'):
             self.draw_drop(s, me)
         self.draw_overlay(s, 'grace', self.grace_menu, lambda surf: self.draw_grace(surf, me))
@@ -3928,6 +3935,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                     if (mx - x) ** 2 + (my - y) ** 2 < 80 ** 2:
                         prompt = '[E] Comerciar con el mercader'
                         break
+            if not prompt:
+                prompt = self.d_smith_prompt(x, y)
             if not prompt:
                 for g in self.gm.graces:
                     if (g[0] - x) ** 2 + (g[1] - y) ** 2 < 95 ** 2:

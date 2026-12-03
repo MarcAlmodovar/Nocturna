@@ -90,7 +90,9 @@ Tanda 1 (recomendada):
       día, máx. 2 a la vez. Cartel, columna de luz, icono en el mapa y panel con el tiempo bajo el minimapa.
 - [x] D2. Pactos (`contenido_d.PACTS`, 9): se eligen en la Mesa Redonda → botón «Pactos y Noche». Cada uno suma
       Ecos (+10 a +30 %). «Ceguera» oculta el minimapa. Se guardan en `p.rs['em']` y `meta.run_reward` multiplica.
-- [ ] D5. Herrero: mejorar armas +1..+5 con runas y fusionar dos iguales para subir rareza.
+- [x] D5. Herrera (`server_d.d_create_smiths`, 4 fraguas junto a Lugares de Gracia, icono de yunque en el mapa).
+      Fundir dos armas de la misma clase y rareza en una de rareza superior, reforjar atributos e infundir elemento.
+      El afilado (+12 %) sigue en los mercaderes. Panel `client_d.draw_smith`.
 - [x] D9. Élites con rasgos (`contenido_d.AFFIXES`, `server_d.d_make_elite`): veloz, gigante, explosivo, escudo de escarcha,
       vampírico, errático, invocador, ardiente, espinoso. Placa con nombre y rasgos en colores (`client_d.py`).
 - [x] D10. Postura (`server_d.d_post_hurt`): barra que se llena con golpes (más con críticos y embestidas), al romperse
@@ -122,6 +124,8 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-03** — D5 herrera. Prueba `pruebas/t_herrero.py`.
 
 - **2026-12-03** — D2 pactos y D15 niveles de Noche. Prueba `pruebas/t_pactos.py`.
 

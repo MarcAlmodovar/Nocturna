@@ -6,11 +6,13 @@ import pygame
 import ui
 from data import *
 from contenido_d import *
+import gfx
+from client_menus import ui_wrap
 from gfx import shade, mix, add_glow
 
 TAU = math.tau
 W_, H_ = 1280, 720
-D_EVENTS = ('pbreak', 'crush', 'shbreak', 'blink', 'wev', 'meteor', 'wave', 'wevok', 'wevfail', 'fade')
+D_EVENTS = ('forge', 'pbreak', 'crush', 'shbreak', 'blink', 'wev', 'meteor', 'wave', 'wevok', 'wevfail', 'fade')
 
 
 class DClient:
@@ -20,6 +22,9 @@ class DClient:
         self._beams = {}
         self.dmods = [[], 0]
         self.table_sub = False
+        self.smiths = []
+        self.smith = None
+        self.smith_rects = []
 
     def d_on_snap(self, m):
         if 'wv' in m:
@@ -27,6 +32,8 @@ class DClient:
             self.wev_rt = self.t
         if 'dm' in m:
             self.dmods = m['dm']
+        if 'smi' in m:
+            self.smiths = m['smi']
 
     def d_blind(self):
         return 'ciego' in self.dmods[0] and not self.hub
@@ -63,6 +70,12 @@ class DClient:
             P.burst(x, y, 22, (190, 230, 255), 300, 0.6, 4, 0, 200, 3)
             self.float_text(x, y - r - 24, 'Escudo roto', (170, 220, 255), 'small', -40, 1.0)
             self.sfx.play('crit', 0.5)
+        elif k == 'forge':
+            x, y, r = ev[1], ev[2], ev[3]
+            P.burst(x + 18, y - 4, 30, RARITY_COLORS[r], 260, 0.7, 3, 0, 300, 1)
+            P.burst(x + 18, y - 4, 16, (255, 200, 100), 160, 0.5, 2, 0, 400, 1)
+            self.sfx.play('crit', 0.6)
+            self.sfx.play('chest', 0.5)
         elif k == 'wev':
             self.sfx.play('bell', 0.7)
         elif k == 'meteor':
@@ -270,6 +283,12 @@ class DClient:
 
     def draw_d_map(self, mm, f, ox, oy, k):
         t = self.t
+        for sid, x, y in self.smiths:
+            X, Y = x * f - ox, y * f - oy
+            pygame.draw.polygon(mm, (20, 16, 16), [(X - 5 * k, Y - 3 * k), (X + 5 * k, Y - 3 * k), (X + 3 * k, Y + 1 * k), (X - 3 * k, Y + 1 * k)])
+            pygame.draw.polygon(mm, (255, 150, 90), [(X - 4 * k, Y - 2.5 * k), (X + 4 * k, Y - 2.5 * k), (X + 2.5 * k, Y + 0.5 * k),
+                                                     (X - 2.5 * k, Y + 0.5 * k)])
+            pygame.draw.rect(mm, (255, 150, 90), (X - 1 * k, Y, 2 * k, 3 * k))
         for w in self.wevs:
             wid, kind, x, y, _, st, wave = w[:7]
             if kind == 'luna':
@@ -405,3 +424,154 @@ class DClient:
             return
         txt = ([f'Noche {ROMAN[nl]}'] if nl else []) + [PACTS[k][0] for k in pacts if k in PACTS]
         self.F.blit(s, 'tiny', '  ·  '.join(txt), W_ / 2, 68, (230, 150, 140), 'tc')
+
+    # ------------------------------------------------------------------ herrero (D5)
+    def d_on_pev(self, pe):
+        if pe[0] == 'smith':
+            if self.smith is None:
+                self.sfx.play('chest', 0.6)
+                self.smith = {'sid': pe[1], 'c': pe[2], 'sel': 0, 'line': self.rng.choice(SMITH_LINES)}
+            else:
+                self.smith['c'] = pe[2]
+            self.lmb = self.rmb = False
+            return True
+        return False
+
+    def draw_d_smiths(self, s, ox, oy, lights, glows):
+        t = self.t
+        for sid, mx, my in self.smiths:
+            sx, sy = mx - ox, my - oy
+            if not (-90 < sx < W_ + 90 and -90 < sy < H_ + 90):
+                continue
+            ax, ay = sx + 22, sy + 2
+            pygame.draw.ellipse(s, (0, 0, 0), (ax - 20, ay + 6, 40, 10))
+            pygame.draw.polygon(s, (70, 72, 80), [(ax - 18, ay - 8), (ax + 16, ay - 8), (ax + 10, ay - 2), (ax - 12, ay - 2)])
+            pygame.draw.rect(s, (55, 56, 64), (ax - 7, ay - 2, 12, 10))
+            pygame.draw.line(s, (150, 150, 160), (ax - 18, ay - 8), (ax + 16, ay - 8), 2)
+            fx = sx - 26
+            pygame.draw.rect(s, (60, 46, 40), (fx - 10, sy - 6, 20, 18), border_radius=3)
+            fl = 0.6 + 0.4 * math.sin(t * 9 + sid)
+            pygame.draw.circle(s, mix((255, 90, 20), (255, 220, 120), fl), (fx, sy - 6), 6)
+            glows.append((mx - 26, my - 6, 34, (255, 110, 30)))
+            lights.append((mx - 10, my, 200, (255, 150, 80)))
+            face = math.atan2(self.py - my, self.px - mx)
+            gfx.draw_humanoid(s, sx, sy, face, (80, 70, 66), (160, 110, 80), 'bandido', t, 1.1, None, None, False, False)
+            k = (t * 1.4 + sid) % 1.0
+            hy = sy - 10 - (abs(math.sin(k * math.pi)) * 10)
+            pygame.draw.line(s, (90, 70, 50), (sx + 8, sy - 4), (ax, hy), 3)
+            pygame.draw.rect(s, (150, 150, 160), (ax - 5, hy - 4, 10, 7))
+            if k > 0.95 and self.rng.random() < 0.5:
+                self.parts.burst(mx + 22, my - 8, 5, (255, 200, 100), 120, 0.3, 2, 0, 300, 1)
+            self.F.blit(s, 'small', 'Herrera', sx, sy + 22, (255, 170, 110), 'tc')
+
+    def d_smith_prompt(self, x, y):
+        for sid, mx, my in self.smiths:
+            if (mx - x) ** 2 + (my - y) ** 2 < 80 ** 2:
+                return '[E] Hablar con la herrera'
+        return None
+
+    def smith_event(self, ev):
+        if ev.type == pygame.KEYDOWN and ev.key in (pygame.K_ESCAPE, pygame.K_e):
+            self.smith = None
+        elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+            for r, act in self.smith_rects:
+                if pygame.Rect(r).collidepoint(ev.pos):
+                    if act == 'close':
+                        self.smith = None
+                    elif act[0] == 'sel':
+                        self.smith['sel'] = act[1]
+                        self.sfx.play('ui')
+                    else:
+                        self.pending_ev.append(['smith', self.smith['sid']] + list(act))
+                        self.sfx.play('ui')
+                    break
+
+    def draw_smith(self, s, me):
+        F = self.F
+        S = self.smith
+        R = self.smith_rects = []
+        mpos = pygame.mouse.get_pos()
+        ui.dim(s, 170)
+        x0, y0, w_, h_ = 110, 60, W_ - 220, H_ - 120
+        ui.panel(s, pygame.Rect(x0, y0, w_, h_), 240, border=(220, 130, 80))
+        F.blit(s, 'big', 'Fragua de la herrera', x0 + 20, y0 + 10, (255, 190, 140))
+        F.blit(s, 'small', S['line'], x0 + 22, y0 + 54, (190, 175, 160))
+        ru = me['ru']
+        F.blit(s, 'uib', f"◈ {ru} runas", x0 + w_ - 20, y0 + 18, (255, 214, 120), 'tr')
+        F.blit(s, 'tiny', '[Esc] cerrar', x0 + w_ - 20, y0 + 44, (160, 150, 140), 'tr')
+        c = S['c']
+        ws = me['ws']
+
+        def button(rect, text, act, enabled=True, col=(255, 240, 210), key='small'):
+            hov = pygame.Rect(rect).collidepoint(mpos) and enabled
+            pygame.draw.rect(s, (60, 40, 28) if hov else (22, 17, 20), rect)
+            pygame.draw.rect(s, (255, 170, 110) if hov else shade((220, 140, 90), 0.6 if enabled else 0.3), rect, 1)
+            F.blit(s, key, text, rect[0] + rect[2] / 2, rect[1] + rect[3] / 2, col if enabled else (110, 100, 95), 'c')
+            if enabled:
+                R.append((rect, act))
+        # armas
+        F.blit(s, 'uib', 'Tus armas', x0 + 20, y0 + 84, (255, 200, 150))
+        sel = S['sel'] if S['sel'] < 3 and ws[S['sel']] else next((i for i in range(3) if ws[i]), 0)
+        for i in range(3):
+            w = ws[i]
+            r = pygame.Rect(x0 + 20, y0 + 110 + i * 74, 470, 66)
+            on = i == sel
+            pygame.draw.rect(s, (44, 30, 26) if on else (24, 20, 24), r)
+            pygame.draw.rect(s, RARITY_COLORS[w['r']] if w else (60, 56, 60), r, 2 if on else 1)
+            if not w:
+                F.blit(s, 'small', f'{i + 1}. (vacío)', r.x + 12, r.y + 24, (120, 110, 105))
+                continue
+            s.blit(gfx.weapon_icon(w['c'], 52, w['r'], w['e']), (r.x + 7, r.y + 7))
+            F.blit(s, 'ui', w['n'], r.x + 68, r.y + 6, RARITY_COLORS[w['r']])
+            F.blit(s, 'tiny', f"{RARITY_NAMES[w['r']]}  ·  Daño {w['d']:.0f}" + (f"  ·  {ELEM_NAMES[w['e']]}" if w['e'] else ''),
+                   r.x + 68, r.y + 28, (200, 190, 180))
+            F.blit(s, 'tiny', '   '.join(f"+{v}{STAT_NAMES[k]}" for k, v in w['a']) or 'Sin atributos', r.x + 68, r.y + 45, (170, 200, 170))
+            R.append((r, ('sel', i)))
+        # servicios sobre el arma elegida
+        w = ws[sel] if sel < 3 else None
+        yy = y0 + 340
+        F.blit(s, 'uib', 'Reforjar atributos', x0 + 20, yy, (255, 200, 150))
+        F.blit(s, 'tiny', 'Nuevos atributos al azar, algo mejores.', x0 + 20, yy + 22, (170, 160, 150))
+        cost = c['reforge'][sel] if w else None
+        if cost is None:
+            F.blit(s, 'tiny', 'No disponible para esta arma', x0 + 490, yy + 6, (130, 120, 110), 'tr')
+        else:
+            button((x0 + 360, yy, 130, 32), f'◈ {cost}', ('reforge', sel), ru >= cost, (255, 214, 120), 'uib')
+        yy += 60
+        F.blit(s, 'uib', 'Infundir elemento', x0 + 20, yy, (255, 200, 150))
+        cost = c['infuse'][sel] if w else None
+        if cost is None:
+            F.blit(s, 'tiny', 'Esta arma no admite otro elemento', x0 + 490, yy + 6, (130, 120, 110), 'tr')
+        else:
+            F.blit(s, 'tiny', f'◈ {cost} cada uno · sustituye el elemento actual', x0 + 20, yy + 22, (170, 160, 150))
+            for j, el in enumerate(ELEMENTS):
+                r = (x0 + 20 + j * 78, yy + 42, 72, 30)
+                okk = ru >= cost and w['e'] != el
+                button(r, ELEM_NAMES[el], ('infuse', sel, el), okk, ELEM_COLORS[el], 'tiny')
+        # fundición
+        fx = x0 + 530
+        F.blit(s, 'uib', 'Fundir dos armas', fx, y0 + 84, (255, 200, 150))
+        for j, ln in enumerate(ui_wrap('Dos armas de la misma clase y rareza se funden en una de la rareza siguiente.', F.f['tiny'], w_ - 560)):
+            F.blit(s, 'tiny', ln, fx, y0 + 108 + j * 15, (170, 160, 150))
+        yy = y0 + 148
+        if not c['fuse']:
+            F.blit(s, 'small', 'Ahora no llevas dos armas iguales.', fx, yy + 8, (140, 130, 125))
+        for i, j, cost in c['fuse']:
+            a, b = ws[i], ws[j]
+            if not a or not b:
+                continue
+            r = pygame.Rect(fx, yy, w_ - 550, 84)
+            pygame.draw.rect(s, (26, 20, 24), r)
+            pygame.draw.rect(s, RARITY_COLORS[min(4, a['r'] + 1)], r, 1)
+            s.blit(gfx.weapon_icon(a['c'], 40, a['r'], a['e']), (r.x + 8, r.y + 8))
+            F.blit(s, 'big', '+', r.x + 62, r.y + 26, (220, 210, 200), 'c')
+            s.blit(gfx.weapon_icon(b['c'], 40, b['r'], b['e']), (r.x + 76, r.y + 8))
+            F.blit(s, 'big', '→', r.x + 136, r.y + 26, (255, 210, 150), 'c')
+            s.blit(gfx.weapon_icon(a['c'], 48, a['r'] + 1, a['e']), (r.x + 156, r.y + 4))
+            F.blit(s, 'small', f"{WEAPON_CATS[a['c']]['name']} {RARITY_NAMES[a['r'] + 1].lower()}", r.x + 214, r.y + 10,
+                   RARITY_COLORS[a['r'] + 1])
+            F.blit(s, 'tiny', f'Ranuras {i + 1} y {j + 1}', r.x + 214, r.y + 32, (170, 160, 150))
+            button((r.right - 140, r.y + 46, 128, 30), f'◈ {cost}', ('fuse', i, j), ru >= cost, (255, 214, 120), 'uib')
+            yy += 92
+        pygame.draw.circle(s, (240, 220, 170), mpos, 8, 1)
+        pygame.draw.circle(s, (255, 255, 255), mpos, 2)

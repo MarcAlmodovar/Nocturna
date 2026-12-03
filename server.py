@@ -277,6 +277,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
                 b = self.spawn_boss(bk, x, y)
                 b.arena = i
             self.create_merchants()
+            self.d_create_smiths()
             self.spawn_dbosses()
         for p in players.values():
             self.place_new_player(p)
@@ -1186,6 +1187,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
             self.level_up(p)
         elif isinstance(a, list) and a and a[0] in ('buy', 'svc', 'sell'):
             self.shop_action(p, a)
+        elif isinstance(a, list) and a and a[0] == 'smith':
+            self.d_smith_action(p, a)
         elif isinstance(a, list) and a and a[0] == 'drop':
             i = a[1] if len(a) > 1 else p.slot
             if 0 <= i < 3 and p.weapons[i] and sum(1 for w in p.weapons if w) > 1:
@@ -1400,6 +1403,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
         m = self.near_merchant(p, d=80)
         if m:
             self.send_shop(p, m)
+            return
+        if self.d_smith_interact(p):
             return
         if self.near_grace(p):
             p.flasks = p.mflasks
@@ -4505,6 +4510,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
                 'op': sorted(self.opened)}
         if self.tick_n % 30 == 0 and self.merchants:
             snap['mc'] = [[m['id'], int(m['x']), int(m['y'])] for m in self.merchants]
+            snap['smi'] = [[m['id'], int(m['x']), int(m['y'])] for m in getattr(self, 'smiths', ())]
         if self.tick_n % 15 == 0:
             fb = []
             for e in self.ents.values():

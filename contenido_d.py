@@ -92,3 +92,9 @@ def run_mods(pacts, nl):
 
 def ecos_mult(pacts, nl):
     return 1 + sum(PACTS[k][2] for k in pacts if k in PACTS) / 100 + 0.1 * max(0, min(NOCHE_MAX, nl))
+
+# --------------------------------------------------------------------------- herrero (D5)
+SMITH_COUNT = 4
+SMITH_LINES = ['«El acero recuerda cada golpe. Dámelo y lo haré recordar más.»',
+               '«Dos hojas iguales valen menos que una mejor. Fundámoslas.»',
+               '«La llama de mi fragua no se apaga ni bajo la Noche Eterna.»']

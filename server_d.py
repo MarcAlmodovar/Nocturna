@@ -20,6 +20,7 @@ class DMixin:
         self.d_cfg = getattr(self, 'd_cfg', None) or {}
         self.d_ev_init()
         self.d_mods_init()
+        self.smiths = []
 
     # ================================================================ postura
     def d_pmax(self, e):
@@ -438,3 +439,113 @@ class DMixin:
         p.rs['em'] = round(ecos_mult(self.pacts, self.nl), 2)
         p.rs['nl'] = self.nl
         p.rs['pacts'] = list(self.pacts)
+
+    # ================================================================ herrero (D5)
+    def d_create_smiths(self):
+        self.smiths = []
+        gs = [g for g in self.gm.graces[1:] if not any(abs(g[0] - m['x']) < 200 and abs(g[1] - m['y']) < 200 for m in self.merchants)]
+        if len(gs) < SMITH_COUNT:
+            gs = list(self.gm.graces[1:])
+        pick = self.rnd.sample(gs, min(SMITH_COUNT, len(gs)))
+        for i, (gx, gy) in enumerate(pick):
+            x, y = self.free_spot_near(gx - 110, gy + 20, 22, 50)
+            self.smiths.append({'id': i, 'x': x, 'y': y})
+
+    def d_daymult(self):
+        return 1 + 0.35 * (self.day - 1)
+
+    def d_smith_costs(self, p):
+        dm = self.d_daymult()
+        ws = p.weapons
+        fuse = []
+        for i in range(3):
+            for j in range(i + 1, 3):
+                a, b = ws[i], ws[j]
+                if a and b and a['c'] == b['c'] and a['r'] == b['r'] and a['r'] < 4 and not a.get('u') and not b.get('u'):
+                    fuse.append([i, j, int(220 * (a['r'] + 1) * dm)])
+        reforge = [int(140 * (w['r'] + 1) * dm) if w and not w.get('u') and w['r'] >= 1 else None for w in ws]
+        infuse = [int(320 * dm) if w and not WEAPON_CATS[w['c']].get('elem') and not w.get('u') else None for w in ws]
+        return {'fuse': fuse, 'reforge': reforge, 'infuse': infuse}
+
+    def d_near_smith(self, p, sid=None, d=90):
+        for m in getattr(self, 'smiths', ()):
+            if (sid is None or m['id'] == sid) and (m['x'] - p.x) ** 2 + (m['y'] - p.y) ** 2 < d * d:
+                return m
+        return None
+
+    def d_smith_interact(self, p):
+        m = self.d_near_smith(p, d=80)
+        if m:
+            p.pev.append(['smith', m['id'], self.d_smith_costs(p)])
+            return True
+        return False
+
+    def _w_rename(self, w):
+        if w['r'] >= 4:
+            return
+        n = w['n']
+        for suf in ELEM_SUFFIX.values():
+            if n.endswith(' ' + suf):
+                n = n[:-len(suf) - 1]
+        up = ''
+        if ' +' in n:
+            n, up = n.rsplit(' +', 1)
+            up = ' +' + up
+        w['n'] = n + (' ' + ELEM_SUFFIX[w['e']] if w.get('e') else '') + up
+
+    def d_smith_action(self, p, a):
+        if len(a) < 3 or not isinstance(a[1], int):
+            return
+        m = self.d_near_smith(p, a[1], 170)
+        if not m:
+            return
+        k = a[2]
+        c = self.d_smith_costs(p)
+        ws = p.weapons
+        ok = False
+        if k == 'fuse' and len(a) > 4:
+            for i, j, cost in c['fuse']:
+                if i == a[3] and j == a[4]:
+                    if p.runes < cost:
+                        break
+                    p.runes -= cost
+                    x, y = ws[i], ws[j]
+                    r = x['r'] + 1
+                    nw = make_weapon(self.rnd, r, x['c'], power=1 + 0.1 * (self.day - 1))
+                    nw['d'] = max(nw['d'], round(max(x['d'], y['d']) * RARITY_MULT[r] / RARITY_MULT[r - 1], 1))
+                    if x.get('e') and not nw.get('e') and r < 4:
+                        nw['e'] = x['e']
+                        self._w_rename(nw)
+                    ws[i] = nw
+                    ws[j] = None
+                    if p.slot == j:
+                        p.slot = i
+                    self.ev('forge', int(m['x']), int(m['y']), r)
+                    self.ev('txt', p.x, p.y - 34, f'¡{RARITY_NAMES[r]}: {nw["n"]}!', *RARITY_COLORS[r])
+                    ok = True
+                    break
+        elif k == 'reforge' and len(a) > 3 and isinstance(a[3], int) and 0 <= a[3] < 3:
+            cost = c['reforge'][a[3]]
+            w = ws[a[3]]
+            if cost is not None and p.runes >= cost:
+                p.runes -= cost
+                naff = max(1, len(w['a']))
+                keys = self.rnd.sample(list(WEAPON_AFFIXES), naff)
+                w['a'] = [[kk, round(WEAPON_AFFIXES[kk] * (1 + 0.45 * w['r']) * self.rnd.uniform(0.9, 1.3))] for kk in keys]
+                self.ev('forge', int(m['x']), int(m['y']), w['r'])
+                ok = True
+        elif k == 'infuse' and len(a) > 4 and isinstance(a[3], int) and 0 <= a[3] < 3 and a[4] in ELEMENTS:
+            cost = c['infuse'][a[3]]
+            w = ws[a[3]]
+            if cost is not None and p.runes >= cost and w.get('e') != a[4]:
+                p.runes -= cost
+                w['e'] = a[4]
+                self._w_rename(w)
+                self.ev('forge', int(m['x']), int(m['y']), w['r'])
+                ok = True
+        if not ok:
+            p.pev.append(['msg', 'No tienes suficientes runas' if k in ('fuse', 'reforge', 'infuse') else 'No se puede'])
+        else:
+            p.rs['forge'] = p.rs.get('forge', 0) + 1
+            p.stats = self.calc_stats(p)
+        p.pev.append(['smith', m['id'], self.d_smith_costs(p)])

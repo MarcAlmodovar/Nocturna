@@ -13,6 +13,7 @@ from client_finals import FinalsFX
 from client_ext import ExtUI, EXT_EVENTS
 from client_dungeon import DungeonFX
 from client_ambient import AmbientFX
+from client_anim import AnimFX
 from gfx import shade, mix, add_glow, glow, shadow, pt, epoly, max_glow, puff
 
 TAU = math.tau
@@ -159,7 +160,7 @@ class Particles:
 
 # =================================================================== vistas
 class View:
-    __slots__ = ('x', 'y', 'tx', 'ty', 'd', 'face', 'seen', 'mv', 'lx', 'ly', 'mang')
+    __slots__ = ('x', 'y', 'tx', 'ty', 'd', 'face', 'seen', 'mv', 'lx', 'ly', 'mang', 'hit', 'hdir')
 
     def __init__(self, x, y, d):
         self.x = self.tx = x
@@ -170,10 +171,12 @@ class View:
         self.seen = 0
         self.mv = 0.0
         self.mang = 0.0
+        self.hit = -9.0
+        self.hdir = 0.0
 
 
 # =================================================================== cliente
-class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX):
+class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -255,6 +258,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX):
         self.fog = []
         self.wtype = None
         self.ambient_init()
+        self.anim_init()
         self.last_snap = time.time()
         self.alpha = pygame.Surface((W, H), pygame.SRCALPHA)
         self.light = pygame.Surface((W, H))
@@ -371,8 +375,12 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX):
             self.banner('DESCONECTADO', 'Se ha perdido la conexión con el anfitrión', 6)
         if not self.srv_paused:
             self.update_views(dt)
-            self.parts.update(dt)
-            self.update_fx(dt)
+            fdt = dt
+            if self.fx_freeze > 0:
+                self.fx_freeze -= dt
+                fdt = dt * 0.12
+            self.parts.update(fdt)
+            self.update_fx(fdt)
             self.update_fintro()
             self.dungeon_update(dt)
         self.check_reward()
@@ -1090,6 +1098,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX):
                 if kind in ('fuego', 'veneno'):
                     key = 'small'
             self.float_text(x + R.uniform(-10, 10), y, str(amt), col, key, -60 if kind != 'c' else -80, 0.9 if kind != 'c' else 1.2)
+            self.anim_on_dmg(x, y, amt, kind)
             if kind in ('n', 'c') or kind in ELEMENTS:
                 P.burst(x, y + 12, 6, (230, 40, 40) if kind != 'c' else (255, 230, 120), 160, 0.35, 2.5, 0, 200, 3)
         elif k == 'die':
@@ -1101,7 +1110,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX):
                 d_[4] = d_[5]
                 d_[7] = 0
                 d_[8] = d_[8] & (4 | 1024 | 4096 | 1)
-                self.corpses.append([d_, v_.x, v_.y, v_.face, self.t, 1.4 if boss else 0.55])
+                self.corpses.append([d_, v_.x, v_.y, v_.face, self.t, 1.4 if boss else 0.9, math.atan2(v_.y - self.py, v_.x - self.px)])
+            self.anim_on_die(x, y, kind, boss, eid)
             if boss:
                 self.add_crack(x, y, 160)
             d = ENEMIES.get(kind) or BOSSES.get(kind) or {}
@@ -1726,6 +1736,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX):
         self.alpha.fill((0, 0, 0, 0))
         self.draw_pois(s, ox, oy, lights, glows)
         self.draw_decals(self.alpha, ox, oy)
+        self.draw_stains(self.alpha, ox, oy)
         if self.storm[9] in ('final', 'alba'):
             if not self.draw_final_floor(self.alpha, ox, oy):
                 self.draw_arena(self.alpha, ox, oy)
@@ -1756,6 +1767,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX):
                 add_glow(s, sx, sy, r, shade(col, 0.62))
         self.parts.draw(s, ox, oy, glow_pass=True)
         self.draw_fx_glow(s, ox, oy)
+        self.draw_impacts(s, ox, oy)
         if self.sflash:
             self.sflash[0] -= 1 / 60
             if self.sflash[0] <= 0:
@@ -2355,7 +2367,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX):
     def draw_corpses(self, s, ox, oy):
         keep = []
         for c in self.corpses:
-            d, x, y, face, t0, dur = c
+            d, x, y, face, t0, dur = c[:6]
+            kb = c[6] if len(c) > 6 else 0.0
             p = (self.t - t0) / dur
             if p >= 1:
                 continue
@@ -2365,23 +2378,42 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX):
                 continue
             r = data['r']
             S = int(r * 7 + 90)
-            sx, sy = x - ox, y - oy
+            boss = d[8] & 4
+            push = (1 - (1 - min(1.0, p * 3.5)) ** 2) * (8 if boss else 30)
+            x_, y_ = x + math.cos(kb) * push, y + math.sin(kb) * push
+            sx, sy = x_ - ox, y_ - oy
             if not (-S < sx < W + S and -S < sy < H + S):
                 continue
             surf = pygame.Surface((S, S), pygame.SRCALPHA)
-            cv = View(x, y, d)
+            cv = View(x_, y_, d)
             cv.face = face
-            self.draw_enemy(surf, cv, x - S / 2, y - S / 2, [], [])
-            k = 1 - 0.35 * p
-            w_, h_ = max(1, int(S * k)), max(1, int(S * k * (1 - 0.45 * p)))
+            self.draw_enemy(surf, cv, x_ - S / 2, y_ - S / 2, [], [])
+            k = 1 - 0.2 * p
+            w_, h_ = max(1, int(S * k)), max(1, int(S * k * (1 - 0.3 * p)))
             img = pygame.transform.smoothscale(surf, (w_, h_))
-            if d[8] & 4 and int(p * 20) % 2 == 0:
+            if p < 0.12:
                 img.fill((255, 255, 255, 0), special_flags=pygame.BLEND_RGBA_MAX)
-            img.set_alpha(int(255 * (1 - p) ** 1.3))
-            s.blit(img, (sx - w_ / 2, sy - h_ / 2 + 10 * p))
+            elif boss and int(p * 20) % 2 == 0:
+                img.fill((255, 255, 255, 0), special_flags=pygame.BLEND_RGBA_MAX)
+            tilt = (1 if math.cos(kb) >= 0 else -1) * -28 * min(1.0, p * 3)
+            if not boss:
+                img = pygame.transform.rotate(img, tilt)
+                w_, h_ = img.get_size()
             col = data['col']
-            if self.rng.random() < (0.9 if d[8] & 4 else 0.5):
-                self.parts.add(x + self.rng.uniform(-r, r), y + self.rng.uniform(-r, r) * 0.6, 0, -70, 0.7, 4, col, 1)
+            # se deshace desde abajo
+            cut = 0.0 if p < 0.3 else (p - 0.3) / 0.7
+            top = sy - h_ / 2 + 6 * p
+            if cut > 0:
+                vis = max(1, min(h_, int(h_ / 2 + r * 1.3 * (1 - 2 * cut))))
+                img = img.subsurface((0, 0, w_, vis))
+                ly = top + vis + oy
+                for i in range(2 if not boss else 4):
+                    self.parts.add(x_ + self.rng.uniform(-r, r), ly + self.rng.uniform(-3, 3), self.rng.uniform(-10, 10), -self.rng.uniform(40, 90),
+                                   0.8, self.rng.uniform(2, 4), shade(col, 0.55), 3)
+            img.set_alpha(int(255 * min(1.0, (1 - p) * 2.2)))
+            s.blit(img, (sx - w_ / 2, top))
+            if self.rng.random() < (0.9 if boss else 0.4):
+                self.parts.add(x_ + self.rng.uniform(-r, r), y_ + self.rng.uniform(-r, r) * 0.6, 0, -70, 0.7, 4, col, 1)
         self.corpses = keep
 
     def draw_entities(self, s, ox, oy, lights, glows):
@@ -2442,6 +2474,12 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX):
             lights.append((x, y, 120, (120, 240, 230)))
         if flash:
             r = r * 1.08
+        hp_ = (self.t - v.hit) / 0.18
+        if 0 <= hp_ < 1:
+            kbk = (1 - hp_) ** 2 * (7 if not boss else 3)
+            sx += math.cos(v.hdir) * kbk
+            sy += math.sin(v.hdir) * kbk
+            r = r * (1 + 0.07 * (1 - hp_))
         if boss:
             ia = self.intro_anim.get(eid)
             if ia is not None:
@@ -2717,13 +2755,19 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX):
         inv = fl & 4
         roll = me and self.roll_t > 0
         form = WEAPON_CATS.get(wcat, {}).get('form')
-        if inv or roll:
+        bdx, bdy, bk, red = self.body_mods(pid, v, x, y, moving, me)
+        scale *= bk
+        if not form and not fl & 2048 and lift == 0:
+            self.draw_feet(s, pid, v, x, y, sx + bdx, sy + bdy, moving, me, c['col'])
+        if inv or roll or red > 0:
             surf = pygame.Surface((200, 200), pygame.SRCALPHA)
             self.draw_body(surf, 100, 100, aim, char, skin, wcat, t, scale, wang, moving, glowc, x, y, lights, glows)
-            surf.set_alpha(80 if inv else 170)
-            s.blit(surf, (sx - 100, sy - 100 - lift))
+            self.tint_red(surf, red)
+            if inv or roll:
+                surf.set_alpha(80 if inv else 170)
+            s.blit(surf, (sx - 100 + bdx, sy - 100 - lift + bdy))
         else:
-            self.draw_body(s, sx, sy - lift, aim, char, skin, wcat, t, scale, wang, moving, glowc, x, y, lights, glows)
+            self.draw_body(s, sx + bdx, sy - lift + bdy, aim, char, skin, wcat, t, scale, wang, moving, glowc, x, y, lights, glows)
         if sw and WEAPON_CATS[sw['cat']]['kind'] == 'thrust':
             p = (self.t - sw['t0']) / sw['dur']
         if not me:

@@ -5,9 +5,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 
 ## Estado actual
 
-- **Fase en curso:** B (gráficos, animaciones, escenarios animados en el mundo abierto).
+- **Fase en curso:** B terminada. Siguiente: C (menús).
 - **Último paso terminado:** ver el registro de abajo.
-- **Siguiente paso:** el primero sin marcar de la lista de la fase B.
+- **Siguiente paso:** que el usuario pruebe la fase B; después preparar la lista de la fase C (menús).
 
 ## Decisiones del usuario
 
@@ -53,9 +53,12 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 - [x] Vegetación animada: hierba, juncos y flores ya no se hornean en el bloque (`gfx.SWAY_DECOR`, `Terrain.live_decor`);
       se dibujan cada fotograma meciéndose con el viento y se apartan al pasar un jugador. Copas con brillo que se mueve.
       `Terrain.meta` ahora es `(agua, lava, luces, hogueras, vivos, árboles)`.
-- [ ] Animaciones de personajes más trabajadas (andar, respirar, polvo al pisar, estela de los golpes, retroceso al recibir daño).
-- [ ] Muertes de enemigos más vistosas (disolución, restos) y golpes con más peso (parón breve, destello).
-- [ ] Capturas revisadas + pruebas sin errores.
+- [x] Animaciones de personajes (`client_anim.py`, mixin `AnimFX`): pies que caminan, respiración en reposo, polvo al pisar
+      según el suelo, huellas en nieve/arena/ceniza/barro/hielo, salpicadura en agua poco profunda, retroceso + tinte rojo al recibir daño.
+- [x] Golpes con peso: el enemigo retrocede y se hincha un instante, estrella de impacto, los críticos congelan los efectos 60 ms
+      (`fx_freeze`, solo visual: el servidor no se para) y tiemblan. Muertes: el cuerpo sale despedido, se inclina y se deshace
+      en ceniza desde abajo; deja mancha (sangre, icor, huesos, escarcha, ceniza) que dura 18 s (40 s los jefes).
+- [x] Capturas revisadas + pruebas sin errores (`pruebas/t_anim_cli.py`, `t_amb_cli.py`, `fuzz.py`).
 
 ## Cómo probar
 
@@ -67,6 +70,7 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 
 - **2026-12-03 (Arch)** — Fase B: lanzador de escritorio; escenario vivo y vegetación animada. Prueba nueva
   `pruebas/t_amb_cli.py` (capturas por bioma y ms por fotograma: 3,6–5,1 ms).
+  Después: animaciones de personajes, golpes y muertes (`client_anim.py`). Prueba `pruebas/t_anim_cli.py`. Fase B terminada.
 
 - **2026-12-03 (Arch)** — Fase A terminada (parte cliente): dibujo y cinemáticas de los 8 jefes de mazmorra, fondos animados
   con cambio en fase 2, clima, proyectiles y estilos de peligro nuevos, arenas únicas de los 4 Señores de la Noche.

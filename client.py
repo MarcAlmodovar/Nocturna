@@ -8,12 +8,15 @@ from data import *
 from worldgen import GameMap, move_circle
 import gfx
 import gfx_ext
+import ajustes
+import ui
 from client_meta import MetaUI
 from client_finals import FinalsFX
 from client_ext import ExtUI, EXT_EVENTS
 from client_dungeon import DungeonFX
 from client_ambient import AmbientFX
 from client_anim import AnimFX
+from client_menus import MenusUI
 from gfx import shade, mix, add_glow, glow, shadow, pt, epoly, max_glow, puff
 
 TAU = math.tau
@@ -43,16 +46,82 @@ class Fonts:
             'small': mk(sans, 14), 'tiny': mk(sans, 12), 'dmg': mk(bold, 17), 'dmgc': mk(bold, 24), 'uib': mk(bold, 17), 'sub': mk(serif, 22),
         }
         self.cache = {}
+        # fuente de respaldo para símbolos (✓ ★ ◆ ✚...) si la principal no los tiene
+        self.fb_path = self._find_symbol_font(sf)
+        self.fb = {}
+        self.missing = {}
+
+    @staticmethod
+    def _find_symbol_font(sf):
+        import glob
+        cands = []
+        for name in ('dejavusans', 'notosanssymbols2', 'notosanssymbols', 'symbola', 'adwaitamono', 'adwaitasans', 'notosanscjkjp'):
+            p_ = sf.match_font(name)
+            if p_:
+                cands.append(p_)
+        for pat in ('DejaVuSans.ttf', 'NotoSansSymbols2-Regular.ttf', 'Symbola*.ttf', 'AdwaitaMono-Regular.ttf', 'AdwaitaSans-Regular.ttf',
+                    'NotoSansCJK-Regular.ttc'):
+            cands += glob.glob('/usr/share/fonts/**/' + pat, recursive=True)
+        for p_ in cands:
+            try:
+                f = pygame.font.Font(p_, 14)
+                nd = f.metrics('\U0010fffd')[0]
+                if all(f.metrics(c)[0] != nd for c in '✓★◆✚'):
+                    return p_
+            except (pygame.error, OSError, TypeError, IndexError):
+                continue
+        return None
+
+    def _lacks(self, key, ch):
+        if ord(ch) < 0x2000:
+            return False
+        mk = (key, ch)
+        m = self.missing.get(mk)
+        if m is None:
+            f = self.f[key]
+            try:
+                m = f.metrics(ch)[0] == f.metrics('\U0010fffd')[0]
+            except (pygame.error, TypeError, IndexError):
+                m = False
+            self.missing[mk] = m
+        return m
+
+    def _render(self, key, text, col):
+        f = self.f[key]
+        if not self.fb_path or not any(self._lacks(key, c) for c in text):
+            return f.render(text, True, col)
+        fb = self.fb.get(key)
+        if fb is None:
+            fb = self.fb[key] = pygame.font.Font(self.fb_path, f.get_height() - 3)
+        parts, cur, cur_fb = [], '', False
+        for c in text:
+            lack = self._lacks(key, c)
+            if cur and lack != cur_fb:
+                parts.append((cur, cur_fb))
+                cur = ''
+            cur += c
+            cur_fb = lack
+        if cur:
+            parts.append((cur, cur_fb))
+        imgs = [(fb if use_fb else f).render(t_, True, col) for t_, use_fb in parts]
+        w = sum(i.get_width() for i in imgs)
+        h = max(i.get_height() for i in imgs)
+        out = pygame.Surface((w, h), pygame.SRCALPHA)
+        x = 0
+        for i in imgs:
+            out.blit(i, (x, (h - i.get_height()) // 2))
+            x += i.get_width()
+        return out
 
     def r(self, key, text, col=(235, 230, 220), sh=True):
         k = (key, text, col, sh)
         s = self.cache.get(k)
         if s is None:
             f = self.f[key]
-            fg = f.render(text, True, col)
+            fg = self._render(key, text, col)
             if sh:
                 s = pygame.Surface((fg.get_width() + 2, fg.get_height() + 2), pygame.SRCALPHA)
-                s.blit(f.render(text, True, (0, 0, 0)), (2, 2))
+                s.blit(self._render(key, text, (0, 0, 0)), (2, 2))
                 s.blit(fg, (0, 0))
             else:
                 s = fg
@@ -79,15 +148,7 @@ class Fonts:
         return w, h
 
 
-def panel(surf, rect, alpha=200, border=GOLD):
-    x, y, w, h = rect
-    s = pygame.Surface((w, h), pygame.SRCALPHA)
-    s.fill((12, 11, 18, alpha))
-    surf.blit(s, (x, y))
-    pygame.draw.rect(surf, shade(border, 0.55), rect, 1)
-    pygame.draw.line(surf, border, (x + 6, y), (x + w - 6, y), 1)
-    for cx, cy in ((x, y), (x + w - 1, y), (x, y + h - 1), (x + w - 1, y + h - 1)):
-        pygame.draw.rect(surf, border, (cx - 2, cy - 2, 5, 5))
+from ui import panel  # noqa: E402  (estilo común de todos los menús)
 
 
 def wrap(text, font, maxw):
@@ -176,7 +237,7 @@ class View:
 
 
 # =================================================================== cliente
-class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX):
+class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -259,6 +320,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX):
         self.wtype = None
         self.ambient_init()
         self.anim_init()
+        self.menus_init()
         self.last_snap = time.time()
         self.alpha = pygame.Surface((W, H), pygame.SRCALPHA)
         self.light = pygame.Surface((W, H))
@@ -348,6 +410,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX):
 
     # ------------------------------------------------------------ bucle
     def set_pause(self, on):
+        if on and not self.pause:
+            self.on_pause_open()
         self.pause = on
         self.conn.send({'t': 'pause', 'on': 1 if on else 0})
         self.conn.flush()
@@ -396,6 +460,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX):
         pygame.event.pump()
 
     def handle_event(self, ev):
+        if self.pause and not self.over:
+            self.pause_event(ev)
+            return
         if self.me.get('drop'):
             self.drop_event(ev)
             return
@@ -428,12 +495,6 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX):
                     self.conn.flush()
                     self.over_wait = True
                 elif k == pygame.K_ESCAPE:
-                    self.exit = True
-                return
-            if self.pause:
-                if k == pygame.K_ESCAPE:
-                    self.set_pause(False)
-                elif k == pygame.K_q:
                     self.exit = True
                 return
             if self.grace_menu:
@@ -474,6 +535,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX):
                 self.show_map = False
             elif k == pygame.K_h:
                 self.show_help = not self.show_help
+                self.menu_t['help'] = self.t
         elif ev.type == pygame.MOUSEBUTTONDOWN:
             if ev.button == 1:
                 self.lmb = True
@@ -1097,7 +1159,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX):
                 col, key = ELEM_COLORS.get(kind, (255, 255, 255)), 'dmg'
                 if kind in ('fuego', 'veneno'):
                     key = 'small'
-            self.float_text(x + R.uniform(-10, 10), y, str(amt), col, key, -60 if kind != 'c' else -80, 0.9 if kind != 'c' else 1.2)
+            if ajustes.get('dmgnum'):
+                self.float_text(x + R.uniform(-10, 10), y, str(amt), col, key, -60 if kind != 'c' else -80, 0.9 if kind != 'c' else 1.2)
             self.anim_on_dmg(x, y, amt, kind)
             if kind in ('n', 'c') or kind in ELEMENTS:
                 P.burst(x, y + 12, 6, (230, 40, 40) if kind != 'c' else (255, 230, 120), 160, 0.35, 2.5, 0, 200, 3)
@@ -1720,7 +1783,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX):
     # ================================================================ dibujo
     def draw(self, dt):
         s = self.screen
-        sh = self.shake
+        sh = self.shake * ajustes.get('shake')
         ox = self.camx - W / 2 + (self.rng.uniform(-sh, sh) if sh > 0.3 else 0)
         oy = self.camy - H / 2 + (self.rng.uniform(-sh, sh) if sh > 0.3 else 0)
         self.ox, self.oy = ox, oy
@@ -1793,6 +1856,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX):
         self.draw_texts(s, ox, oy)
         s.blit(self.vignette, (0, 0))
         self.draw_hud(s)
+        self.draw_fps(s, dt)
 
     # ------------------------------------------------------------ terreno
     def draw_terrain(self, s, ox, oy, lights, glows):
@@ -3327,6 +3391,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX):
                 'Espera a que tus aliados derroten a la pesadilla nocturna...'
             F.blit(s, 'ui', msg, W / 2, H / 2 - 84, (230, 220, 210), 'c')
         # --- superposiciones
+        self.menus_overlay_dim(s)
         if self.table_menu:
             self.draw_table(s)
         if self.metashop:
@@ -3350,13 +3415,15 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX):
         if self.show_inv:
             self.draw_inventory(s, me, c)
         if self.show_help:
-            self.draw_help(s)
+            self.draw_controls(s, self.t - self.menu_t.get('help', -9))
         if self.pause:
             self.draw_pause(s)
         elif self.srv_paused and not self.over:
             self.draw_remote_pause(s)
         if self.over:
             self.draw_end(s)
+        else:
+            self.end_t = None
         if self.cine:
             self.draw_cine(s)
         # cursor
@@ -4021,67 +4088,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX):
                 F.blit(s, 'small', f"{v.d[10]}: {v.d[13]} pts · {v.d[14]} bajas", ex + 8, yy, (230, 220, 210))
                 yy += 18
 
-    def draw_help(self, s):
-        F = self.F
-        w_, h_ = 640, 470
-        x0, y0 = W / 2 - w_ / 2, H / 2 - h_ / 2 + 20
-        panel(s, (x0, y0, w_, h_), 235)
-        F.blit(s, 'big', 'Controles', W / 2, y0 + 12, (255, 220, 150), 'tc')
-        rows = [('WASD', 'Moverse'), ('Clic izq.', 'Ataque ligero (mantener)'), ('Clic der.', 'Ataque cargado'),
-                ('Espacio', 'Rodar (invulnerable)'), ('C / rueda clic', 'Arte del arma'), ('V', 'Llamar / bajar del caballo'), ('Q / R', 'Habilidad / Definitiva'), ('F', 'Beber frasco'), ('E', 'Interactuar / recoger / reanimar'),
-                ('1 2 3 / rueda', 'Cambiar de arma'), ('X', 'Soltar arma'), ('M / Tab', 'Mapa / Inventario'), ('Esc', 'Pausa')]
-        for i, (k_, v_) in enumerate(rows):
-            F.blit(s, 'uib', k_, x0 + 150, y0 + 66 + i * 24, (255, 230, 170), 'tr')
-            F.blit(s, 'ui', v_, x0 + 170, y0 + 66 + i * 24, (225, 220, 210))
-        tips = 'Explora, mata enemigos y abre cofres para mejorar tu equipo. Sube de nivel en los Lugares de Gracia. ' \
-               'Cuando la lluvia nocturna se cierre, entra en la zona segura: al caer la noche aparecerá un jefe.'
-        for i, ln in enumerate(wrap(tips, F.f['small'], w_ - 40)):
-            F.blit(s, 'small', ln, W / 2, y0 + h_ - 84 + i * 18, (190, 185, 170), 'tc')
-        F.blit(s, 'tiny', '[H] o [Esc] cerrar', W / 2, y0 + h_ - 22, (150, 140, 130), 'tc')
-
-    def draw_pause(self, s):
-        dim = pygame.Surface((W, H), pygame.SRCALPHA)
-        dim.fill((0, 0, 0, 160))
-        s.blit(dim, (0, 0))
-        self.F.blit(s, 'title', 'Pausa', W / 2, H / 2 - 80, (240, 220, 170), 'c')
-        self.F.blit(s, 'ui', '[Esc] Continuar        [Q] Salir al menú', W / 2, H / 2, (230, 220, 210), 'c')
-        if self.srv_paused:
-            msg = 'El mundo está congelado' + (' para todos los jugadores' if len(self.others) > 1 else '')
-            col = (170, 220, 170)
-        else:
-            msg = 'La partida sigue en marcha: solo el anfitrión puede pausar a todos'
-            col = (230, 170, 150)
-        self.F.blit(s, 'small', msg, W / 2, H / 2 + 34, col, 'c')
-
     def draw_remote_pause(self, s):
-        dim = pygame.Surface((W, H), pygame.SRCALPHA)
-        dim.fill((0, 0, 0, 130))
-        s.blit(dim, (0, 0))
-        self.F.blit(s, 'title', 'Pausa', W / 2, H / 2 - 60, (240, 220, 170), 'c')
+        ui.vignette_dim(s, 170)
+        ui.glow_text(s, self.F, 'title', 'Pausa', W / 2, H / 2 - 50, (245, 225, 175), (110, 60, 170), 'c', self.t, shine=False)
         self.F.blit(s, 'ui', 'El anfitrión ha pausado la partida', W / 2, H / 2 + 10, (230, 220, 210), 'c')
-
-    def draw_end(self, s):
-        o = self.over
-        dim = pygame.Surface((W, H), pygame.SRCALPHA)
-        dim.fill((0, 0, 0, 190))
-        s.blit(dim, (0, 0))
-        res = o['res']
-        title = {'victoria': 'VICTORIA', 'derrota': 'DERROTA', 'pvp': 'FIN DE LA PARTIDA'}[res]
-        col = {'victoria': (255, 220, 120), 'derrota': (220, 60, 60), 'pvp': (255, 170, 140)}[res]
-        sub = {'victoria': 'La Noche Eterna ha terminado. Limhaven vuelve a ver el sol.', 'derrota': 'La noche os ha devorado...',
-               'pvp': 'Clasificación final'}[res]
-        self.F.blit(s, 'title', title, W / 2, 130, col, 'c')
-        self.F.blit(s, 'sub', sub, W / 2, 190, (220, 210, 200), 'c')
-        stats = sorted(o['stats'], key=lambda q: -q[6]) if res == 'pvp' else o['stats']
-        hdr = ['Jugador', 'Personaje', 'Nivel', 'Bajas', 'Daño', 'Muertes'] + (['Puntos'] if res == 'pvp' else [])
-        xs = [W / 2 - 360, W / 2 - 200, W / 2 - 60, W / 2 + 30, W / 2 + 120, W / 2 + 220, W / 2 + 320]
-        for i, h_ in enumerate(hdr):
-            self.F.blit(s, 'uib', h_, xs[i], 250, (255, 215, 140))
-        for j, row in enumerate(stats):
-            vals = [row[0], CHARACTERS[row[1]]['name'], row[2], row[3], row[4], row[5]] + ([row[6]] if res == 'pvp' else [])
-            for i, v_ in enumerate(vals):
-                self.F.blit(s, 'ui', str(v_), xs[i], 284 + j * 28, (230, 225, 215))
-        self.draw_reward(s)
-        self.F.blit(s, 'ui', f"Tiempo: {o['time'] // 60}:{o['time'] % 60:02d}", W / 2, H - 120, (200, 195, 185), 'c')
-        self.F.blit(s, 'ui', 'Esperando al resto...' if self.over_wait else 'ENTER: volver al santuario   ·   ESC: salir al menú', W / 2, H - 80,
-                    (255, 240, 200), 'c')

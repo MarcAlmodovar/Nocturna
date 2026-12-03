@@ -5,9 +5,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 
 ## Estado actual
 
-- **Fase en curso:** B terminada. Siguiente: C (menús).
+- **Fase en curso:** C (menús).
 - **Último paso terminado:** ver el registro de abajo.
-- **Siguiente paso:** que el usuario pruebe la fase B; después preparar la lista de la fase C (menús).
+- **Siguiente paso:** el primero sin marcar de la lista de la fase C.
 
 ## Decisiones del usuario
 
@@ -60,6 +60,23 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
       en ceniza desde abajo; deja mancha (sangre, icor, huesos, escarcha, ceniza) que dura 18 s (40 s los jefes).
 - [x] Capturas revisadas + pruebas sin errores (`pruebas/t_anim_cli.py`, `t_amb_cli.py`, `fuzz.py`).
 
+## Fase C — lista de tareas
+
+- [x] Kit de interfaz común `ui.py`: `panel()` nuevo (degradado, sombra, esquinas y rombos dorados; sustituye al de client.py,
+      así que todos los menús lo heredan), `Button` con resalte animado, `Slider`, `Toggle`, `Tabs`, `MenuNav` (teclado),
+      `keycap`, `glow_text` (halo + brillo), `vignette_dim`, `open_anim` (entrada suave).
+- [x] Opciones (`ajustes.py`, se guardan en `~/.nocturna.json`): volumen, pantalla completa, temblor, números de daño,
+      efectos de suelo/nubes (alto/bajo), FPS. Desde el título y desde la pausa.
+- [x] Pantalla de título nueva: castillo con ventanas encendidas, niebla, murciélagos, paralaje con el ratón, logo con brillo,
+      botones que entran escalonados, navegación con teclado, Opciones y Controles, consejo rotatorio.
+- [x] Pausa nueva (`client_menus.py`, mixin `MenusUI`): Continuar / Opciones / Controles / Salir + resumen de la expedición.
+- [x] Controles con teclas dibujadas y consejos. Pantalla final animada con tarjetas por jugador y cifras que suben.
+- [x] Fuentes: respaldo automático para símbolos que la fuente principal no tiene (✓ ★ ◆ ✚ salían como cuadros en Arch).
+      Libro de las Gestas sin textos desbordados.
+- [ ] Menús del santuario (Mesa Redonda, Custodio, Vestidor, Cáliz, Arsenal, mercader) con teclado y animación de apertura.
+- [ ] Mapa grande: zoom con la rueda y marcador propio.
+- [ ] Inventario: comparar un arma nueva con la equipada.
+
 ## Cómo probar
 
 - Arrancar: `./jugar.sh` (crea `.venv` con `/usr/bin/python3` la primera vez).
@@ -67,6 +84,10 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-03 (Arch)** — Fase C empezada: `ui.py`, `ajustes.py`, `client_menus.py`; título, opciones, pausa, controles y
+  pantalla final nuevos; respaldo de fuentes para símbolos. Prueba nueva `pruebas/t_menus.py` (capturas de todos los menús
+  + navegación de la pausa con teclado).
 
 - **2026-12-03 (Arch)** — Fase B: lanzador de escritorio; escenario vivo y vegetación animada. Prueba nueva
   `pruebas/t_amb_cli.py` (capturas por bioma y ms por fotograma: 3,6–5,1 ms).

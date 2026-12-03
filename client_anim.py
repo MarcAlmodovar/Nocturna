@@ -11,6 +11,7 @@
 import math
 import random
 import pygame
+import ajustes
 from data import *
 from gfx import shade, mix, add_glow
 
@@ -103,6 +104,10 @@ class AnimFX:
     def draw_stains(self, A, ox, oy):
         """Manchas y huellas en la capa con alfa (bajo las entidades)."""
         t = self.t
+        if not ajustes.get('fx'):
+            self.stains.clear()
+            self.prints.clear()
+            return
         keep = []
         for st in self.stains:
             x, y, t0, dur, col, r, seed, sk = st

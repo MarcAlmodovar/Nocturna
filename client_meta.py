@@ -15,6 +15,17 @@ def _ui():
     return client.panel, client.wrap, client.W, client.H, client.GOLD
 
 
+
+
+def _mark(s, x, y, ok):
+    """Marca de desbloqueado (rombo dorado relleno) o bloqueado (rombo apagado hueco)."""
+    import ui
+    if ok:
+        ui.diamond(s, x, y, 5, (240, 200, 110))
+        ui.diamond(s, x, y, 2, (255, 250, 220))
+    else:
+        ui.diamond(s, x, y, 4, (90, 84, 90), fill=False)
+
 class MetaUI:
     def meta_init(self):
         self.save = meta.load()
@@ -308,37 +319,48 @@ class MetaUI:
             pygame.draw.circle(s, (255, 210, 100) if done else (60, 56, 64), (cx + 22, cy + 26), 12)
             if done:
                 pygame.draw.lines(s, (60, 40, 10), False, [(cx + 15, cy + 26), (cx + 20, cy + 32), (cx + 30, cy + 19)], 3)
+            old_clip = s.get_clip()
+            s.set_clip(pygame.Rect(cx, cy, cw - 6, 52))
             F.blit(s, 'uib', name, cx + 44, cy + 5, (255, 230, 170) if done else (200, 195, 190))
             F.blit(s, 'tiny', desc, cx + 44, cy + 26, (200, 195, 185))
             ut = meta.unlock_text(unl, aid)
             extra = f'+{rew} {meta.CURRENCY}' + (('  ·  ' + ut) if ut else '')
+            if F.f['tiny'].size(extra)[0] > cw - 52:
+                while extra and F.f['tiny'].size(extra + '…')[0] > cw - 52:
+                    extra = extra[:-1]
+                extra += '…'
             F.blit(s, 'tiny', extra, cx + 44, cy + 39, (190, 160, 255) if not done else (160, 140, 200))
+            s.set_clip(old_clip)
         # columna de desbloqueos
         dx = x0 + w_ - 290
         F.blit(s, 'med', 'Desbloqueos', dx, y0 + 90, (255, 215, 140))
         yy = y0 + 124
         F.blit(s, 'uib', 'Personajes', dx, yy, (230, 210, 170))
         yy += 24
-        for ch in CHAR_ORDER:
+        for i, ch in enumerate(CHAR_ORDER):
             ok = ch in sv['chars']
-            F.blit(s, 'small', ('✓ ' if ok else '✗ ') + CHARACTERS[ch]['name'], dx + 8, yy, (200, 230, 190) if ok else (150, 130, 130))
-            yy += 19
-        yy += 10
+            _mark(s, dx + 12 + (i % 2) * 135, yy + (i // 2) * 19 + 9, ok)
+            F.blit(s, 'small', CHARACTERS[ch]['name'], dx + 22 + (i % 2) * 135, yy + (i // 2) * 19,
+                   (200, 230, 190) if ok else (150, 130, 130))
+        yy += ((len(CHAR_ORDER) + 1) // 2) * 19 + 10
         F.blit(s, 'uib', 'Señores de la Noche', dx, yy, (230, 210, 170))
         yy += 24
         for k in FINALS:
             ok = k in sv['finals']
             nk = T['fk'].get(k, 0)
-            F.blit(s, 'small', ('✓ ' if ok else '✗ ') + BOSSES[k]['n'] + (f'  (x{nk})' if nk else ''), dx + 8, yy,
+            _mark(s, dx + 12, yy + 9, ok)
+            F.blit(s, 'small', BOSSES[k]['n'] + (f'  (x{nk})' if nk else ''), dx + 22, yy,
                    (200, 230, 190) if ok else (150, 130, 130))
             yy += 19
         yy += 10
         F.blit(s, 'uib', 'Armas únicas halladas', dx, yy, (230, 210, 170))
         yy += 24
-        for u in UNIQUE_ORDER:
+        for i, u in enumerate(UNIQUE_ORDER):
             ok = u in sv['uniq']
-            F.blit(s, 'tiny', ('✓ ' + WEAPON_CATS[u]['name']) if ok else '✗ ???', dx + 8, yy, (255, 200, 120) if ok else (130, 120, 120))
-            yy += 16
+            nm = WEAPON_CATS[u]['name'] if ok else '???'
+            _mark(s, dx + 12 + (i % 2) * 135, yy + (i // 2) * 16 + 8, ok)
+            F.blit(s, 'tiny', nm[:20], dx + 22 + (i % 2) * 135, yy + (i // 2) * 16, (255, 200, 120) if ok else (130, 120, 120))
+        yy += ((len(UNIQUE_ORDER) + 1) // 2) * 16
         F.blit(s, 'tiny', 'Rueda del ratón / flechas: desplazar   ·   [Esc] cerrar', x0 + 30, y0 + h_ - 26, (150, 140, 130))
 
     # ------------------------------------------------------------ mesa de expedición

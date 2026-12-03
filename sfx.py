@@ -12,6 +12,7 @@ RATE = 22050
 class Sfx:
     def __init__(self, volume=0.5):
         self.ok = False
+        self.master = 1.0
         self.sounds = {}
         self.last = {}
         self.volume = volume
@@ -91,4 +92,4 @@ class Sfx:
         self.last[name] = now
         ch = s.play()
         if ch:
-            ch.set_volume(max(0.0, min(1.0, vol)))
+            ch.set_volume(max(0.0, min(1.0, vol * self.master)))

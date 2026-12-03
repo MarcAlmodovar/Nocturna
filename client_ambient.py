@@ -11,6 +11,7 @@
 import math
 import random
 import pygame
+import ajustes
 from data import *
 import math
 from gfx import shade, mix, add_glow
@@ -195,7 +196,7 @@ class AmbientFX:
                     a = i / 5 * TAU
                     pygame.draw.circle(s, (140, 170, 110), (x + math.cos(a) * bb[4] * (1 + k * 1.5), y + math.sin(a) * bb[4] * (1 + k * 1.5)), 1)
         df = self.day_factor()
-        if df <= 0.05 or self.storm[9] == 'final':
+        if df <= 0.05 or self.storm[9] == 'final' or not ajustes.get('fx'):
             return
         for c in self.clouds:
             surf = self._cloud_surfs[c[2]]

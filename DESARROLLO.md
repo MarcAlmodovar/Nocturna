@@ -5,9 +5,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 
 ## Estado actual
 
-- **Fase en curso:** A terminada. Siguiente: B (gráficos, animaciones, escenarios animados en el mundo abierto).
+- **Fase en curso:** B (gráficos, animaciones, escenarios animados en el mundo abierto).
 - **Último paso terminado:** ver el registro de abajo.
-- **Siguiente paso:** esperar el visto bueno del usuario sobre la fase A y empezar la B.
+- **Siguiente paso:** el primero sin marcar de la lista de la fase B.
 
 ## Decisiones del usuario
 
@@ -22,6 +22,14 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   - **D)** mecánicas y contenido (eventos, regiones, modificadores, bestiario, retos diarios...).
   - Después: hablar del modo historia.
 
+## Para más adelante (pedido por el usuario)
+
+- [ ] **Mejorar los sonidos.** Ahora `sfx.py` sintetiza unos pocos efectos genéricos al arrancar (mono, 22 kHz, sin archivos).
+  Ideas: más variedad (pasos según suelo, impactos según arma y material, voces/rugidos propios de cada jefe),
+  variaciones aleatorias de tono para que no se repitan, sonido posicional (volumen/paneo según distancia),
+  ambiente por bioma y por arena de mazmorra (lava, viento, ventisca, catedral...), música procedural por fases
+  (exploración, noche, jefe, jefe final) y un control de volumen en el menú de pausa.
+
 ## Fase A — lista de tareas
 
 - [x] Arreglar cierre al usar habilidades (eventos `ucast`/`form`/`song` sin coordenadas en `snapshot`).
@@ -35,6 +43,16 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 - [x] Arenas únicas de los 4 jefes finales: fondo (`_fin_*`) y suelo (`draw_final_floor`) propios, cambian por fase. Solo visual (cliente).
 - [x] Mapa más grande: isla 432×432 (antes 352), recuentos de POIs ×1,5, tormenta y fases ajustadas.
 - [x] Pruebas automáticas sin errores + capturas revisadas (mazmorras, finales, prueba aleatoria de habilidades).
+
+## Fase B — lista de tareas
+
+- [x] Juego ejecutable: lanzador `~/.local/share/applications/nocturna.desktop` (+ copia en `~/Escritorio`) que abre `jugar.sh`.
+- [ ] Escenario vivo en el mundo abierto: clima y partículas por bioma (hojas, luciérnagas, nieve, ceniza, arena, burbujas,
+      chispas de cristal, almas), sombras de nubes, pájaros, niebla.
+- [ ] Vegetación animada (árboles y hierba que se mecen con el viento).
+- [ ] Animaciones de personajes más trabajadas (andar, respirar, polvo al pisar, estela de los golpes, retroceso al recibir daño).
+- [ ] Muertes de enemigos más vistosas (disolución, restos) y golpes con más peso (parón breve, destello).
+- [ ] Capturas revisadas + pruebas sin errores.
 
 ## Cómo probar
 

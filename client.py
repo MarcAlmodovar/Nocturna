@@ -1870,6 +1870,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.draw_dg_overlay(s, dg)
         if not dg:
             self.draw_d_luna(s)
+            self.draw_d_wx(s)
             self.draw_d_world(s, ox, oy)
             self.draw_storm(s, ox, oy)
             self.draw_weather(s)

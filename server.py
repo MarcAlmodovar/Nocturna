@@ -2303,7 +2303,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
         if not p.alive or p.iframe > 0:
             return 0
         s = p.stats
-        mult = (1 - s['dr']) * self.d_enemy_dmg_mult(src)
+        mult = (1 - s['dr']) * self.d_enemy_dmg_mult(src) * self.d_wx_elem_mult(p.x, p.y, elem)
         for h in self.hazards:
             if h['k'] == 'field' and h['kind'] == 'cupula' and (h['x'] - p.x) ** 2 + (h['y'] - p.y) ** 2 < h['r'] ** 2:
                 owner = self.players.get(h['owner'])
@@ -4525,6 +4525,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
         if self.tick_n % 30 == 0 and self.merchants:
             snap['mc'] = [[m['id'], int(m['x']), int(m['y'])] for m in self.merchants]
             snap['smi'] = [[m['id'], int(m['x']), int(m['y'])] for m in getattr(self, 'smiths', ())]
+            snap['wx'] = self.wx
         if self.tick_n % 15 == 0:
             fb = []
             for e in self.ents.values():

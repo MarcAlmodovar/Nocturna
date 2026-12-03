@@ -12,7 +12,7 @@ from gfx import shade, mix, add_glow
 
 TAU = math.tau
 W_, H_ = 1280, 720
-D_EVENTS = ('throw', 'quaff', 'ping', 'forge', 'pbreak', 'crush', 'shbreak', 'blink', 'wev', 'meteor', 'wave', 'wevok', 'wevfail', 'fade')
+D_EVENTS = ('wxch', 'throw', 'quaff', 'ping', 'forge', 'pbreak', 'crush', 'shbreak', 'blink', 'wev', 'meteor', 'wave', 'wevok', 'wevfail', 'fade')
 
 
 _cicons = {}
@@ -78,6 +78,9 @@ class DClient:
         self.smith = None
         self.smith_rects = []
         self.pings = []
+        self.wx = 'despejado'
+        self.rain = []
+        self._fogs = {}
 
     def d_on_snap(self, m):
         if 'wv' in m:
@@ -87,6 +90,8 @@ class DClient:
             self.dmods = m['dm']
         if 'smi' in m:
             self.smiths = m['smi']
+        if 'wx' in m:
+            self.wx = m['wx']
 
     def d_blind(self):
         return 'ciego' in self.dmods[0] and not self.hub
@@ -123,6 +128,10 @@ class DClient:
             P.burst(x, y, 22, (190, 230, 255), 300, 0.6, 4, 0, 200, 3)
             self.float_text(x, y - r - 24, 'Escudo roto', (170, 220, 255), 'small', -40, 1.0)
             self.sfx.play('crit', 0.5)
+        elif k == 'wxch':
+            if ev[1] != self.wx and not self.hub:
+                self.notify(WEATHERS[ev[1]][1], (190, 210, 230))
+            self.wx = ev[1]
         elif k == 'throw':
             self.throws = getattr(self, 'throws', []) + [[ev[1], ev[2], ev[3], ev[4], self.t, ev[5]]]
             self.sfx.play('swing', 0.6)
@@ -367,6 +376,7 @@ class DClient:
     def draw_d_hud(self, s):
         self.draw_d_quick(s)
         self.draw_d_talset(s)
+        self.draw_d_wx_hud(s)
         if not self.wevs or self.over:
             return
         x = W_ - 14
@@ -950,3 +960,89 @@ class DClient:
             r = (4 + 1.5 * math.sin(self.t * 6)) * k
             pygame.draw.circle(mm, (0, 0, 0), (X, Y), r + 1.5 * k)
             pygame.draw.circle(mm, col, (X, Y), r)
+
+    # ------------------------------------------------------------------ clima (D17)
+    def d_wx_local(self):
+        if self.wx in ('lluvia', 'tormenta'):
+            b = self.gm.biome_at(self.px, self.py)
+            if b in WX_BIOME:
+                return WX_BIOME[b][0]
+        return self.wx
+
+    def _fog_surf(self, col, inner, amax):
+        key = (col, inner, amax)
+        f = self._fogs.get(key)
+        if f is None:
+            sw, sh = W_ // 4, H_ // 4
+            f = pygame.Surface((sw, sh), pygame.SRCALPHA)
+            for yy in range(sh):
+                for xx in range(sw):
+                    d = math.hypot(xx - sw / 2, (yy - sh / 2) * 1.3) * 4
+                    a = max(0.0, min(1.0, (d - inner) / 380))
+                    f.set_at((xx, yy), (*col, int(amax * a ** 0.8)))
+            f = pygame.transform.smoothscale(f, (W_, H_))
+            self._fogs[key] = f
+        return f
+
+    def draw_d_wx(self, s):
+        if self.hub or self.wx == 'despejado':
+            self.rain = []
+            return
+        w = self.d_wx_local()
+        R = self.rng
+        dt = 1 / 60
+        if w in ('lluvia', 'tormenta', 'ventisca', 'arena', 'ceniza'):
+            n = {'lluvia': 110, 'tormenta': 170, 'ventisca': 160, 'arena': 130, 'ceniza': 90}[w]
+            while len(self.rain) < n:
+                self.rain.append([R.uniform(-100, W_ + 100), R.uniform(-H_, 0), R.uniform(0.7, 1.3)])
+            del self.rain[n:]
+            if w in ('lluvia', 'tormenta'):
+                vx, vy, col, L = -120, 900, (170, 190, 220), 16
+            elif w == 'ventisca':
+                vx, vy, col, L = -520, 260, (240, 245, 255), 6
+            elif w == 'arena':
+                vx, vy, col, L = -700, 80, (220, 180, 120), 10
+            else:
+                vx, vy, col, L = -30, 90, (90, 84, 84), 3
+            for d in self.rain:
+                d[0] += vx * dt * d[2]
+                d[1] += vy * dt * d[2]
+                if d[1] > H_ + 20 or d[0] < -120:
+                    d[0], d[1] = R.uniform(0, W_ + 300), R.uniform(-60, -10) if w not in ('arena', 'ventisca') else R.uniform(0, H_)
+                    if w in ('arena', 'ventisca'):
+                        d[0] = W_ + R.uniform(0, 100)
+                x, y = d[0], d[1]
+                k = L * d[2]
+                if w == 'ceniza':
+                    pygame.draw.circle(s, col, (x, y), 2)
+                else:
+                    pygame.draw.line(s, col, (x, y), (x + vx / 900 * k, y + vy / 900 * k), 1)
+                if w in ('lluvia', 'tormenta') and R.random() < 0.004:
+                    self.parts.add(x + self.ox, y + self.oy, 0, -20, 0.2, 2, (190, 210, 240), 1)
+        if w == 'tormenta':
+            s.fill((205, 205, 220), special_flags=pygame.BLEND_MULT)
+            if R.random() < 0.002:
+                self.sflash = [0.15, 0.15, (120, 120, 140)]
+                self.sfx.play('bolt', 0.3)
+        elif w == 'lluvia':
+            s.fill((228, 230, 240), special_flags=pygame.BLEND_MULT)
+        elif w == 'ceniza':
+            s.fill((215, 200, 195), special_flags=pygame.BLEND_MULT)
+        if w == 'niebla':
+            s.blit(self._fog_surf((150, 155, 170), 160, 230), (0, 0))
+        elif w == 'arena':
+            s.blit(self._fog_surf((190, 150, 100), 220, 200), (0, 0))
+        elif w == 'ventisca':
+            s.blit(self._fog_surf((220, 228, 240), 260, 170), (0, 0))
+
+    def draw_d_wx_hud(self, s):
+        if self.hub or self.wx == 'despejado' or self.over:
+            return
+        w = self.d_wx_local()
+        if w in WEATHERS:
+            name, _, eff, _ = WEATHERS[w]
+        else:
+            b = next(v for v in WX_BIOME.values() if v[0] == w)
+            name, eff = b[1], b[2]
+        y = 82 if (self.dmods[0] or self.dmods[1]) else 68
+        self.F.blit(s, 'tiny', f'{name}: {eff}', W_ / 2, y, (180, 200, 225), 'tc')

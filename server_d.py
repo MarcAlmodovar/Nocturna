@@ -21,6 +21,7 @@ class DMixin:
         self.d_ev_init()
         self.d_mods_init()
         self.smiths = []
+        self.d_wx_init()
 
     # ================================================================ postura
     def d_pmax(self, e):
@@ -28,6 +29,7 @@ class DMixin:
 
     def d_pre_hurt(self, e, dmg, p, elem=''):
         """Antes de aplicar el daño: debilidades, golpe crítico sobre guardia rota y escudo de escarcha."""
+        dmg *= self.d_wx_elem_mult(e.x, e.y, elem)
         ee = e.d.get('elem', '')
         if elem and ee and not e.boss:
             if WEAKNESS.get(ee) == elem:
@@ -320,6 +322,7 @@ class DMixin:
         return sum(1 for e in self.ents.values() if e.alive and getattr(e, 'd_ev', None) == w['id'])
 
     def d_update(self, dt):
+        self.d_wx_update(dt)
         if self.hub or self.over:
             return
         if self.phase_name in ('explora', 'cierre') and not any(p.dropping for p in self.plist()):
@@ -432,6 +435,7 @@ class DMixin:
 
     def d_player_stats(self, p, s):
         self.d_stats_buffs(p, s)
+        self.d_wx_stats(p, s)
         if not self.hub:
             s['mhp'] *= self.dm['php']
             s['flask'] *= self.dm['fheal']
@@ -705,3 +709,84 @@ class DMixin:
             self.add_loot(x - 40, y + 30, self.d_random_cons())
         if tier >= 2 and self.rnd.random() < 0.18:
             self.add_loot(x + 40, y + 34, self.d_random_ash())
+
+    # ================================================================ clima (D17)
+    def d_wx_init(self):
+        self.wx = 'despejado'
+        self.wx_t = self.rnd.uniform(90, 150)
+        self.wx_strikes = []
+
+    def d_wx_local(self, x, y):
+        """Clima efectivo en un punto: el global o su variante del bioma ('ventisca', 'arena', 'ceniza')."""
+        if self.wx in ('lluvia', 'tormenta'):
+            b = self.gm.biome_at(x, y)
+            if b in WX_BIOME:
+                return WX_BIOME[b][0]
+        return self.wx
+
+    def d_wx_update(self, dt):
+        if self.hub or self.over:
+            return
+        if self.phase_name in ('noche', 'final', 'alba', 'caida'):
+            if self.wx != 'despejado':
+                self.wx = 'despejado'
+                self.ev('wxch', 'despejado')
+            return
+        self.wx_t -= dt
+        if self.wx_t <= 0:
+            opts = [(k, v[3]) for k, v in WEATHERS.items() if k != self.wx]
+            r = self.rnd.random() * sum(w for _, w in opts)
+            for k, wgt in opts:
+                r -= wgt
+                if r <= 0:
+                    break
+            self.wx = k
+            self.wx_t = self.rnd.uniform(110, 190) if k != 'despejado' else self.rnd.uniform(120, 200)
+            self.ev('wxch', k)
+        if self.wx == 'tormenta':
+            self.wx_bolt = getattr(self, 'wx_bolt', 3.0) - dt
+            if self.wx_bolt <= 0:
+                self.wx_bolt = self.rnd.uniform(2.0, 3.5)
+                pl = [p for p in self.plist() if p.alive and not self.gm.in_dungeon(p.x, p.y)]
+                if pl:
+                    p = self.rnd.choice(pl)
+                    if self.d_wx_local(p.x, p.y) == 'tormenta':
+                        a = self.rnd.random() * TAU
+                        d = self.rnd.uniform(60, 420)
+                        x, y = p.x + math.cos(a) * d, p.y + math.sin(a) * d
+                        dmg = 26 * (1 + 0.3 * (self.day - 1))
+                        self.hazards.append({'k': 'circle', 'x': x, 'y': y, 'r': 75, 't': 1.1, 'tt': 1.1, 'dmg': dmg, 'team': 'e',
+                                             'elem': 'rayo', 'owner': -1})
+                        self.wx_strikes.append([x, y, self.time + 1.1, dmg * 2.5])
+        keep = []
+        for st in self.wx_strikes:
+            if self.time >= st[2]:
+                self.ev('sky', st[0], st[1])
+                for e in list(self.ents.values()):
+                    if e.alive and e.team == 'e' and not e.boss and (e.x - st[0]) ** 2 + (e.y - st[1]) ** 2 < 75 ** 2:
+                        self.hurt_ent(e, st[3], 'rayo', None)
+            else:
+                keep.append(st)
+        self.wx_strikes = keep
+
+    def d_wx_elem_mult(self, x, y, elem):
+        if not elem or self.wx == 'despejado':
+            return 1.0
+        w = self.d_wx_local(x, y)
+        if w in ('lluvia', 'tormenta'):
+            return 0.75 if elem == 'fuego' else (1.2 if elem == 'rayo' else 1.0)
+        if w == 'ceniza' and elem == 'fuego':
+            return 1.25
+        return 1.0
+
+    def d_wx_stats(self, p, s):
+        if self.hub or self.wx == 'despejado':
+            return
+        w = self.d_wx_local(p.x, p.y)
+        if w == 'niebla':
+            s['crit'] += 0.08
+        elif w == 'ventisca':
+            s['spd'] *= 0.88
+            s['stregen'] *= 0.8
+        elif w == 'arena':
+            s['spd'] *= 0.9

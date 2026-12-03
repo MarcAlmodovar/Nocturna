@@ -20,6 +20,7 @@ w=srv.world; p=w.players[1]
 w.wev_next = 5.0  # eventos del mundo pronto
 for _k in ("bomba", "cuchillos", "ceniza_lobos", "furia"): p.__dict__.setdefault("cons", {})[_k] = 3
 p.csel = "bomba"
+w.wx = "tormenta"; w.wx_t = 60
 K=[pygame.K_q,pygame.K_r,pygame.K_c,pygame.K_SPACE,pygame.K_f,pygame.K_1,pygame.K_2,pygame.K_3,pygame.K_4,pygame.K_5,pygame.K_g,pygame.K_t,pygame.K_z]
 rnd=random.Random(seed); errs=0
 cats=[c for c in WEAPON_CATS if not WEAPON_CATS[c].get('form')]

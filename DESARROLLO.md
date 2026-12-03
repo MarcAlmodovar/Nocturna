@@ -120,7 +120,10 @@ Tanda 2:
 - [ ] D12. Cazadores de la noche (invasor con equipo de jugador).
 - [ ] D14. Reto diario (semilla + pactos del día, récord).
 - [ ] D16. Ampliar el Bastión con Ecos.
-- [ ] D17. Clima que afecta al juego.
+- [x] D17. Clima global que cambia cada 2-3 min de día (`server_d.d_wx_update`): lluvia (fuego -25 %, rayo +20 %),
+      tormenta (además caen rayos con aviso que dañan a todos), niebla (poca visibilidad, crítico +8 %). Variantes por
+      bioma cuando llueve: ventisca en las cumbres (más lento), tormenta de arena en el desierto, lluvia de ceniza en el
+      volcán (fuego +25 %). De noche se despeja. Efectos visuales y texto en el HUD (`client_d.draw_d_wx`).
 Tanda 3:
 - [ ] D4. Zonas especiales nuevas (coliseo, torre del mago, ciudad hundida, bosque de setas).
 - [ ] D11. Enemigos nuevos por bioma.
@@ -133,6 +136,8 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-03** — D17 clima que afecta al juego. Prueba `pruebas/t_clima.py`; el fuzz empieza con tormenta.
 
 - **2026-12-03** — D7 familias de talismanes. Prueba `pruebas/t_talismanes.py`.
 

@@ -269,3 +269,16 @@ def tal_pair(tals):
     if len(ks) == 2 and TAL_FAMILY.get(ks[0]) and TAL_FAMILY.get(ks[0]) == TAL_FAMILY.get(ks[1]):
         return TAL_FAMILY[ks[0]]
     return None
+
+# --------------------------------------------------------------------------- clima (D17)
+# clave: (nombre, aviso al empezar, efecto (texto del HUD), peso)
+WEATHERS = {
+    'despejado': ('Despejado', 'El cielo se despeja', '', 40),
+    'lluvia': ('Lluvia', 'Empieza a llover', 'Fuego -25 %  ·  Rayo +20 %', 25),
+    'tormenta': ('Tormenta', 'Se desata una tormenta: ¡cuidado con los rayos!', 'Fuego -25 %  ·  Rayo +20 %  ·  Caen rayos', 15),
+    'niebla': ('Niebla', 'Una niebla espesa cubre la isla', 'Poca visibilidad  ·  Crítico +8 %', 20),
+}
+# variantes según el bioma en el que estás cuando llueve
+WX_BIOME = {6: ('ventisca', 'Ventisca', 'Velocidad -12 %  ·  Regen. de aguante -20 %'),
+            5: ('arena', 'Tormenta de arena', 'Velocidad -10 %  ·  Poca visibilidad'),
+            7: ('ceniza', 'Lluvia de ceniza', 'Fuego +25 %')}

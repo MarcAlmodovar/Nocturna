@@ -240,6 +240,22 @@ def run_reward(rs):
     return int(e * rs.get('em', 1.0))
 
 
+def bestiary_update(s, rs):
+    """Suma las bajas por tipo al bestiario. Devuelve los ecos por páginas completadas por primera vez."""
+    from contenido_d import bestiary_pages, BESTIARY_LORE_KILLS, BESTIARY_PAGE_ECOS
+    B = s.setdefault('best', {})
+    for k, n in (rs.get('kk') or {}).items():
+        if isinstance(n, int) and n > 0:
+            B[k] = B.get(k, 0) + n
+    done = s.setdefault('bpages', [])
+    e = 0
+    for title, ks in bestiary_pages():
+        if title not in done and all(B.get(k, 0) >= BESTIARY_LORE_KILLS for k in ks):
+            done.append(title)
+            e += BESTIARY_PAGE_ECOS
+    return e
+
+
 def apply_run(s, rs):
     """Suma las estadísticas de la expedición al guardado. Devuelve (ecos ganados, logros nuevos)."""
     T = s['tot']
@@ -264,7 +280,7 @@ def apply_run(s, rs):
             s['noche_max'] = min(10, nl + 1)
     if rs.get('pvpwin'):
         T['pvpwins'] = T.get('pvpwins', 0) + 1
-    gained = run_reward(rs)
+    gained = run_reward(rs) + bestiary_update(s, rs)
     T.pop('uniq', None)
     before = s['ecos']
     new = check_new_achievements(s)

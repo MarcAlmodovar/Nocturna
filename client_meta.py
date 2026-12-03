@@ -279,6 +279,11 @@ class MetaUI:
 
     # ------------------------------------------------------------ Libro de las Gestas (logros)
     def journal_event(self, ev):
+        if self.d_journal_tabs_event(ev):
+            return
+        if self.journal.get('tab') == 'best':
+            self.d_bestiary_event(ev)
+            return
         if ev.type == pygame.KEYDOWN and ev.key in (pygame.K_ESCAPE, pygame.K_e):
             self.journal = None
         elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button in (4, 5):
@@ -289,6 +294,14 @@ class MetaUI:
             self.journal['scroll'] = max(0, self.journal['scroll'] - 1)
 
     def draw_journal(self, s):
+        if self.journal.get('tab') == 'best':
+            self.d_draw_bestiary(s)
+            self.d_draw_journal_tabs(s)
+            return
+        self._draw_gestas(s)
+        self.d_draw_journal_tabs(s)
+
+    def _draw_gestas(self, s):
         panel, wrap, W, H, GOLD = _ui()
         F = self.F
         dim = pygame.Surface((W, H), pygame.SRCALPHA)

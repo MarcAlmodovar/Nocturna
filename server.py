@@ -2481,7 +2481,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
                     return 0
                 dmg *= 0.3
                 self.ev('block', int(bx), int(by), 0)
-        dmg = self.d_pre_hurt(e, dmg, p)
+        dmg = self.d_pre_hurt(e, dmg, p, elem)
         e.hp -= dmg
         e.flash = 0.12
         if p:

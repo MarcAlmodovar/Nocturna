@@ -575,3 +575,154 @@ class DClient:
             yy += 92
         pygame.draw.circle(s, (240, 220, 170), mpos, 8, 1)
         pygame.draw.circle(s, (255, 255, 255), mpos, 2)
+
+    # ------------------------------------------------------------------ bestiario (D13)
+    def _jgeom(self):
+        return 90, 40, W_ - 180, H_ - 80
+
+    def _jtabs(self):
+        x0, y0, w_, h_ = self._jgeom()
+        return {'gestas': (x0 + w_ - 300, y0 + 14, 135, 32), 'best': (x0 + w_ - 158, y0 + 14, 135, 32)}
+
+    def d_journal_tabs_event(self, ev):
+        J = self.journal
+        if ev.type == pygame.KEYDOWN and ev.key == pygame.K_TAB:
+            J['tab'] = 'best' if J.get('tab') != 'best' else 'gestas'
+            J['scroll'] = 0
+            self.sfx.play('ui')
+            return True
+        if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+            for k, r in self._jtabs().items():
+                if pygame.Rect(r).collidepoint(ev.pos):
+                    if J.get('tab', 'gestas') != k:
+                        J['tab'] = k
+                        J['scroll'] = 0
+                        self.sfx.play('ui')
+                    return True
+        return False
+
+    def d_draw_journal_tabs(self, s):
+        cur = self.journal.get('tab', 'gestas')
+        mpos = pygame.mouse.get_pos()
+        for k, r in self._jtabs().items():
+            r = pygame.Rect(r)
+            on = k == cur
+            hov = r.collidepoint(mpos)
+            pygame.draw.rect(s, (60, 46, 26) if on else ((36, 30, 26) if hov else (20, 17, 22)), r)
+            pygame.draw.rect(s, (255, 220, 150) if on else (130, 110, 80), r, 2 if on else 1)
+            self.F.blit(s, 'uib' if on else 'ui', 'Gestas' if k == 'gestas' else 'Bestiario', r.centerx, r.centery,
+                        (255, 235, 190) if on else (190, 175, 150), 'c')
+        x0, y0, w_, h_ = self._jgeom()
+        self.F.blit(s, 'tiny', '[Tab] cambiar página', x0 + w_ - 30, y0 + h_ - 26, (150, 140, 130), 'tr')
+
+    def d_bestiary_event(self, ev):
+        J = self.journal
+        n = len(bestiary_pages())
+        page = J.get('bp', 0)
+        if ev.type == pygame.KEYDOWN:
+            if ev.key in (pygame.K_ESCAPE, pygame.K_e):
+                self.journal = None
+            elif ev.key in (pygame.K_DOWN, pygame.K_s, pygame.K_RIGHT, pygame.K_d):
+                J['bp'] = (page + 1) % n
+            elif ev.key in (pygame.K_UP, pygame.K_w, pygame.K_LEFT, pygame.K_a):
+                J['bp'] = (page - 1) % n
+        elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button in (4, 5):
+            J['bp'] = (page + (1 if ev.button == 5 else -1)) % n
+        elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+            for i, r in enumerate(getattr(self, '_bp_rects', [])):
+                if pygame.Rect(r).collidepoint(ev.pos):
+                    J['bp'] = i
+                    self.sfx.play('ui')
+
+    def _bestiary_portrait(self, s, kind, cx, cy, known):
+        from client import View
+        tmp = pygame.Surface((100, 50), pygame.SRCALPHA)
+        v = View(50 + 10000, 30 + 10000, [0, kind, 0, 0, 1, 1, 0, 0, 0, 0, 1])
+        v.face = math.pi / 2 + 0.35 * math.sin(self.t * 0.6)
+        v.mv = 1.0
+        r = ENEMIES[kind]['r']
+        k = 2 if r <= 18 else (1.5 if r <= 26 else 1)
+        self.draw_enemy(tmp, v, 10000, 10000, [], [])
+        if not known:
+            m = pygame.mask.from_surface(tmp)
+            tmp = m.to_surface(setcolor=(10, 8, 14, 255), unsetcolor=(0, 0, 0, 0))
+        big = pygame.transform.scale(tmp, (int(100 * k), int(50 * k)))
+        s.blit(big, (cx - 50 * k, cy - 30 * k))
+        if not known:
+            self.F.blit(s, 'big', '?', cx, cy - 4, (90, 80, 100), 'c')
+
+    def d_draw_bestiary(self, s):
+        F = self.F
+        ui.dim(s, 170)
+        x0, y0, w_, h_ = self._jgeom()
+        ui.panel(s, pygame.Rect(x0, y0, w_, h_), 242)
+        B = self.save.get('best', {})
+        pages = bestiary_pages()
+        J = self.journal
+        page = J.get('bp', 0) % len(pages)
+        allk = [k for _, ks in pages for k in ks]
+        reg = sum(1 for k in allk if B.get(k, 0) > 0)
+        full = len(self.save.get('bpages', []))
+        F.blit(s, 'big', 'Bestiario', x0 + 30, y0 + 14, (255, 225, 160))
+        F.blit(s, 'small', f'Registrados {reg}/{len(allk)}   ·   Páginas completas {full}/{len(pages)}   ·   '
+                           f'Con {BESTIARY_LORE_KILLS} bajas descubres su historia y su debilidad; completa una página: +{BESTIARY_PAGE_ECOS} Ecos',
+               x0 + 30, y0 + 58, (210, 200, 185))
+        # índice de páginas
+        R = self._bp_rects = []
+        mpos = pygame.mouse.get_pos()
+        for i, (title, ks) in enumerate(pages):
+            r = pygame.Rect(x0 + 20, y0 + 92 + i * 52, 230, 46)
+            R.append(r)
+            on = i == page
+            done = title in self.save.get('bpages', [])
+            nk = sum(1 for k in ks if B.get(k, 0) >= BESTIARY_LORE_KILLS)
+            pygame.draw.rect(s, (52, 40, 26) if on else ((32, 28, 26) if r.collidepoint(mpos) else (20, 18, 22)), r)
+            pygame.draw.rect(s, (255, 215, 140) if on else ((200, 170, 90) if done else (80, 70, 66)), r, 2 if on else 1)
+            F.blit(s, 'small', title, r.x + 10, r.y + 5, (255, 230, 180) if on else (210, 200, 185))
+            pygame.draw.rect(s, (14, 12, 14), (r.x + 10, r.y + 28, 150, 7))
+            pygame.draw.rect(s, (230, 190, 90) if done else (150, 130, 90), (r.x + 10, r.y + 28, 150 * nk / len(ks), 7))
+            F.blit(s, 'tiny', f'{nk}/{len(ks)}' + ('  ✓' if done else ''), r.x + 170, r.y + 25, (230, 210, 160) if done else (170, 160, 150))
+        # fichas
+        title, ks = pages[page]
+        cw, ch = 200, 250
+        gx = x0 + 270
+        for i, k in enumerate(ks):
+            cx = gx + (i % 4) * (cw + 8)
+            cy = y0 + 92 + (i // 4) * (ch + 8)
+            n = B.get(k, 0)
+            known = n > 0
+            lore = n >= BESTIARY_LORE_KILLS
+            r = pygame.Rect(cx, cy, cw, ch)
+            pygame.draw.rect(s, (28, 24, 26) if known else (16, 14, 18), r)
+            pygame.draw.rect(s, (200, 170, 100) if lore else ((120, 105, 85) if known else (60, 54, 60)), r, 1)
+            old = s.get_clip()
+            s.set_clip(pygame.Rect(cx + 2, cy + 2, cw - 4, 96))
+            pygame.draw.rect(s, (36, 32, 30) if known else (20, 18, 22), (cx + 2, cy + 2, cw - 4, 96))
+            self._bestiary_portrait(s, k, cx + cw / 2, cy + 64, known)
+            s.set_clip(old)
+            e = ENEMIES[k]
+            F.blit(s, 'uib', e['n'] if known else '???', cx + 10, cy + 102, (255, 225, 170) if known else (130, 120, 120))
+            F.blit(s, 'tiny', f'Bajas: {n}' if known else 'Derrota a uno para registrarlo', cx + 10, cy + 123,
+                   (190, 180, 160) if known else (120, 110, 110))
+            if not lore:
+                if known:
+                    F.blit(s, 'tiny', f'Historia a las {BESTIARY_LORE_KILLS} bajas', cx + 10, cy + 140, (130, 120, 115))
+                continue
+            yy = cy + 142
+            for ln in ui_wrap(ENEMY_LORE.get(k, ''), F.f['tiny'], cw - 20)[:4]:
+                F.blit(s, 'tiny', ln, cx + 10, yy, (210, 200, 185))
+                yy += 14
+            yy += 3
+            ee = e.get('elem', '')
+            if ee:
+                wk = WEAKNESS.get(ee)
+                txt = (f'Débil: {ELEM_NAMES.get(wk, wk)}  ·  ' if wk else '') + f'Resiste: {ELEM_NAMES.get(ee, ee)}'
+                F.blit(s, 'tiny', txt, cx + 10, yy, ELEM_COLORS.get(wk or ee, (220, 220, 220)))
+                yy += 15
+            elif e.get('undead'):
+                F.blit(s, 'tiny', 'Débil: Sagrado (x1,5)', cx + 10, yy, ELEM_COLORS['sagrado'])
+                yy += 15
+            for ln in ui_wrap(ENEMY_TIPS.get(e['ai'], ''), F.f['tiny'], cw - 20)[:3]:
+                F.blit(s, 'tiny', ln, cx + 10, yy, (160, 200, 170))
+                yy += 14
+        F.blit(s, 'tiny', 'Flechas o rueda: cambiar de bioma   ·   [Esc] cerrar', x0 + 30, y0 + h_ - 26, (150, 140, 130))

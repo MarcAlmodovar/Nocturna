@@ -98,3 +98,99 @@ SMITH_COUNT = 4
 SMITH_LINES = ['«El acero recuerda cada golpe. Dámelo y lo haré recordar más.»',
                '«Dos hojas iguales valen menos que una mejor. Fundámoslas.»',
                '«La llama de mi fragua no se apaga ni bajo la Noche Eterna.»']
+
+# --------------------------------------------------------------------------- bestiario (D13)
+# debilidad elemental según el elemento del enemigo (x1,3) y resistencia a su propio elemento (x0,6)
+WEAKNESS = {'fuego': 'hielo', 'hielo': 'fuego', 'veneno': 'sagrado', 'cristal': 'rayo', 'sagrado': 'sangrado', 'rayo': 'veneno'}
+BESTIARY_LORE_KILLS = 10       # bajas para leer la historia y la debilidad
+BESTIARY_PAGE_ECOS = 250       # ecos por completar una página
+BESTIARY_SKIP = {'espiritu', 'caballero_espectral', 'titere_gigante', 'lobo_espectral', 'muneco', 'sombra_clon'}
+BESTIARY_EXTRA = {'limito': 4}
+ENEMY_LORE = {
+    'lobo': 'Cazan en manada por las praderas. Solos huyen; juntos rodean a su presa.',
+    'bandido': 'Desertores y ladrones que asaltan a los peregrinos que llegan a la isla.',
+    'arquero': 'Disparan desde lejos y retroceden si te acercas. Ciérrales el paso.',
+    'jabali': 'Embiste en línea recta. Esquiva a un lado y castiga su espalda.',
+    'capitan': 'Viejo soldado con escudo. Su guardia frontal aguanta casi todo: rodéalo.',
+    'espadachin': 'Duelista errante con un combo de tres tajos. Espera al final y responde.',
+    'ballestero': 'Mercenario de virotes pesados que atraviesan a varios a la vez.',
+    'comandante': 'Señor de la guerra que grita órdenes y golpea con un mandoble enorme.',
+    'arana': 'Teje redes heladas desde las copas. Su veneno ralentiza.',
+    'treant': 'Árbol joven despertado por la Noche. Lento, pero cada golpe aplasta.',
+    'hongo': 'Se hincha y estalla en una nube venenosa. Mátalo de lejos.',
+    'duende': 'Diablillos del bosque que atacan en enjambre y huyen riendo.',
+    'druida': 'Cura a sus aliados con raíces brillantes. Siempre el primero en caer.',
+    'acechador': 'Se oculta entre las sombras y golpea por la espalda.',
+    'limo': 'Masa de lodo podrido que se divide al morir en limitos.',
+    'limito': 'Fragmento de un limo mayor. Débil, pero nunca viene solo.',
+    'ahogado': 'Los que la ciénaga se tragó y nunca soltó. Arrastran los pies… hasta que no.',
+    'sapo': 'Salta sobre ti desde lejos y escupe veneno al caer.',
+    'bruja': 'Lanza maldiciones de ponzoña desde detrás de sus siervos.',
+    'mosquitos': 'Nube zumbante que pica a la vez. El fuego la dispersa.',
+    'hereje': 'Monje expulsado que reza a la podredumbre. Sus cánticos envenenan.',
+    'escorpion': 'Coraza dura y aguijón rápido. Cuidado con su cola.',
+    'gusano': 'Viaja bajo la arena y emerge debajo de ti. Muévete cuando tiemble el suelo.',
+    'momia': 'Guardianes de tumbas olvidadas. Aguantan golpes que matarían a un vivo.',
+    'nomada': 'Lanceros del desierto, rápidos y de gran alcance.',
+    'sacerdote_sol': 'Invoca rayos de un sol que ya no ilumina a nadie.',
+    'danzarin': 'Gira entre las dunas con dos cimitarras. Imposible de leer.',
+    'lobo_escarcha': 'Lobos de pelaje helado. Su mordisco congela.',
+    'yeti': 'Bestia de las cumbres que arroja bloques de hielo.',
+    'mago_hielo': 'Hechicero que lanza esquirlas heladas en abanico.',
+    'totem_hielo': 'Tótem glacial que dispara sin descanso. Rómpelo primero.',
+    'espiritu_nieve': 'Aparece y desaparece con la ventisca.',
+    'guardia_norte': 'Soldados del Norte con hachas y escudos de hielo.',
+    'diablillo': 'Pequeño demonio ígneo que lanza bolas de fuego.',
+    'golem_magma': 'Roca fundida con voluntad propia. Deja charcos ardientes.',
+    'salamandra': 'Carga envuelta en llamas a una velocidad terrible.',
+    'brasa': 'Ascua viviente que estalla al acercarse.',
+    'cultista': 'Adorador de la llama que invoca diablillos.',
+    'caballero_ceniza': 'Caballero calcinado que aún recuerda su esgrima.',
+    'piro_renegado': 'Piromante que traicionó a su orden. Lanza ráfagas de fuego.',
+    'golem_cristal': 'Coloso de cristal que refleja la luz en rayos cortantes.',
+    'centinela': 'Torre prismática que dispara haces de luz.',
+    'fantasma_prisma': 'Espectro refractado que salta de un lado a otro.',
+    'polilla': 'Polillas lunares atraídas por cualquier luz… incluida la tuya.',
+    'escarabajo': 'Escarabajo de cuarzo que embiste con la cabeza.',
+    'monje': 'Monje prismático de puños veloces y guardia perfecta.',
+    'esqueleto': 'Huesos animados por la Noche Eterna. La luz sagrada los deshace.',
+    'esq_arquero': 'Arquero esquelético. Sus flechas nunca se acaban.',
+    'nigromante': 'Levanta a los muertos sin parar. Ve a por él primero.',
+    'espectro': 'Alma en pena que atraviesa paredes para alcanzarte.',
+    'caballero_maldito': 'Caballero condenado a servir a la Noche para siempre.',
+    'templario': 'Templario caído que aún blande la luz… contra ti.',
+    'inquisidor': 'Juzga y castiga con fuego sagrado.',
+}
+ENEMY_TIPS = {
+    'melee': 'Combate cuerpo a cuerpo: retrocede tras su golpe y contraataca.',
+    'ranged': 'Ataca a distancia: acércate rápido o cúbrete.',
+    'tank': 'Mucha vida y defensa: rompe su postura con golpes fuertes.',
+    'charger': 'Embiste: esquiva hacia un lado en el último momento.',
+    'swarm': 'Ataca en grupo: usa golpes en área.',
+    'teleporter': 'Se teletransporta: espera a que aparezca para golpear.',
+    'exploder': 'Explota: mantén la distancia o acaba con él de lejos.',
+    'caster': 'Lanza hechizos: interrúmpelo con aturdimientos.',
+    'turret': 'Inmóvil: rodéalo para evitar sus disparos.',
+    'summoner': 'Invoca aliados: mátalo antes que a ellos.',
+    'healer': 'Cura a otros: es tu primer objetivo.',
+    'splitter': 'Se divide al morir: prepárate para los fragmentos.',
+    'burrower': 'Se esconde bajo tierra: muévete cuando tiemble el suelo.',
+    'pattern': 'Sigue una secuencia de ataques: apréndela y castiga el final.',
+}
+
+
+def bestiary_pages():
+    """[(título, [tipos de enemigo])] agrupados por bioma (cada enemigo en el primer bioma donde aparece)."""
+    from data import BIOMES, ENEMIES
+    seen = set()
+    pages = []
+    for b in (2, 3, 4, 5, 6, 7, 8, 9, 1):
+        ks = [k for k in BIOMES[b]['enemies'] if k not in seen and k not in BESTIARY_SKIP]
+        ks += [k for k, bb in BESTIARY_EXTRA.items() if bb == b and k not in seen]
+        if ks:
+            seen.update(ks)
+            pages.append((BIOMES[b]['name'], ks))
+    rest = [k for k, e in ENEMIES.items() if k not in seen and k not in BESTIARY_SKIP and e['ai'] not in ('minion', 'dummy')]
+    if rest:
+        pages.append(('Errantes', rest))
+    return pages

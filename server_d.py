@@ -26,8 +26,14 @@ class DMixin:
     def d_pmax(self, e):
         return e.mhp * (POSTURE_BOSS if e.boss else POSTURE_NORMAL)
 
-    def d_pre_hurt(self, e, dmg, p):
-        """Antes de aplicar el daño: golpe crítico sobre guardia rota y escudo de escarcha."""
+    def d_pre_hurt(self, e, dmg, p, elem=''):
+        """Antes de aplicar el daño: debilidades, golpe crítico sobre guardia rota y escudo de escarcha."""
+        ee = e.d.get('elem', '')
+        if elem and ee and not e.boss:
+            if WEAKNESS.get(ee) == elem:
+                dmg *= 1.3
+            elif elem == ee:
+                dmg *= 0.6
         if p is not None and getattr(e, 'broken', 0) > self.time:
             e.broken = 0
             e.status.pop('stun', None)

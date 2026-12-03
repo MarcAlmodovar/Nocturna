@@ -98,7 +98,9 @@ Tanda 1 (recomendada):
 - [x] D10. Postura (`server_d.d_post_hurt`): barra que se llena con golpes (más con críticos y embestidas), al romperse
       aturde (2,2 s; jefes 3,4 s y cancelan su ataque) y el siguiente golpe hace x2,6 (jefes x2). La instantánea de
       enemigos lleva 3 campos más: `[postura (-1 = rota), códigos de rasgos, escudo]`.
-- [ ] D13. Bestiario (ficha, dibujo, historia, debilidades, bajas; páginas completas dan Ecos).
+- [x] D13. Bestiario: pestaña nueva del diario ([Tab]). 53 enemigos en 8 páginas por bioma, retrato dibujado con
+      `draw_enemy`, bajas por tipo (`save['best']`), historia y debilidad a las 10 bajas, +250 Ecos por página
+      completa (`meta.bestiary_update`). Debilidades reales: x1,3 al elemento opuesto, x0,6 al suyo (`WEAKNESS`).
 - [x] D15. Niveles de Noche I-X (`contenido_d.NOCHE_LEVELS`, acumulativos, +10 % de Ecos cada uno). Al ganar en
       Noche N se desbloquea N+1 (`save['noche_max']`). El HUD muestra nivel y pactos bajo el panel del día.
       Se pasan al mundo con `gm.d_cfg` antes de crearlo (`server_d.d_mods_init`).
@@ -124,6 +126,8 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-03** — D13 bestiario. Prueba `pruebas/t_bestiario.py`.
 
 - **2026-12-03** — D5 herrera. Prueba `pruebas/t_herrero.py`.
 

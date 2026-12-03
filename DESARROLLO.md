@@ -39,7 +39,7 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 ## Cómo probar
 
 - Arrancar: `./jugar.sh` (crea `.venv` con `/usr/bin/python3` la primera vez).
-- Pruebas sin ventana: `SDL_VIDEODRIVER=dummy` y `HOME` apuntando a una carpeta temporal para no tocar
+- Pruebas sin ventana: carpeta `pruebas/` (instrucciones en `pruebas/LEEME.md`). Usan `SDL_VIDEODRIVER=dummy` y `HOME` apuntando a una carpeta temporal para no tocar
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
@@ -47,8 +47,7 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 - **2026-12-03 (Arch)** — Fase A terminada (parte cliente): dibujo y cinemáticas de los 8 jefes de mazmorra, fondos animados
   con cambio en fase 2, clima, proyectiles y estilos de peligro nuevos, arenas únicas de los 4 Señores de la Noche.
   Además: la barra de vida no sale con el jefe dormido; no se ven jefes de otras arenas; la franja de arenas se tapa desde la isla.
-  Pruebas: `t_dg_srv.py`, `t_dg_cli.py`, `t_fin_cli.py`, `fuzz.py` (3 semillas × 25) → 0 errores. Las pruebas viven en el
-  scratchpad de la sesión (no en el repo): si se pierden, se pueden rehacer siguiendo esta descripción.
+  Pruebas en `pruebas/` (ver `pruebas/LEEME.md`): `t_dg_srv`, `t_dg_cli`, `t_fin_cli`, `fuzz` (3 semillas × 25) → 0 errores.
 
 - **2026-12-03 (Arch)** — Fase A, parte servidor: franja de arenas, mapa 432, `server_dungeon.py` con los 8 jefes.
   Probado con `t_dg_srv.py` (despiertan, 37 ataques, fase 2, sueltan su arma, 0 errores).

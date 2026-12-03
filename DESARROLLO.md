@@ -109,9 +109,12 @@ Tanda 1 (recomendada):
       mundo, en el borde de la pantalla con distancia y en los mapas (`client_d.draw_d_pings`).
 Tanda 2:
 - [ ] D3. Catacumbas cortas con trampas.
-- [ ] D6. Consumibles (bombas, cuchillos, aceites elementales, pociones) con ranura rápida.
+- [x] D6. Consumibles (`contenido_d.CONSUMABLES`): bomba (se lanza al cursor), cuchillos, 3 aceites elementales
+      (40 s), pociones de furia, piedra y viento. Objetos de tipo `'c'` con cantidad; [4] usa y [5] cambia; ranura junto
+      a la barra de habilidades. Los sueltan enemigos (más los élites) y cofres.
 - [ ] D7. Familias de talismanes (13 → ~30) con bonificación por pareja.
-- [ ] D8. Invocaciones (aliado temporal).
+- [x] D8. Invocaciones: cenizas de la manada (3 lobos), del caballero y del gran títere. No se gastan: tienen
+      recarga (90-120 s). Las sueltan jefes de campo (50 %) y cofres buenos.
 - [ ] D12. Cazadores de la noche (invasor con equipo de jugador).
 - [ ] D14. Reto diario (semilla + pactos del día, récord).
 - [ ] D16. Ampliar el Bastión con Ecos.
@@ -128,6 +131,8 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-03** — D6 consumibles y D8 invocaciones. Prueba `pruebas/t_consumibles.py`; el fuzz usa 4/5/G/T/Z.
 
 - **2026-12-03** — D19 señales y gestos. Prueba `pruebas/t_senales.py` (dos jugadores). Tanda 1 de la fase D terminada.
 

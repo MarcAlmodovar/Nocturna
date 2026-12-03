@@ -1167,6 +1167,10 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
                 self.player_attack(p, 'a')
         elif a == 'r':
             self.use_ult(p)
+        elif a == 'cuse':
+            self.d_cons_use(p)
+        elif a == 'cnext':
+            self.d_cons_cycle(p)
         elif a == 'f':
             if 'pacto' in p.relics:
                 p.pev.append(['msg', 'El Pacto de sangre te impide beber'])
@@ -1433,6 +1437,10 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
         if not inf:
             del self.loot[lid]
         it = dict(l['item']) if inf else l['item']
+        if it['t'] == 'c':
+            if not self.d_pick_cons(p, l, it) and not inf:
+                self.loot[lid] = l
+            return
         drop_old = not self.hub
         if it['t'] == 'w' and it['c'].startswith('u_') and not self.hub and it['c'] not in p.rs['uniq']:
             p.rs['uniq'].append(it['c'])
@@ -1464,6 +1472,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
         p.rs['chests'] += 1
         x, y, tier = self.gm.chests[cid]
         self.ev('chest', x, y, cid)
+        if tier < 5:
+            self.d_chest_extra(x, y, tier)
         if tier >= 5:
             dg = next((d for d in self.gm.dungeons if d['chest'] == cid), None)
             u = make_unique(self.rnd, dg['uniq'] if dg else self.rnd.randrange(len(UNIQUE_ORDER)), 1 + 0.12 * (self.day - 1))
@@ -2028,6 +2038,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
                                  'dps': base * 0.35 * D, 'team': 'p', 'elem': mv['trail'], 'owner': p.id, 'tick': 0})
 
     def player_hit(self, p, tgt, base, elem, ang, kb, stun=0.0, crit_bonus=0.0, no_chain=False, force_crit=False):
+        elem = self.d_oil(p, elem)
         s = p.stats
         d = base * s['dmg']
         if p.char == 'berserker':
@@ -4436,6 +4447,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
               'tf': round(p.tf, 1), 'tfm': round(p.tf_m, 3), 'tfcd': round(p.tf_cd, 1), 'fz': round(p.frenzy, 2), 'arena': p.in_arena,
               'souls': p.ext.get('souls', 0), 'song': p.ext.get('song', -1), 'rel': p.relics, 'form': p.form if p.form_t > 0 else '',
               'formt': round(p.form_t, 1), 'csh': bool(p.ext.get('cshield'))}
+        me.update(self.d_snap_me(p))
         p.pev = []
         pl = []
         for q in self.plist():

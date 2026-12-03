@@ -26,7 +26,8 @@ CONTROLS = [
     ('Movimiento', [(['W', 'A', 'S', 'D'], 'Moverse'), (['Espacio'], 'Rodar (invulnerable)'), (['V'], 'Llamar / bajar del caballo'),
                     (['G'], 'Señalar lo que hay bajo el cursor'), (['T'], 'Pedir ayuda'), (['Z'], 'Gesto: ¡Vamos!')]),
     ('Combate', [(['Clic izq.'], 'Ataque ligero (mantener)'), (['Clic der.'], 'Ataque cargado'), (['C'], 'Arte del arma'),
-                 (['Q'], 'Habilidad'), (['R'], 'Definitiva'), (['1', '2', '3'], 'Cambiar de arma'), (['X'], 'Soltar arma')]),
+                 (['Q'], 'Habilidad'), (['R'], 'Definitiva'), (['1', '2', '3'], 'Cambiar de arma'), (['X'], 'Soltar arma'),
+                 (['4'], 'Usar consumible / invocación'), (['5'], 'Cambiar de consumible')]),
     ('Mundo', [(['E'], 'Interactuar · recoger · reanimar'), (['F'], 'Beber frasco'), (['M'], 'Mapa'), (['Tab'], 'Inventario'),
                (['H'], 'Esta ayuda'), (['Esc'], 'Pausa'), (['F11'], 'Pantalla completa')]),
 ]

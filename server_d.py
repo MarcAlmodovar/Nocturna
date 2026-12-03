@@ -165,6 +165,7 @@ class DMixin:
         if aff and p is not None:
             p.rs['elites'] = p.rs.get('elites', 0) + 1
         self.d_errant_loot(e)
+        self.d_loot_drops(e, p)
         if p is not None:
             kk = p.rs.setdefault('kk', {})
             kk[e.kind] = kk.get(e.kind, 0) + 1
@@ -430,6 +431,7 @@ class DMixin:
         b.base_dmg *= self.dm['bdmg']
 
     def d_player_stats(self, p, s):
+        self.d_stats_buffs(p, s)
         if not self.hub:
             s['mhp'] *= self.dm['php']
             s['flask'] *= self.dm['fheal']
@@ -569,3 +571,129 @@ class DMixin:
             p.ping_t = self.time + 0.45
         x, y = (p.x, p.y) if k in ('ayuda', 'vamos') else (float(a[2]), float(a[3]))
         self.ev('ping', p.id, k, int(x), int(y))
+
+    # ================================================================ consumibles e invocaciones (D6, D8)
+    def d_cons_item(self, k, q=1):
+        c = CONSUMABLES[k]
+        return {'t': 'c', 'k': k, 'n': c[0], 'r': c[4], 'q': q}
+
+    def d_random_cons(self):
+        ks = [k for k in CONS_ORDER if not CONSUMABLES[k][5]]
+        k = self.rnd.choice(ks)
+        return self.d_cons_item(k, 1 if CONSUMABLES[k][3] <= 4 else self.rnd.randint(1, 3))
+
+    def d_random_ash(self):
+        return self.d_cons_item(self.rnd.choice([k for k in CONS_ORDER if CONSUMABLES[k][5]]))
+
+    def d_pick_cons(self, p, l, it):
+        k = it['k']
+        cs = p.__dict__.setdefault('cons', {})
+        mx = CONSUMABLES[k][3]
+        have = cs.get(k, 0)
+        if have >= mx:
+            p.pev.append(['msg', f'Ya llevas el máximo de {it["n"]}'])
+            return False
+        cs[k] = min(mx, have + it.get('q', 1))
+        if getattr(p, 'csel', None) not in cs:
+            p.csel = k
+        self.ev('pick', l['x'], l['y'], it['r'])
+        p.pev.append(['got', it['n'] + (f' x{it.get("q", 1)}' if it.get('q', 1) > 1 else ''), it['r']])
+        return True
+
+    def d_cons_cycle(self, p):
+        cs = [k for k in CONS_ORDER if getattr(p, 'cons', {}).get(k)]
+        if not cs:
+            return
+        cur = getattr(p, 'csel', None)
+        p.csel = cs[(cs.index(cur) + 1) % len(cs)] if cur in cs else cs[0]
+
+    def d_cons_use(self, p):
+        cs = getattr(p, 'cons', {})
+        k = getattr(p, 'csel', None)
+        if not k or not cs.get(k) or not p.alive or p.downed:
+            return
+        cds = p.__dict__.setdefault('ccd', {})
+        if self.time < cds.get(k, 0):
+            p.pev.append(['msg', f'{CONSUMABLES[k][0]}: {cds[k] - self.time:.0f} s'])
+            return
+        SB = self.skill_base(p)
+        aim = math.atan2(p.ay - p.y, p.ax - p.x)
+        if k == 'bomba':
+            d = min(380.0, math.hypot(p.ax - p.x, p.ay - p.y))
+            tx, ty = p.x + math.cos(aim) * d, p.y + math.sin(aim) * d
+            self.hazards.append({'k': 'circle', 'x': tx, 'y': ty, 'r': 95, 't': 0.6, 'tt': 0.6, 'dmg': SB * 3.2, 'team': 'p',
+                                 'elem': 'fuego', 'owner': p.id})
+            self.ev('throw', int(p.x), int(p.y), int(tx), int(ty), 0.6)
+        elif k == 'cuchillos':
+            for da in (-0.18, 0, 0.18):
+                self.add_pproj(p, 'cuchillo', aim + da, 760, SB * 1.1, 'sangrado', life=0.7, r=7)
+            self.ev('swing', int(p.x), int(p.y))
+        elif k.startswith('aceite_'):
+            p.oil = ({'fuego': 'fuego', 'hielo': 'hielo', 'rayo': 'rayo'}[k[7:]], self.time + 40)
+            self.ev('txt', p.x, p.y - 34, CONSUMABLES[k][0], *CONSUMABLES[k][2])
+        elif k == 'furia':
+            p.buffs['grito'] = 20.0
+        elif k == 'piedra':
+            p.buffs['piedra'] = 15.0
+        elif k == 'viento':
+            p.buffs['viento'] = 15.0
+        elif k in SUMMONS:
+            kind, n, life, cd = SUMMONS[k]
+            if kind not in ENEMIES:
+                return
+            for i in range(n):
+                x, y = self.free_spot_near(p.x + math.cos(aim) * 50, p.y + math.sin(aim) * 50, 14, 50)
+                m = self.spawn_enemy(kind, x, y, p.lvl + 2, team='p')
+                m.owner, m.life, m.active = p.id, life, True
+                m.dmg *= p.stats['dmg']
+                self.ev('spawn', x, y, 'alma')
+            cds[k] = self.time + cd
+        if k not in ('bomba', 'cuchillos') and k not in SUMMONS:
+            self.ev('quaff', int(p.x), int(p.y), k)
+        if not CONSUMABLES[k][5]:
+            cs[k] -= 1
+            if cs[k] <= 0:
+                del cs[k]
+                self.d_cons_cycle(p)
+        p.rs['cons'] = p.rs.get('cons', 0) + 1
+
+    def d_oil(self, p, elem):
+        o = getattr(p, 'oil', None)
+        if o and self.time < o[1]:
+            return o[0]
+        return elem
+
+    def d_stats_buffs(self, p, s):
+        if 'piedra' in p.buffs:
+            s['dr'] += 0.3
+        if 'viento' in p.buffs:
+            s['spd'] *= 1.3
+
+    def d_snap_me(self, p):
+        cs = getattr(p, 'cons', None)
+        if not cs:
+            return {}
+        cds = getattr(p, 'ccd', {})
+        o = getattr(p, 'oil', None)
+        out = {'cs': [[k, cs[k], round(max(0.0, cds.get(k, 0) - self.time), 1)] for k in CONS_ORDER if k in cs],
+               'csel': getattr(p, 'csel', None)}
+        if o and self.time < o[1]:
+            out['oil'] = [o[0], round(o[1] - self.time)]
+        return out
+
+    def d_loot_drops(self, e, p):
+        """Consumibles e invocaciones que sueltan los enemigos."""
+        if e.team != 'e' or self.hub:
+            return
+        if e.boss:
+            if not e.final and self.rnd.random() < 0.5:
+                self.add_loot(e.x - 30, e.y + 20, self.d_random_ash())
+            return
+        if self.rnd.random() < 0.045 + (0.15 if e.elite else 0):
+            self.add_loot(e.x, e.y, self.d_random_cons())
+
+    def d_chest_extra(self, x, y, tier):
+        if self.rnd.random() < 0.5:
+            self.add_loot(x - 40, y + 30, self.d_random_cons())
+        if tier >= 2 and self.rnd.random() < 0.18:
+            self.add_loot(x + 40, y + 34, self.d_random_ash())

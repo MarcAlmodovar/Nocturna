@@ -683,6 +683,12 @@ def item_lines(it):
             lines.append(f"Elemento: {ELEM_NAMES[it['e']]}")
         for k, v in it['a']:
             lines.append(f"+{v}{STAT_NAMES[k]}")
+    elif it['t'] == 'c':
+        from contenido_d import CONSUMABLES
+        c = CONSUMABLES[it['k']]
+        lines.append('Invocación' if c[5] else f"Consumible  ·  x{it.get('q', 1)}  (máx. {c[3]})")
+        lines.append(c[1])
+        lines.append('[4] usar  ·  [5] cambiar')
     else:
         lines.append('Talismán')
         lines.append(f"+{it['v']}{STAT_NAMES[it['s']]}")

@@ -17,7 +17,7 @@ from client_dungeon import DungeonFX
 from client_ambient import AmbientFX
 from client_anim import AnimFX
 from client_menus import MenusUI
-from client_d import DClient, D_EVENTS
+from client_d import DClient, D_EVENTS, cons_icon
 from gfx import shade, mix, add_glow, glow, shadow, pt, epoly, max_glow, puff
 
 TAU = math.tau
@@ -539,6 +539,10 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 self.pending_ev.append('mount')
             elif k == pygame.K_x:
                 self.pending_ev.append(['drop', self.me.get('sl', 0)])
+            elif k == pygame.K_4:
+                self.pending_ev.append('cuse')
+            elif k == pygame.K_5:
+                self.pending_ev.append('cnext')
             elif k in (pygame.K_g, pygame.K_t, pygame.K_z):
                 self.d_ping_key(k)
             elif k == pygame.K_m:
@@ -1880,6 +1884,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.draw_texts(s, ox, oy)
         self.draw_mark_world(s, ox, oy)
         self.draw_d_pings(s, ox, oy)
+        self.draw_d_throws(s, ox, oy)
         s.blit(self.vignette, (0, 0))
         self.draw_hud(s)
         self.draw_d_hud(s)
@@ -2443,6 +2448,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             shadow(s, sx + 2, sy + 4, 10, 4, 80)
             if it['t'] == 'w':
                 ic = gfx.weapon_icon(it['c'], 30, r, it['e'])
+            elif it['t'] == 'c':
+                ic = cons_icon(it['k'], 30)
             else:
                 ic = gfx.talisman_icon(it['k'], 30, r)
             seen = self.loot_seen.setdefault(lid, t)

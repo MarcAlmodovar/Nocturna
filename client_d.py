@@ -12,7 +12,59 @@ from gfx import shade, mix, add_glow
 
 TAU = math.tau
 W_, H_ = 1280, 720
-D_EVENTS = ('ping', 'forge', 'pbreak', 'crush', 'shbreak', 'blink', 'wev', 'meteor', 'wave', 'wevok', 'wevfail', 'fade')
+D_EVENTS = ('throw', 'quaff', 'ping', 'forge', 'pbreak', 'crush', 'shbreak', 'blink', 'wev', 'meteor', 'wave', 'wevok', 'wevfail', 'fade')
+
+
+_cicons = {}
+
+
+def cons_icon(key, size=44):
+    """Icono dibujado de un consumible o invocación."""
+    k2 = (key, size)
+    ic = _cicons.get(k2)
+    if ic:
+        return ic
+    S = 64
+    s = pygame.Surface((S, S), pygame.SRCALPHA)
+    col = CONSUMABLES[key][2]
+    if key == 'bomba':
+        pygame.draw.circle(s, (30, 26, 30), (30, 38), 18)
+        pygame.draw.circle(s, (70, 64, 70), (25, 32), 6)
+        pygame.draw.rect(s, (110, 90, 60), (27, 14, 8, 8))
+        pygame.draw.line(s, (200, 170, 120), (31, 14), (40, 6), 3)
+        pygame.draw.circle(s, (255, 200, 80), (41, 5), 4)
+    elif key == 'cuchillos':
+        for i, a in enumerate((-0.5, 0, 0.5)):
+            cx, cy = 32 + i * 0 - 0, 34
+            ca, sa = math.cos(a - math.pi / 2), math.sin(a - math.pi / 2)
+            tip = (cx + ca * 26, cy + sa * 26)
+            base = (cx + ca * 2, cy + sa * 2)
+            pygame.draw.polygon(s, (220, 225, 235), [tip, (base[0] - sa * 4, base[1] + ca * 4), (base[0] + sa * 4, base[1] - ca * 4)])
+            pygame.draw.line(s, (90, 60, 40), base, (cx - ca * 12, cy - sa * 12), 5)
+    elif key.startswith('aceite_'):
+        pygame.draw.rect(s, (200, 200, 210), (26, 8, 12, 10), border_radius=2)
+        pygame.draw.rect(s, (110, 80, 50), (27, 4, 10, 6), border_radius=2)
+        pygame.draw.polygon(s, (220, 230, 240), [(22, 18), (42, 18), (50, 54), (14, 54)])
+        pygame.draw.polygon(s, col, [(19, 32), (45, 32), (49, 52), (15, 52)])
+        pygame.draw.polygon(s, (255, 255, 255), [(22, 18), (42, 18), (50, 54), (14, 54)], 2)
+    elif key in ('furia', 'piedra', 'viento'):
+        pygame.draw.rect(s, (200, 200, 210), (28, 6, 8, 12))
+        pygame.draw.rect(s, (110, 80, 50), (27, 3, 10, 5))
+        pygame.draw.circle(s, (220, 230, 240), (32, 38), 18)
+        pygame.draw.circle(s, col, (32, 40), 15)
+        pygame.draw.circle(s, shade(col, 1.4), (26, 34), 5)
+        pygame.draw.circle(s, (255, 255, 255), (32, 38), 18, 2)
+    else:
+        add_glow(s, 32, 30, 30, col)
+        pygame.draw.polygon(s, (60, 54, 66), [(20, 58), (44, 58), (48, 30), (16, 30)])
+        pygame.draw.ellipse(s, (90, 84, 100), (14, 24, 36, 12))
+        pygame.draw.ellipse(s, (20, 16, 24), (20, 26, 24, 7))
+        pygame.draw.polygon(s, (230, 200, 120), [(20, 44), (44, 44), (45, 48), (19, 48)])
+        for i in range(3):
+            pygame.draw.circle(s, col, (26 + i * 6, 18 - i * 4), 3)
+    ic = pygame.transform.smoothscale(s, (size, size))
+    _cicons[k2] = ic
+    return ic
 
 
 class DClient:
@@ -71,6 +123,14 @@ class DClient:
             P.burst(x, y, 22, (190, 230, 255), 300, 0.6, 4, 0, 200, 3)
             self.float_text(x, y - r - 24, 'Escudo roto', (170, 220, 255), 'small', -40, 1.0)
             self.sfx.play('crit', 0.5)
+        elif k == 'throw':
+            self.throws = getattr(self, 'throws', []) + [[ev[1], ev[2], ev[3], ev[4], self.t, ev[5]]]
+            self.sfx.play('swing', 0.6)
+        elif k == 'quaff':
+            x, y, kk = ev[1], ev[2], ev[3]
+            col = CONSUMABLES.get(kk, ('', '', (255, 255, 255)))[2]
+            P.burst(x, y - 10, 18, col, 140, 0.7, 3, 0, -80, 1)
+            self.sfx.play('heal', 0.5)
         elif k == 'ping':
             self.d_on_ping(ev)
         elif k == 'forge':
@@ -251,7 +311,52 @@ class DClient:
         if self.d_luna_on():
             s.fill((255, 175, 175), special_flags=pygame.BLEND_MULT)
 
+    def draw_d_throws(self, s, ox, oy):
+        keep = []
+        for th in getattr(self, 'throws', []):
+            x0, y0, x1, y1, t0, dur = th
+            k = (self.t - t0) / dur
+            if k >= 1:
+                continue
+            keep.append(th)
+            x = x0 + (x1 - x0) * k - ox
+            y = y0 + (y1 - y0) * k - oy - math.sin(k * math.pi) * 120
+            pygame.draw.circle(s, (30, 26, 30), (x, y), 7)
+            pygame.draw.circle(s, (255, 200, 80), (x + 4, y - 6), 3)
+            if self.rng.random() < 0.6:
+                self.parts.add(x + ox + 4, y + oy - 6, 0, -20, 0.3, 2, (255, 200, 120), 1)
+        self.throws = keep
+
+    def draw_d_quick(self, s):
+        me = self.me
+        cs = me.get('cs') if me else None
+        if not cs or self.hub or self.over:
+            return
+        sel = me.get('csel')
+        cur = next((c for c in cs if c[0] == sel), cs[0])
+        k, n, cd = cur
+        F = self.F
+        x, y = 930, 646
+        r = pygame.Rect(x, y, 60, 60)
+        ui.panel(s, r, 200, border=CONSUMABLES[k][2], shadow=False)
+        s.blit(cons_icon(k, 48), (x + 6, y + 6))
+        if cd > 0:
+            sh = pygame.Surface((56, 56), pygame.SRCALPHA)
+            sh.fill((0, 0, 0, 160))
+            s.blit(sh, (x + 2, y + 2))
+            F.blit(s, 'uib', f'{cd:.0f}', x + 30, y + 30, (255, 255, 255), 'c')
+        if not CONSUMABLES[k][5]:
+            F.blit(s, 'uib', str(n), x + 56, y + 40, (255, 255, 255), 'tr')
+        ui.keycap(s, F, '4', x - 2, y - 14)
+        if len(cs) > 1:
+            F.blit(s, 'tiny', f'[5] {len(cs)} objetos', x + 64, y + 44, (180, 170, 160))
+        F.blit(s, 'tiny', CONSUMABLES[k][0], x + 64, y + 4, CONSUMABLES[k][2])
+        oil = me.get('oil')
+        if oil:
+            F.blit(s, 'tiny', f'Aceite: {ELEM_NAMES.get(oil[0], oil[0])} {oil[1]} s', x + 64, y + 24, ELEM_COLORS.get(oil[0], (255, 255, 255)))
+
     def draw_d_hud(self, s):
+        self.draw_d_quick(s)
         if not self.wevs or self.over:
             return
         x = W_ - 14

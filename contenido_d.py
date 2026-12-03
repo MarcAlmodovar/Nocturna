@@ -205,3 +205,22 @@ PINGS = {
     'vamos': ('¡Vamos!', (160, 255, 150), 2.5),
     'marca': ('Marca', (120, 255, 200), 120.0),
 }
+
+# --------------------------------------------------------------------------- consumibles (D6) e invocaciones (D8)
+# clave: (nombre, descripción, color, máximo, rareza, invocación)
+CONSUMABLES = {
+    'bomba': ('Bomba de fuego', 'Se lanza al cursor y estalla en llamas.', (255, 130, 50), 6, 1, False),
+    'cuchillos': ('Cuchillos arrojadizos', 'Tres cuchillos en abanico que hacen sangrar.', (200, 200, 210), 9, 1, False),
+    'aceite_fuego': ('Aceite ígneo', 'Tus golpes queman durante 40 s.', (255, 110, 40), 4, 1, False),
+    'aceite_hielo': ('Aceite de escarcha', 'Tus golpes congelan durante 40 s.', (140, 210, 255), 4, 1, False),
+    'aceite_rayo': ('Aceite de tormenta', 'Tus golpes electrizan durante 40 s.', (255, 240, 120), 4, 1, False),
+    'furia': ('Poción de furia', '+25 % de daño durante 20 s.', (230, 60, 60), 3, 2, False),
+    'piedra': ('Poción de piedra', 'Reduce el daño recibido un 30 % durante 15 s.', (170, 160, 140), 3, 2, False),
+    'viento': ('Poción de viento', '+30 % de velocidad durante 15 s.', (150, 255, 200), 3, 2, False),
+    'ceniza_lobos': ('Cenizas de la manada', 'Invoca tres lobos espectrales (35 s). Recarga 90 s.', (120, 220, 255), 1, 3, True),
+    'ceniza_caballero': ('Cenizas del caballero', 'Invoca a un caballero espectral (45 s). Recarga 100 s.', (180, 200, 255), 1, 3, True),
+    'ceniza_titere': ('Cenizas del gran títere', 'Invoca al gran títere (30 s). Recarga 120 s.', (230, 180, 255), 1, 4, True),
+}
+CONS_ORDER = list(CONSUMABLES)
+SUMMONS = {'ceniza_lobos': ('lobo_espectral', 3, 35.0, 90.0), 'ceniza_caballero': ('caballero_espectral', 1, 45.0, 100.0),
+           'ceniza_titere': ('titere_gigante', 1, 30.0, 120.0)}

@@ -12,6 +12,7 @@ from client_meta import MetaUI
 from client_finals import FinalsFX
 from client_ext import ExtUI, EXT_EVENTS
 from client_dungeon import DungeonFX
+from client_ambient import AmbientFX
 from gfx import shade, mix, add_glow, glow, shadow, pt, epoly, max_glow, puff
 
 TAU = math.tau
@@ -172,7 +173,7 @@ class View:
 
 
 # =================================================================== cliente
-class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX):
+class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -253,6 +254,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX):
         self.weather = []
         self.fog = []
         self.wtype = None
+        self.ambient_init()
         self.last_snap = time.time()
         self.alpha = pygame.Surface((W, H), pygame.SRCALPHA)
         self.light = pygame.Surface((W, H))
@@ -1650,6 +1652,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX):
             if self.banners[0][2] <= 0:
                 self.banners.pop(0)
         self.update_weather(dt)
+        self.ambient_update(dt)
 
     # ------------------------------------------------------------ clima
     def update_weather(self, dt):
@@ -1690,6 +1693,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX):
             if w_[4] > 0 and -60 < w_[0] < W + 60 and -60 < w_[1] < H + 60:
                 keep.append(w_)
         self.weather = keep[-500:]
+        if not self.cur_dungeon():
+            self.ambient_spawn(b, dt)
         if wt == 'niebla':
             while len(self.fog) < 9:
                 self.fog.append([R.uniform(-200, W), R.uniform(-100, H), R.uniform(8, 25), R.uniform(-5, 5), R.uniform(160, 300)])
@@ -1733,6 +1738,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX):
         self.draw_projectiles(s, ox, oy, lights, glows)
         self.parts.draw(s, ox, oy)
         self.draw_fx(s, ox, oy, glows)
+        if not dg:
+            self.ambient_draw_low(s, ox, oy)
         # iluminación
         amb = tuple(int(c) for c in self.amb)
         if min(amb) < 250:
@@ -1762,6 +1769,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX):
         if not dg:
             self.draw_storm(s, ox, oy)
             self.draw_weather(s)
+            self.ambient_draw_high(s, ox, oy)
         if self.dg_fade > 0:
             self.dg_fade = max(0.0, self.dg_fade - 1 / 50)
             fd = pygame.Surface((W, H), pygame.SRCALPHA)
@@ -1806,7 +1814,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX):
                 meta = self.terrain.meta.get((cx, cy))
                 if not meta:
                     continue
-                water, lava, lts, fires = meta
+                water, lava, lts, fires = meta[:4]
                 for (tx, ty, tt) in water:
                     hsh = (tx * 7 + ty * 13) % 9
                     if hsh < 2:
@@ -1837,6 +1845,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX):
                     glows.append((x, y - 4, 40, (255, 120, 40)))
                     if self.rng.random() < 0.15:
                         self.parts.add(x + self.rng.uniform(-4, 4), y - 6, self.rng.uniform(-8, 8), -60, 0.9, 2.5, (255, 170, 60), 1)
+        vis = [m for m in (self.terrain.meta.get((cx, cy)) for cy in range(y0, y1 + 1) for cx in range(x0, x1 + 1)) if m and len(m) > 5]
+        self.draw_vegetation(s, ox, oy, vis)
 
     # ------------------------------------------------------------ puntos de interés
     def draw_pois(self, s, ox, oy, lights, glows):
@@ -3124,8 +3134,10 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX):
                 self._fog = g
             s.blit(g, (f[0], f[1]))
         for w_ in self.weather:
-            x, y, vx, vy, life, size, k = w_
-            if k == 'n':
+            x, y, vx, vy, life, size, k = w_[:7]
+            if len(w_) > 7:
+                self.draw_amb_weather(s, w_)
+            elif k == 'n':
                 pygame.draw.circle(s, (240, 245, 255), (x, y), size)
             elif k == 'b':
                 add_glow(s, x, y, int(size * 4), (255, 120, 40))

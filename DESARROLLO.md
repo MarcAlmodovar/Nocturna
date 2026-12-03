@@ -47,9 +47,12 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 ## Fase B — lista de tareas
 
 - [x] Juego ejecutable: lanzador `~/.local/share/applications/nocturna.desktop` (+ copia en `~/Escritorio`) que abre `jugar.sh`.
-- [ ] Escenario vivo en el mundo abierto: clima y partículas por bioma (hojas, luciérnagas, nieve, ceniza, arena, burbujas,
-      chispas de cristal, almas), sombras de nubes, pájaros, niebla.
-- [ ] Vegetación animada (árboles y hierba que se mecen con el viento).
+- [x] Escenario vivo en el mundo abierto (`client_ambient.py`, mixin `AmbientFX`): viento con rachas, sombras de nubes,
+      bandadas (pájaros, gaviotas, cuervos, buitres en círculo, murciélagos de noche) con sombra, hojas, ceniza, almas,
+      burbujas de ciénaga y ráfagas de viento visibles.
+- [x] Vegetación animada: hierba, juncos y flores ya no se hornean en el bloque (`gfx.SWAY_DECOR`, `Terrain.live_decor`);
+      se dibujan cada fotograma meciéndose con el viento y se apartan al pasar un jugador. Copas con brillo que se mueve.
+      `Terrain.meta` ahora es `(agua, lava, luces, hogueras, vivos, árboles)`.
 - [ ] Animaciones de personajes más trabajadas (andar, respirar, polvo al pisar, estela de los golpes, retroceso al recibir daño).
 - [ ] Muertes de enemigos más vistosas (disolución, restos) y golpes con más peso (parón breve, destello).
 - [ ] Capturas revisadas + pruebas sin errores.
@@ -61,6 +64,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-03 (Arch)** — Fase B: lanzador de escritorio; escenario vivo y vegetación animada. Prueba nueva
+  `pruebas/t_amb_cli.py` (capturas por bioma y ms por fotograma: 3,6–5,1 ms).
 
 - **2026-12-03 (Arch)** — Fase A terminada (parte cliente): dibujo y cinemáticas de los 8 jefes de mazmorra, fondos animados
   con cambio en fase 2, clima, proyectiles y estilos de peligro nuevos, arenas únicas de los 4 Señores de la Noche.

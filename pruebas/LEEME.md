@@ -7,6 +7,7 @@ Ejecutar desde la carpeta del juego con el Python del entorno:
     .venv/bin/python pruebas/t_fin_cli.py           # capturas de las 4 arenas finales por fase
     .venv/bin/python pruebas/fuzz.py 1 25           # semilla, iteraciones: habilidades/armas/reliquias al azar
     .venv/bin/python pruebas/grid.py rey_ceniza     # junta capturas en una cuadrícula (G_<jefe>.png)
+    .venv/bin/python pruebas/t_amb_cli.py [B_PLAINS...]  # escenario vivo por bioma + coste por fotograma
 
 Usan `HOME` en una carpeta temporal (`/tmp/nocturna_pruebas/home`) para no tocar el guardado real,
 y dejan las capturas en `/tmp/nocturna_pruebas/capturas`.

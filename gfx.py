@@ -110,6 +110,9 @@ def shadow(surf, x, y, rx, ry, alpha=70):
 
 
 # =================================================================== terreno
+SWAY_DECOR = (D_TUFT, D_REEDS, D_FLOWERS)
+
+
 class Terrain:
     S = CHUNK * TILE
 
@@ -237,6 +240,8 @@ class Terrain:
             if c0[2] > 155 and r.random() < 0.35:
                 pygame.draw.ellipse(surf, (232, 236, 244), (x - 10, y - 12, 18, 9))
         # decoración (incluye márgenes para copas que cruzan bloques)
+        live, trees = [], []
+        self._live = (live, trees, cx * S, cy * S)
         for j in range(-2, N + 2):
             for i in range(-2, N + 2):
                 tx, ty = cx * N + i, cy * N + j
@@ -245,7 +250,11 @@ class Terrain:
                 d = gm.decor[ty * gm.w + tx]
                 if d:
                     x0, y0 = i * TILE + TILE // 2, j * TILE + TILE // 2
-                    self.draw_decor(surf, d, tx, ty, x0, y0)
+                    if d in SWAY_DECOR:
+                        if 0 <= i < N and 0 <= j < N:
+                            self.live_decor(d, tx, ty, x0, y0)
+                        continue
+                    self.draw_decor(surf, d, tx, ty, x0, y0, inside=0 <= i < N and 0 <= j < N)
                     if 0 <= i < N and 0 <= j < N:
                         if d == D_CRYSTAL:
                             lights.append((tx * TILE + 16, ty * TILE + 16, 90, (160, 90, 255)))
@@ -253,7 +262,8 @@ class Terrain:
                             lights.append((tx * TILE + 16, ty * TILE + 16, 70, (60, 220, 200)))
                         elif d == D_CAMPFIRE:
                             fires.append((tx * TILE + 16, ty * TILE + 16))
-        self.meta[(cx, cy)] = (water, lava, lights, fires)
+        self._live = None
+        self.meta[(cx, cy)] = (water, lava, lights, fires, live, trees)
         return surf.convert() if pygame.display.get_init() and pygame.display.get_surface() else surf
 
     def tile_detail(self, s, t, tx, ty, x0, y0):
@@ -359,7 +369,28 @@ class Terrain:
             sh.fill((0, 0, 0, 70))
             s.blit(sh, (x0, y0))
 
-    def draw_decor(self, s, d, tx, ty, x, y):
+    def live_decor(self, d, tx, ty, x, y):
+        """Hierba, juncos y flores: no se hornean en el bloque; se guardan para dibujarlos cada fotograma meciéndose."""
+        live, trees, X0, Y0 = self._live
+        r = self.tile_rand(tx, ty, 7)
+        x += r.randint(-5, 5) + X0
+        y += r.randint(-5, 5) + Y0
+        blades = []
+        if d == D_TUFT:
+            C = TILE_COLORS.get(self.gm.tiles[ty * self.gm.w + tx], (80, 130, 60))
+            for k in range(r.randint(3, 6)):
+                blades.append((r.randint(-8, 8), 5, r.randint(-4, 4), r.randint(5, 11), shade(C, r.uniform(0.6, 1.4)), 1, None))
+        elif d == D_REEDS:
+            for k in range(r.randint(4, 7)):
+                blades.append((r.randint(-9, 9), 6, r.randint(-2, 2), r.randint(12, 20), (80, 110, 50), 1, (110, 70, 40)))
+        elif d == D_FLOWERS:
+            cols = [(240, 230, 90), (240, 120, 160), (180, 140, 255), (255, 255, 255), (255, 150, 60)]
+            c = r.choice(cols)
+            for k in range(r.randint(3, 6)):
+                blades.append((r.randint(-10, 10), r.randint(0, 10), r.randint(-2, 2), r.randint(5, 10), (70, 120, 55), 1, c))
+        live.append((x, y, d, blades))
+
+    def draw_decor(self, s, d, tx, ty, x, y, inside=False):
         r = self.tile_rand(tx, ty, 7)
         x += r.randint(-5, 5)
         y += r.randint(-5, 5)
@@ -371,6 +402,9 @@ class Terrain:
                 base = (60, 60, 50)
             if r.random() < 0.15 and b == B_PLAINS:
                 base = (150, 120, 40)
+            if inside and getattr(self, '_live', None):
+                lv = self._live
+                lv[1].append((x + lv[2], y + lv[3], R, base))
             shadow(s, x + 7, y + 9, R, R * 0.8, 80)
             pygame.draw.circle(s, (70, 50, 30), (x, y + 4), max(4, R // 4))
             pygame.draw.circle(s, shade(base, 0.7), (x, y), R)

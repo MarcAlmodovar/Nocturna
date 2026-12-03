@@ -86,8 +86,11 @@ Tanda 1 (recomendada):
 - [ ] D1. Eventos del mundo: luna de sangre, lluvia de meteoritos, caravana del mercader, jefe errante, grieta del vacío.
 - [ ] D2. Pactos en la Mesa Redonda (maldiciones a cambio de más Ecos).
 - [ ] D5. Herrero: mejorar armas +1..+5 con runas y fusionar dos iguales para subir rareza.
-- [ ] D9. Élites con rasgos (veloz, explosivo, escudo de escarcha, vampírico, teletransporte, invocador...).
-- [ ] D10. Postura: romper la guardia de enemigos/jefes → aturdidos + golpe crítico especial.
+- [x] D9. Élites con rasgos (`contenido_d.AFFIXES`, `server_d.d_make_elite`): veloz, gigante, explosivo, escudo de escarcha,
+      vampírico, errático, invocador, ardiente, espinoso. Placa con nombre y rasgos en colores (`client_d.py`).
+- [x] D10. Postura (`server_d.d_post_hurt`): barra que se llena con golpes (más con críticos y embestidas), al romperse
+      aturde (2,2 s; jefes 3,4 s y cancelan su ataque) y el siguiente golpe hace x2,6 (jefes x2). La instantánea de
+      enemigos lleva 3 campos más: `[postura (-1 = rota), códigos de rasgos, escudo]`.
 - [ ] D13. Bestiario (ficha, dibujo, historia, debilidades, bajas; páginas completas dan Ecos).
 - [ ] D15. Niveles de Noche +1..+10 tras ganar.
 - [ ] D19. Marcadores compartidos y gestos en cooperativo.
@@ -112,6 +115,9 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-03 (Arch)** — Fase D: postura y élites con rasgos (`contenido_d.py`, `server_d.py`, `client_d.py`).
+  Pruebas `pruebas/t_d_srv.py` y `pruebas/t_d_cli.py`.
 
 - **2026-12-03 (Arch)** — Fase C empezada: `ui.py`, `ajustes.py`, `client_menus.py`; título, opciones, pausa, controles y
   pantalla final nuevos; respaldo de fuentes para símbolos. Prueba nueva `pruebas/t_menus.py` (capturas de todos los menús

@@ -17,6 +17,7 @@ from client_dungeon import DungeonFX
 from client_ambient import AmbientFX
 from client_anim import AnimFX
 from client_menus import MenusUI
+from client_d import DClient, D_EVENTS
 from gfx import shade, mix, add_glow, glow, shadow, pt, epoly, max_glow, puff
 
 TAU = math.tau
@@ -237,7 +238,7 @@ class View:
 
 
 # =================================================================== cliente
-class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI):
+class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -321,6 +322,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI)
         self.ambient_init()
         self.anim_init()
         self.menus_init()
+        self.dc_init()
         self.last_snap = time.time()
         self.alpha = pygame.Surface((W, H), pygame.SRCALPHA)
         self.light = pygame.Surface((W, H))
@@ -1145,6 +1147,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI)
             return
         if k in EXT_EVENTS:
             self.on_ext_ev(ev)
+            return
+        if k in D_EVENTS:
+            self.on_d_ev(ev)
             return
         R = self.rng
         if k == 'dmg':
@@ -2509,14 +2514,14 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI)
 
     def draw_enemy(self, s, v, ox, oy, lights, glows):
         d = v.d
-        eid, kind, _, _, hp, mhp, _, st, fl, anim, lvl = d
+        eid, kind, _, _, hp, mhp, _, st, fl, anim, lvl = d[:11]
         x, y = v.x, v.y
         sx, sy = x - ox, y - oy
         boss = fl & 4
         data = BOSSES.get(kind) if boss else ENEMIES.get(kind)
         if data is None:
             return
-        r = data['r']
+        r = data['r'] * self.d_scale(d)
         if not (-r * 3 - 60 < sx < W + r * 3 + 60 and -r * 3 - 60 < sy < H + r * 3 + 60):
             return
         t = self.t + eid * 0.37
@@ -2704,8 +2709,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI)
             by = sy - r - 12 - (8 if shape == 'flyer' else 0)
             pygame.draw.rect(s, (20, 10, 10), (sx - bw / 2 - 1, by - 1, bw + 2, 5))
             pygame.draw.rect(s, (200, 40, 40) if not fl & 1 else (230, 180, 60), (sx - bw / 2, by, bw * max(0, hp / mhp), 3))
-            if fl & 1:
+            if fl & 1 and not self.d_extra(d)[1]:
                 self.F.blit(s, 'tiny', ENEMIES[kind]['n'], sx, by - 15, (240, 210, 130), 'tc')
+        self.draw_enemy_d(s, d, sx, sy, r, boss, ally, hp, mhp, shape, glows)
 
     def draw_player(self, s, v, ox, oy, lights, glows):
         d = v.d
@@ -3649,6 +3655,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI)
         pygame.draw.rect(s, (230, 60, 60) if not d[8] & 1024 else (255, 150, 60), (x, y, int(bw * f), 3))
         pygame.draw.rect(s, GOLD, (x - 2, y - 2, bw + 4, 14), 1)
         pygame.draw.line(s, (240, 230, 200), (x + bw / 2, y - 2), (x + bw / 2, y + 12), 1)
+        self.draw_boss_posture(s, d, x, y, bw)
 
     def draw_phase(self, s):
         sm = self.storm

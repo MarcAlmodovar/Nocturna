@@ -9,6 +9,7 @@ from net import Listener, Broadcaster, LocalConn, local_ip
 from finals import FinalsMixin
 from server_ext import ExtMixin
 from server_dungeon import DungeonMixin
+from server_d import DMixin
 
 TAU = math.tau
 R0, R1, R2 = int(6600 * MAP_W / 352), int(2700 * MAP_W / 352), 760
@@ -207,7 +208,7 @@ class Ent:
 
 
 # =================================================================== mundo
-class World(FinalsMixin, ExtMixin, DungeonMixin):
+class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
     def __init__(self, gm, mode, speed, players, hub=False):
         self.gm = gm
         self.mode = mode
@@ -225,6 +226,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin):
         self.opened = set()
         self.time = 0.0
         self.rnd = random.Random(gm.seed * 31 + 7)
+        self.d_init()
         self.grid = {}
         self.act_t = 0.0
         self.day = 1
@@ -746,11 +748,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin):
         for i, k in enumerate(kinds):
             ex, ey = self.free_spot_near(x, y, ENEMIES[k]['r'], 60 + 14 * len(kinds))
             e = self.spawn_enemy(k, ex, ey, lvl + (1 if self.rnd.random() < 0.3 else 0))
-            if elite and i == 0:
-                e.elite = True
-                e.mhp *= 2.2
-                e.hp = e.mhp
-                e.dmg *= 1.3
+            self.d_after_spawn_pack(e, elite and i == 0)
 
     def spawn_boss(self, bk, x, y):
         d = BOSSES[bk]
@@ -2310,6 +2308,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin):
         p.hp -= dmg
         p.ult = min(100.0, p.ult + dmg * 0.12)
         self.ev('dmg', p.x, p.y - 20, int(dmg + 0.5), 'p')
+        self.d_on_hurt_player(p, dmg, src)
         if elem == 'fuego':
             p.status['burn'] = [3.0, dmg * 0.1]
         elif elem == 'veneno':
@@ -2470,6 +2469,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin):
                     return 0
                 dmg *= 0.3
                 self.ev('block', int(bx), int(by), 0)
+        dmg = self.d_pre_hurt(e, dmg, p)
         e.hp -= dmg
         e.flash = 0.12
         if p:
@@ -2506,6 +2506,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin):
             mass = max(1.0, e.r / 14) ** 2 * (2.5 if e.elite else 1)
             e.vx += kbx / mass
             e.vy += kby / mass
+        self.d_post_hurt(e, dmg, p, crit, stun)
         if e.hp <= 0:
             self.kill_ent(e, p)
         return dmg
@@ -2525,6 +2526,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin):
             p = self.players[e.last_hitter]
         d = e.d
         self.ext_on_kill(p, e)
+        self.d_on_kill(e, p)
         if e.boss:
             self.boss_death(e, p)
             return
@@ -2687,6 +2689,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin):
         self.tick_status(e, dt)
         if not e.alive:
             return
+        self.d_tick_ent(e, dt)
         if e.flash > 0:
             e.flash -= dt
         if e.anim > 0:
@@ -4439,7 +4442,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin):
                  (16 if 'burn' in e.status else 0) | (32 if 'poison' in e.status else 0) | (64 if 'mark' in e.status else 0) | \
                  (128 if e.team == 'p' else 0) | (256 if e.flash > 0 else 0) | (512 if 'stun' in e.status else 0) | (1024 if e.p2 else 0) | \
                  (2048 if (e.boss and e.awake) else 0) | (4096 if e.p3 else 0) | (8192 if e.guard > 0 else 0) | (16384 if 'rally' in e.status else 0) | (32768 if e.dormant else 0)
-            en.append([e.id, e.kind, round(e.x, 1), round(e.y, 1), int(e.hp), int(e.mhp), round(e.face, 2), st, fl, round(max(0, e.anim), 2), e.lvl])
+            en.append([e.id, e.kind, round(e.x, 1), round(e.y, 1), int(e.hp), int(e.mhp), round(e.face, 2), st, fl, round(max(0, e.anim), 2), e.lvl] + self.d_snap_ent(e))
         pr = []
         for q in self.projs:
             if abs(q['x'] - px_) < R and abs(q['y'] - py_) < R:

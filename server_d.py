@@ -19,6 +19,7 @@ class DMixin:
         self.d_t = 0.0
         self.d_cfg = getattr(self, 'd_cfg', None) or {}
         self.d_ev_init()
+        self.d_mods_init()
 
     # ================================================================ postura
     def d_pmax(self, e):
@@ -401,3 +402,39 @@ class DMixin:
         if getattr(e, 'wander', None):
             pw = 1 + 0.1 * (self.day - 1)
             self.add_loot(e.x + 30, e.y, make_weapon(self.rnd, 4 if self.rnd.random() < 0.35 else 3, power=pw))
+
+    # ================================================================ pactos y niveles de Noche (D2, D15)
+    def d_mods_init(self):
+        cfg = getattr(self.gm, 'd_cfg', None) or {}
+        self.pacts = [k for k in cfg.get('pacts', []) if k in PACTS]
+        self.nl = max(0, min(NOCHE_MAX, int(cfg.get('nl', 0) or 0)))
+        self.dm = run_mods(self.pacts, self.nl)
+        self.d_elite_bonus = self.dm['elite']
+        self.d_extra_aff = self.dm['aff']
+
+    def d_enemy_spawned(self, e):
+        if e.team == 'e':
+            e.mhp *= self.dm['ehp']
+            e.hp = e.mhp
+            e.dmg *= self.dm['edmg']
+
+    def d_boss_spawned(self, b):
+        b.base_hp *= self.dm['bhp']
+        b.base_dmg *= self.dm['bdmg']
+
+    def d_player_stats(self, p, s):
+        if not self.hub:
+            s['mhp'] *= self.dm['php']
+            s['flask'] *= self.dm['fheal']
+            s['runes'] *= self.dm['runes']
+
+    def d_apply_start(self, p):
+        if self.hub or getattr(p, 'd_applied', False):
+            return
+        p.d_applied = True
+        if self.dm['flasks']:
+            p.mflasks = max(1, p.mflasks + self.dm['flasks'])
+            p.flasks = min(p.flasks, p.mflasks)
+        p.rs['em'] = round(ecos_mult(self.pacts, self.nl), 2)
+        p.rs['nl'] = self.nl
+        p.rs['pacts'] = list(self.pacts)

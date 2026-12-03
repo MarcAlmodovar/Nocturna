@@ -365,17 +365,29 @@ class MetaUI:
 
     # ------------------------------------------------------------ mesa de expedición
     def table_buttons(self):
+        if getattr(self, 'table_sub', False):
+            return self.d_sub_buttons()
+        return self.table_base_buttons()
+
+    def table_base_buttons(self):
         panel, wrap, W, H, GOLD = _ui()
-        x0, y0 = W / 2 - 420, H / 2 - 280
+        x0, y0 = W / 2 - 420, H / 2 - 320
         b = {'coop': (x0 + 30, y0 + 110, 200, 40), 'pvp': (x0 + 240, y0 + 110, 200, 40),
              0.6: (x0 + 30, y0 + 196, 133, 40), 1.0: (x0 + 168, y0 + 196, 133, 40), 1.5: (x0 + 306, y0 + 196, 133, 40),
-             'go': (x0 + 90, y0 + 470, 300, 54)}
+             'pacts': (x0 + 30, y0 + 486, 410, 46), 'go': (x0 + 90, y0 + 556, 300, 54)}
         for i, k in enumerate(FINALS + ['azar']):
             b['f:' + k] = (x0 + 470 + (i % 2) * 180, y0 + 110 + (i // 2) * 128, 170, 120)
         return b
 
     def table_event(self, ev):
         host = not self.table_ro
+        if getattr(self, 'table_sub', False):
+            self.d_sub_event(ev, host)
+            return
+        if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1 and pygame.Rect(self.table_base_buttons()['pacts']).collidepoint(ev.pos):
+            self.sfx.play('ui')
+            self.table_sub = True
+            return
         if ev.type == pygame.KEYDOWN and ev.key in (pygame.K_ESCAPE, pygame.K_e):
             self.table_menu = False
         elif ev.type == pygame.KEYDOWN and ev.key == pygame.K_RETURN and host:
@@ -405,8 +417,8 @@ class MetaUI:
         dim = pygame.Surface((W, H), pygame.SRCALPHA)
         dim.fill((0, 0, 0, 170))
         s.blit(dim, (0, 0))
-        x0, y0 = W / 2 - 420, H / 2 - 280
-        panel(s, (x0, y0, 840, 560), 240)
+        x0, y0 = W / 2 - 420, H / 2 - 320
+        panel(s, (x0, y0, 840, 640), 240)
         F.blit(s, 'big', 'La Mesa Redonda', W / 2, y0 + 14, (255, 225, 160), 'tc')
         F.blit(s, 'small', 'Elige modo, duración y qué Señor de la Noche vais a cazar' if not self.table_ro else
                'Solo el anfitrión puede cambiar la expedición. Así está preparada:', W / 2, y0 + 58, (200, 195, 185), 'tc')
@@ -417,10 +429,13 @@ class MetaUI:
         labels = {'coop': 'Cooperativo', 'pvp': 'PvP', 0.6: 'Corta ~18 min', 1.0: 'Normal ~30 min', 1.5: 'Larga ~45 min', 'go': 'PARTIR  [Enter]'}
         mpos = pygame.mouse.get_pos()
         t = self.t
-        for key, r in self.table_buttons().items():
+        for key, r in self.table_base_buttons().items():
             if key == 'pvp' and not self.cfg.get('lan'):
                 continue
             if key == 'go' and self.table_ro:
+                continue
+            if key == 'pacts':
+                self.d_draw_pacts_button(s, r, pygame.Rect(r).collidepoint(mpos))
                 continue
             hov = pygame.Rect(r).collidepoint(mpos) and not self.table_ro
             if isinstance(key, str) and key.startswith('f:'):
@@ -450,7 +465,7 @@ class MetaUI:
             F.blit(s, 'ui' if key != 'go' else 'uib', labels[key], r[0] + r[2] / 2, r[1] + r[3] / 2, (255, 240, 210), 'c')
         # descripción del señor elegido o señalado
         hk = None
-        for key, r in self.table_buttons().items():
+        for key, r in self.table_base_buttons().items():
             if isinstance(key, str) and key.startswith('f:') and pygame.Rect(r).collidepoint(mpos):
                 hk = key[2:]
         hk = hk or fin
@@ -470,5 +485,7 @@ class MetaUI:
         else:
             F.blit(s, 'med', 'Al azar', x0 + 30, yy, (230, 200, 255))
             F.blit(s, 'small', 'Cualquiera de los Señores que hayas liberado puede esperaros al final.', x0 + 30, yy + 34, (210, 200, 220))
-        F.blit(s, 'tiny', '[Esc] cerrar', W / 2, y0 + 536, (150, 140, 130), 'tc')
+        F.blit(s, 'tiny', '[Esc] cerrar', W / 2, y0 + 618, (150, 140, 130), 'tc')
+        if getattr(self, 'table_sub', False):
+            self.d_draw_sub(s)
         pygame.draw.circle(s, (240, 220, 170), mpos, 8, 1)

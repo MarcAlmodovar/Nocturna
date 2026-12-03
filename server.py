@@ -10,6 +10,7 @@ from finals import FinalsMixin
 from server_ext import ExtMixin
 from server_dungeon import DungeonMixin
 from server_d import DMixin
+from contenido_d import PACTS, NOCHE_MAX
 
 TAU = math.tau
 R0, R1, R2 = int(6600 * MAP_W / 352), int(2700 * MAP_W / 352), 760
@@ -323,6 +324,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
             p.ult = 100
         else:
             self.apply_meta_start(p)
+            self.d_apply_start(p)
             p.dropping = True
             p.drop_t = self.phase_t if self.phase_name == 'caida' else 20.0
 
@@ -392,7 +394,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
 
     # ------------------------------------------------------------ fases / tormenta
     def phases(self):
-        k = self.speed
+        k = self.speed * self.dm['phase']
         return [('explora', 310 * k), ('cierre', 85 * k), ('explora', 230 * k), ('cierre', 70 * k), ('noche', None)]
 
     def land(self, p, x, y, auto=False):
@@ -741,6 +743,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
         if team == 'e':
             e.mhp *= 1 + 0.45 * (self.nplayers() - 1)
             e.hp = e.mhp
+            self.d_enemy_spawned(e)
         self.ents[e.id] = e
         return e
 
@@ -759,6 +762,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
             tier = BIOMES[d['biome'][0]]['tier']
         b.base_hp = d['hp'] * (1 + 0.15 * (self.day - 1))
         b.base_dmg = d['dmg'] * (1 + 0.1 * (self.day - 1))
+        self.d_boss_spawned(b)
         hs, ds = boss_scale(self.nplayers())
         b.mhp = b.hp = b.base_hp * hs
         b.dmg = b.base_dmg * ds
@@ -843,6 +847,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
             elif c == 'tempestad':
                 s['spd'] *= 1.3
         self.ext_stats(p, s)
+        self.d_player_stats(p, s)
         if 'slow' in p.status:
             s['spd'] *= p.status['slow'][1]
         s['dr'] = min(0.8, s['dr'])
@@ -4522,6 +4527,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
             snap['portal'] = [int(self.portal[0]), int(self.portal[1])]
         if self.tick_n % 10 == 0 and not self.hub:
             snap['wv'] = self.d_snap_events()
+            snap['dm'] = [self.pacts, self.nl]
         if self.monoliths and self.tick_n % 3 == 0:
             snap['mono'] = [[(i % self.gm.w) * TILE + 32, (i // self.gm.w) * TILE + 32] for cells, t_ in self.monoliths
                             for i in cells[::4] if self.gm.decor[i] == D_OBSIDIAN]
@@ -4578,7 +4584,8 @@ class Server:
 
     def sync_meta(self):
         self.world.host_pid = self.host_pid
-        self.world.meta = {'mode': self.mode, 'speed': self.speed, 'host': self.host_pid, 'ip': self.ip, 'lan': self.lan, 'final': self.final_choice}
+        self.world.meta = {'mode': self.mode, 'speed': self.speed, 'host': self.host_pid, 'ip': self.ip, 'lan': self.lan, 'final': self.final_choice,
+                           'pacts': list(getattr(self, 'pacts', [])), 'nl': getattr(self, 'nl', 0)}
 
     def welcome(self, pid):
         p = self.players.get(pid)
@@ -4600,6 +4607,7 @@ class Server:
 
     def start_game(self, progress=None):
         self.gm = generate(random.randrange(1 << 30), progress)
+        self.gm.d_cfg = {'pacts': list(getattr(self, 'pacts', [])), 'nl': getattr(self, 'nl', 0)}
         self.gm_net = self.gm.to_net()
         self.state = 'game'
         self.players = self.fresh_players()
@@ -4655,6 +4663,10 @@ class Server:
                         self.final_choice = m['final']
                         pool = [k for k in (m.get('pool') or []) if k in FINALS]
                         self.final_pool = pool or ['nocturnus']
+                    if isinstance(m.get('pacts'), list):
+                        self.pacts = [k for k in m['pacts'] if k in PACTS][:len(PACTS)]
+                    if isinstance(m.get('nl'), int):
+                        self.nl = max(0, min(NOCHE_MAX, m['nl']))
                     self.sync_meta()
                 elif t == 'start' and pid == self.host_pid and self.state == 'hub':
                     self.start_game(progress)

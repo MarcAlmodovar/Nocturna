@@ -88,7 +88,8 @@ Tanda 1 (recomendada):
       asediada (3 oleadas de bandidos → runas y 30 % de descuento el resto del día), grieta del vacío (3 oleadas con
       élites → arma rara o legendaria y talismán) y jefe errante (vaga por la isla, botín extra). Cada 70-120 s en el
       día, máx. 2 a la vez. Cartel, columna de luz, icono en el mapa y panel con el tiempo bajo el minimapa.
-- [ ] D2. Pactos en la Mesa Redonda (maldiciones a cambio de más Ecos).
+- [x] D2. Pactos (`contenido_d.PACTS`, 9): se eligen en la Mesa Redonda → botón «Pactos y Noche». Cada uno suma
+      Ecos (+10 a +30 %). «Ceguera» oculta el minimapa. Se guardan en `p.rs['em']` y `meta.run_reward` multiplica.
 - [ ] D5. Herrero: mejorar armas +1..+5 con runas y fusionar dos iguales para subir rareza.
 - [x] D9. Élites con rasgos (`contenido_d.AFFIXES`, `server_d.d_make_elite`): veloz, gigante, explosivo, escudo de escarcha,
       vampírico, errático, invocador, ardiente, espinoso. Placa con nombre y rasgos en colores (`client_d.py`).
@@ -96,7 +97,9 @@ Tanda 1 (recomendada):
       aturde (2,2 s; jefes 3,4 s y cancelan su ataque) y el siguiente golpe hace x2,6 (jefes x2). La instantánea de
       enemigos lleva 3 campos más: `[postura (-1 = rota), códigos de rasgos, escudo]`.
 - [ ] D13. Bestiario (ficha, dibujo, historia, debilidades, bajas; páginas completas dan Ecos).
-- [ ] D15. Niveles de Noche +1..+10 tras ganar.
+- [x] D15. Niveles de Noche I-X (`contenido_d.NOCHE_LEVELS`, acumulativos, +10 % de Ecos cada uno). Al ganar en
+      Noche N se desbloquea N+1 (`save['noche_max']`). El HUD muestra nivel y pactos bajo el panel del día.
+      Se pasan al mundo con `gm.d_cfg` antes de crearlo (`server_d.d_mods_init`).
 - [ ] D19. Marcadores compartidos y gestos en cooperativo.
 Tanda 2:
 - [ ] D3. Catacumbas cortas con trampas.
@@ -119,6 +122,8 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-03** — D2 pactos y D15 niveles de Noche. Prueba `pruebas/t_pactos.py`.
 
 - **2026-12-03** — D1 eventos del mundo. Prueba `pruebas/t_eventos.py`; el fuzz fuerza un evento a los 5 s.
 

@@ -3377,7 +3377,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         # --- fase y tiempo
         self.draw_phase(s)
         # --- minimapa
-        self.draw_minimap(s)
+        if not self.d_blind():
+            self.draw_minimap(s)
+        self.draw_d_runinfo(s)
         # --- avisos (debajo del panel de eventos del mundo)
         y = 262 + (44 * len(self.wevs) + 4 if self.wevs and not self.over else 0)
         for text, col, tl in self.notes:

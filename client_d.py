@@ -18,11 +18,18 @@ class DClient:
         self.wevs = []
         self.wev_rt = 0.0
         self._beams = {}
+        self.dmods = [[], 0]
+        self.table_sub = False
 
     def d_on_snap(self, m):
         if 'wv' in m:
             self.wevs = m['wv']
             self.wev_rt = self.t
+        if 'dm' in m:
+            self.dmods = m['dm']
+
+    def d_blind(self):
+        return 'ciego' in self.dmods[0] and not self.hub
 
     # ------------------------------------------------------------------ eventos
     def on_d_ev(self, ev):
@@ -276,3 +283,125 @@ class DClient:
             if kind == 'errante':
                 pygame.draw.circle(mm, (0, 0, 0), (X - 1.5 * k, Y - 0.5 * k), 1.2 * k)
                 pygame.draw.circle(mm, (0, 0, 0), (X + 1.5 * k, Y - 0.5 * k), 1.2 * k)
+
+    # ------------------------------------------------------------------ pactos y niveles de Noche (mesa redonda)
+    def _cfg_pacts(self):
+        return list(self.cfg.get('pacts', []) or []), int(self.cfg.get('nl', 0) or 0)
+
+    def d_draw_pacts_button(self, s, r, hov):
+        F = self.F
+        pacts, nl = self._cfg_pacts()
+        r = pygame.Rect(r)
+        pygame.draw.rect(s, (46, 20, 24) if hov else (26, 12, 16), r)
+        pygame.draw.rect(s, (230, 120, 110) if hov else (150, 70, 70), r, 1)
+        F.blit(s, 'uib', 'Pactos y Noche', r.x + 14, r.y + 5, (255, 190, 170))
+        txt = (f'{len(pacts)} pacto' + ('s' if len(pacts) != 1 else '')) if pacts else 'Sin pactos'
+        txt += f'  ·  Noche {ROMAN[nl]}' if nl else '  ·  Noche normal'
+        F.blit(s, 'tiny', txt, r.x + 14, r.y + 26, (210, 180, 170))
+        F.blit(s, 'uib', f'Ecos x{ecos_mult(pacts, nl):.2f}', r.right - 14, r.y + 13, (255, 220, 150), 'tr')
+
+    def _sub_geom(self):
+        return W_ / 2 - 360, H_ / 2 - 300
+
+    def d_sub_buttons(self):
+        x0, y0 = self._sub_geom()
+        b = {}
+        for i, k in enumerate(PACT_ORDER):
+            b['p:' + k] = (x0 + 24, y0 + 74 + i * 38, 672, 34)
+        yy = y0 + 74 + len(PACT_ORDER) * 38 + 18
+        b['nl-'] = (x0 + 24, yy + 26, 40, 40)
+        b['nl+'] = (x0 + 236, yy + 26, 40, 40)
+        b['ok'] = (x0 + 260, y0 + 538, 200, 44)
+        return b
+
+    def d_sub_event(self, ev, host):
+        if ev.type == pygame.KEYDOWN and ev.key in (pygame.K_ESCAPE, pygame.K_e, pygame.K_RETURN):
+            self.table_sub = False
+            return
+        if not (ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1):
+            return
+        for key, r in self.d_sub_buttons().items():
+            if not pygame.Rect(r).collidepoint(ev.pos):
+                continue
+            self.sfx.play('ui')
+            if key == 'ok':
+                self.table_sub = False
+                return
+            if not host:
+                self.notify('Solo el anfitrión puede elegir pactos y nivel de Noche', (255, 190, 160))
+                return
+            pacts, nl = self._cfg_pacts()
+            if key.startswith('p:'):
+                k = key[2:]
+                pacts = [x for x in pacts if x != k] if k in pacts else pacts + [k]
+            elif key == 'nl-':
+                nl = max(0, nl - 1)
+            elif key == 'nl+':
+                top = int(self.save.get('noche_max', 0))
+                if nl + 1 > top:
+                    self.notify(f'Gana una expedición en {"Noche " + ROMAN[nl] if nl else "la Noche normal"} para desbloquear la siguiente',
+                                (255, 190, 160))
+                    return
+                nl = min(NOCHE_MAX, nl + 1)
+            self.cfg['pacts'], self.cfg['nl'] = pacts, nl
+            self.conn.send({'t': 'cfg', 'pacts': pacts, 'nl': nl})
+            return
+
+    def d_draw_sub(self, s):
+        F = self.F
+        ui.dim(s, 120)
+        x0, y0 = self._sub_geom()
+        ui.panel(s, pygame.Rect(x0, y0, 720, 600), 245, border=(190, 90, 90), F=F)
+        F.blit(s, 'big', 'Pactos y Noche', W_ / 2, y0 + 12, (255, 190, 170), 'tc')
+        F.blit(s, 'small', 'Haz la expedición más difícil a cambio de más Ecos', W_ / 2, y0 + 50, (200, 185, 180), 'tc')
+        pacts, nl = self._cfg_pacts()
+        mpos = pygame.mouse.get_pos()
+        bt = self.d_sub_buttons()
+        for i, k in enumerate(PACT_ORDER):
+            r = pygame.Rect(bt['p:' + k])
+            on = k in pacts
+            hov = r.collidepoint(mpos)
+            pygame.draw.rect(s, (60, 22, 26) if on else ((34, 22, 26) if hov else (20, 14, 18)), r)
+            pygame.draw.rect(s, (240, 120, 110) if on else ((170, 110, 100) if hov else (80, 50, 54)), r, 1)
+            bx = pygame.Rect(r.x + 10, r.y + 9, 16, 16)
+            pygame.draw.rect(s, (16, 10, 12), bx)
+            pygame.draw.rect(s, (220, 130, 120), bx, 1)
+            if on:
+                pygame.draw.lines(s, (255, 210, 190), False, [(bx.x + 3, bx.y + 8), (bx.x + 7, bx.y + 12), (bx.x + 13, bx.y + 3)], 2)
+            name, desc, pct, _ = PACTS[k]
+            F.blit(s, 'uib', name, r.x + 36, r.y + 7, (255, 215, 200) if on else (220, 200, 195))
+            F.blit(s, 'small', desc, r.x + 210, r.y + 9, (210, 190, 185) if on else (160, 145, 145))
+            F.blit(s, 'uib', f'+{pct} %', r.right - 12, r.y + 7, (255, 220, 150) if on else (150, 135, 110), 'tr')
+        yy = y0 + 74 + len(PACT_ORDER) * 38 + 18
+        F.blit(s, 'uib', 'Nivel de Noche', x0 + 24, yy, (220, 180, 255))
+        top = int(self.save.get('noche_max', 0))
+        for key, d_ in (('nl-', -1), ('nl+', 1)):
+            r = pygame.Rect(bt[key])
+            ok = (nl > 0) if d_ < 0 else (nl < min(NOCHE_MAX, top))
+            pygame.draw.rect(s, (40, 30, 54) if r.collidepoint(mpos) else (22, 16, 30), r)
+            pygame.draw.rect(s, (200, 160, 255) if ok else (80, 70, 90), r, 1)
+            cx, cy = r.centerx, r.centery
+            c = (230, 210, 255) if ok else (90, 80, 100)
+            pygame.draw.polygon(s, c, [(cx + 8 * d_, cy), (cx - 6 * d_, cy - 9), (cx - 6 * d_, cy + 9)])
+        F.blit(s, 'med', f'Noche {ROMAN[nl]}' if nl else 'Normal', x0 + 150, yy + 46, (240, 220, 255), 'c')
+        tx = x0 + 300
+        if nl:
+            F.blit(s, 'small', NOCHE_LEVELS[nl - 1][1], tx, yy + 28, (220, 205, 240))
+            F.blit(s, 'tiny', ('y todo lo de los niveles anteriores  ·  ' if nl > 1 else '') + f'+{nl * 10} % de Ecos', tx, yy + 50,
+                   (170, 155, 190))
+        else:
+            F.blit(s, 'small', 'Sin modificadores.', tx, yy + 28, (200, 190, 210))
+        if top < NOCHE_MAX:
+            F.blit(s, 'tiny', f'Desbloqueada hasta Noche {ROMAN[top]}' if top else 'Gana una expedición para desbloquear la Noche I',
+                   tx, yy + 68, (150, 140, 160))
+        r = pygame.Rect(bt['ok'])
+        pygame.draw.rect(s, (50, 40, 28) if r.collidepoint(mpos) else (26, 20, 16), r)
+        pygame.draw.rect(s, (255, 220, 150), r, 1)
+        F.blit(s, 'uib', f'Hecho  ·  Ecos x{ecos_mult(pacts, nl):.2f}', r.centerx, r.centery, (255, 235, 200), 'c')
+
+    def draw_d_runinfo(self, s):
+        pacts, nl = self.dmods
+        if self.hub or (not pacts and not nl):
+            return
+        txt = ([f'Noche {ROMAN[nl]}'] if nl else []) + [PACTS[k][0] for k in pacts if k in PACTS]
+        self.F.blit(s, 'tiny', '  ·  '.join(txt), W_ / 2, 68, (230, 150, 140), 'tc')

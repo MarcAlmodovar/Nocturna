@@ -224,3 +224,48 @@ CONSUMABLES = {
 CONS_ORDER = list(CONSUMABLES)
 SUMMONS = {'ceniza_lobos': ('lobo_espectral', 3, 35.0, 90.0), 'ceniza_caballero': ('caballero_espectral', 1, 45.0, 100.0),
            'ceniza_titere': ('titere_gigante', 1, 30.0, 120.0)}
+
+# --------------------------------------------------------------------------- familias de talismanes (D7)
+# familia: (nombre, color, texto de la pareja, bonificaciones {stat: valor en las unidades de calc_stats})
+TAL_FAMILIES = {
+    'bestia': ('Bestias', (230, 140, 80), '+10 % daño y +2 % robo de vida', {'dmg': 0.10, 'ls': 0.02}),
+    'cielo': ('Cielo', (140, 220, 255), '+10 % velocidad y +8 % vel. de ataque', {'spd': 0.10, 'aspd': 0.08}),
+    'tiempo': ('Tiempo', (200, 170, 255), '+12 % enfriamiento y +15 % carga de definitiva', {'cdr': 0.12, 'ult': 0.15}),
+    'fortaleza': ('Fortaleza', (190, 190, 200), '+8 % reducción de daño y +20 % regen. de aguante', {'dr': 0.08, 'stregen': 0.20}),
+    'sangre': ('Sangre', (230, 60, 80), '+20 % curación de frasco y +3 % robo de vida', {'flask': 0.20, 'ls': 0.03}),
+    'fortuna': ('Fortuna', (255, 215, 90), '+25 % runas y +5 % prob. de crítico', {'runes': 0.25, 'crit': 0.05}),
+    'sombra': ('Sombra', (150, 120, 200), '+10 % prob. de crítico y +6 % velocidad', {'crit': 0.10, 'spd': 0.06}),
+}
+TAL_FAMILY = {'jabali': 'bestia', 'garra': 'bestia', 'colmillo': 'sangre', 'pluma': 'cielo', 'ojo': 'cielo', 'viento': 'cielo',
+              'reloj': 'tiempo', 'corazon': 'tiempo', 'escudo': 'fortaleza', 'tortuga': 'fortaleza', 'roble': 'fortaleza',
+              'lagrima': 'sangre', 'oro': 'fortuna'}
+TALISMAN_EXTRA = {
+    'lobo': ('Colmillo de Lobo', 'aspd', 7, 'bestia'),
+    'oso': ('Garra de Oso', 'hp', 14, 'bestia'),
+    'cuerno': ('Cuerno de Uro', 'dmg', 7, 'bestia'),
+    'nube': ('Lágrima de Nube', 'stregen', 18, 'cielo'),
+    'trueno': ('Pluma del Trueno', 'crit', 5, 'cielo'),
+    'luna': ('Medalla Lunar', 'ult', 18, 'tiempo'),
+    'sol': ('Disco Solar', 'cdr', 8, 'tiempo'),
+    'arena': ('Ampolla de Arena', 'aspd', 6, 'tiempo'),
+    'muralla': ('Piedra de la Muralla', 'dr', 5, 'fortaleza'),
+    'yunque': ('Yunque Diminuto', 'st', 14, 'fortaleza'),
+    'caliz': ('Cáliz Agrietado', 'flask', 18, 'sangre'),
+    'rubi': ('Rubí Sediento', 'ls', 3, 'sangre'),
+    'trebol': ('Trébol de Cuatro Hojas', 'crit', 5, 'fortuna'),
+    'dado': ('Dado Cargado', 'runes', 12, 'fortuna'),
+    'herradura': ('Herradura de Plata', 'spd', 5, 'fortuna'),
+    'mascara': ('Máscara sin Rostro', 'crit', 6, 'sombra'),
+    'velo': ('Velo Nocturno', 'spd', 6, 'sombra'),
+    'daga': ('Daga Ceremonial', 'dmg', 7, 'sombra'),
+}
+for _k, (_n, _s, _v, _f) in TALISMAN_EXTRA.items():
+    TAL_FAMILY[_k] = _f
+
+
+def tal_pair(tals):
+    """Familia activa si los dos talismanes equipados son de la misma familia (o None)."""
+    ks = [t['k'] for t in tals if t and t.get('t') == 't']
+    if len(ks) == 2 and TAL_FAMILY.get(ks[0]) and TAL_FAMILY.get(ks[0]) == TAL_FAMILY.get(ks[1]):
+        return TAL_FAMILY[ks[0]]
+    return None

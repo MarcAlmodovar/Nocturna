@@ -355,8 +355,18 @@ class DClient:
         if oil:
             F.blit(s, 'tiny', f'Aceite: {ELEM_NAMES.get(oil[0], oil[0])} {oil[1]} s', x + 64, y + 24, ELEM_COLORS.get(oil[0], (255, 255, 255)))
 
+    def draw_d_talset(self, s):
+        me = self.me
+        if not me or self.over:
+            return
+        fam = tal_pair(me.get('ta', []))
+        if fam:
+            n, col, txt, _ = TAL_FAMILIES[fam]
+            self.F.blit(s, 'tiny', f'Pareja {n}: {txt}', 16, 624, col)
+
     def draw_d_hud(self, s):
         self.draw_d_quick(s)
+        self.draw_d_talset(s)
         if not self.wevs or self.over:
             return
         x = W_ - 14

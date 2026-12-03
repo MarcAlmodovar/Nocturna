@@ -664,6 +664,14 @@ class DMixin:
         return elem
 
     def d_stats_buffs(self, p, s):
+        fam = tal_pair(p.tals)
+        if fam:
+            for k, v in TAL_FAMILIES[fam][3].items():
+                if k in ('crit', 'ls', 'dr', 'cdr'):
+                    s[k] += v
+                else:
+                    s[k] *= 1 + v
+            s['cdr'] = min(0.5, s['cdr'])
         if 'piedra' in p.buffs:
             s['dr'] += 0.3
         if 'viento' in p.buffs:

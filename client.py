@@ -18,6 +18,7 @@ from client_ambient import AmbientFX
 from client_anim import AnimFX
 from client_menus import MenusUI
 from client_d import DClient, D_EVENTS, cons_icon
+from contenido_d import tal_pair, TAL_FAMILIES
 from gfx import shade, mix, add_glow, glow, shadow, pt, epoly, max_glow, puff
 
 TAU = math.tau
@@ -4106,6 +4107,10 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             else:
                 pygame.draw.rect(s, (60, 56, 60), (ex, yy, 44, 44), 1)
             yy += 54
+        fam = tal_pair(me['ta'])
+        if fam:
+            F.blit(s, 'tiny', f'Pareja {TAL_FAMILIES[fam][0]}: {TAL_FAMILIES[fam][2]}', ex, yy - 4, TAL_FAMILIES[fam][1])
+            yy += 14
         if self.mode == 'pvp':
             yy += 6
             F.blit(s, 'uib', 'Clasificación', ex, yy, (255, 150, 140))

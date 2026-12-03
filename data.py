@@ -690,8 +690,12 @@ def item_lines(it):
         lines.append(c[1])
         lines.append('[4] usar  ·  [5] cambiar')
     else:
-        lines.append('Talismán')
+        from contenido_d import TAL_FAMILY, TAL_FAMILIES
+        fam = TAL_FAMILY.get(it.get('k'))
+        lines.append('Talismán' + (f"  ·  Familia: {TAL_FAMILIES[fam][0]}" if fam else ''))
         lines.append(f"+{it['v']}{STAT_NAMES[it['s']]}")
+        if fam:
+            lines.append(f"Pareja: {TAL_FAMILIES[fam][2]}")
     return lines
 
 
@@ -717,3 +721,8 @@ ENEMIES['lobo_espectral'] = E(n='Lobo espectral', hp=220, dmg=14, spd=260, r=13,
 # ---------------------------------------------------------------- jefes de las mazmorras únicas
 from mazmorras import DBOSSES, DB_SPECIAL, DB_INTRO_DUR, DUNGEON_ARENAS, DUNGEON_ORDER  # noqa: E402
 BOSSES.update(DBOSSES)
+
+# ---------------------------------------------------------------- talismanes nuevos (fase D, familias)
+from contenido_d import TALISMAN_EXTRA, TAL_FAMILY, TAL_FAMILIES  # noqa: E402
+for _k, (_n, _s, _v, _f) in TALISMAN_EXTRA.items():
+    TALISMANS[_k] = dict(name=_n, stat=_s, val=_v)

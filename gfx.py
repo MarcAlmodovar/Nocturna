@@ -1408,6 +1408,12 @@ def talisman_icon(key, size=44, rarity=0):
            'ult': (220, 120, 255), 'st': (100, 200, 100)}.get(stat, (255, 255, 255))
     pygame.draw.circle(s, sym, (cx, cy + 3), int(size * 0.12))
     pygame.draw.circle(s, (255, 255, 255), (cx - 2, cy + 1), max(1, int(size * 0.04)))
+    fam = TAL_FAMILY.get(key)
+    if fam:
+        fc = TAL_FAMILIES[fam][1]
+        gy = cy - size * 0.2
+        pygame.draw.polygon(s, (20, 16, 20), [(cx, gy - 5), (cx + 5, gy), (cx, gy + 5), (cx - 5, gy)])
+        pygame.draw.polygon(s, fc, [(cx, gy - 4), (cx + 4, gy), (cx, gy + 4), (cx - 4, gy)])
     _icon_cache[k2] = s
     return s
 

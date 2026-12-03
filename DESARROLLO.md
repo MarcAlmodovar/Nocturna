@@ -159,6 +159,8 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-03** — Repositorio subido a GitHub (privado): https://github.com/MarcAlmodovar/Nocturna (`git push` para subir cambios; en otro ordenador `gh repo clone MarcAlmodovar/Nocturna`).
+
 - **2026-12-03** — D18 personajes y encargos. Prueba `pruebas/t_encargos.py`. fuzz.py ahora también salta a zonas, catacumbas y personajes.
 
 - **2026-12-03** — D11 enemigos nuevos por bioma. Prueba `pruebas/t_enemigos_d.py` (rasgos y retratos). Ojo: en las pruebas `g.frame` ya hace avanzar el servidor local; no llamar también a `srv.update`.

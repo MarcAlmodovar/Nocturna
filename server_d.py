@@ -447,6 +447,11 @@ class DMixin:
         self.d_stats_buffs(p, s)
         self.d_wx_stats(p, s)
         if not self.hub:
+            if p.up('o_jardin'):
+                s['flask'] *= 1.1
+            if p.up('o_murallas'):
+                s['dr'] += 0.05
+        if not self.hub:
             s['mhp'] *= self.dm['php']
             s['flask'] *= self.dm['fheal']
             s['runes'] *= self.dm['runes']
@@ -458,6 +463,7 @@ class DMixin:
         if self.dm['flasks']:
             p.mflasks = max(1, p.mflasks + self.dm['flasks'])
             p.flasks = min(p.flasks, p.mflasks)
+        self.d_apply_obras(p)
         p.rs['em'] = round(ecos_mult(self.pacts, self.nl), 2)
         p.rs['nl'] = self.nl
         p.rs['pacts'] = list(self.pacts)
@@ -884,3 +890,18 @@ class DMixin:
             self.add_loot(e.x, e.y + 20, make_weapon(self.rnd, 4 if self.rnd.random() < 0.35 else 3, power=pw))
             self.add_loot(e.x - 30, e.y, self.d_random_cons())
             self.add_loot(e.x + 30, e.y, self.d_random_cons())
+
+    # ================================================================ obras del Bastión (D16)
+    def d_apply_obras(self, p):
+        if self.hub or getattr(p, 'o_applied', False) or not p.meta:
+            return
+        p.o_applied = True
+        if p.up('o_taller'):
+            cs = p.__dict__.setdefault('cons', {})
+            cs['bomba'] = cs.get('bomba', 0) + 2
+            cs['cuchillos'] = cs.get('cuchillos', 0) + 3
+            p.csel = getattr(p, 'csel', None) or 'bomba'
+        if p.up('o_capilla'):
+            k = self.rnd.choice([k for k in CONS_ORDER if CONSUMABLES[k][5]])
+            p.__dict__.setdefault('cons', {})[k] = 1
+            p.csel = getattr(p, 'csel', None) or k

@@ -325,3 +325,16 @@ def daily_pacts(date):
     import random
     r = random.Random(daily_seed(date))
     return sorted(r.sample([k for k in PACT_ORDER if k != 'ciego'], 2), key=PACT_ORDER.index)
+
+# --------------------------------------------------------------------------- obras del Bastión (D16)
+# clave: (nombre, efecto, coste en Ecos, casilla del Bastión donde se dibuja)
+OBRAS = {
+    'jardin': ('Jardín de lágrimas', 'Los frascos curan un 10 % más.', 600, (69, 33)),
+    'taller': ('Taller de la herrera', 'Empiezas cada expedición con 2 bombas y 3 cuchillos.', 800, (22, 40)),
+    'establo': ('Establo espectral', 'Tu caballo aguanta un 30 % más.', 700, (70, 54)),
+    'capilla': ('Capilla de las cenizas', 'Empiezas cada expedición con unas cenizas de invocación al azar.', 1400, (54, 65)),
+    'observatorio': ('Observatorio', 'El mapa muestra los cofres de la isla.', 1000, (60, 19)),
+    'biblioteca': ('Biblioteca ampliada', 'El bestiario revela historia y debilidad a las 5 bajas.', 900, (67, 66)),
+    'murallas': ('Murallas reforzadas', 'Recibes un 5 % menos de daño.', 1800, (44, 70)),
+}
+OBRA_ORDER = list(OBRAS)

@@ -774,6 +774,9 @@ def generate_hub():
     x, y = px(51, 63)
     gm.pois.append(dict(k='caliz', x=x, y=y, id=pid))
     pid += 1
+    x, y = px(37, 60)
+    gm.pois.append(dict(k='obras', x=x, y=y, id=pid))
+    pid += 1
     gm.hub_dummies = []
     for i in range(6):
         tx, ty = 65 + (i % 3) * 4, 38 + (i // 3) * 10

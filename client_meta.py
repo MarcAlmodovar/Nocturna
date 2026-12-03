@@ -54,6 +54,8 @@ class MetaUI:
         up['_weapons'] = list(self.save['weapons'])
         up['_skins'] = dict(self.save['skin'])
         up['_relics'] = list(self.save['relic_eq'])
+        for k in self.save.get('obras', []):
+            up['o_' + k] = 1
         self.conn.send({'t': 'meta', 'up': up})
 
     def meta_blocking(self):

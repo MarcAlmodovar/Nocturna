@@ -123,7 +123,9 @@ Tanda 2:
 - [x] D14. Reto diario (casilla en la Mesa Redonda): semilla y 2 pactos sacados de la fecha (`daily_seed`,
       `daily_pacts`), Noche normal. La puntuación son los Ecos de la expedición; récord por día en `save['daily']`
       (últimos 30 días) y aviso en la pantalla final.
-- [ ] D16. Ampliar el Bastión con Ecos.
+- [x] D16. Obras del Bastión: la Maestra de obras (patio de entrada) vende 7 construcciones con Ecos
+      (`contenido_d.OBRAS`): jardín, taller, establo, capilla, observatorio, biblioteca y murallas. Se dibujan en el
+      Bastión (`client_d.draw_d_obras`) y van al servidor como `o_<clave>` dentro de la meta (`d_apply_obras`).
 - [x] D17. Clima global que cambia cada 2-3 min de día (`server_d.d_wx_update`): lluvia (fuego -25 %, rayo +20 %),
       tormenta (además caen rayos con aviso que dañan a todos), niebla (poca visibilidad, crítico +8 %). Variantes por
       bioma cuando llueve: ventisca en las cumbres (más lento), tormenta de arena en el desierto, lluvia de ceniza en el
@@ -140,6 +142,8 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-03** — D16 obras del Bastión. Prueba `pruebas/t_obras.py` (restaura los Ecos del guardado de pruebas al acabar).
 
 - **2026-12-03** — D14 reto diario. Prueba `pruebas/t_diario.py`.
 

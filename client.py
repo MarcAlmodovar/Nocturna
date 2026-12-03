@@ -497,6 +497,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if self.smith:
             self.smith_event(ev)
             return
+        if self.obras_menu:
+            self.obras_event(ev)
+            return
         if self.hub and ev.type == pygame.KEYDOWN and ev.key == pygame.K_b and not self.over:
             self.open_arsenal('armas')
             return
@@ -900,7 +903,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
 
     def ui_blocking(self):
         return self.show_map or self.grace_menu or self.pause or self.show_inv or bool(self.over) or self.table_menu or self.meta_blocking() or \
-            bool(self.me.get('drop')) or bool(self.arsenal) or bool(self.shop) or bool(self.smith)
+            bool(self.me.get('drop')) or bool(self.arsenal) or bool(self.shop) or bool(self.smith) or bool(self.obras_menu)
 
     def try_roll(self):
         me = self.me
@@ -942,7 +945,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         keys = pygame.key.get_pressed()
         ix = (keys[pygame.K_d] or keys[pygame.K_RIGHT]) - (keys[pygame.K_a] or keys[pygame.K_LEFT])
         iy = (keys[pygame.K_s] or keys[pygame.K_DOWN]) - (keys[pygame.K_w] or keys[pygame.K_UP])
-        if (self.ui_blocking() and not self.show_inv) or self.table_menu or self.arsenal or self.shop or self.smith or self.meta_blocking() or self.cine_lock():
+        if (self.ui_blocking() and not self.show_inv) or self.table_menu or self.arsenal or self.shop or self.smith or self.obras_menu or self.meta_blocking() or self.cine_lock():
             ix = iy = 0
         l = math.hypot(ix, iy)
         if l:
@@ -1121,6 +1124,10 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.banner(pe[1], 'Has cruzado a otro mundo' if pe[2] else 'Vuelves a Limhaven', 3.0)
             self.sfx.play('bell', 0.6)
             self.sfx.play('magic', 0.8)
+        elif k == 'obras':
+            self.obras_menu = True
+            self.lmb = self.rmb = False
+            self.sfx.play('chest', 0.6)
         elif k == 'metashop':
             self.metashop = {'open': True}
             self.lmb = self.rmb = False
@@ -1964,11 +1971,13 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if self.hub:
             mych = self.me.get('char')
             self.draw_hub_floor(s, ox, oy)
+            self.draw_d_obras(s, ox, oy, lights, glows)
             for poi in self.gm.pois:
                 sx, sy = poi['x'] - ox, poi['y'] - oy
                 if not (-80 < sx < W + 80 and -80 < sy < H + 80):
                     continue
-                if self.draw_hub_station(s, poi, sx, sy, lights, glows) or self.draw_ext_station(s, poi, sx, sy, lights, glows):
+                if self.draw_d_station(s, poi, sx, sy, lights, glows) or self.draw_hub_station(s, poi, sx, sy, lights, glows) or \
+                        self.draw_ext_station(s, poi, sx, sy, lights, glows):
                     continue
                 if poi['k'] == 'pedestal':
                     ch = poi['char']
@@ -3440,6 +3449,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.draw_overlay(s, 'arsenal', self.arsenal, lambda surf: self.draw_arsenal(surf, me))
         self.draw_overlay(s, 'shop', self.shop, lambda surf: self.draw_shop(surf, me))
         self.draw_overlay(s, 'smith', self.smith, lambda surf: self.draw_smith(surf, me))
+        self.draw_overlay(s, 'obras', self.obras_menu, self.draw_obras)
         if me.get('drop'):
             self.draw_drop(s, me)
         self.draw_overlay(s, 'grace', self.grace_menu, lambda surf: self.draw_grace(surf, me))
@@ -3786,7 +3796,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             X, Y = x * f - ox, y * f - oy
             pygame.draw.polygon(mm, (255, 210, 90), [(X, Y - 4 * k), (X + 3 * k, Y), (X, Y + 4 * k), (X - 3 * k, Y)])
         mychar = self.me.get('char', '')
-        if mychar == 'cazadora':
+        if mychar == 'cazadora' or 'observatorio' in self.save.get('obras', []):
             for cid, (x, y, tier) in self.gm.chests.items():
                 if cid not in self.opened:
                     pygame.draw.rect(mm, (200, 150, 80), (x * f - ox - 2, y * f - oy - 2, 4, 4))
@@ -3918,6 +3928,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                     item = None
                 elif self.hub_prompt(poi, d2):
                     prompt = self.hub_prompt(poi, d2)
+                elif poi['k'] == 'obras' and d2 < 95 ** 2:
+                    prompt = '[E] Maestra de obras: ampliar el Bastión'
                     item = None
                 elif self.ext_prompt(poi, d2):
                     prompt = self.ext_prompt(poi, d2)

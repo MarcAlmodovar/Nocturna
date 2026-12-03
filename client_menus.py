@@ -325,6 +325,8 @@ class MenusUI:
                 return [pygame.Rect(r) for r, a in getattr(self, 'shop_rects', [])]
             if self.smith:
                 return [pygame.Rect(r) for r, a in self.smith_rects]
+            if self.obras_menu:
+                return [pygame.Rect(r) for r, a in self.obras_rects]
         except (TypeError, ValueError):
             return None
         return None

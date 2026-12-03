@@ -382,6 +382,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
             p.st = p.mst = p.stats['mst']
         else:
             self.apply_meta_start(p)
+            self.d_apply_obras(p)
 
     def tp(self, p, x, y):
         p.x, p.y = x, y
@@ -1216,7 +1217,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
             return
         p.mounted = True
         p.rs['horse'] += 1
-        p.horse_hp = p.mhp * 0.6 * (1 + 0.5 * p.up('montura'))
+        p.horse_hp = p.mhp * 0.6 * (1 + 0.5 * p.up('montura')) * (1.3 if p.up('o_establo') else 1.0)
         p.iframe = max(p.iframe, 0.3)
         self.ev('horse', p.x, p.y, 1)
 
@@ -1367,6 +1368,9 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
                     return
                 if poi['k'] == 'gestas' and d2 < 95 ** 2:
                     p.pev.append(['journal'])
+                    return
+                if poi['k'] == 'obras' and d2 < 95 ** 2:
+                    p.pev.append(['obras'])
                     return
                 if poi['k'] == 'altar' and d2 < 105 ** 2:
                     p.pev.append(['table', 1])

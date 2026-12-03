@@ -8,6 +8,7 @@ from data import *
 from contenido_d import *
 import gfx
 from client_menus import ui_wrap
+import meta
 from gfx import shade, mix, add_glow
 
 TAU = math.tau
@@ -79,6 +80,8 @@ class DClient:
         self.smith_rects = []
         self.pings = []
         self.wx = 'despejado'
+        self.obras_menu = False
+        self.obras_rects = []
         self.rain = []
         self._fogs = {}
 
@@ -851,7 +854,7 @@ class DClient:
             cy = y0 + 92 + (i // 4) * (ch + 8)
             n = B.get(k, 0)
             known = n > 0
-            lore = n >= BESTIARY_LORE_KILLS
+            lore = n >= self.d_lore_kills()
             r = pygame.Rect(cx, cy, cw, ch)
             pygame.draw.rect(s, (28, 24, 26) if known else (16, 14, 18), r)
             pygame.draw.rect(s, (200, 170, 100) if lore else ((120, 105, 85) if known else (60, 54, 60)), r, 1)
@@ -866,7 +869,7 @@ class DClient:
                    (190, 180, 160) if known else (120, 110, 110))
             if not lore:
                 if known:
-                    F.blit(s, 'tiny', f'Historia a las {BESTIARY_LORE_KILLS} bajas', cx + 10, cy + 140, (130, 120, 115))
+                    F.blit(s, 'tiny', f'Historia a las {self.d_lore_kills()} bajas', cx + 10, cy + 140, (130, 120, 115))
                 continue
             yy = cy + 142
             for ln in ui_wrap(ENEMY_LORE.get(k, ''), F.f['tiny'], cw - 20)[:4]:
@@ -1077,3 +1080,163 @@ class DClient:
             name, eff = b[1], b[2]
         y = 82 if (self.dmods[0] or self.dmods[1]) else 68
         self.F.blit(s, 'tiny', f'{name}: {eff}', W_ / 2, y, (180, 200, 225), 'tc')
+
+    # ------------------------------------------------------------------ obras del Bastión (D16)
+    def d_lore_kills(self):
+        return 5 if 'biblioteca' in self.save.get('obras', []) else BESTIARY_LORE_KILLS
+
+    def draw_d_station(self, s, poi, sx, sy, lights, glows):
+        if poi['k'] != 'obras':
+            return False
+        t = self.t
+        shadow_r = pygame.Rect(sx - 30, sy + 6, 60, 16)
+        pygame.draw.ellipse(s, (0, 0, 0), shadow_r)
+        pygame.draw.rect(s, (90, 70, 50), (sx - 28, sy - 4, 56, 14), border_radius=2)
+        pygame.draw.rect(s, (210, 200, 170), (sx - 24, sy - 14, 48, 12))
+        for i in range(3):
+            pygame.draw.line(s, (90, 110, 170), (sx - 20 + i * 4, sy - 12), (sx - 6 + i * 10, sy - 4), 1)
+        face = math.atan2(self.py - poi['y'], self.px - poi['x'])
+        gfx.draw_humanoid(s, sx + 34, sy - 6, face, (120, 90, 60), (230, 190, 110), 'bandido', t, 1.1, None, None, False, False)
+        lights.append((poi['x'], poi['y'], 200, (255, 210, 150)))
+        n = len(self.save.get('obras', []))
+        self.F.blit(s, 'small', 'Maestra de obras', sx + 10, sy + 24, (255, 210, 150), 'tc')
+        self.F.blit(s, 'tiny', f'{n}/{len(OBRAS)} obras', sx + 10, sy + 42, (210, 190, 160), 'tc')
+        return True
+
+    def draw_d_obras(self, s, ox, oy, lights, glows):
+        built = self.save.get('obras', [])
+        if not built:
+            return
+        t = self.t
+        for k in built:
+            if k not in OBRAS:
+                continue
+            tx, ty = OBRAS[k][3]
+            x, y = tx * TILE + 16, ty * TILE + 16
+            sx, sy = x - ox, y - oy
+            if not (-160 < sx < W_ + 160 and -160 < sy < H_ + 160):
+                continue
+            if k == 'jardin':
+                pygame.draw.circle(s, (90, 90, 100), (sx, sy), 46)
+                pygame.draw.circle(s, (60, 110, 170), (sx, sy), 40)
+                for i in range(3):
+                    rr = (t * 22 + i * 13) % 40
+                    pygame.draw.circle(s, (150, 200, 240), (sx, sy), int(rr), 1)
+                pygame.draw.circle(s, (200, 200, 210), (sx, sy), 9)
+                for i in range(12):
+                    a = i / 12 * TAU
+                    pygame.draw.circle(s, [(230, 90, 120), (250, 220, 120), (200, 140, 255)][i % 3],
+                                       (sx + math.cos(a) * 58, sy + math.sin(a) * 58), 4)
+                glows.append((x, y, 70, (80, 140, 220)))
+            elif k == 'taller':
+                pygame.draw.rect(s, (70, 56, 50), (sx - 40, sy - 24, 34, 40), border_radius=4)
+                fl = 0.6 + 0.4 * math.sin(t * 8)
+                pygame.draw.rect(s, mix((255, 90, 20), (255, 220, 120), fl), (sx - 32, sy - 6, 18, 14))
+                pygame.draw.polygon(s, (70, 72, 80), [(sx + 4, sy - 4), (sx + 40, sy - 4), (sx + 32, sy + 4), (sx + 12, sy + 4)])
+                pygame.draw.rect(s, (55, 56, 64), (sx + 16, sy + 4, 12, 12))
+                glows.append((x - 23, y, 40, (255, 110, 30)))
+                lights.append((x - 23, y, 220, (255, 150, 80)))
+            elif k == 'establo':
+                pygame.draw.rect(s, (80, 60, 44), (sx - 60, sy - 34, 120, 60))
+                pygame.draw.rect(s, (120, 90, 60), (sx - 60, sy - 34, 120, 60), 3)
+                for i in range(3):
+                    pygame.draw.line(s, (120, 90, 60), (sx - 60 + i * 40, sy - 34), (sx - 60 + i * 40, sy + 26), 2)
+                gfx.draw_horse(s, sx, sy - 4, math.sin(t * 0.4) * 0.3, t, moving=False, k=1.0)
+                glows.append((x, y - 4, 40, (90, 235, 225)))
+            elif k == 'capilla':
+                pygame.draw.rect(s, (90, 86, 100), (sx - 26, sy - 30, 52, 50))
+                pygame.draw.polygon(s, (70, 64, 84), [(sx - 32, sy - 30), (sx + 32, sy - 30), (sx, sy - 58)])
+                pygame.draw.rect(s, (40, 30, 50), (sx - 8, sy, 16, 20))
+                pygame.draw.line(s, (230, 210, 160), (sx, sy - 74), (sx, sy - 56), 3)
+                pygame.draw.line(s, (230, 210, 160), (sx - 7, sy - 68), (sx + 7, sy - 68), 3)
+                if self.rng.random() < 0.15:
+                    self.parts.add(x + self.rng.uniform(-20, 20), y - 20, 0, -30, 1.2, 3, (190, 170, 255), 1)
+                glows.append((x, y - 10, 50, (150, 120, 255)))
+            elif k == 'observatorio':
+                pygame.draw.circle(s, (70, 66, 80), (sx, sy), 24)
+                a = -0.8 + 0.2 * math.sin(t * 0.3)
+                ex, ey = sx + math.cos(a) * 40, sy + math.sin(a) * 40
+                pygame.draw.line(s, (170, 140, 80), (sx, sy), (ex, ey), 8)
+                pygame.draw.circle(s, (200, 220, 255), (ex, ey), 5)
+                for i in range(5):
+                    b = t * 0.5 + i * 1.3
+                    pygame.draw.circle(s, (230, 230, 255), (sx + math.cos(b) * 34, sy - 30 + math.sin(b) * 10), 1)
+            elif k == 'biblioteca':
+                for i in range(4):
+                    bx = sx - 60 + i * 36
+                    pygame.draw.rect(s, (80, 56, 40), (bx, sy - 20, 30, 36))
+                    for j in range(3):
+                        for b_ in range(5):
+                            pygame.draw.rect(s, [(150, 40, 40), (40, 90, 150), (60, 120, 60), (170, 140, 60)][(i + j + b_) % 4],
+                                             (bx + 3 + b_ * 5, sy - 17 + j * 11, 4, 9))
+            elif k == 'murallas':
+                for dx in (-190, 190):
+                    tx_ = sx + dx
+                    pygame.draw.rect(s, (80, 78, 90), (tx_ - 22, sy - 60, 44, 70))
+                    for j in range(4):
+                        pygame.draw.rect(s, (80, 78, 90), (tx_ - 22 + j * 12, sy - 70, 8, 10))
+                    pygame.draw.rect(s, (150, 40, 60), (tx_ - 8, sy - 50, 16, 30))
+                    lights.append((x + dx, y - 40, 160, (255, 180, 120)))
+                    fl = 0.5 + 0.5 * math.sin(t * 9 + dx)
+                    pygame.draw.circle(s, mix((255, 120, 40), (255, 220, 120), fl), (tx_, sy - 14), 4)
+
+    def obras_event(self, ev):
+        if ev.type == pygame.KEYDOWN and ev.key in (pygame.K_ESCAPE, pygame.K_e):
+            self.obras_menu = False
+        elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+            for r, act in self.obras_rects:
+                if pygame.Rect(r).collidepoint(ev.pos):
+                    if act == 'close':
+                        self.obras_menu = False
+                    else:
+                        k = act[1]
+                        cost = OBRAS[k][2]
+                        built = self.save.setdefault('obras', [])
+                        if k in built:
+                            return
+                        if self.save['ecos'] < cost:
+                            self.sfx.play('ui', 0.5)
+                            self.notify(f'No tienes suficientes {meta.CURRENCY}', (255, 150, 150))
+                            return
+                        self.save['ecos'] -= cost
+                        built.append(k)
+                        meta.save(self.save)
+                        self.send_meta()
+                        self.sfx.play('lvl', 0.8)
+                        self.notify(f'Obra terminada: {OBRAS[k][0]}', (255, 210, 150))
+                        tx, ty = OBRAS[k][3]
+                        self.parts.burst(tx * TILE + 16, ty * TILE + 16, 40, (255, 220, 150), 260, 1.0, 4, 0, -60, 1)
+                    break
+
+    def draw_obras(self, s):
+        F = self.F
+        R = self.obras_rects = []
+        mpos = pygame.mouse.get_pos()
+        ui.dim(s, 170)
+        x0, y0, w_, h_ = W_ / 2 - 400, H_ / 2 - 290, 800, 580
+        ui.panel(s, pygame.Rect(x0, y0, w_, h_), 242, border=(220, 170, 110))
+        F.blit(s, 'big', 'Obras del Bastión', x0 + 24, y0 + 12, (255, 215, 160))
+        F.blit(s, 'small', '«Cada piedra que pongamos aquí es una noche más que resistimos.»', x0 + 26, y0 + 54, (200, 185, 165))
+        F.blit(s, 'uib', f"{self.save['ecos']} {meta.CURRENCY}", x0 + w_ - 24, y0 + 20, (200, 170, 255), 'tr')
+        F.blit(s, 'tiny', '[Esc] cerrar', x0 + w_ - 24, y0 + 46, (150, 140, 130), 'tr')
+        built = self.save.get('obras', [])
+        for i, k in enumerate(OBRA_ORDER):
+            name, desc, cost, _ = OBRAS[k]
+            r = pygame.Rect(x0 + 24, y0 + 84 + i * 68, w_ - 48, 60)
+            done = k in built
+            hov = r.collidepoint(mpos)
+            pygame.draw.rect(s, (40, 34, 24) if done else ((32, 28, 30) if hov else (20, 18, 22)), r)
+            pygame.draw.rect(s, (220, 180, 100) if done else (110, 95, 80), r, 1)
+            F.blit(s, 'uib', name, r.x + 16, r.y + 8, (255, 225, 170) if done else (220, 205, 190))
+            F.blit(s, 'small', desc, r.x + 16, r.y + 32, (200, 190, 175) if done else (170, 160, 150))
+            br = pygame.Rect(r.right - 150, r.y + 14, 136, 32)
+            if done:
+                F.blit(s, 'uib', 'Construida', br.centerx, br.centery, (200, 230, 160), 'c')
+            else:
+                ok = self.save['ecos'] >= cost
+                hb = br.collidepoint(mpos)
+                pygame.draw.rect(s, (50, 40, 60) if hb else (24, 20, 30), br)
+                pygame.draw.rect(s, (200, 170, 255) if ok else (90, 80, 100), br, 1)
+                F.blit(s, 'uib', f'{cost} {meta.CURRENCY}', br.centerx, br.centery, (220, 200, 255) if ok else (120, 110, 130), 'c')
+                R.append((br, ('build', k)))
+        pygame.draw.circle(s, (240, 220, 170), mpos, 8, 1)

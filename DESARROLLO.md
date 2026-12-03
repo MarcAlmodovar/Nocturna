@@ -120,7 +120,9 @@ Tanda 2:
 - [x] D12. Cazadores de la noche (`contenido_d.HUNTERS`: espada, arco y brujo) desde el día 2, cada 3-5 min:
       persiguen a un jugador, son élites con rasgos, beben hasta 3 frascos y se retiran a los 5 min. Nombre propio
       (`HUNTER_NAMES[id % n]`), seguimiento en el panel de eventos. Sueltan arma épica/legendaria y 2 consumibles.
-- [ ] D14. Reto diario (semilla + pactos del día, récord).
+- [x] D14. Reto diario (casilla en la Mesa Redonda): semilla y 2 pactos sacados de la fecha (`daily_seed`,
+      `daily_pacts`), Noche normal. La puntuación son los Ecos de la expedición; récord por día en `save['daily']`
+      (últimos 30 días) y aviso en la pantalla final.
 - [ ] D16. Ampliar el Bastión con Ecos.
 - [x] D17. Clima global que cambia cada 2-3 min de día (`server_d.d_wx_update`): lluvia (fuego -25 %, rayo +20 %),
       tormenta (además caen rayos con aviso que dañan a todos), niebla (poca visibilidad, crítico +8 %). Variantes por
@@ -138,6 +140,8 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-03** — D14 reto diario. Prueba `pruebas/t_diario.py`.
 
 - **2026-12-03** — D12 cazadores de la noche. Prueba `pruebas/t_cazador.py`.
 

@@ -10,7 +10,7 @@ from finals import FinalsMixin
 from server_ext import ExtMixin
 from server_dungeon import DungeonMixin
 from server_d import DMixin
-from contenido_d import PACTS, NOCHE_MAX
+from contenido_d import PACTS, NOCHE_MAX, daily_today, daily_seed, daily_pacts
 
 TAU = math.tau
 R0, R1, R2 = int(6600 * MAP_W / 352), int(2700 * MAP_W / 352), 760
@@ -4606,7 +4606,8 @@ class Server:
     def sync_meta(self):
         self.world.host_pid = self.host_pid
         self.world.meta = {'mode': self.mode, 'speed': self.speed, 'host': self.host_pid, 'ip': self.ip, 'lan': self.lan, 'final': self.final_choice,
-                           'pacts': list(getattr(self, 'pacts', [])), 'nl': getattr(self, 'nl', 0)}
+                           'pacts': list(getattr(self, 'pacts', [])), 'nl': getattr(self, 'nl', 0),
+                           'daily': daily_today() if getattr(self, 'daily', False) else ''}
 
     def welcome(self, pid):
         p = self.players.get(pid)
@@ -4627,8 +4628,13 @@ class Server:
             c.send(self.welcome(pid))
 
     def start_game(self, progress=None):
-        self.gm = generate(random.randrange(1 << 30), progress)
-        self.gm.d_cfg = {'pacts': list(getattr(self, 'pacts', [])), 'nl': getattr(self, 'nl', 0)}
+        if getattr(self, 'daily', False):
+            day = daily_today()
+            self.gm = generate(daily_seed(day), progress)
+            self.gm.d_cfg = {'pacts': daily_pacts(day), 'nl': 0, 'daily': day}
+        else:
+            self.gm = generate(random.randrange(1 << 30), progress)
+            self.gm.d_cfg = {'pacts': list(getattr(self, 'pacts', [])), 'nl': getattr(self, 'nl', 0)}
         self.gm_net = self.gm.to_net()
         self.state = 'game'
         self.players = self.fresh_players()
@@ -4688,6 +4694,8 @@ class Server:
                         self.pacts = [k for k in m['pacts'] if k in PACTS][:len(PACTS)]
                     if isinstance(m.get('nl'), int):
                         self.nl = max(0, min(NOCHE_MAX, m['nl']))
+                    if 'daily' in m:
+                        self.daily = bool(m['daily'])
                     self.sync_meta()
                 elif t == 'start' and pid == self.host_pid and self.state == 'hub':
                     self.start_game(progress)

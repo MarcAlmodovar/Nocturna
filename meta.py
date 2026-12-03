@@ -281,6 +281,14 @@ def apply_run(s, rs):
     if rs.get('pvpwin'):
         T['pvpwins'] = T.get('pvpwins', 0) + 1
     gained = run_reward(rs) + bestiary_update(s, rs)
+    if rs.get('daily'):
+        D = s.setdefault('daily', {})
+        score = run_reward(rs)
+        prev = D.get(rs['daily'], 0)
+        D[rs['daily']] = max(prev, score)
+        for k in sorted(D)[:-30]:
+            del D[k]
+        s['last_daily'] = [rs['daily'], score, prev]
     T.pop('uniq', None)
     before = s['ecos']
     new = check_new_achievements(s)

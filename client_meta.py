@@ -387,7 +387,7 @@ class MetaUI:
         x0, y0 = W / 2 - 420, H / 2 - 320
         b = {'coop': (x0 + 30, y0 + 110, 200, 40), 'pvp': (x0 + 240, y0 + 110, 200, 40),
              0.6: (x0 + 30, y0 + 196, 133, 40), 1.0: (x0 + 168, y0 + 196, 133, 40), 1.5: (x0 + 306, y0 + 196, 133, 40),
-             'pacts': (x0 + 30, y0 + 486, 410, 46), 'go': (x0 + 90, y0 + 556, 300, 54)}
+             'daily': (x0 + 30, y0 + 438, 410, 40), 'pacts': (x0 + 30, y0 + 486, 410, 46), 'go': (x0 + 90, y0 + 556, 300, 54)}
         for i, k in enumerate(FINALS + ['azar']):
             b['f:' + k] = (x0 + 470 + (i % 2) * 180, y0 + 110 + (i // 2) * 128, 170, 120)
         return b
@@ -410,7 +410,9 @@ class MetaUI:
             for key, r in self.table_buttons().items():
                 if pygame.Rect(r).collidepoint(ev.pos):
                     self.sfx.play('ui')
-                    if key in ('coop', 'pvp'):
+                    if key == 'daily':
+                        self.conn.send({'t': 'cfg', 'daily': not self.cfg.get('daily')})
+                    elif key in ('coop', 'pvp'):
                         self.conn.send({'t': 'cfg', 'mode': key})
                     elif key == 'go':
                         self.conn.send({'t': 'start'})
@@ -449,6 +451,9 @@ class MetaUI:
                 continue
             if key == 'pacts':
                 self.d_draw_pacts_button(s, r, pygame.Rect(r).collidepoint(mpos))
+                continue
+            if key == 'daily':
+                self.d_draw_daily_button(s, r, pygame.Rect(r).collidepoint(mpos))
                 continue
             hov = pygame.Rect(r).collidepoint(mpos) and not self.table_ro
             if isinstance(key, str) and key.startswith('f:'):

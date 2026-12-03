@@ -428,6 +428,7 @@ class DMixin:
         cfg = getattr(self.gm, 'd_cfg', None) or {}
         self.pacts = [k for k in cfg.get('pacts', []) if k in PACTS]
         self.nl = max(0, min(NOCHE_MAX, int(cfg.get('nl', 0) or 0)))
+        self.daily = cfg.get('daily', '')
         self.dm = run_mods(self.pacts, self.nl)
         self.d_elite_bonus = self.dm['elite']
         self.d_extra_aff = self.dm['aff']
@@ -460,6 +461,8 @@ class DMixin:
         p.rs['em'] = round(ecos_mult(self.pacts, self.nl), 2)
         p.rs['nl'] = self.nl
         p.rs['pacts'] = list(self.pacts)
+        if self.daily:
+            p.rs['daily'] = self.daily
 
     # ================================================================ herrero (D5)
     def d_create_smiths(self):

@@ -307,3 +307,21 @@ ENEMY_LORE.update({
 })
 WORLD_EVENTS['cazador'] = ('CAZADOR DE LA NOCHE', 'Alguien te persigue', (255, 60, 90), 0)
 EVENT_NAMES['cazador'] = 'Cazador de la noche'
+
+# --------------------------------------------------------------------------- reto diario (D14)
+
+
+def daily_today():
+    import time
+    return time.strftime('%Y-%m-%d')
+
+
+def daily_seed(date):
+    import hashlib
+    return int(hashlib.sha256(('nocturna-' + date).encode()).hexdigest()[:8], 16) & ((1 << 30) - 1)
+
+
+def daily_pacts(date):
+    import random
+    r = random.Random(daily_seed(date))
+    return sorted(r.sample([k for k in PACT_ORDER if k != 'ciego'], 2), key=PACT_ORDER.index)

@@ -295,6 +295,11 @@ class MenusUI:
                 F.blit(s, 'tiny', ' · '.join(tags), x + cw / 2, y + 132, (255, 210, 120), 'tc')
         if et > 1.4:
             self.draw_reward(s)
+        ld = self.save.get('last_daily') if self.rewarded else None
+        rs_ = self.me.get('rs') or {}
+        if et > 1.6 and ld and rs_.get('daily') == ld[0]:
+            rec = ' ¡Nuevo récord del día!' if ld[1] > ld[2] else f'  (récord del día: {ld[2]})'
+            F.blit(s, 'uib', f'Reto diario {ld[0]}: {ld[1]} puntos.' + rec, W_ / 2, H_ - 146, (170, 210, 255), 'c')
         F.blit(s, 'ui', f"Tiempo de la expedición: {o['time'] // 60}:{o['time'] % 60:02d}", W_ / 2, H_ - 116, (200, 195, 185), 'c')
         if self.over_wait:
             F.blit(s, 'ui', 'Esperando al resto' + '.' * (int(self.t * 2) % 4), W_ / 2, H_ - 72, (255, 240, 200), 'c')

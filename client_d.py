@@ -442,7 +442,27 @@ class DClient:
 
     # ------------------------------------------------------------------ pactos y niveles de Noche (mesa redonda)
     def _cfg_pacts(self):
+        if self.cfg.get('daily'):
+            return daily_pacts(self.cfg['daily']), 0
         return list(self.cfg.get('pacts', []) or []), int(self.cfg.get('nl', 0) or 0)
+
+    def d_draw_daily_button(self, s, r, hov):
+        F = self.F
+        on = bool(self.cfg.get('daily'))
+        r = pygame.Rect(r)
+        pygame.draw.rect(s, (24, 34, 48) if on else ((30, 30, 40) if hov else (18, 18, 26)), r)
+        pygame.draw.rect(s, (140, 200, 255) if on else ((120, 140, 170) if hov else (70, 80, 100)), r, 2 if on else 1)
+        bx = pygame.Rect(r.x + 12, r.y + 12, 16, 16)
+        pygame.draw.rect(s, (12, 14, 20), bx)
+        pygame.draw.rect(s, (140, 200, 255), bx, 1)
+        if on:
+            pygame.draw.lines(s, (200, 230, 255), False, [(bx.x + 3, bx.y + 8), (bx.x + 7, bx.y + 12), (bx.x + 13, bx.y + 3)], 2)
+        day = daily_today()
+        F.blit(s, 'uib', 'Reto diario', r.x + 38, r.y + 3, (200, 225, 255))
+        best = self.save.get('daily', {}).get(day, 0)
+        F.blit(s, 'tiny', 'Misma isla y pactos para todos hoy' + (f'  ·  Récord de hoy: {best}' if best else ''), r.x + 38, r.y + 22,
+               (170, 185, 210))
+        F.blit(s, 'tiny', day, r.right - 10, r.y + 4, (130, 150, 180), 'tr')
 
     def d_draw_pacts_button(self, s, r, hov):
         F = self.F
@@ -485,6 +505,9 @@ class DClient:
                 return
             if not host:
                 self.notify('Solo el anfitrión puede elegir pactos y nivel de Noche', (255, 190, 160))
+                return
+            if self.cfg.get('daily'):
+                self.notify('En el reto diario los pactos son fijos', (190, 210, 255))
                 return
             pacts, nl = self._cfg_pacts()
             if key.startswith('p:'):

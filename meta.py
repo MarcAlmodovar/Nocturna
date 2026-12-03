@@ -236,7 +236,7 @@ def run_reward(rs):
         e += 700
     if rs.get('final'):
         e += 300
-    e += rs.get('elites', 0) * 8 + rs.get('wev', 0) * 60
+    e += rs.get('elites', 0) * 8 + rs.get('wev', 0) * 60 + rs.get('zones', 0) * 80 + rs.get('quests', 0) * 40
     return int(e * rs.get('em', 1.0))
 
 
@@ -260,9 +260,13 @@ def apply_run(s, rs):
     """Suma las estadísticas de la expedición al guardado. Devuelve (ecos ganados, logros nuevos)."""
     T = s['tot']
     T['runs'] += 1
-    for k in ('kills', 'bosses', 'dbosses', 'nights', 'tf', 'chests', 'horse', 'elites', 'crush', 'wev'):
+    for k in ('kills', 'bosses', 'dbosses', 'nights', 'tf', 'chests', 'horse', 'elites', 'crush', 'wev', 'zones', 'quests'):
         T[k] = T.get(k, 0) + int(rs.get(k, 0))
     T['maxday'] = max(T.get('maxday', 1), int(rs.get('day', 1)))
+    NQ = s.setdefault('npcs', {})
+    for k in rs.get('npcq', []) or []:
+        if isinstance(k, str):
+            NQ[k] = NQ.get(k, 0) + 1
     for u in rs.get('uniq', []):
         if u not in s['uniq']:
             s['uniq'].append(u)

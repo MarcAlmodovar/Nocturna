@@ -5,11 +5,33 @@ Ejecutar desde la carpeta del juego con el Python del entorno:
     .venv/bin/python pruebas/t_dg_srv.py            # servidor: 8 jefes de mazmorra (despertar, ataques, fase 2, arma)
     .venv/bin/python pruebas/t_dg_cli.py vanguardia [jefe...]   # capturas de cada mazmorra
     .venv/bin/python pruebas/t_fin_cli.py           # capturas de las 4 arenas finales por fase
-    .venv/bin/python pruebas/fuzz.py 1 25           # semilla, iteraciones: habilidades/armas/reliquias al azar
+    .venv/bin/python pruebas/fuzz.py 1 25           # semilla, iteraciones (~180 fotogramas cada una): todo al azar
     .venv/bin/python pruebas/grid.py rey_ceniza     # junta capturas en una cuadrícula (G_<jefe>.png)
     .venv/bin/python pruebas/t_amb_cli.py [B_PLAINS...]  # escenario vivo por bioma + coste por fotograma
     .venv/bin/python pruebas/t_anim_cli.py [personaje]  # andar con huellas, golpes, muertes y manchas
     .venv/bin/python pruebas/t_menus.py [titulo|pausa|...]  # capturas de los menús (M_*.png)
+
+Fase D (mecánicas y contenido):
+
+    .venv/bin/python pruebas/t_d_srv.py             # élites, postura y debilidades (servidor)
+    .venv/bin/python pruebas/t_d_cli.py             # élites y postura (capturas)
+    .venv/bin/python pruebas/t_eventos.py           # eventos del mundo (luna, meteoro, caravana, errante, grieta)
+    .venv/bin/python pruebas/t_pactos.py            # pactos y Niveles de Noche
+    .venv/bin/python pruebas/t_herrero.py           # herrera: mejorar, reforjar, renombrar
+    .venv/bin/python pruebas/t_bestiario.py         # bestiario y páginas
+    .venv/bin/python pruebas/t_senales.py           # señales entre dos jugadores
+    .venv/bin/python pruebas/t_consumibles.py       # consumibles e invocaciones
+    .venv/bin/python pruebas/t_talismanes.py        # familias de talismanes y parejas
+    .venv/bin/python pruebas/t_clima.py             # lluvia, tormenta, niebla y variantes
+    .venv/bin/python pruebas/t_cazador.py           # cazadores de la noche
+    .venv/bin/python pruebas/t_diario.py            # reto diario
+    .venv/bin/python pruebas/t_obras.py             # obras del Bastión
+    .venv/bin/python pruebas/t_catacumbas.py        # catacumbas con trampas
+    .venv/bin/python pruebas/t_zonas.py             # coliseo, torre, ciudad hundida, bosque de setas
+    .venv/bin/python pruebas/t_enemigos_d.py        # enemigos nuevos por bioma y sus rasgos
+    .venv/bin/python pruebas/t_encargos.py          # personajes y encargos
+
+En las pruebas `g.frame` ya hace avanzar el servidor local; no hace falta llamar a `srv.update`.
 
 Usan `HOME` en una carpeta temporal (`/tmp/nocturna_pruebas/home`) para no tocar el guardado real,
 y dejan las capturas en `/tmp/nocturna_pruebas/capturas`.

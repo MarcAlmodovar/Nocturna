@@ -108,7 +108,9 @@ Tanda 1 (recomendada):
       «¡Vamos!». La marca del mapa se comparte con los aliados (`['ping', 'marca'|'quitar', x, y]`). Se ven en el
       mundo, en el borde de la pantalla con distancia y en los mapas (`client_d.draw_d_pings`).
 Tanda 2:
-- [ ] D3. Catacumbas cortas con trampas.
+- [x] D3. Catacumbas cortas con trampas: 5 criptas por isla (`worldgen.build_catacombs`) con un pasillo en zigzag,
+      pinchos, saeteras y lanzallamas sincronizados con el reloj del servidor (`server_d.d_traps_update`,
+      `client_d.draw_d_traps`, `contenido_d.TRAP_TIMING`), esqueletos y un cofre de nivel superior al fondo.
 - [x] D6. Consumibles (`contenido_d.CONSUMABLES`): bomba (se lanza al cursor), cuchillos, 3 aceites elementales
       (40 s), pociones de furia, piedra y viento. Objetos de tipo `'c'` con cantidad; [4] usa y [5] cambia; ranura junto
       a la barra de habilidades. Los sueltan enemigos (más los élites) y cofres.
@@ -131,9 +133,23 @@ Tanda 2:
       bioma cuando llueve: ventisca en las cumbres (más lento), tormenta de arena en el desierto, lluvia de ceniza en el
       volcán (fuego +25 %). De noche se despeja. Efectos visuales y texto en el HUD (`client_d.draw_d_wx`).
 Tanda 3:
-- [ ] D4. Zonas especiales nuevas (coliseo, torre del mago, ciudad hundida, bosque de setas).
-- [ ] D11. Enemigos nuevos por bioma.
-- [ ] D18. Personajes y encargos en la isla (prepara el modo historia).
+- [x] D4. Zonas especiales (`worldgen.build_zones`, `server_d.d_zones_update`, `client_d.draw_d_zones`, `contenido_d.ZONE_INFO`),
+      una de cada por isla:
+      - Coliseo olvidado: pisar el círculo central empieza 3 oleadas de campeones (con élites); si sales 12 s se reinicia.
+      - Torre del mago: 3 centinelas y un hechicero élite mantienen un sello; al caer todos sale el tesoro.
+      - Ciudad hundida: islas en ruinas entre aguas someras con 3 cofres; los ahogados se levantan sin parar mientras estés dentro.
+      - Bosque de setas: setas gigantes que sueltan esporas venenosas al acercarte y 3 setas doradas que curan un 35 % y dejan un consumible.
+      Superar coliseo o torre da talismán, arma, botín, runas y cuenta en `rs['zones']` (+80 Ecos cada una).
+- [x] D11. 18 enemigos nuevos, 2 por bioma (`contenido_d.ENEMIES_D`, se meten en `ENEMIES` y en las tablas de `BIOMES` al final de data.py),
+      con rasgos propios (`server_d.d_trait_tick`, `d_pre_hurt`, `d_on_hurt_player`, `d_on_kill`): caparazón (daño frontal ×0,35),
+      drenar (se cura), furia (<40 % vida), rastro (charcos dañinos), estallido (explota al morir) y ralentiza.
+      Historia y consejo propios en el bestiario; el bestiario pasa a 5 columnas en páginas de más de 8 enemigos.
+- [x] D18. Personajes y encargos: 6 personajes (`contenido_d.NPCS`: Irina, Hermano Odo, Vex, Mirla, Sir Aldren, Pim); 4 por isla
+      (`worldgen.build_npcs`, junto a una hoguera). Cada uno ofrece un encargo compartido por el grupo (`server_d.d_make_quest`):
+      caza, élite, zona (coliseo/torre), cofres o entrega (objeto marcado en el mapa). Diálogo con retrato (`client_d.draw_npc_dlg`),
+      seguimiento en el HUD bajo los eventos y marcas en el mapa. Entregar da runas a todos, botín y +40 Ecos por encargo.
+      El guardado apunta cuántos encargos has cumplido para cada personaje (`save['npcs']`); con al menos uno te saludan como a un
+      conocido. Base para el modo historia.
 
 ## Cómo probar
 
@@ -142,6 +158,14 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-03** — D18 personajes y encargos. Prueba `pruebas/t_encargos.py`. fuzz.py ahora también salta a zonas, catacumbas y personajes.
+
+- **2026-12-03** — D11 enemigos nuevos por bioma. Prueba `pruebas/t_enemigos_d.py` (rasgos y retratos). Ojo: en las pruebas `g.frame` ya hace avanzar el servidor local; no llamar también a `srv.update`.
+
+- **2026-12-03** — D4 zonas especiales. Prueba `pruebas/t_zonas.py`. El estado de las zonas va en la instantánea cada 10 ticks (`zs`); el aviso al entrar es solo del cliente.
+
+- **2026-12-03** — D3 catacumbas con trampas. Prueba `pruebas/t_catacumbas.py`. Las trampas también dañan a los enemigos (los pinchos). El mapa las marca con un cuadrado.
 
 - **2026-12-03** — D16 obras del Bastión. Prueba `pruebas/t_obras.py` (restaura los Ecos del guardado de pruebas al acabar).
 

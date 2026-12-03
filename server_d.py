@@ -10,6 +10,7 @@ import random
 
 from data import *
 from contenido_d import *
+from worldgen import blocked
 
 TAU = math.tau
 
@@ -36,6 +37,13 @@ class DMixin:
                 dmg *= 1.3
             elif elem == ee:
                 dmg *= 0.6
+        if e.d.get('trait') == 'caparazon' and p is not None and not getattr(e, 'broken', 0) > self.time:
+            a = math.atan2(p.y - e.y, p.x - e.x)
+            if abs((a - e.face + math.pi) % TAU - math.pi) < 1.2:
+                dmg *= 0.35
+                if self.time - getattr(e, 'shell_t', 0) > 0.6:
+                    e.shell_t = self.time
+                    self.ev('shell', int(e.x), int(e.y))
         if p is not None and getattr(e, 'broken', 0) > self.time:
             e.broken = 0
             e.status.pop('stun', None)
@@ -83,6 +91,9 @@ class DMixin:
             self.d_hunter_tick(e, dt)
         if getattr(e, 'post', 0) > 0 and self.time - getattr(e, 'post_t', 0) > POSTURE_DELAY:
             e.post = max(0.0, e.post - self.d_pmax(e) * 0.3 * dt)
+        tr = e.d.get('trait')
+        if tr and e.alive:
+            self.d_trait_tick(e, tr, dt)
         aff = getattr(e, 'affixes', None)
         if not aff or not e.alive or 'stun' in e.status:
             return
@@ -168,14 +179,27 @@ class DMixin:
                                  'elem': 'fuego', 'owner': -1, 'typ': 1})
         if aff and p is not None:
             p.rs['elites'] = p.rs.get('elites', 0) + 1
+        if e.d.get('trait') == 'estallido':
+            self.hazards.append({'k': 'circle', 'x': e.x, 'y': e.y, 'r': 80, 't': 0.8, 'tt': 0.8, 'dmg': e.dmg * 1.8, 'team': 'e',
+                                 'elem': 'fuego', 'owner': -1, 'typ': 1})
         self.d_errant_loot(e)
         self.d_hunter_loot(e)
         self.d_loot_drops(e, p)
+        if e.team == 'e':
+            self.d_quest_progress('caza', e.kind)
+            if aff:
+                self.d_quest_progress('elite')
         if p is not None:
             kk = p.rs.setdefault('kk', {})
             kk[e.kind] = kk.get(e.kind, 0) + 1
 
     def d_on_hurt_player(self, p, dmg, src):
+        tr = src.d.get('trait') if src is not None and hasattr(src, 'd') and not isinstance(src, type(p)) else None
+        if tr == 'drenar' and dmg > 0 and src.alive:
+            src.hp = min(src.mhp, src.hp + dmg * 0.8)
+            self.ev('drain', int(src.x), int(src.y))
+        elif tr == 'ralentiza' and dmg > 0:
+            p.status['slow'] = [1.6, 0.65]
         if src is not None and dmg > 0 and 'vampirico' in getattr(src, 'affixes', ()) and getattr(src, 'alive', False):
             src.hp = min(src.mhp, src.hp + dmg * 0.6)
 
@@ -328,6 +352,9 @@ class DMixin:
         self.d_wx_update(dt)
         if self.hub or self.over:
             return
+        self.d_traps_update(dt)
+        self.d_zones_update(dt)
+        self.d_quests_update(dt)
         if self.phase_name in ('explora', 'cierre') and not any(p.dropping for p in self.plist()):
             self.wev_next -= dt
             if self.wev_next <= 0:
@@ -905,3 +932,357 @@ class DMixin:
             k = self.rnd.choice([k for k in CONS_ORDER if CONSUMABLES[k][5]])
             p.__dict__.setdefault('cons', {})[k] = 1
             p.csel = getattr(p, 'csel', None) or k
+
+    # ================================================================ catacumbas y trampas (D3)
+    def d_trap_phase(self, tr):
+        per, win = TRAP_TIMING[tr['k']]
+        return (self.time + tr['off']) % per, per, win
+
+    def d_traps_update(self, dt):
+        traps = getattr(self.gm, 'traps', None)
+        if not traps:
+            return
+        self.trap_t = getattr(self, 'trap_t', 0) - dt
+        if self.trap_t <= 0:
+            self.trap_t = 0.5
+            pl = [p for p in self.plist() if p.alive]
+            self.trap_near = [i for i, tr in enumerate(traps) if any((p.x - tr['x']) ** 2 + (p.y - tr['y']) ** 2 < 700 ** 2 for p in pl)]
+        dmgk = 1 + 0.3 * (self.day - 1)
+        for i in getattr(self, 'trap_near', ()):
+            tr = traps[i]
+            ph, per, win = self.d_trap_phase(tr)
+            cyc = int((self.time + tr['off']) // per)
+            k = tr['k']
+            if k == 'pinchos':
+                if ph >= per - win:
+                    hit = tr.setdefault('_hit', {})
+                    for p in self.plist():
+                        if p.alive and hit.get(p.id) != cyc and (p.x - tr['x']) ** 2 + (p.y - tr['y']) ** 2 < 22 ** 2:
+                            hit[p.id] = cyc
+                            self.hurt_player(p, 22 * dmgk, 'sangrado', None)
+                    for e in self.grid.get((int(tr['x']) >> 7, int(tr['y']) >> 7), ()):
+                        if e.alive and e.team == 'e' and not e.boss and hit.get(-e.id) != cyc and \
+                                (e.x - tr['x']) ** 2 + (e.y - tr['y']) ** 2 < 22 ** 2:
+                            hit[-e.id] = cyc
+                            self.hurt_ent(e, 30 * dmgk, 'sangrado', None)
+            else:
+                last = tr.get('_cyc')
+                if last != cyc:
+                    tr['_cyc'] = cyc
+                    if last is None:
+                        continue
+                    if k == 'flechas':
+                        a = tr['a']
+                        self.projs.append(dict(id=self.nid(), x=tr['x'], y=tr['y'], vx=math.cos(a) * 560, vy=math.sin(a) * 560, r=7,
+                                               dmg=18 * dmgk, team='e', owner=-1, kind='flecha', life=1.1, pierce=0, hit=set(), elem='',
+                                               boom=0, homing=0, slow=False, ox=tr['x'], oy=tr['y']))
+                        self.ev('trap', int(tr['x']), int(tr['y']), 'flechas')
+                    elif k == 'llamas':
+                        self.hazards.append({'k': 'line', 'x': tr['x'], 'y': tr['y'], 'a': tr['a'], 'len': 96, 'w': 30, 't': 0.7, 'tt': 0.7,
+                                             'dmg': 26 * dmgk, 'elem': 'fuego', 'owner': -1})
+
+    # ================================================================ zonas especiales (D4)
+    def d_zone_state(self):
+        if not hasattr(self, 'zst'):
+            self.zst = {}
+            for z in getattr(self.gm, 'zones', ()):
+                self.zst[z['id']] = {'st': 0, 'wave': 0, 'ids': [], 'away': 0.0, 'spawn': 0.0,
+                                     'gold': [1] * len(z.get('gold', ())), 'puff': [0.0] * len(z.get('giants', ()))}
+        return self.zst
+
+    def d_zone_lvl(self, z, extra=0):
+        return 1 + 2 * (self.day - 1) + z['tier'] + extra
+
+    def d_zone_alive(self, S):
+        S['ids'] = [i for i in S['ids'] if i in self.ents and self.ents[i].alive]
+        return len(S['ids'])
+
+    def d_zone_spawn(self, z, S, kind, x, y, lvl, elite=0):
+        x, y = self.free_spot_near(x, y, 16, 60)
+        e = self.spawn_enemy(kind, x, y, lvl)
+        e.active = True
+        e.d_zone = z['id']
+        if elite:
+            self.d_make_elite(e, elite)
+        S['ids'].append(e.id)
+        return e
+
+    def d_zone_msg(self, z, text, col=None):
+        for p in self.plist():
+            if (p.x - z['x']) ** 2 + (p.y - z['y']) ** 2 < (z['r'] + 500) ** 2:
+                p.pev.append(['msg', text])
+
+    def d_zone_reward(self, z, S):
+        S['st'] = 2
+        self.d_quest_progress('zona', z['id'])
+        pw = 1 + 0.1 * (self.day - 1)
+        x, y = z['x'], z['y']
+        self.add_loot(x - 30, y, make_talisman(self.rnd, self.rnd.choice((3, 3, 4))))
+        self.add_loot(x + 30, y, make_weapon(self.rnd, self.rnd.choice((3, 4)), power=pw))
+        self.add_loot(x, y + 30, make_loot(self.rnd, 3, 0.6, pw))
+        for p in self.plist():
+            if p.alive and (p.x - x) ** 2 + (p.y - y) ** 2 < (z['r'] + 400) ** 2:
+                self.give_runes(p, 450 * (1 + 0.35 * (self.day - 1)), x, y)
+                p.rs['zones'] = p.rs.get('zones', 0) + 1
+        self.ev('zone', z['k'], 2, int(x), int(y))
+        self.d_zone_msg(z, f"{ZONE_INFO[z['k']][0]}: ¡superada!")
+
+    def d_zones_update(self, dt):
+        zs = getattr(self.gm, 'zones', None)
+        if not zs:
+            return
+        ST = self.d_zone_state()
+        pl = [p for p in self.plist() if p.alive]
+        night = self.phase_name in ('final',)
+        for z in zs:
+            S = ST[z['id']]
+            k = z['k']
+            r2 = z['r'] ** 2
+            inside = [p for p in pl if (p.x - z['x']) ** 2 + (p.y - z['y']) ** 2 < r2]
+            near = inside or any((p.x - z['x']) ** 2 + (p.y - z['y']) ** 2 < (z['r'] + 420) ** 2 for p in pl)
+            if k == 'coliseo':
+                if S['st'] == 0 and not night:
+                    if any((p.x - z['x']) ** 2 + (p.y - z['y']) ** 2 < (z['r'] * 0.3) ** 2 for p in inside):
+                        S['st'], S['wave'], S['away'] = 1, 0, 0.0
+                        self.ev('zone', k, 1, int(z['x']), int(z['y']))
+                        self.d_zone_msg(z, 'El público fantasma ruge: ¡que empiece la prueba!')
+                        self.d_coliseo_wave(z, S)
+                elif S['st'] == 1:
+                    S['away'] = 0.0 if inside else S['away'] + dt
+                    if S['away'] > 12:
+                        S['st'] = 0
+                        for i in S['ids']:
+                            e = self.ents.get(i)
+                            if e:
+                                e.d_zone = None
+                        S['ids'] = []
+                        self.ev('zone', k, 3, int(z['x']), int(z['y']))
+                        self.d_zone_msg(z, 'Has abandonado la arena. La prueba se reinicia.')
+                    elif self.d_zone_alive(S) == 0:
+                        S['wave'] += 1
+                        if S['wave'] >= 3:
+                            self.d_zone_reward(z, S)
+                        else:
+                            self.d_coliseo_wave(z, S)
+            elif k == 'torre':
+                if S['st'] == 0 and near:
+                    S['st'] = 1
+                    for (cx, cy) in z['crys']:
+                        self.d_zone_spawn(z, S, 'centinela', cx, cy, self.d_zone_lvl(z, 1))
+                    self.d_zone_spawn(z, S, self.rnd.choice(('mago_hielo', 'bruja', 'nigromante')), z['mage'][0], z['mage'][1],
+                                      self.d_zone_lvl(z, 2), elite=2)
+                elif S['st'] == 1 and self.d_zone_alive(S) == 0:
+                    self.d_zone_reward(z, S)
+            elif k == 'hundida':
+                if inside and S['st'] < 2:
+                    S['spawn'] -= dt
+                    if S['spawn'] <= 0 and self.d_zone_alive(S) < 3 + len(inside):
+                        S['spawn'] = self.rnd.uniform(6, 9)
+                        p = self.rnd.choice(inside)
+                        a = self.rnd.random() * TAU
+                        x, y = p.x + math.cos(a) * 220, p.y + math.sin(a) * 220
+                        if self.gm.tile_at(x, y) in (T_SHALLOW,) and (x - z['x']) ** 2 + (y - z['y']) ** 2 < r2:
+                            e = self.d_zone_spawn(z, S, 'ahogado', x, y, self.d_zone_lvl(z))
+                            self.ev('rise', int(e.x), int(e.y))
+            elif k == 'setas':
+                if not near:
+                    continue
+                for j, (gx, gy) in enumerate(z['giants']):
+                    S['puff'][j] -= dt
+                    if S['puff'][j] <= 0 and any((p.x - gx) ** 2 + (p.y - gy) ** 2 < 110 ** 2 for p in pl):
+                        S['puff'][j] = 5.5
+                        self.hazards.append({'k': 'field', 'kind': 'veneno', 'x': gx, 'y': gy, 'r': 95, 'dur': 3.0,
+                                             'dps': 14 * (1 + 0.3 * (self.day - 1)), 'team': 'e', 'elem': 'veneno', 'owner': -1, 'tick': 0})
+                        self.ev('spore', int(gx), int(gy))
+                for j, (gx, gy) in enumerate(z['gold']):
+                    if not S['gold'][j]:
+                        continue
+                    for p in pl:
+                        if (p.x - gx) ** 2 + (p.y - gy) ** 2 < 30 ** 2:
+                            S['gold'][j] = 0
+                            p.hp = min(p.mhp, p.hp + p.mhp * 0.35)
+                            self.add_loot(gx, gy + 24, self.d_random_cons())
+                            self.ev('goldshroom', int(gx), int(gy))
+                            p.pev.append(['msg', 'Seta dorada: recuperas vida y encuentras algo entre sus láminas'])
+                            break
+
+    def d_coliseo_wave(self, z, S):
+        w = S['wave']
+        n = 3 + w + self.nplayers() - 1
+        lvl = self.d_zone_lvl(z, 1 + w)
+        for i in range(n):
+            a = i / n * TAU + self.rnd.random() * 0.3
+            x, y = z['x'] + math.cos(a) * z['r'] * 0.6, z['y'] + math.sin(a) * z['r'] * 0.6
+            self.d_zone_spawn(z, S, self.rnd.choice(COLISEO_POOL), x, y, lvl, elite=(1 if (w >= 1 and i < w) else 0) + (1 if w == 2 and i == 0 else 0))
+        self.ev('wave', int(z['x']), int(z['y']), w + 1, 'coliseo')
+
+    def d_snap_zones(self):
+        ST = self.d_zone_state()
+        return [[z['id'], S['st'], S['wave'], S['gold']] for z in getattr(self.gm, 'zones', ()) for S in (ST[z['id']],)]
+
+    # ================================================================ rasgos de los enemigos nuevos (D11)
+    def d_trait_tick(self, e, tr, dt):
+        if tr == 'furia':
+            if not getattr(e, 'enraged', False) and e.hp < e.mhp * 0.4:
+                e.enraged = True
+                e.spd *= 1.45
+                e.dmg *= 1.3
+                self.ev('enrage', int(e.x), int(e.y), int(e.r))
+        elif tr == 'rastro':
+            if not getattr(e, 'active', False) or e.d['spd'] <= 0:
+                return
+            if not hasattr(e, 'trail_p'):
+                e.trail_p = (e.x, e.y)
+            lx, ly = e.trail_p
+            if (e.x - lx) ** 2 + (e.y - ly) ** 2 > 46 ** 2:
+                e.trail_p = (e.x, e.y)
+                el = e.d.get('elem', 'veneno') or 'veneno'
+                self.hazards.append({'k': 'field', 'kind': el, 'x': e.x, 'y': e.y, 'r': 34, 'dur': 3.0, 'dps': e.dmg * 0.6,
+                                     'team': 'e', 'elem': el, 'owner': -1, 'tick': 0})
+
+    # ================================================================ personajes y encargos (D18)
+    def d_quests(self):
+        if not hasattr(self, 'quests'):
+            self.quests = {}
+            for npc in getattr(self.gm, 'npcs', ()):
+                q = self.d_make_quest(npc)
+                if q:
+                    self.quests[npc['id']] = q
+        return self.quests
+
+    def d_make_quest(self, npc):
+        N = NPCS[npc['k']]
+        rnd = random.Random(self.gm.seed * 31 + npc['id'] * 7 + 1)
+        types = list(N['quests'])
+        rnd.shuffle(types)
+        zones = [z for z in getattr(self.gm, 'zones', ()) if z['k'] in ('coliseo', 'torre')]
+        for typ in types:
+            q = {'nid': npc['id'], 'k': npc['k'], 'type': typ, 'st': 0, 'have': 0, 'n': 1, 'target': None, 'tname': ''}
+            if typ == 'caza':
+                b = self.gm.biome_at(npc['x'], npc['y'])
+                pool = [k for k in (BIOMES.get(b, {}).get('enemies') or BIOMES[2]['enemies'])
+                        if ENEMIES[k]['ai'] not in ('turret', 'minion', 'dummy')]
+                if not pool:
+                    continue
+                q['target'] = rnd.choice(pool)
+                q['tname'] = ENEMIES[q['target']]['n']
+                q['n'] = rnd.randint(5, 8)
+            elif typ == 'elite':
+                q['n'] = rnd.choice((1, 2))
+            elif typ == 'zona':
+                if not zones:
+                    continue
+                z = rnd.choice(zones)
+                q['target'] = z['id']
+                q['tname'] = 'el ' + z['name'][0].lower() + z['name'][1:] if z['k'] == 'coliseo' else 'la ' + z['name'][0].lower() + z['name'][1:]
+            elif typ == 'cofres':
+                q['n'] = rnd.randint(3, 5)
+            elif typ == 'entrega':
+                spot = None
+                for _ in range(200):
+                    a = rnd.random() * TAU
+                    d = rnd.uniform(900, 2200)
+                    x, y = npc['x'] + math.cos(a) * d, npc['y'] + math.sin(a) * d
+                    if 200 < x < self.gm.w * TILE - 200 and 200 < y < self.gm.ih * TILE - 200 and not blocked(self.gm, x, y, 14) \
+                            and self.gm.tile_at(x, y) not in (T_DEEP, T_SHALLOW, T_LAVA) and not self.gm.in_dungeon(x, y):
+                        spot = (x, y)
+                        break
+                if spot is None:
+                    continue
+                q['spot'] = spot
+                q['tname'] = QUEST_ITEM_FOR.get(npc['k']) or rnd.choice(QUEST_ITEMS)
+            q['desc'] = QUEST_DESC[typ].format(n=q['n'], target=q['tname'], pl='' if q['n'] == 1 else 's')
+            return q
+        return None
+
+    def d_quest_progress(self, typ, target=None):
+        for q in self.d_quests().values():
+            if q['st'] != 1 or q['type'] != typ:
+                continue
+            if typ in ('caza', 'zona') and q['target'] != target:
+                continue
+            q['have'] = min(q['n'], q['have'] + 1)
+            if q['have'] >= q['n']:
+                self.d_quest_ready(q)
+            else:
+                self.d_quest_note(q, f"{q['desc']}: {q['have']}/{q['n']}")
+
+    def d_quest_ready(self, q):
+        q['st'] = 2
+        N = NPCS[q['k']]
+        self.d_quest_note(q, f"Encargo cumplido. Vuelve con {N['name']}.")
+        self.ev('qready', q['k'], q['nid'])
+
+    def d_quest_note(self, q, text):
+        for p in self.plist():
+            p.pev.append(['msg', text])
+
+    def d_quests_update(self, dt):
+        Q = self.d_quests()
+        for q in Q.values():
+            if q['st'] == 1 and q['type'] == 'entrega':
+                x, y = q['spot']
+                for p in self.plist():
+                    if p.alive and (p.x - x) ** 2 + (p.y - y) ** 2 < 46 ** 2:
+                        q['have'] = 1
+                        self.ev('qitem', int(x), int(y))
+                        self.d_quest_ready(q)
+                        break
+
+    def d_near_npc(self, p, rad=90):
+        for npc in getattr(self.gm, 'npcs', ()):
+            if (npc['x'] - p.x) ** 2 + (npc['y'] - p.y) ** 2 < rad * rad:
+                return npc
+        return None
+
+    def d_npc_interact(self, p):
+        if self.hub:
+            return False
+        npc = self.d_near_npc(p)
+        if npc is None:
+            return False
+        q = self.d_quests().get(npc['id'])
+        p.pev.append(['npc', npc['id'], npc['k'], self.d_quest_view(q)])
+        return True
+
+    def d_quest_view(self, q):
+        if q is None:
+            return None
+        return {'type': q['type'], 'st': q['st'], 'have': q['have'], 'n': q['n'], 'desc': q['desc']}
+
+    def d_npc_action(self, p, a):
+        try:
+            nid, op = int(a[1]), a[2]
+        except (IndexError, TypeError, ValueError):
+            return
+        npc = next((n for n in getattr(self.gm, 'npcs', ()) if n['id'] == nid), None)
+        if npc is None or (npc['x'] - p.x) ** 2 + (npc['y'] - p.y) ** 2 > 160 ** 2:
+            return
+        q = self.d_quests().get(nid)
+        if q is None:
+            return
+        N = NPCS[q['k']]
+        if op == 'accept' and q['st'] == 0:
+            q['st'] = 1
+            self.d_quest_note(q, f"Nuevo encargo de {N['name']}: {q['desc']}")
+            self.ev('qnew', q['k'], nid)
+        elif op == 'claim' and q['st'] == 2:
+            q['st'] = 3
+            pw = 1 + 0.1 * (self.day - 1)
+            self.add_loot(npc['x'] + 30, npc['y'] + 20, make_loot(self.rnd, 3, 0.5, pw))
+            if self.rnd.random() < 0.5:
+                self.add_loot(npc['x'] - 30, npc['y'] + 20, self.d_random_cons())
+            for pl in self.plist():
+                self.give_runes(pl, 300 * (1 + 0.35 * (self.day - 1)), npc['x'], npc['y'])
+                pl.rs['quests'] = pl.rs.get('quests', 0) + 1
+                pl.rs.setdefault('npcq', []).append(q['k'])
+            self.ev('qdone', q['k'], nid, int(npc['x']), int(npc['y']))
+        p.pev.append(['npc', nid, q['k'], self.d_quest_view(q), 1])
+
+    def d_snap_quests(self):
+        out = []
+        for q in self.d_quests().values():
+            if q['st'] in (1, 2):
+                out.append([q['nid'], q['k'], q['st'], q['have'], q['n'], q['desc'],
+                            [int(q['spot'][0]), int(q['spot'][1])] if q['type'] == 'entrega' and q['st'] == 1 else None])
+        return out

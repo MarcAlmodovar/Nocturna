@@ -327,6 +327,8 @@ class MenusUI:
                 return [pygame.Rect(r) for r, a in self.smith_rects]
             if self.obras_menu:
                 return [pygame.Rect(r) for r, a in self.obras_rects]
+            if self.npc_dlg:
+                return [pygame.Rect(r) for r, a in self.npc_rects]
         except (TypeError, ValueError):
             return None
         return None

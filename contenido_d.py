@@ -338,3 +338,152 @@ OBRAS = {
     'murallas': ('Murallas reforzadas', 'Recibes un 5 % menos de daño.', 1800, (44, 70)),
 }
 OBRA_ORDER = list(OBRAS)
+
+# --------------------------------------------------------------------------- catacumbas y trampas (D3)
+# clase: (periodo, ventana activa al final del periodo)
+TRAP_TIMING = {'pinchos': (2.6, 0.7), 'flechas': (2.2, 0.0), 'llamas': (3.4, 0.0)}
+
+# --------------------------------------------------------------------------- zonas especiales (D4)
+ZONE_INFO = {
+    'coliseo': ('Coliseo olvidado', 'Pisa el centro de la arena para empezar la prueba: tres oleadas de campeones.', (230, 190, 110)),
+    'torre': ('Torre del mago', 'Rompe los tres cristales y vence al hechicero para romper el sello del tesoro.', (170, 140, 255)),
+    'hundida': ('Ciudad hundida', 'Los ahogados no dejan de levantarse mientras estés en sus aguas. Saquea las islas.', (90, 170, 200)),
+    'setas': ('Bosque de setas', 'Las setas gigantes sueltan esporas venenosas si te acercas. Las doradas curan.', (200, 120, 230)),
+}
+COLISEO_POOL = ['caballero_maldito', 'templario', 'espadachin', 'capitan', 'golem_magma', 'yeti', 'inquisidor', 'caballero_ceniza',
+                'guardia_norte', 'jabali', 'esq_arquero', 'ballestero', 'bruja']
+
+# --------------------------------------------------------------------------- enemigos nuevos por bioma (D11)
+# 'trait': rasgo propio que aplica server_d (caparazon, drenar, furia, rastro, estallido, ralentiza)
+# 'bio': {bioma: peso} para meterlos en las tablas de BIOMES
+ENEMIES_D = {
+    # Costa (1)
+    'cangrejo': dict(n='Cangrejo acorazado', hp=110, dmg=14, spd=120, r=16, ai='melee', shape='scorpion', col=(190, 80, 60), col2=(240, 200, 170),
+                     rng=42, cd=1.5, wu=0.4, runes=26, trait='caparazon', bio={1: 3}),
+    'pirata': dict(n='Pirata naufragado', hp=62, dmg=12, spd=150, r=14, ai='ranged', shape='humanoid', style='bandido', col=(60, 80, 120),
+                   col2=(150, 40, 40), wpn='daga', proj='cuchillo', pspd=480, keep=230, rng=380, cd=1.9, wu=0.45, runes=24, bio={1: 2}),
+    # Praderas (2)
+    'cuervo': dict(n='Bandada de cuervos', hp=22, dmg=6, spd=270, r=12, ai='swarm', shape='flyer', style='polilla', col=(40, 40, 50),
+                   col2=(20, 20, 26), rng=22, cd=0.7, wu=0.05, runes=10, trait='ralentiza', bio={2: 2, 9: 1}),
+    'lancero': dict(n='Lancero de la marca', hp=95, dmg=19, spd=140, r=15, ai='charger', shape='humanoid', style='caballero', col=(150, 140, 110),
+                    col2=(60, 90, 140), wpn='lanza', rng=340, cd=3.2, wu=0.8, cspd=620, runes=34, bio={2: 2}),
+    # Bosque (3)
+    'oso': dict(n='Oso del bosque', hp=260, dmg=24, spd=120, r=21, ai='tank', shape='quad', style='jabali', col=(80, 56, 40), rng=70, cd=2.2,
+                wu=0.7, slam=90, runes=62, trait='furia', bio={3: 2, 6: 1}),
+    'enredadera': dict(n='Enredadera estranguladora', hp=120, dmg=11, spd=0, r=16, ai='turret', shape='turret', style='cristal', col=(60, 120, 50),
+                       col2=(150, 200, 80), proj='espina', pspd=440, np=3, spread=0.4, aim=True, rng=400, cd=1.9, wu=0.5, elem='veneno',
+                       runes=30, trait='ralentiza', bio={3: 2}),
+    # Ciénaga (4)
+    'sanguijuela': dict(n='Sanguijuela gigante', hp=70, dmg=10, spd=150, r=14, ai='burrower', shape='worm', col=(80, 50, 60), rng=50,
+                        cd=1.6, wu=0.4, aoe=60, runes=26, trait='drenar', bio={4: 3}),
+    'golem_lodo': dict(n='Gólem de lodo', hp=280, dmg=22, spd=85, r=23, ai='tank', shape='big', style='treant', col=(70, 80, 50),
+                       col2=(120, 150, 60), rng=80, cd=2.6, wu=1.0, slam=100, elem='veneno', runes=70, trait='rastro', bio={4: 2}),
+    # Desierto (5)
+    'chacal': dict(n='Chacal de las dunas', hp=40, dmg=9, spd=225, r=13, ai='melee', shape='quad', style='lobo', col=(190, 150, 90), rng=34,
+                   cd=1.0, wu=0.25, runes=15, bio={5: 3}),
+    'djinn': dict(n='Djinn de arena', hp=90, dmg=16, spd=170, r=14, ai='caster', shape='ghost', col=(230, 190, 110), col2=(255, 230, 160),
+                  keep=300, rng=420, cd=2.4, wu=0.5, aoe=85, elem='rayo', runes=44, bio={5: 2}),
+    # Cumbres (6)
+    'arpia_hielo': dict(n='Arpía de escarcha', hp=58, dmg=11, spd=210, r=13, ai='ranged', shape='flyer', style='imp', col=(150, 200, 240),
+                        col2=(60, 90, 140), proj='hielo', pspd=500, keep=260, rng=420, cd=1.7, wu=0.35, elem='hielo', runes=34,
+                        trait='ralentiza', bio={6: 2}),
+    'mamut': dict(n='Mamut de las cumbres', hp=420, dmg=32, spd=90, r=27, ai='charger', shape='big', style='yeti', col=(110, 90, 80),
+                  col2=(230, 230, 220), rng=360, cd=4.0, wu=1.0, cspd=520, runes=110, trait='furia', bio={6: 1}),
+    # Volcán (7)
+    'perro_infernal': dict(n='Perro infernal', hp=60, dmg=14, spd=215, r=14, ai='melee', shape='quad', style='lobo', col=(80, 30, 26),
+                           col2=(255, 120, 30), rng=36, cd=1.1, wu=0.3, elem='fuego', glow=True, runes=26, trait='estallido', bio={7: 3}),
+    'fundidor': dict(n='Fundidor de escoria', hp=140, dmg=20, spd=110, r=16, ai='ranged', shape='humanoid', style='armadura', col=(70, 50, 44),
+                     col2=(255, 130, 40), wpn='martillo', proj='bolafuego', pspd=360, keep=300, rng=420, cd=2.6, wu=0.7, elem='fuego',
+                     runes=48, trait='rastro', bio={7: 2}),
+    # Cristal (8)
+    'prisma_vivo': dict(n='Prisma vivo', hp=96, dmg=12, spd=110, r=17, ai='splitter', shape='blob', col=(200, 150, 255), rng=34, cd=1.4,
+                        wu=0.4, split='polilla', nsplit=2, glow=True, runes=30, trait='caparazon', bio={8: 2}),
+    'arquero_cristal': dict(n='Arquero de cuarzo', hp=64, dmg=12, spd=140, r=13, ai='ranged', shape='humanoid', style='cristal',
+                            col=(180, 160, 240), col2=(240, 220, 255), wpn='arco', proj='cristal', pspd=560, np=3, spread=0.25, keep=300,
+                            rng=440, cd=2.0, wu=0.5, runes=36, bio={8: 2}),
+    # Necrópolis (9)
+    'gul': dict(n='Gul famélico', hp=66, dmg=13, spd=200, r=13, ai='melee', shape='humanoid', style='zombi', col=(110, 120, 100),
+                col2=(60, 40, 40), wpn='punos', rng=36, cd=1.0, wu=0.25, undead=True, runes=26, trait='drenar', bio={9: 3}),
+    'banshee': dict(n='Banshee', hp=80, dmg=15, spd=160, r=13, ai='caster', shape='ghost', col=(200, 220, 240), col2=(120, 140, 200),
+                    keep=300, rng=420, cd=2.5, wu=0.5, aoe=90, elem='sombra', undead=True, runes=42, trait='ralentiza', bio={9: 2}),
+}
+TRAIT_NAMES = {'caparazon': 'Caparazón: el daño de frente se reduce mucho; rodéalo.',
+               'drenar': 'Se cura con cada golpe que te da.',
+               'furia': 'Con poca vida entra en furia: más rápido y más fuerte.',
+               'rastro': 'Deja un rastro dañino por donde pasa.',
+               'estallido': 'Estalla al morir; apártate.',
+               'ralentiza': 'Sus golpes te ralentizan.'}
+ENEMY_LORE.update({
+    'cangrejo': 'Los náufragos dicen que se comen los cascos hundidos para hacerse el caparazón.',
+    'pirata': 'Su barco se hundió hace siglos. Él aún no se ha dado cuenta.',
+    'cuervo': 'Siguen a las expediciones esperando a que alguien caiga.',
+    'lancero': 'Guardias de la antigua marca de Limhaven. Su carga atraviesa escudos.',
+    'oso': 'Duerme entre los ents. Despertarlo es mala idea; enfurecerlo, peor.',
+    'enredadera': 'Raíces que han aprendido a escupir espinas.',
+    'sanguijuela': 'Bajo el barro, esperando sangre caliente.',
+    'golem_lodo': 'La ciénaga, harta de que la pisen, se levantó.',
+    'chacal': 'Cazan en grupo y nunca persiguen solos.',
+    'djinn': 'Un deseo mal formulado, atado a la arena para siempre.',
+    'arpia_hielo': 'Anidan en las cumbres y caen sobre los viajeros con la ventisca.',
+    'mamut': 'La montaña tiembla cuando carga.',
+    'perro_infernal': 'Las brasas de su interior no aguantan dentro cuando muere.',
+    'fundidor': 'Cultistas que se fundieron con su propia armadura.',
+    'prisma_vivo': 'Si lo partes, la luz que guarda sale volando.',
+    'arquero_cristal': 'Sus flechas se astillan en tres al salir del arco.',
+    'gul': 'Nunca está lleno.',
+    'banshee': 'Su lamento hiela la sangre y las piernas.',
+})
+ENEMY_TIPS.update({k: TRAIT_NAMES[v['trait']] for k, v in ENEMIES_D.items() if v.get('trait')})
+
+# --------------------------------------------------------------------------- personajes y encargos (D18)
+# Cada isla tiene 4 de estos personajes. Sus encargos se eligen al azar entre los tipos que admiten.
+# 'lines': saludo la primera vez; 'known': saludo cuando ya te conoce (encargos cumplidos en otras expediciones).
+NPCS = {
+    'irina': dict(name='Irina', title='la cartógrafa', col=(70, 110, 140), col2=(220, 200, 150), style='nomada', wpn='vara',
+                  lines=['¿Otra expedición? Bien. Necesito ojos donde mis mapas se quedan en blanco.',
+                         'Esta isla cambia cada noche. Yo la dibujo igual.'],
+                  known=['¡Mi explorador favorito! Tengo un hueco en el mapa con tu nombre.',
+                         'Tus notas de la última vez me valieron tres mapas nuevos.'],
+                  quests=['zona', 'entrega', 'cofres'], thanks='Perfecto. Esto va directo al atlas.'),
+    'odo': dict(name='Hermano Odo', title='el penitente', col=(90, 80, 70), col2=(200, 180, 140), style='monje', wpn='baston',
+                lines=['La Noche no perdona, pero a veces escucha. Ayúdame a apaciguar esta tierra.',
+                       'Rezo por los que cayeron aquí. Y por los que caerán.'],
+                known=['Has vuelto. La Llama aún te guarda, entonces.',
+                       'Mis rezos te acompañaron. Parece que funcionaron.'],
+                quests=['caza', 'elite', 'entrega'], thanks='Que la Llama te lo pague. Yo solo tengo esto.'),
+    'vex': dict(name='Vex', title='la cazarrecompensas', col=(60, 50, 50), col2=(170, 40, 40), style='asesino', wpn='daga',
+                lines=['Hay precio sobre ciertas cabezas. Yo no tengo tiempo para todas. ¿Tú?',
+                       'Trabajo limpio, pago limpio. Sin preguntas.'],
+                known=['Mira quién sigue vivo. Tengo trabajo para gente que sigue viva.',
+                       'La última recompensa la cobraste rápido. Repetimos.'],
+                quests=['elite', 'caza', 'caza'], thanks='Buen trabajo. Tu parte, como acordamos.'),
+    'mirla': dict(name='Mirla', title='la herbolaria', col=(80, 120, 60), col2=(220, 190, 120), style='druida', wpn='vara',
+                  lines=['Las plantas de esta isla curan y matan a partes iguales. Me falta material.',
+                         'Si ves algo raro creciendo, tráemelo. Sin lamerlo.'],
+                  known=['¡Mis manos de confianza! Las pociones de la última vez salieron estupendas.',
+                         'Te he guardado una infusión. Bueno, la mitad.'],
+                  quests=['entrega', 'cofres', 'caza'], thanks='Maravilloso. Toma, para el camino.'),
+    'aldren': dict(name='Sir Aldren', title='el caballero caído', col=(110, 110, 120), col2=(60, 80, 140), style='caballero', wpn='espada',
+                   lines=['Juré proteger esta isla y fallé. Quizá contigo aún pueda cumplirlo.',
+                          'Mi escudo está roto, pero mi palabra no.'],
+                   known=['Compañero. Es un honor volver a luchar a tu lado.',
+                          'He contado a todos lo que hiciste. Nadie me cree.'],
+                   quests=['zona', 'elite', 'caza'], thanks='Has hecho lo que yo no pude. Acepta esto.'),
+    'pim': dict(name='Pim', title='el buhonero', col=(140, 100, 60), col2=(90, 60, 40), style='bandido', wpn=None,
+                lines=['¡Psst! Se me ha caído un paquete. Bueno, me lo robaron. Bueno, lo perdí jugando.',
+                       'Si me haces un favor, te hago un precio. Uno bueno. Casi.'],
+                known=['¡Mi cliente preferido! No le digas a los demás que tengo preferidos.',
+                       'He oído que eres bueno encontrando cosas. Yo soy bueno perdiéndolas.'],
+                quests=['entrega', 'cofres', 'zona'], thanks='¡Eres un sol! Esto es para ti, de verdad, gratis. Casi.'),
+}
+NPC_ORDER = list(NPCS)
+QUEST_DESC = {
+    'caza': 'Elimina {n} × {target}',
+    'elite': 'Derrota a {n} enemigo{pl} de élite',
+    'zona': 'Supera {target}',
+    'cofres': 'Abre {n} cofres',
+    'entrega': 'Recupera {target} y tráelo',
+}
+QUEST_ITEMS = ['el paquete de Pim', 'un mapa antiguo', 'un relicario', 'una seta lunar', 'un diario empapado', 'una brújula rota']
+QUEST_ITEM_FOR = {'pim': 'el paquete de Pim', 'irina': 'un mapa antiguo', 'odo': 'un relicario', 'mirla': 'una seta lunar'}
+QUEST_ECOS = 40

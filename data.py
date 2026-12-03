@@ -728,3 +728,10 @@ for _k, (_n, _s, _v, _f) in TALISMAN_EXTRA.items():
     TALISMANS[_k] = dict(name=_n, stat=_s, val=_v)
 from contenido_d import HUNTERS  # noqa: E402
 ENEMIES.update(HUNTERS)
+
+# ---------------------------------------------------------------- enemigos nuevos por bioma (fase D)
+from contenido_d import ENEMIES_D  # noqa: E402
+for _k, _d in ENEMIES_D.items():
+    ENEMIES[_k] = {kk: vv for kk, vv in _d.items() if kk != 'bio'}
+    for _b, _w in _d.get('bio', {}).items():
+        BIOMES[_b]['enemies'][_k] = _w

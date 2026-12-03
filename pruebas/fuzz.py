@@ -35,7 +35,14 @@ for it in range(N):
         p.char=rnd.choice(list(CHARACTERS)); p.relics=rnd.sample(RELIC_ORDER,3)
         p.weapons=[make_unique(rnd,c) if c.startswith('u_') else make_weapon(rnd,rnd.randrange(5),c) for c in rnd.sample(cats,3)]
         w.calc_stats(p)
-        if rnd.random()<0.35 and w.gm.dungeons:
+        rr_=rnd.random()
+        if rr_<0.15 and getattr(w.gm,'zones',None):
+            z=rnd.choice(w.gm.zones); w.tp(p,z['x'],z['y'])
+        elif rr_<0.25 and getattr(w.gm,'catas',None):
+            c=rnd.choice(w.gm.catas); w.tp(p,*c['door'])
+        elif rr_<0.32 and getattr(w.gm,'npcs',None):
+            n_=rnd.choice(w.gm.npcs); w.tp(p,n_['x'],n_['y']+50); w.d_npc_action(p,['npc',n_['id'],'accept']); w.interact(p)
+        elif rnd.random()<0.35 and w.gm.dungeons:
             d=rnd.choice(w.gm.dungeons); w.tp(p,d['bx'],d['by']+250)
         else:
             w.tp(p,rnd.uniform(4000,9000),rnd.uniform(4000,9000))

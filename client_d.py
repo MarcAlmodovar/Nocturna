@@ -13,7 +13,7 @@ from gfx import shade, mix, add_glow
 
 TAU = math.tau
 W_, H_ = 1280, 720
-D_EVENTS = ('wxch', 'throw', 'quaff', 'ping', 'forge', 'pbreak', 'crush', 'shbreak', 'blink', 'wev', 'meteor', 'wave', 'wevok', 'wevfail', 'fade')
+D_EVENTS = ('wxch', 'throw', 'quaff', 'ping', 'forge', 'pbreak', 'crush', 'shbreak', 'blink', 'wev', 'meteor', 'wave', 'wevok', 'wevfail', 'fade', 'zone', 'spore', 'goldshroom', 'rise', 'shell', 'drain', 'enrage', 'qready', 'qnew', 'qdone', 'qitem')
 
 
 _cicons = {}
@@ -82,10 +82,17 @@ class DClient:
         self.wx = 'despejado'
         self.obras_menu = False
         self.obras_rects = []
+        self.npc_dlg = None
+        self.npc_rects = []
+        self.nquests = []
         self.rain = []
         self._fogs = {}
 
     def d_on_snap(self, m):
+        if 'nq' in m:
+            self.nquests = m['nq']
+        if 'zs' in m:
+            self.zst = {z[0]: z for z in m['zs']}
         if 'wv' in m:
             self.wevs = m['wv']
             self.wev_rt = self.t
@@ -95,6 +102,8 @@ class DClient:
             self.smiths = m['smi']
         if 'wx' in m:
             self.wx = m['wx']
+        if 'tm' in m:
+            self.srv_tm, self.srv_tm_at = m['tm'], self.t
 
     def d_blind(self):
         return 'ciego' in self.dmods[0] and not self.hub
@@ -167,6 +176,47 @@ class DClient:
             x, y, n, kind = ev[1], ev[2], ev[3], ev[4]
             self.float_text(x, y - 70, f'Oleada {n}/3', (255, 220, 140) if kind == 'caravana' else (200, 150, 255), 'big', -20, 1.8)
             self.sfx.play('roar', 0.5)
+        elif k == 'zone':
+            zk, st, x, y = ev[1], ev[2], ev[3], ev[4]
+            if st == 1:
+                self.sfx.play('roar', 0.7)
+                self.shake = max(self.shake, 8)
+            elif st == 2:
+                self.sfx.play('lvl', 0.9)
+                P.burst(x, y, 60, ZONE_INFO[zk][2], 340, 1.2, 4, 0, -60, 1)
+                self.float_text(x, y - 80, '¡Zona superada!', ZONE_INFO[zk][2], 'big', -20, 2.2)
+        elif k == 'spore':
+            x, y = ev[1], ev[2]
+            self.sfx.play('magic', 0.3)
+            for i in range(26):
+                a = self.rng.random() * TAU
+                v = self.rng.uniform(30, 110)
+                P.add(x, y - 20, math.cos(a) * v, math.sin(a) * v - 20, self.rng.uniform(1.2, 2.4), self.rng.uniform(4, 8),
+                      self.rng.choice(((170, 220, 90), (200, 140, 230), (140, 200, 120))), 0)
+        elif k == 'goldshroom':
+            self.sfx.play('heal', 0.7)
+            P.burst(ev[1], ev[2], 30, (255, 220, 110), 220, 0.9, 3, 0, -80, 1)
+        elif k == 'shell':
+            self.sfx.play('hit', 0.3)
+            P.burst(ev[1], ev[2], 8, (230, 230, 210), 160, 0.35, 2, 0, 0, 0)
+        elif k == 'drain':
+            P.burst(ev[1], ev[2], 10, (220, 40, 60), 90, 0.6, 3, 0, -50, 1)
+        elif k == 'enrage':
+            self.sfx.play('roar', 0.6)
+            self.float_text(ev[1], ev[2] - ev[3] - 30, '¡Furia!', (255, 90, 60), 'uib', -30, 1.4)
+            P.burst(ev[1], ev[2], 30, (255, 80, 40), 220, 0.8, 4, 0, -40, 1)
+        elif k == 'qnew':
+            self.sfx.play('bell', 0.4)
+        elif k == 'qready':
+            self.sfx.play('lvl', 0.6)
+        elif k == 'qitem':
+            self.sfx.play('pickup', 0.8)
+            P.burst(ev[1], ev[2], 26, (255, 230, 150), 200, 0.8, 3, 0, -60, 1)
+        elif k == 'qdone':
+            self.sfx.play('lvl', 0.9)
+            P.burst(ev[3], ev[4], 40, (255, 220, 120), 260, 1.0, 4, 0, -60, 1)
+        elif k == 'rise':
+            P.burst(ev[1], ev[2], 18, (120, 180, 210), 160, 0.7, 3, 0, -40, 0)
         elif k == 'wevok':
             self.sfx.play('lvl', 0.8)
             P.burst(ev[2], ev[3], 40, (255, 230, 150), 300, 1.0, 4, 0, -60, 1)
@@ -193,6 +243,17 @@ class DClient:
     def draw_enemy_d(self, s, d, sx, sy, r, boss, ally, hp, mhp, shape, glows):
         post, acode, sh = self.d_extra(d)
         t = self.t
+        if d[1] == 'enredadera':
+            for i in range(7):
+                a = i / 7 * TAU + 0.3 * math.sin(t * 1.3 + i)
+                ex, ey = sx + math.cos(a) * (r + 10), sy + math.sin(a) * (r + 8)
+                pygame.draw.line(s, (50, 100, 40), (sx, sy), (ex, ey), 4)
+                pygame.draw.circle(s, (90, 150, 60), (ex, ey), 4)
+            pygame.draw.circle(s, (60, 120, 50), (sx, sy), r + 1)
+            for i in range(5):
+                a = i / 5 * TAU + t * 0.4
+                pygame.draw.ellipse(s, (170, 60, 90), (sx + math.cos(a) * r * 0.5 - 6, sy + math.sin(a) * r * 0.5 - 4, 12, 8))
+            pygame.draw.circle(s, (240, 220, 90), (sx, sy), r * 0.35)
         if acode:
             if 'e' in acode and sh > 0:
                 k = 0.6 + 0.4 * sh
@@ -266,7 +327,9 @@ class DClient:
         return b
 
     def draw_d_ground(self, s, ox, oy):
+        self.draw_d_zones(s, ox, oy)
         self.draw_d_world(s, ox, oy, True)
+        self.draw_d_traps(s, ox, oy)
 
     def draw_d_world(self, s, ox, oy, ground=False):
         if not self.wevs:
@@ -386,8 +449,9 @@ class DClient:
         self.draw_d_quick(s)
         self.draw_d_talset(s)
         self.draw_d_wx_hud(s)
-        if not self.wevs or self.over:
+        if self.over:
             return
+        self.draw_d_quests_hud(s, 262 + (44 * len(self.wevs) + 4 if self.wevs else 0))
         x = W_ - 14
         y = 262
         F = self.F
@@ -422,6 +486,30 @@ class DClient:
 
     def draw_d_map(self, mm, f, ox, oy, k):
         t = self.t
+        qby = {q[0]: q for q in self.nquests}
+        for npc in getattr(self.gm, 'npcs', ()):
+            X, Y = npc['x'] * f - ox, npc['y'] * f - oy
+            q = qby.get(npc['id'])
+            col = (255, 220, 90) if q and q[2] == 2 else (230, 210, 170)
+            pygame.draw.circle(mm, (20, 16, 14), (X, Y), 4.5 * k)
+            pygame.draw.circle(mm, col, (X, Y), 3.2 * k)
+        for q in self.nquests:
+            if q[6]:
+                X, Y = q[6][0] * f - ox, q[6][1] * f - oy
+                r_ = (4 + math.sin(t * 4)) * k
+                pygame.draw.circle(mm, (255, 230, 120), (X, Y), r_, max(1, int(k)))
+        for z in getattr(self.gm, 'zones', ()):
+            X, Y = z['x'] * f - ox, z['y'] * f - oy
+            col = ZONE_INFO[z['k']][2]
+            done = getattr(self, 'zst', {}).get(z['id'], [0, 0])[1] == 2
+            pygame.draw.circle(mm, (16, 14, 18), (X, Y), 5 * k)
+            pygame.draw.circle(mm, shade(col, 0.5) if done else col, (X, Y), 5 * k, max(1, int(k)))
+            pygame.draw.circle(mm, shade(col, 0.5) if done else col, (X, Y), 1.6 * k)
+        for c in getattr(self.gm, 'catas', ()):
+            X, Y = c['x'] * f - ox, c['y'] * f - oy
+            pygame.draw.rect(mm, (20, 18, 22), (X - 4 * k, Y - 4 * k, 8 * k, 8 * k))
+            pygame.draw.rect(mm, (190, 180, 160), (X - 3 * k, Y - 3 * k, 6 * k, 6 * k), max(1, int(k)))
+            pygame.draw.circle(mm, (190, 180, 160), (X, Y), 1.2 * k)
         self.draw_d_map_pings(mm, f, ox, oy, k)
         for sid, x, y in self.smiths:
             X, Y = x * f - ox, y * f - oy
@@ -590,6 +678,21 @@ class DClient:
 
     # ------------------------------------------------------------------ herrero (D5)
     def d_on_pev(self, pe):
+        if pe[0] == 'npc':
+            nid, k, q = pe[1], pe[2], pe[3]
+            if len(pe) > 4 and self.npc_dlg is None:
+                return True
+            if self.npc_dlg is None or self.npc_dlg.get('nid') != nid:
+                known = self.save.get('npcs', {}).get(k, 0)
+                N = NPCS[k]
+                self.npc_dlg = {'nid': nid, 'k': k, 'q': q, 'line': self.rng.choice(N['known'] if known else N['lines'])}
+                self.sfx.play('ui', 0.6)
+            else:
+                if q and self.npc_dlg['q'] and q['st'] == 3 and self.npc_dlg['q']['st'] == 2:
+                    self.npc_dlg['line'] = NPCS[k]['thanks']
+                self.npc_dlg['q'] = q
+            self.lmb = self.rmb = False
+            return True
         if pe[0] == 'smith':
             if self.smith is None:
                 self.sfx.play('chest', 0.6)
@@ -847,11 +950,12 @@ class DClient:
             F.blit(s, 'tiny', f'{nk}/{len(ks)}' + ('  ✓' if done else ''), r.x + 170, r.y + 25, (230, 210, 160) if done else (170, 160, 150))
         # fichas
         title, ks = pages[page]
-        cw, ch = 200, 250
+        nc = 4 if len(ks) <= 8 else 5
+        cw, ch = (200, 250) if nc == 4 else (158, 250)
         gx = x0 + 270
         for i, k in enumerate(ks):
-            cx = gx + (i % 4) * (cw + 8)
-            cy = y0 + 92 + (i // 4) * (ch + 8)
+            cx = gx + (i % nc) * (cw + 8)
+            cy = y0 + 92 + (i // nc) * (ch + 8)
             n = B.get(k, 0)
             known = n > 0
             lore = n >= self.d_lore_kills()
@@ -864,7 +968,9 @@ class DClient:
             self._bestiary_portrait(s, k, cx + cw / 2, cy + 64, known)
             s.set_clip(old)
             e = ENEMIES[k]
-            F.blit(s, 'uib', e['n'] if known else '???', cx + 10, cy + 102, (255, 225, 170) if known else (130, 120, 120))
+            nm = e['n'] if known else '???'
+            F.blit(s, 'uib' if F.f['uib'].size(nm)[0] <= cw - 16 else 'small', nm, cx + 10, cy + 102 if F.f['uib'].size(nm)[0] <= cw - 16 else cy + 105,
+                   (255, 225, 170) if known else (130, 120, 120))
             F.blit(s, 'tiny', f'Bajas: {n}' if known else 'Derrota a uno para registrarlo', cx + 10, cy + 123,
                    (190, 180, 160) if known else (120, 110, 110))
             if not lore:
@@ -885,7 +991,7 @@ class DClient:
             elif e.get('undead'):
                 F.blit(s, 'tiny', 'Débil: Sagrado (x1,5)', cx + 10, yy, ELEM_COLORS['sagrado'])
                 yy += 15
-            for ln in ui_wrap(ENEMY_TIPS.get(e['ai'], ''), F.f['tiny'], cw - 20)[:3]:
+            for ln in ui_wrap(ENEMY_TIPS.get(k) or ENEMY_TIPS.get(e['ai'], ''), F.f['tiny'], cw - 20)[:3]:
                 F.blit(s, 'tiny', ln, cx + 10, yy, (160, 200, 170))
                 yy += 14
         F.blit(s, 'tiny', 'Flechas o rueda: cambiar de bioma   ·   [Esc] cerrar', x0 + 30, y0 + h_ - 26, (150, 140, 130))
@@ -1240,3 +1346,309 @@ class DClient:
                 F.blit(s, 'uib', f'{cost} {meta.CURRENCY}', br.centerx, br.centery, (220, 200, 255) if ok else (120, 110, 130), 'c')
                 R.append((br, ('build', k)))
         pygame.draw.circle(s, (240, 220, 170), mpos, 8, 1)
+
+    # ------------------------------------------------------------------ catacumbas y trampas (D3)
+    def d_srv_time(self):
+        return getattr(self, 'srv_tm', 0.0) + (self.t - getattr(self, 'srv_tm_at', self.t))
+
+    def draw_d_traps(self, s, ox, oy):
+        traps = getattr(self.gm, 'traps', None)
+        if not traps:
+            return
+        T = self.d_srv_time()
+        F = self.F
+        for c in self.gm.catas:
+            dx, dy = c['door']
+            sx, sy = dx - ox, dy - oy
+            if -200 < sx < W_ + 200 and -200 < sy < H_ + 200:
+                F.blit(s, 'small', 'Catacumbas', sx, sy + 18, (200, 190, 170), 'tc')
+        for tr in traps:
+            sx, sy = tr['x'] - ox, tr['y'] - oy
+            if not (-40 < sx < W_ + 40 and -40 < sy < H_ + 40):
+                continue
+            per, win = TRAP_TIMING[tr['k']]
+            ph = (T + tr['off']) % per
+            k = tr['k']
+            if k == 'pinchos':
+                pygame.draw.rect(s, (40, 36, 40, 255), (sx - 15, sy - 15, 30, 30))
+                pygame.draw.rect(s, (80, 74, 70, 255), (sx - 15, sy - 15, 30, 30), 2)
+                up = ph >= per - win
+                warn = per - win - 0.45 <= ph < per - win
+                for i in range(3):
+                    for j in range(3):
+                        px_, py_ = sx - 9 + i * 9, sy - 9 + j * 9
+                        if up:
+                            pygame.draw.polygon(s, (220, 220, 230, 255), [(px_ - 3, py_ + 3), (px_ + 3, py_ + 3), (px_, py_ - 7)])
+                        else:
+                            pygame.draw.circle(s, (12, 10, 14, 255) if not warn else (120, 60, 40, 255), (px_, py_), 2)
+            elif k == 'flechas':
+                a = tr['a']
+                pygame.draw.rect(s, (30, 26, 30, 255), (sx - 18, sy - 7, 10, 14))
+                pygame.draw.rect(s, (110, 100, 90, 255), (sx - 18, sy - 7, 10, 14), 1)
+                if per - ph < 0.4:
+                    pygame.draw.circle(s, (255, 120, 80, 255), (sx - 13, sy), 3)
+            else:
+                a = tr['a']
+                pygame.draw.circle(s, (50, 40, 36, 255), (sx, sy - 10), 9)
+                pygame.draw.circle(s, (120, 90, 60, 255), (sx, sy - 10), 9, 2)
+                if per - ph < 0.6:
+                    f = 1 - (per - ph) / 0.6
+                    pygame.draw.circle(s, (255, int(120 + 100 * f), 40, 255), (sx, sy - 10), int(3 + 4 * f))
+
+    # ------------------------------------------------------------------ zonas especiales (D4)
+    def d_zone_check(self):
+        """Aviso al entrar en una zona especial."""
+        cur = None
+        for z in getattr(self.gm, 'zones', ()):
+            if (self.px - z['x']) ** 2 + (self.py - z['y']) ** 2 < z['r'] ** 2:
+                cur = z['id']
+                if getattr(self, 'zone_in', None) != cur:
+                    name, desc, col = ZONE_INFO[z['k']]
+                    self.notify(name, col)
+                    if z['id'] not in self.__dict__.setdefault('zone_seen', set()):
+                        self.zone_seen.add(z['id'])
+                        self.notify(desc, shade(col, 0.85))
+                break
+        self.zone_in = cur
+
+    def draw_d_zones(self, s, ox, oy, top=False):
+        zs = getattr(self.gm, 'zones', None)
+        if not zs:
+            return
+        if not top:
+            self.d_zone_check()
+        t = self.t
+        F = self.F
+        ST = getattr(self, 'zst', {})
+        for z in zs:
+            sx, sy = z['x'] - ox, z['y'] - oy
+            R = z['r']
+            if not (-R - 200 < sx < W_ + R + 200 and -R - 200 < sy < H_ + R + 200):
+                continue
+            st = ST.get(z['id'], [0, 0, 0, 3])
+            col = ZONE_INFO[z['k']][2]
+            k = z['k']
+            if top:
+                if k == 'coliseo':
+                    rr = R * 0.3
+                    # gradas con espectadores fantasma
+                    for i in range(48):
+                        a = i / 48 * TAU
+                        for ring in (1.07, 1.14):
+                            px_, py_ = sx + math.cos(a) * R * ring, sy + math.sin(a) * R * ring
+                            if min(abs(math.cos(a)), abs(math.sin(a))) < 0.12:
+                                continue
+                            bob = math.sin(t * (6 if st[1] == 1 else 1.5) + i * 1.7 + ring * 9) * (3 if st[1] == 1 else 1)
+                            g = (170, 190, 230) if st[1] == 1 else (110, 118, 140)
+                            pygame.draw.ellipse(s, shade(g, 0.7), (px_ - 6, py_ + bob - 2, 12, 14))
+                            pygame.draw.circle(s, g, (px_, py_ + bob - 6), 5)
+                            if st[1] == 1 and (i + int(ring * 10)) % 3 == 0:
+                                pygame.draw.line(s, g, (px_ + 4, py_ + bob - 2), (px_ + 7, py_ + bob - 12 - abs(bob) * 2), 2)
+                    if st[1] == 0:
+                        F.blit(s, 'small', 'Pisa el círculo para empezar la prueba', sx, sy + rr + 8, (230, 200, 150), 'tc')
+                    elif st[1] == 1:
+                        F.blit(s, 'uib', f'Oleada {st[2] + 1}/3', sx, sy - rr - 26, (255, 210, 140), 'tc')
+                continue
+            if k == 'coliseo':
+                rr = R * 0.3
+                c = mix((120, 90, 50), (255, 160, 80), 0.5 + 0.5 * math.sin(t * 4)) if st[1] == 1 else (120, 96, 60)
+                pygame.draw.circle(s, c, (sx, sy), rr, 3)
+                pygame.draw.circle(s, (100, 80, 50), (sx, sy), rr * 0.55, 2)
+                for i in range(8):
+                    a = i / 8 * TAU
+                    pygame.draw.line(s, (100, 80, 50), (sx + math.cos(a) * rr * 0.55, sy + math.sin(a) * rr * 0.55),
+                                     (sx + math.cos(a) * rr, sy + math.sin(a) * rr), 2)
+            elif k == 'torre':
+                sealed = st[1] < 2
+                for (cx, cy) in z['crys']:
+                    if sealed:
+                        a_ = 0.5 + 0.5 * math.sin(t * 3 + cx)
+                        pygame.draw.line(s, mix((120, 90, 220), (230, 200, 255), a_), (cx - ox, cy - oy), (sx, sy), 2)
+                rr = 34
+                pygame.draw.circle(s, (60, 50, 90), (sx, sy), rr + 6)
+                pygame.draw.circle(s, (170, 140, 255) if sealed else (90, 80, 110), (sx, sy), rr + 6, 2)
+                for i in range(6):
+                    a = i / 6 * TAU + (t * 0.6 if sealed else 0)
+                    b = a + TAU / 3
+                    pygame.draw.line(s, (200, 170, 255) if sealed else (110, 100, 130),
+                                     (sx + math.cos(a) * rr, sy + math.sin(a) * rr), (sx + math.cos(b) * rr, sy + math.sin(b) * rr), 1)
+                if sealed:
+                    add_glow(s, sx, sy, 70, (120, 90, 220))
+                    F.blit(s, 'small', 'Sello arcano', sx, sy + rr + 10, (210, 190, 255), 'tc')
+            elif k == 'hundida':
+                for (ix, iy) in z.get('isles', ()):
+                    for i in range(2):
+                        rr_ = 60 + ((t * 20 + i * 30 + ix) % 60)
+                        pygame.draw.circle(s, (120, 180, 210), (ix - ox, iy - oy), rr_, 1)
+            elif k == 'setas':
+                gold = z.get('gold', ())
+                gl = st[3] if len(st) > 3 and isinstance(st[3], list) else [1] * len(gold)
+                for j, (gx, gy) in enumerate(z['giants']):
+                    X, Y = gx - ox, gy - oy
+                    pygame.draw.ellipse(s, (20, 16, 24), (X - 30, Y + 6, 60, 18))
+                    pygame.draw.rect(s, (220, 210, 190), (X - 8, Y - 30, 16, 40), border_radius=5)
+                    pul = 1 + 0.04 * math.sin(t * 2 + j)
+                    cap = pygame.Rect(0, 0, 76 * pul, 40 * pul)
+                    cap.center = (X, Y - 34)
+                    pygame.draw.ellipse(s, (150, 70, 180), cap)
+                    pygame.draw.ellipse(s, (200, 120, 230), cap, 2)
+                    for q in range(5):
+                        a = q * 1.3 + j
+                        pygame.draw.circle(s, (240, 210, 250), (X + math.cos(a) * 22, Y - 36 + math.sin(a) * 9), 4)
+                    if self.rng.random() < 0.06:
+                        self.parts.add(gx + self.rng.uniform(-30, 30), gy - 40, 0, -15, 2.0, 3, (200, 150, 240), 0)
+                for j, (gx, gy) in enumerate(gold):
+                    on = j < len(gl) and gl[j]
+                    X, Y = gx - ox, gy - oy
+                    if not on:
+                        pygame.draw.rect(s, (110, 100, 80), (X - 3, Y - 4, 6, 8))
+                        continue
+                    pygame.draw.rect(s, (230, 220, 190), (X - 3, Y - 8, 6, 12))
+                    pygame.draw.ellipse(s, (255, 210, 80), (X - 12, Y - 18, 24, 14))
+                    pygame.draw.ellipse(s, (255, 250, 200), (X - 12, Y - 18, 24, 14), 1)
+                    add_glow(s, X, Y - 10, 30, (255, 200, 80))
+
+    # ------------------------------------------------------------------ personajes y encargos (D18)
+    def d_npc_prompt(self, x, y):
+        for npc in getattr(self.gm, 'npcs', ()):
+            if (npc['x'] - x) ** 2 + (npc['y'] - y) ** 2 < 85 ** 2:
+                N = NPCS[npc['k']]
+                return f"[E] Hablar con {N['name']}"
+        return None
+
+    def draw_d_npcs(self, s, ox, oy, lights, glows):
+        npcs = getattr(self.gm, 'npcs', None)
+        if not npcs:
+            return
+        t = self.t
+        qby = {q[0]: q for q in self.nquests}
+        for npc in npcs:
+            sx, sy = npc['x'] - ox, npc['y'] - oy
+            if not (-80 < sx < W_ + 80 and -80 < sy < H_ + 80):
+                continue
+            N = NPCS[npc['k']]
+            face = math.atan2(self.py - npc['y'], self.px - npc['x'])
+            pygame.draw.ellipse(s, (0, 0, 0), (sx - 14, sy + 6, 28, 10))
+            gfx.draw_humanoid(s, sx, sy, face, N['col'], N['col2'], N['style'], t * 0.3, 1.1, N['wpn'], face + 0.5, False, False)
+            lights.append((npc['x'], npc['y'], 170, (255, 210, 160)))
+            self.F.blit(s, 'small', N['name'], sx, sy + 20, (240, 220, 180), 'tc')
+            self.F.blit(s, 'tiny', N['title'], sx, sy + 37, (190, 175, 150), 'tc')
+            q = qby.get(npc['id'])
+            mark = None
+            if q is None:
+                mark = None
+            elif q[2] == 2:
+                mark = ('?', (255, 220, 90))
+            if q is None and npc['id'] not in getattr(self, 'npc_spoken', set()):
+                mark = ('!', (255, 220, 90))
+            if mark:
+                bob = math.sin(t * 3) * 3
+                self.F.blit(s, 'big', mark[0], sx, sy - 58 + bob, mark[1], 'tc')
+                glows.append((npc['x'], npc['y'] - 44, 26, mark[1]))
+        # objetos de los encargos de entrega
+        for q in self.nquests:
+            if q[6]:
+                x, y = q[6]
+                sx, sy = x - ox, y - oy
+                if -40 < sx < W_ + 40 and -40 < sy < H_ + 40:
+                    bob = math.sin(t * 2.5) * 3
+                    pygame.draw.ellipse(s, (0, 0, 0), (sx - 10, sy + 4, 20, 8))
+                    pygame.draw.rect(s, (150, 110, 70), (sx - 9, sy - 12 + bob, 18, 14), border_radius=3)
+                    pygame.draw.rect(s, (230, 200, 130), (sx - 9, sy - 12 + bob, 18, 14), 1, border_radius=3)
+                    pygame.draw.line(s, (200, 60, 60), (sx, sy - 12 + bob), (sx, sy + 2 + bob), 2)
+                    glows.append((x, y - 6, 34, (255, 220, 120)))
+
+    def npc_event(self, ev):
+        if ev.type == pygame.KEYDOWN and ev.key in (pygame.K_ESCAPE, pygame.K_e):
+            self.npc_dlg = None
+        elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+            for r, act in self.npc_rects:
+                if pygame.Rect(r).collidepoint(ev.pos):
+                    if act == 'close':
+                        self.npc_dlg = None
+                    else:
+                        self.pending_ev.append(['npc', self.npc_dlg['nid'], act])
+                        self.sfx.play('ui', 0.6)
+                        if act == 'accept':
+                            self.npc_dlg = None
+                    break
+
+    def draw_npc_dlg(self, s):
+        D = self.npc_dlg
+        if not D:
+            return
+        self.__dict__.setdefault('npc_spoken', set()).add(D['nid'])
+        F = self.F
+        N = NPCS[D['k']]
+        q = D['q']
+        R = self.npc_rects = []
+        mpos = pygame.mouse.get_pos()
+        x0, y0, w_, h_ = W_ / 2 - 360, H_ - 300, 720, 250
+        ui.panel(s, pygame.Rect(x0, y0, w_, h_), 236, border=(210, 180, 120))
+        # retrato
+        pr = pygame.Rect(x0 + 18, y0 + 18, 140, 160)
+        pygame.draw.rect(s, (30, 26, 24), pr)
+        pygame.draw.rect(s, (140, 120, 90), pr, 1)
+        tmp = pygame.Surface((70, 80), pygame.SRCALPHA)
+        gfx.draw_humanoid(tmp, 35, 44, math.pi / 2, N['col'], N['col2'], N['style'], self.t * 0.3, 1.0, N['wpn'], math.pi / 2 + 0.5, False, False)
+        s.blit(pygame.transform.scale(tmp, (140, 160)), pr.topleft)
+        known = self.save.get('npcs', {}).get(D['k'], 0)
+        F.blit(s, 'sub', N['name'], x0 + 176, y0 + 16, (255, 225, 170))
+        F.blit(s, 'small', N['title'] + (f'   ·   encargos cumplidos: {known}' if known else ''), x0 + 178, y0 + 46, (200, 180, 150))
+        yy = y0 + 76
+        for ln in ui_wrap('«' + D['line'] + '»', F.f['ui'], w_ - 200)[:3]:
+            F.blit(s, 'ui', ln, x0 + 178, yy, (235, 225, 210))
+            yy += 22
+        yy += 6
+        btns = []
+        if q is None:
+            F.blit(s, 'small', 'No tiene ningún encargo para ti ahora.', x0 + 178, yy, (170, 160, 150))
+        else:
+            st = q['st']
+            col = (255, 215, 120)
+            if st == 0:
+                F.blit(s, 'uib', 'Encargo: ' + q['desc'], x0 + 178, yy, col)
+                F.blit(s, 'small', 'Recompensa: runas para todo el grupo, botín y +40 Ecos al acabar la expedición.', x0 + 178, yy + 24, (190, 180, 160))
+                btns = [('accept', 'Aceptar'), ('close', 'Ahora no')]
+            elif st == 1:
+                prog = f"  ({q['have']}/{q['n']})" if q['n'] > 1 else ''
+                F.blit(s, 'uib', 'En curso: ' + q['desc'] + prog, x0 + 178, yy, col)
+                btns = [('close', 'Seguir')]
+            elif st == 2:
+                F.blit(s, 'uib', '¡Encargo cumplido! ' + q['desc'], x0 + 178, yy, (170, 240, 150))
+                btns = [('claim', 'Entregar'), ('close', 'Luego')]
+            else:
+                F.blit(s, 'uib', 'Encargo entregado. ¡Gracias!', x0 + 178, yy, (170, 240, 150))
+                btns = [('close', 'Adiós')]
+        if not btns:
+            btns = [('close', 'Adiós')]
+        bx = x0 + w_ - 20
+        for act, label in reversed(btns):
+            r = pygame.Rect(0, 0, 150, 38)
+            r.bottomright = (bx, y0 + h_ - 16)
+            bx -= 162
+            hov = r.collidepoint(mpos)
+            pygame.draw.rect(s, (60, 48, 36) if hov else (34, 28, 24), r)
+            pygame.draw.rect(s, (230, 190, 120) if act != 'close' else (130, 115, 95), r, 1)
+            F.blit(s, 'uib', label, r.centerx, r.centery, (255, 230, 180) if act != 'close' else (210, 200, 185), 'c')
+            R.append((r, act))
+        F.blit(s, 'tiny', '[Esc] cerrar', x0 + 178, y0 + h_ - 30, (150, 140, 130))
+        pygame.draw.circle(s, (240, 220, 170), mpos, 8, 1)
+
+    def d_quests_hud_h(self):
+        return 26 + 16 * min(4, len(self.nquests)) if self.nquests and not self.hub else 0
+
+    def draw_d_quests_hud(self, s, y):
+        if not self.nquests or self.hub:
+            return y
+        F = self.F
+        x = W_ - 14
+        F.blit(s, 'small', 'Encargos', x, y, (230, 200, 140), 'tr')
+        y += 20
+        for q in self.nquests[:4]:
+            N = NPCS[q[1]]
+            done = q[2] == 2
+            txt = (f"Vuelve con {N['name']}" if done else q[5] + (f'  {q[3]}/{q[4]}' if q[4] > 1 else ''))
+            F.blit(s, 'tiny', txt, x, y, (170, 240, 150) if done else (220, 210, 190), 'tr')
+            y += 16
+        return y + 6

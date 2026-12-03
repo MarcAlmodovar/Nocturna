@@ -52,6 +52,10 @@ class GameMap:
         self.final_arena = (0, 0)
         self.seed = 0
         self.dungeons = []
+        self.catas = []
+        self.traps = []
+        self.zones = []
+        self.npcs = []
         self.ih = h
 
     # --------------------------------------------------------- consultas
@@ -93,7 +97,7 @@ class GameMap:
         return {'w': self.w, 'h': self.h, 'tiles': enc(self.tiles), 'decor': enc(self.decor), 'biome': enc(self.biome),
                 'pois': self.pois, 'chests': {str(k): v for k, v in self.chests.items()}, 'graces': self.graces,
                 'churches': self.churches, 'arenas': self.arenas, 'spawn': self.spawn, 'final': self.final_arena, 'seed': self.seed,
-                'dungeons': self.dungeons, 'ih': self.ih}
+                'dungeons': self.dungeons, 'ih': self.ih, 'catas': self.catas, 'traps': self.traps, 'zones': self.zones, 'npcs': self.npcs}
 
     @staticmethod
     def from_net(d):
@@ -112,6 +116,10 @@ class GameMap:
         m.seed = d['seed']
         m.dungeons = d.get('dungeons', [])
         m.ih = d.get('ih', m.h)
+        m.catas = d.get('catas', [])
+        m.traps = d.get('traps', [])
+        m.zones = d.get('zones', [])
+        m.npcs = d.get('npcs', [])
         return m
 
     def in_dungeon(self, x, y):
@@ -442,6 +450,11 @@ def generate(seed, progress=None):
         kinds = list(BIOMES[bl[ty * W + tx]]['enemies'].keys()) or ['bandido']
         gm.packs.append((px(tx, ty)[0], px(tx, ty)[1], [rnd.choice(kinds) for _ in range(rnd.randint(3, 6))], tr, True))
 
+    # catacumbas cortas con trampas (fase D)
+    build_catacombs(gm, rnd, find_spot, clear, add_chest, add_poi, tier_at, px)
+    build_zones(gm, rnd, find_spot, clear, add_chest, add_poi, tier_at, px)
+    build_npcs(gm, rnd, find_spot, clear, px)
+
     # campamentos
     for _ in range(int(48 * AREA)):
         s = find_spot(5, 14, away=26)
@@ -597,6 +610,192 @@ def generate(seed, progress=None):
     gm.rebuild_solid()
     prog('Listo')
     return gm
+
+
+# ------------------------------------------------------------- catacumbas cortas (fase D)
+CATA_FOES = ['esqueleto', 'esqueleto', 'esq_arquero', 'espectro', 'momia', 'ahogado']
+
+
+def build_catacombs(gm, rnd, find_spot, clear, add_chest, add_poi, tier_at, px, n=5):
+    """Criptas amuralladas: pasillo de entrada, pasillo central y sala final con cofre; trampas por el camino."""
+    W = gm.w
+    tl, dec = gm.tiles, gm.decor
+    hw, hh = 9, 7
+    for _ in range(n):
+        s = find_spot(11, 6, tries=1500, away=30)
+        if not s:
+            continue
+        tx, ty = s
+        clear(tx, ty, 11, circle=False)
+        for yy in range(ty - hh, ty + hh + 1):
+            for xx in range(tx - hw, tx + hw + 1):
+                i = yy * W + xx
+                edge = abs(xx - tx) == hw or abs(yy - ty) == hh
+                tl[i] = T_WALL if edge else T_FLOOR
+                dec[i] = D_NONE
+        for xx in range(tx - hw, tx + hw - 3):           # muro con hueco al este
+            tl[(ty + 3) * W + xx] = T_WALL
+        for xx in range(tx - hw + 4, tx + hw + 1):       # muro con hueco al oeste
+            tl[(ty - 1) * W + xx] = T_WALL
+        for xx in (tx - 1, tx, tx + 1):                  # puerta sur
+            tl[(ty + hh) * W + xx] = T_FLOOR
+        for xx in range(tx - 2, tx + 3):                 # escalinata
+            if tl[(ty + hh + 1) * W + xx] not in (T_DEEP, T_SHALLOW, T_LAVA):
+                tl[(ty + hh + 1) * W + xx] = T_ROAD
+        for (xx, yy) in ((tx - hw + 1, ty - hh + 1), (tx + hw - 1, ty - hh + 1)):
+            dec[yy * W + xx] = D_PILLAR
+        cid = len(gm.catas)
+        tr = tier_at(tx, ty)
+        add_chest(tx, ty - 5, min(4, tr + 1))
+        traps = []
+        off = rnd.random() * 3
+        for j, xx in enumerate((tx - 5, tx - 1, tx + 3)):
+            traps.append(dict(k='pinchos', x=px(xx, ty + 5)[0], y=px(xx, ty + 5)[1], off=off + j * 0.8))
+        traps.append(dict(k='flechas', x=px(tx - hw, ty + 1)[0] + 16, y=px(tx - hw, ty + 1)[1], a=0.0, off=off))
+        for j, xx in enumerate((tx + 3, tx - 2)):
+            traps.append(dict(k='llamas', x=px(xx, ty - 1)[0], y=px(xx, ty - 1)[1] + 16, a=math.pi / 2, off=off + j * 1.5))
+        for j, (xx, yy) in enumerate(((tx - 3, ty - 5), (tx + 3, ty - 5), (tx, ty - 3))):
+            traps.append(dict(k='pinchos', x=px(xx, yy)[0], y=px(xx, yy)[1], off=off + 0.5 + j * 0.9))
+        for t_ in traps:
+            t_['cata'] = cid
+        gm.traps += traps
+        gm.catas.append(dict(id=cid, x=px(tx, ty)[0], y=px(tx, ty)[1], box=[tx - hw, ty - hh, tx + hw, ty + hh],
+                             door=px(tx, ty + hh + 1), tier=tr))
+        add_poi('cata', tx, ty + hh + 2, name='Catacumbas')
+        gm.packs.append((px(tx, ty - 4)[0], px(tx, ty - 4)[1], [rnd.choice(CATA_FOES) for _ in range(rnd.randint(3, 4))], tr + 1, True))
+        gm.packs.append((px(tx + 4, ty + 1)[0], px(tx + 4, ty + 1)[1], [rnd.choice(CATA_FOES) for _ in range(2)], tr, False))
+
+
+# ------------------------------------------------------------- zonas especiales (fase D)
+ZONE_NAMES = {'coliseo': 'Coliseo olvidado', 'torre': 'Torre del mago', 'hundida': 'Ciudad hundida', 'setas': 'Bosque de setas'}
+
+
+def build_zones(gm, rnd, find_spot, clear, add_chest, add_poi, tier_at, px):
+    """Una zona de cada tipo por isla, si hay sitio. Cada una deja su entrada en gm.zones."""
+    W = gm.w
+    tl, dec, bl = gm.tiles, gm.decor, gm.biome
+
+    def disc(cx, cy, r, f):
+        for yy in range(cy - r - 2, cy + r + 3):
+            for xx in range(cx - r - 2, cx + r + 3):
+                d = math.hypot(xx - cx, yy - cy)
+                f(xx, yy, yy * W + xx, d)
+
+    for k in ('coliseo', 'torre', 'hundida', 'setas'):
+        R = {'coliseo': 12, 'torre': 9, 'hundida': 14, 'setas': 13}[k]
+        s = find_spot(R + 2, 10, tries=1500, away=30)
+        if not s:
+            continue
+        cx, cy = s
+        zid = len(gm.zones)
+        tr = tier_at(cx, cy)
+        z = dict(id=zid, k=k, name=ZONE_NAMES[k], x=px(cx, cy)[0], y=px(cx, cy)[1], r=R * TILE, tier=tr)
+        if k == 'coliseo':
+            clear(cx, cy, R + 2)
+
+            def f(xx, yy, i, d):
+                if d <= R - 1.5:
+                    tl[i] = T_SAND
+                    dec[i] = D_NONE
+                elif d <= R:
+                    gate = min(abs(xx - cx), abs(yy - cy)) <= 1
+                    tl[i] = T_ROAD if gate else T_WALL
+                    dec[i] = D_NONE
+            disc(cx, cy, R, f)
+            for j in range(8):
+                a = j / 8 * math.tau + math.pi / 8
+                dec[int(round(cy + math.sin(a) * (R - 3))) * W + int(round(cx + math.cos(a) * (R - 3)))] = D_PILLAR
+        elif k == 'torre':
+            clear(cx, cy, R + 2)
+            h = R - 2
+            for yy in range(cy - h, cy + h + 1):
+                for xx in range(cx - h, cx + h + 1):
+                    i = yy * W + xx
+                    edge = abs(xx - cx) == h or abs(yy - cy) == h
+                    tl[i] = T_WALL if edge else T_FLOOR
+                    dec[i] = D_NONE
+            for xx in (cx - 1, cx, cx + 1):
+                tl[(cy + h) * W + xx] = T_FLOOR
+            for (xx, yy) in ((cx - h + 2, cy - h + 2), (cx + h - 2, cy - h + 2), (cx - h + 2, cy + h - 2), (cx + h - 2, cy + h - 2)):
+                dec[yy * W + xx] = D_CRYSTAL
+            z['crys'] = [px(cx - 4, cy - 3), px(cx + 4, cy - 3), px(cx, cy + 3)]
+            z['mage'] = px(cx, cy - 4)
+        elif k == 'hundida':
+            clear(cx, cy, R)
+
+            def f(xx, yy, i, d):
+                if d <= R:
+                    tl[i] = T_SHALLOW
+                    dec[i] = D_REEDS if rnd.random() < 0.05 else D_NONE
+            disc(cx, cy, R, f)
+            isles = [(cx, cy)]
+            for j in range(5):
+                a = j / 5 * math.tau + rnd.random() * 0.6
+                d = rnd.uniform(R * 0.45, R * 0.7)
+                isles.append((int(cx + math.cos(a) * d), int(cy + math.sin(a) * d)))
+            for n, (ix, iy) in enumerate(isles):
+                hw = 3 if n == 0 else 2
+                for yy in range(iy - hw, iy + hw + 1):
+                    for xx in range(ix - hw, ix + hw + 1):
+                        i = yy * W + xx
+                        edge = abs(xx - ix) == hw or abs(yy - iy) == hw
+                        tl[i] = (T_WALL if edge and rnd.random() < 0.45 else T_FLOOR)
+                        dec[i] = D_NONE
+                if n == 0:
+                    for (xx, yy) in ((ix, iy - hw), (ix, iy + hw), (ix - hw, iy), (ix + hw, iy)):
+                        tl[yy * W + xx] = T_FLOOR
+            add_chest(cx, cy, min(4, tr + 2))
+            for (ix, iy) in rnd.sample(isles[1:], 2):
+                add_chest(ix, iy, tr + 1)
+            gm.packs.append((px(cx, cy)[0], px(cx, cy)[1], ['ahogado'] * 3 + ['espectro'], tr + 1, True))
+            z['isles'] = [px(ix, iy) for ix, iy in isles]
+        elif k == 'setas':
+            clear(cx, cy, R)
+
+            def f(xx, yy, i, d):
+                if d <= R + rnd.uniform(-1.5, 0.5):
+                    tl[i] = T_GRASS
+                    dec[i] = D_GLOWSHROOM if rnd.random() < 0.06 else D_MUSHROOM if rnd.random() < 0.05 else D_NONE
+            disc(cx, cy, R, f)
+            giants = []
+            for j in range(7):
+                a = j / 7 * math.tau + rnd.random() * 0.5
+                d = rnd.uniform(R * 0.3, R * 0.8)
+                gx, gy = int(cx + math.cos(a) * d), int(cy + math.sin(a) * d)
+                for yy in range(gy - 1, gy + 2):
+                    for xx in range(gx - 1, gx + 2):
+                        dec[yy * W + xx] = D_NONE
+                giants.append(px(gx, gy))
+            z['giants'] = giants
+            gold = []
+            a0 = rnd.random() * math.tau
+            for j in range(3):
+                a = a0 + j / 3 * math.tau
+                gx, gy = int(cx + math.cos(a) * R * 0.5), int(cy + math.sin(a) * R * 0.5)
+                dec[gy * W + gx] = D_NONE
+                gold.append(px(gx, gy))
+            z['gold'] = gold
+            dec[cy * W + cx] = D_NONE
+            add_chest(cx, cy, tr + 1)
+            gm.packs.append((px(cx, cy)[0], px(cx, cy)[1], ['hongo', 'hongo', 'hongo', 'arana', 'druida'], tr + 1, True))
+        gm.zones.append(z)
+        add_poi('zona', cx, cy, zk=k, name=ZONE_NAMES[k])
+
+
+# ------------------------------------------------------------- personajes con encargos (fase D)
+def build_npcs(gm, rnd, find_spot, clear, px, n=4):
+    from contenido_d import NPC_ORDER
+    W = gm.w
+    keys = rnd.sample(NPC_ORDER, n)
+    for k in keys:
+        s = find_spot(3, 8, tries=2000, away=20)
+        if not s:
+            continue
+        tx, ty = s
+        clear(tx, ty, 3)
+        gm.decor[ty * W + tx + 2] = D_CAMPFIRE
+        x, y = px(tx, ty)
+        gm.npcs.append(dict(id=len(gm.npcs), k=k, x=x, y=y))
 
 
 # ------------------------------------------------------------- mazmorras: arenas en una franja fuera de la isla

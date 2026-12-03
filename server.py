@@ -1196,6 +1196,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
             self.d_smith_action(p, a)
         elif isinstance(a, list) and a and a[0] == 'ping':
             self.d_ping(p, a)
+        elif isinstance(a, list) and a and a[0] == 'npc':
+            self.d_npc_action(p, a)
         elif isinstance(a, list) and a and a[0] == 'drop':
             i = a[1] if len(a) > 1 else p.slot
             if 0 <= i < 3 and p.weapons[i] and sum(1 for w in p.weapons if w) > 1:
@@ -1414,6 +1416,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
         if m:
             self.send_shop(p, m)
             return
+        if self.d_npc_interact(p):
+            return
         if self.d_smith_interact(p):
             return
         if self.near_grace(p):
@@ -1476,6 +1480,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
         p.rs['chests'] += 1
         x, y, tier = self.gm.chests[cid]
         self.ev('chest', x, y, cid)
+        self.d_quest_progress('cofres')
         if tier < 5:
             self.d_chest_extra(x, y, tier)
         if tier >= 5:
@@ -4553,6 +4558,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
         if self.tick_n % 10 == 0 and not self.hub:
             snap['wv'] = self.d_snap_events()
             snap['dm'] = [self.pacts, self.nl]
+            snap['zs'] = self.d_snap_zones()
+            snap['nq'] = self.d_snap_quests()
         if self.monoliths and self.tick_n % 3 == 0:
             snap['mono'] = [[(i % self.gm.w) * TILE + 32, (i // self.gm.w) * TILE + 32] for cells, t_ in self.monoliths
                             for i in cells[::4] if self.gm.decor[i] == D_OBSIDIAN]

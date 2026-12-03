@@ -1059,6 +1059,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if 'mc' in m:
             self.merchants = m['mc']
         self.portal = m.get('portal')
+        self.d_on_snap(m)
         if 'mono' in m:
             self.monos = m['mono']
         for ev in m['ev']:
@@ -1812,6 +1813,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.draw_pois(s, ox, oy, lights, glows)
         self.draw_decals(self.alpha, ox, oy)
         self.draw_stains(self.alpha, ox, oy)
+        if not dg:
+            self.draw_d_ground(self.alpha, ox, oy)
         if self.storm[9] in ('final', 'alba'):
             if not self.draw_final_floor(self.alpha, ox, oy):
                 self.draw_arena(self.alpha, ox, oy)
@@ -1854,6 +1857,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if dg:
             self.draw_dg_overlay(s, dg)
         if not dg:
+            self.draw_d_luna(s)
+            self.draw_d_world(s, ox, oy)
             self.draw_storm(s, ox, oy)
             self.draw_weather(s)
             self.ambient_draw_high(s, ox, oy)
@@ -1869,6 +1874,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.draw_mark_world(s, ox, oy)
         s.blit(self.vignette, (0, 0))
         self.draw_hud(s)
+        self.draw_d_hud(s)
         self.draw_fps(s, dt)
 
     # ------------------------------------------------------------ terreno
@@ -3372,8 +3378,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.draw_phase(s)
         # --- minimapa
         self.draw_minimap(s)
-        # --- avisos
-        y = 262
+        # --- avisos (debajo del panel de eventos del mundo)
+        y = 262 + (44 * len(self.wevs) + 4 if self.wevs and not self.over else 0)
         for text, col, tl in self.notes:
             a = 255 if tl > 1 else int(255 * tl)
             F.blit(s, 'small', text, W - 16, y, col, 'tr', alpha=a)
@@ -3782,6 +3788,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         a = self.facing
         pygame.draw.polygon(mm, (255, 255, 255), [(X + math.cos(a) * 6 * k, Y + math.sin(a) * 6 * k), (X + math.cos(a + 2.5) * 4 * k, Y + math.sin(a + 2.5) * 4 * k),
                                                   (X + math.cos(a - 2.5) * 4 * k, Y + math.sin(a - 2.5) * 4 * k)])
+        self.draw_d_map(mm, f, ox, oy, k)
         self.draw_map_mark(mm, f, ox, oy, k)
 
     def draw_drop(self, s, me):

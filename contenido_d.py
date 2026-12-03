@@ -26,3 +26,17 @@ BREAK_STUN = 2.2
 BREAK_STUN_BOSS = 3.4
 RIPOSTE_MULT = 2.6
 RIPOSTE_MULT_BOSS = 2.0
+
+# --------------------------------------------------------------------------- eventos del mundo (D1)
+# clave: (título del cartel, subtítulo, color, peso)
+WORLD_EVENTS = {
+    'luna': ('LUNA DE SANGRE', 'Las runas valen el doble... y los enemigos golpean más fuerte', (230, 50, 60), 14),
+    'meteoro': ('LLUVIA DE ESTRELLAS', 'Un meteorito caerá pronto: su núcleo guarda tesoros', (255, 160, 70), 22),
+    'caravana': ('CARAVANA ASEDIADA', 'Defiende la caravana de los bandidos: los mercaderes te lo pagarán', (255, 210, 90), 20),
+    'errante': ('UN JEFE ERRANTE', 'Un enemigo poderoso vaga por la isla', (255, 70, 70), 18),
+    'grieta': ('GRIETA DEL VACÍO', 'Cierra la grieta resistiendo tres oleadas', (180, 110, 255), 20),
+}
+EVENT_NAMES = {'luna': 'Luna de sangre', 'meteoro': 'Meteorito', 'caravana': 'Caravana asediada', 'errante': 'Jefe errante',
+               'grieta': 'Grieta del vacío'}
+CARAVAN_FOES = ['bandido', 'bandido', 'arquero', 'espadachin', 'ballestero', 'capitan']
+METEOR_FOES = ['brasa', 'diablillo', 'salamandra']

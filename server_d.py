@@ -11,11 +11,14 @@ import random
 from data import *
 from contenido_d import *
 
+TAU = math.tau
+
 
 class DMixin:
     def d_init(self):
         self.d_t = 0.0
         self.d_cfg = getattr(self, 'd_cfg', None) or {}
+        self.d_ev_init()
 
     # ================================================================ postura
     def d_pmax(self, e):
@@ -153,6 +156,7 @@ class DMixin:
                                  'elem': 'fuego', 'owner': -1, 'typ': 1})
         if aff and p is not None:
             p.rs['elites'] = p.rs.get('elites', 0) + 1
+        self.d_errant_loot(e)
         if p is not None:
             kk = p.rs.setdefault('kk', {})
             kk[e.kind] = kk.get(e.kind, 0) + 1
@@ -169,3 +173,231 @@ class DMixin:
             post = round(min(1.0, getattr(e, 'post', 0.0) / max(1.0, self.d_pmax(e))), 2)
         sh = round(e.shield / e.shmax, 2) if getattr(e, 'shmax', 0) else 0
         return [post, getattr(e, 'acode', ''), sh]
+
+    # ================================================================ eventos del mundo (D1)
+    def d_ev_init(self):
+        self.wevs = []
+        self.wev_id = 0
+        self.wev_next = 75.0
+        self.d_discount_day = 0
+
+    def d_luna(self):
+        return any(w['k'] == 'luna' for w in getattr(self, 'wevs', ()))
+
+    def d_rune_mult(self):
+        return 2.0 if self.d_luna() else 1.0
+
+    def d_price_mult(self):
+        return 0.7 if getattr(self, 'd_discount_day', 0) == self.day else 1.0
+
+    def d_enemy_dmg_mult(self, src):
+        return 1.25 if src is not None and getattr(src, 'team', '') == 'e' and self.d_luna() else 1.0
+
+    def d_event_spot(self):
+        pl = [p for p in self.plist() if p.alive and not self.gm.in_dungeon(p.x, p.y)]
+        if not pl:
+            return None
+        s = self.storm
+        cx, cy, R = s[6], s[7], s[8]
+        for i in range(40):
+            p = self.rnd.choice(pl)
+            a = self.rnd.random() * TAU
+            d = self.rnd.uniform(650, 1300)
+            x, y = p.x + math.cos(a) * d, p.y + math.sin(a) * d
+            if R < 90000 and (x - cx) ** 2 + (y - cy) ** 2 > (R - 250) ** 2:
+                continue
+            if not (200 < x < self.gm.w * TILE - 200 and 200 < y < self.gm.ih * TILE - 200):
+                continue
+            if self.gm.in_dungeon(x, y) or self.gm.tile_at(x, y) in (T_DEEP, T_SHALLOW, T_LAVA):
+                continue
+            x, y = self.free_spot_near(x, y, 40, 60)
+            if any((w['x'] - x) ** 2 + (w['y'] - y) ** 2 < 900 ** 2 for w in self.wevs):
+                continue
+            return x, y
+        return None
+
+    def d_start_event(self, k=None):
+        if k is None:
+            opts = [(kk, v[3]) for kk, v in WORLD_EVENTS.items() if not any(w['k'] == kk for w in self.wevs)]
+            if not opts:
+                return None
+            tot = sum(w for _, w in opts)
+            r = self.rnd.random() * tot
+            for kk, wgt in opts:
+                r -= wgt
+                if r <= 0:
+                    k = kk
+                    break
+            else:
+                k = opts[-1][0]
+        if k == 'luna':
+            x = y = 0
+        else:
+            sp = self.d_event_spot()
+            if sp is None:
+                return None
+            x, y = sp
+        self.wev_id += 1
+        w = {'id': self.wev_id, 'k': k, 'x': x, 'y': y, 'st': 0, 'wave': 0, 'end': self.time + 150}
+        if k == 'luna':
+            w['end'] = self.time + 100
+            w['st'] = 1
+        elif k == 'meteoro':
+            w['end'] = self.time + 14
+        elif k == 'errante':
+            pool = [b for b, d in BOSSES.items() if 'biome' in d]
+            b = self.spawn_boss(self.rnd.choice(pool), x, y)
+            b.wander = w['id']
+            b.wander_t = 0
+            w['boss'] = b.id
+            w['end'] = self.time + 260
+        self.wevs.append(w)
+        t, sub, col, _ = WORLD_EVENTS[k]
+        self.banner(t, sub)
+        self.ev('wev', k, int(x), int(y))
+        return w
+
+    def d_spawn_wave(self, w):
+        k = w['k']
+        n = 3 + w['wave'] + self.nplayers() - 1
+        lvl = 1 + 2 * (self.day - 1) + w['wave'] + (2 if k == 'grieta' else 0)
+        if k == 'caravana':
+            kinds = [self.rnd.choice(CARAVAN_FOES) for _ in range(n)]
+        else:
+            b = self.gm.biome_at(w['x'], w['y'])
+            pool = BIOMES[b]['enemies'] or BIOMES[2]['enemies']
+            if self.day >= 2:
+                pool = dict(pool)
+                for bb in (7, 8, 9):
+                    for kk in BIOMES[bb]['enemies']:
+                        pool.setdefault(kk, 1)
+            ks, ws = list(pool), list(pool.values())
+            kinds = self.rnd.choices(ks, ws, k=n)
+        pl = [p for p in self.plist() if p.alive]
+        for i, kind in enumerate(kinds):
+            a = self.rnd.random() * TAU
+            x, y = self.free_spot_near(w['x'] + math.cos(a) * 280, w['y'] + math.sin(a) * 280, ENEMIES[kind]['r'], 60)
+            e = self.spawn_enemy(kind, x, y, lvl)
+            e.d_ev = w['id']
+            e.active = True
+            if pl:
+                e.target = min(pl, key=lambda p: (p.x - x) ** 2 + (p.y - y) ** 2).id
+            if i == 0 and (k == 'grieta' or w['wave'] == 2):
+                self.d_make_elite(e)
+        self.ev('wave', int(w['x']), int(w['y']), w['wave'] + 1, k)
+
+    def d_reward(self, w):
+        k = w['k']
+        x, y = w['x'], w['y']
+        pw = 1 + 0.1 * (self.day - 1)
+        near = [p for p in self.plist() if p.alive and (p.x - x) ** 2 + (p.y - y) ** 2 < 900 ** 2]
+        if k == 'caravana':
+            self.d_discount_day = self.day
+            for p in near:
+                self.give_runes(p, 350 * (1 + 0.35 * (self.day - 1)), x, y)
+                p.pev.append(['msg', 'Los mercaderes te harán un 30 % de descuento el resto del día'])
+            self.add_loot(x + 30, y, make_loot(self.rnd, 2, 0.6, pw))
+        elif k == 'grieta':
+            self.add_loot(x - 30, y, make_weapon(self.rnd, self.rnd.choice((3, 3, 4)), power=pw))
+            self.add_loot(x + 30, y, make_talisman(self.rnd, 3))
+            for p in near:
+                self.give_runes(p, 250 * (1 + 0.35 * (self.day - 1)), x, y)
+        for p in near:
+            p.rs['wev'] = p.rs.get('wev', 0) + 1
+        self.ev('wevok', k, int(x), int(y))
+        self.banner('EVENTO SUPERADO', EVENT_NAMES[k])
+
+    def d_wave_left(self, w):
+        return sum(1 for e in self.ents.values() if e.alive and getattr(e, 'd_ev', None) == w['id'])
+
+    def d_update(self, dt):
+        if self.hub or self.over:
+            return
+        if self.phase_name in ('explora', 'cierre') and not any(p.dropping for p in self.plist()):
+            self.wev_next -= dt
+            if self.wev_next <= 0:
+                self.wev_next = self.rnd.uniform(70, 120) * self.speed
+                if sum(1 for w in self.wevs if w['k'] != 'luna') < 2:
+                    self.d_start_event()
+        elif self.phase_name in ('noche', 'final', 'alba'):
+            for w in self.wevs:
+                if w['k'] in ('caravana', 'grieta', 'meteoro') and w['st'] < 2:
+                    w['end'] = min(w['end'], self.time)
+        keep = []
+        for w in self.wevs:
+            k = w['k']
+            if k == 'meteoro' and w['st'] == 0 and self.time >= w['end']:
+                w['st'] = 2
+                w['end'] = self.time + 60
+                self.hazards.append({'k': 'circle', 'x': w['x'], 'y': w['y'], 'r': 170, 't': 0.05, 'tt': 0.05,
+                                     'dmg': 60 * (1 + 0.3 * (self.day - 1)), 'team': 'e', 'elem': 'fuego', 'owner': -1})
+                self.ev('meteor', int(w['x']), int(w['y']))
+                self.ev('shake', w['x'], w['y'], 18)
+                self.break_area(w['x'], w['y'], 150, 400)
+                pw = 1 + 0.1 * (self.day - 1)
+                for i in range(2):
+                    a = i * math.pi + 0.5
+                    self.add_loot(w['x'] + math.cos(a) * 26, w['y'] + math.sin(a) * 26, make_loot(self.rnd, 3, 0.6, pw))
+                for i in range(3 + self.day):
+                    kind = self.rnd.choice(METEOR_FOES)
+                    a = self.rnd.random() * TAU
+                    x, y = self.free_spot_near(w['x'] + math.cos(a) * 200, w['y'] + math.sin(a) * 200, 14, 50)
+                    e = self.spawn_enemy(kind, x, y, 1 + 2 * self.day)
+                    e.active = True
+            elif k in ('caravana', 'grieta'):
+                if w['st'] == 0:
+                    if any(p.alive and (p.x - w['x']) ** 2 + (p.y - w['y']) ** 2 < 330 ** 2 for p in self.plist()):
+                        w['st'] = 1
+                        w['end'] = self.time + 150
+                        self.d_spawn_wave(w)
+                elif w['st'] == 1 and self.d_wave_left(w) == 0:
+                    w['wave'] += 1
+                    if w['wave'] >= 3:
+                        w['st'] = 2
+                        w['end'] = self.time + 8
+                        self.d_reward(w)
+                    else:
+                        self.d_spawn_wave(w)
+            elif k == 'errante':
+                b = self.ents.get(w.get('boss'))
+                if b is None or not b.alive:
+                    if w['st'] < 2:
+                        w['st'] = 2
+                        w['end'] = self.time + 5
+                        self.ev('wevok', k, int(w['x']), int(w['y']))
+                else:
+                    w['x'], w['y'] = b.x, b.y
+                    if not b.awake:
+                        b.wander_t -= dt
+                        if b.wander_t <= 0:
+                            b.wander_t = self.rnd.uniform(8, 14)
+                            a = self.rnd.random() * TAU
+                            nx, ny = b.x + math.cos(a) * 400, b.y + math.sin(a) * 400
+                            if not self.gm.in_dungeon(nx, ny) and self.gm.tile_at(nx, ny) not in (T_DEEP, T_SHALLOW, T_LAVA):
+                                b.hx, b.hy = nx, ny
+                        dd = math.hypot(b.hx - b.x, b.hy - b.y)
+                        if dd > 20:
+                            self.move_ent(b, (b.hx - b.x) / dd * b.spd * 0.35 * dt, (b.hy - b.y) / dd * b.spd * 0.35 * dt)
+                            b.face = math.atan2(b.hy - b.y, b.hx - b.x)
+                    if self.time >= w['end'] and not b.awake:
+                        b.alive = False
+                        self.ev('fade', int(b.x), int(b.y))
+            if self.time >= w['end'] and not (k == 'errante' and w['st'] < 2 and w.get('boss') in self.ents
+                                                and self.ents[w['boss']].awake):
+                if w['st'] < 2 and k in ('caravana', 'grieta'):
+                    self.ev('wevfail', k, int(w['x']), int(w['y']))
+                    for e in self.ents.values():
+                        if getattr(e, 'd_ev', None) == w['id']:
+                            e.d_ev = None
+                continue
+            keep.append(w)
+        self.wevs = keep
+
+    def d_snap_events(self):
+        return [[w['id'], w['k'], int(w['x']), int(w['y']), int(max(0, w['end'] - self.time)), w['st'], w['wave']]
+                for w in self.wevs]
+
+    def d_errant_loot(self, e):
+        if getattr(e, 'wander', None):
+            pw = 1 + 0.1 * (self.day - 1)
+            self.add_loot(e.x + 30, e.y, make_weapon(self.rnd, 4 if self.rnd.random() < 0.35 else 3, power=pw))

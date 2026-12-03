@@ -485,7 +485,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
         svc = {'refill': 150, 'flask': None if p.id in m['flask'] else 1000,
                'sharpen': (self.sharpen_cost(w) if w and w.get('up', 0) < 5 else None),
                'sell': [(self.price(x['r']) // 4 if x else 0) for x in p.weapons]}
-        p.pev.append(['shop', m['id'], [[s['it'], s['price'], s['sold']] for s in m['stock']], svc])
+        p.pev.append(['shop', m['id'], [[s['it'], int(s['price'] * self.d_price_mult()), s['sold']] for s in m['stock']], svc])
 
     def shop_action(self, p, a):
         if len(a) < 2 or not isinstance(a[1], int):
@@ -496,10 +496,11 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
         k = a[0]
         if k == 'buy' and len(a) > 2 and isinstance(a[2], int) and 0 <= a[2] < len(m['stock']):
             st = m['stock'][a[2]]
-            if st['sold'] or p.runes < st['price']:
+            cost = int(st['price'] * self.d_price_mult())
+            if st['sold'] or p.runes < cost:
                 p.pev.append(['msg', 'No tienes suficientes runas' if not st['sold'] else 'Ya vendido'])
             else:
-                p.runes -= st['price']
+                p.runes -= cost
                 st['sold'] = True
                 it = dict(st['it'])
                 lid = self.add_loot(p.x, p.y, it)
@@ -888,6 +889,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
         self.update_hazards(dt)
         self.update_loot(dt)
         self.update_phase(dt)
+        self.d_update(dt)
         self.check_wipe()
         for k in [k for k, e in self.ents.items() if not e.alive]:
             del self.ents[k]
@@ -1468,7 +1470,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
     def give_runes(self, p, amt, x, y):
         targets = self.plist() if self.coop() else [p] if p else []
         for q in targets:
-            v = int(amt * q.stats.get('runes', 1))
+            v = int(amt * q.stats.get('runes', 1) * self.d_rune_mult())
             q.runes += v
             if q is p or not self.coop():
                 pass
@@ -2278,7 +2280,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
         if not p.alive or p.iframe > 0:
             return 0
         s = p.stats
-        mult = 1 - s['dr']
+        mult = (1 - s['dr']) * self.d_enemy_dmg_mult(src)
         for h in self.hazards:
             if h['k'] == 'field' and h['kind'] == 'cupula' and (h['x'] - p.x) ** 2 + (h['y'] - p.y) ** 2 < h['r'] ** 2:
                 owner = self.players.get(h['owner'])
@@ -4518,6 +4520,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
             snap['fk'] = [fb_.kind, 2 if fb_.p3 else (1 if fb_.p2 else 0)]
         if self.portal:
             snap['portal'] = [int(self.portal[0]), int(self.portal[1])]
+        if self.tick_n % 10 == 0 and not self.hub:
+            snap['wv'] = self.d_snap_events()
         if self.monoliths and self.tick_n % 3 == 0:
             snap['mono'] = [[(i % self.gm.w) * TILE + 32, (i // self.gm.w) * TILE + 32] for cells, t_ in self.monoliths
                             for i in cells[::4] if self.gm.decor[i] == D_OBSIDIAN]

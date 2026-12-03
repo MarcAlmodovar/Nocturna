@@ -17,6 +17,7 @@ srv.start_game()
 msgs=conn.recv(); wi=[i for i,m in enumerate(msgs) if m.get('t')=='welcome'][-1]
 g=GameClient(screen,conn,msgs[wi],srv,sfx,F,'T',msgs[wi+1:])
 w=srv.world; p=w.players[1]
+w.wev_next = 5.0  # eventos del mundo pronto
 K=[pygame.K_q,pygame.K_r,pygame.K_c,pygame.K_SPACE,pygame.K_f,pygame.K_1,pygame.K_2,pygame.K_3]
 rnd=random.Random(seed); errs=0
 cats=[c for c in WEAPON_CATS if not WEAPON_CATS[c].get('form')]

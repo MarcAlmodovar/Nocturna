@@ -83,7 +83,11 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 ## Fase D — lista de tareas (el usuario pidió todas)
 
 Tanda 1 (recomendada):
-- [ ] D1. Eventos del mundo: luna de sangre, lluvia de meteoritos, caravana del mercader, jefe errante, grieta del vacío.
+- [x] D1. Eventos del mundo (`server_d.d_update`, datos en `contenido_d.WORLD_EVENTS`): luna de sangre (runas x2,
+      enemigos +25 %, pantalla rojiza), meteorito (aviso, impacto, cráter con botín y guardianes de fuego), caravana
+      asediada (3 oleadas de bandidos → runas y 30 % de descuento el resto del día), grieta del vacío (3 oleadas con
+      élites → arma rara o legendaria y talismán) y jefe errante (vaga por la isla, botín extra). Cada 70-120 s en el
+      día, máx. 2 a la vez. Cartel, columna de luz, icono en el mapa y panel con el tiempo bajo el minimapa.
 - [ ] D2. Pactos en la Mesa Redonda (maldiciones a cambio de más Ecos).
 - [ ] D5. Herrero: mejorar armas +1..+5 con runas y fusionar dos iguales para subir rareza.
 - [x] D9. Élites con rasgos (`contenido_d.AFFIXES`, `server_d.d_make_elite`): veloz, gigante, explosivo, escudo de escarcha,
@@ -115,6 +119,8 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-03** — D1 eventos del mundo. Prueba `pruebas/t_eventos.py`; el fuzz fuerza un evento a los 5 s.
 
 - **2026-12-03 (Arch)** — Fase D: postura y élites con rasgos (`contenido_d.py`, `server_d.py`, `client_d.py`).
   Pruebas `pruebas/t_d_srv.py` y `pruebas/t_d_cli.py`.

@@ -6,6 +6,7 @@ import zlib
 import base64
 import pygame
 from data import *
+from mazmorras import DUNGEON_ARENAS, DUNGEON_ORDER, ARENA_R
 
 
 def _noise_layer(w, h, cell, rnd):
@@ -51,6 +52,7 @@ class GameMap:
         self.final_arena = (0, 0)
         self.seed = 0
         self.dungeons = []
+        self.ih = h
 
     # --------------------------------------------------------- consultas
     def idx(self, tx, ty):
@@ -91,7 +93,7 @@ class GameMap:
         return {'w': self.w, 'h': self.h, 'tiles': enc(self.tiles), 'decor': enc(self.decor), 'biome': enc(self.biome),
                 'pois': self.pois, 'chests': {str(k): v for k, v in self.chests.items()}, 'graces': self.graces,
                 'churches': self.churches, 'arenas': self.arenas, 'spawn': self.spawn, 'final': self.final_arena, 'seed': self.seed,
-                'dungeons': self.dungeons}
+                'dungeons': self.dungeons, 'ih': self.ih}
 
     @staticmethod
     def from_net(d):
@@ -109,6 +111,7 @@ class GameMap:
         m.final_arena = tuple(d['final'])
         m.seed = d['seed']
         m.dungeons = d.get('dungeons', [])
+        m.ih = d.get('ih', m.h)
         return m
 
     def in_dungeon(self, x, y):
@@ -170,6 +173,7 @@ def generate(seed, progress=None):
     W, H = MAP_W, MAP_H
     gm = GameMap(W, H)
     gm.seed = seed
+    AREA = (W * H) / (352 * 352)
 
     def prog(t):
         if progress:
@@ -359,7 +363,7 @@ def generate(seed, progress=None):
     add_poi('grace', sp[0], sp[1])
 
     # lugares de gracia
-    for _ in range(15):
+    for _ in range(int(15 * AREA)):
         s = find_spot(3, 34)
         if s:
             clear(s[0], s[1], 3)
@@ -367,7 +371,7 @@ def generate(seed, progress=None):
             add_poi('grace', *s)
 
     # iglesias
-    for _ in range(8):
+    for _ in range(int(8 * AREA)):
         s = find_spot(5, 26)
         if s:
             tx, ty = s
@@ -387,7 +391,7 @@ def generate(seed, progress=None):
     prog('Despertando a los jefes...')
     boss_list = list(FIELD_BOSSES)
     rnd.shuffle(boss_list)
-    boss_list += [rnd.choice(FIELD_BOSSES) for _ in range(5)]
+    boss_list += [rnd.choice(FIELD_BOSSES) for _ in range(int(5 * AREA) + 1)]
     for bk in boss_list:
         allow = set(BOSSES[bk]['biome'])
         s = find_spot(8, 30, allow=allow, tries=600, away=48)
@@ -406,7 +410,7 @@ def generate(seed, progress=None):
         add_poi('arena', tx, ty, boss=bk)
 
     # ruinas
-    for _ in range(26):
+    for _ in range(int(26 * AREA)):
         s = find_spot(8, 18, away=30)
         if not s:
             continue
@@ -439,7 +443,7 @@ def generate(seed, progress=None):
         gm.packs.append((px(tx, ty)[0], px(tx, ty)[1], [rnd.choice(kinds) for _ in range(rnd.randint(3, 6))], tr, True))
 
     # campamentos
-    for _ in range(48):
+    for _ in range(int(48 * AREA)):
         s = find_spot(5, 14, away=26)
         if not s:
             continue
@@ -460,12 +464,12 @@ def generate(seed, progress=None):
         gm.packs.append((px(tx, ty)[0], px(tx, ty)[1], [rnd.choice(kinds) for _ in range(rnd.randint(3, 5))], tr, False))
 
     # cofres sueltos y botín tirado
-    for _ in range(45):
+    for _ in range(int(45 * AREA)):
         s = find_spot(1, 6)
         if s:
             clear(s[0], s[1], 1)
             add_chest(s[0], s[1], tier_at(*s))
-    for _ in range(240):
+    for _ in range(int(240 * AREA)):
         tx, ty = rnd.randrange(6, W - 6), rnd.randrange(6, H - 6)
         i = ty * W + tx
         if tl[i] in SOLID_TILES or tl[i] in (T_SHALLOW, T_LAVA) or dec[i] in SOLID_DECOR:
@@ -549,145 +553,23 @@ def generate(seed, progress=None):
     gm.final_arena = px(fx, fy)
     gm.final_r = AR
 
-    # ---------------------------------------------------------- mazmorras
-    prog('Excavando mazmorras...')
-    S = 34
-    fax, fay = fx, fy
-    boxes = []
-    cands = []
-    for ty_ in range(21, H - 21, 3):
-        for tx_ in range(21, W - 21, 3):
-            if min(tx_, ty_, W - tx_, H - ty_) < 48:
-                cands.append((tx_, ty_))
-    rnd.shuffle(cands)
-
-    def box_ok(cx_, cy_):
-        x0, y0 = cx_ - S // 2 - 2, cy_ - S // 2 - 2
-        x1, y1 = x0 + S + 4, y0 + S + 4
-        if x0 < 1 or y0 < 1 or x1 >= W - 1 or y1 >= H - 1:
-            return False
-        if abs(cx_ - fax) < S // 2 + AR + 8 and abs(cy_ - fay) < S // 2 + AR + 8:
-            return False
-        for bx0, by0, bx1, by1 in boxes:
-            if x0 < bx1 + 3 and x1 > bx0 - 3 and y0 < by1 + 3 and y1 > by0 - 3:
-                return False
-        for yy in range(y0, y1, 2):
-            for xx in range(x0, x1, 2):
-                if tl[yy * W + xx] not in (T_DEEP, T_SHALLOW):
-                    return False
-        return True
-    for (cx_, cy_) in cands:
-        if len(boxes) >= 7:
-            break
-        if box_ok(cx_, cy_):
-            boxes.append((cx_ - S // 2, cy_ - S // 2, cx_ - S // 2 + S, cy_ - S // 2 + S))
-    uniq_order = rnd.sample(range(len(UNIQUE_ORDER)), len(UNIQUE_ORDER))
-    ents = []
-    for _ in boxes:
-        e_ = find_spot(2, 9, away=34, tries=1500)
-        if e_ and math.hypot(e_[0] - fx, e_[1] - fy) < AR + 10:
+    # ---------------------------------------------------------- entradas a las mazmorras
+    prog('Abriendo portales a otros mundos...')
+    dg_ents = []
+    for _ in range(len(DUNGEON_ORDER)):
+        e_ = None
+        for _t in range(6):
+            e_ = find_spot(2, 9, away=34, tries=1500)
+            if e_ and math.hypot(e_[0] - fx, e_[1] - fy) > AR + 10:
+                break
             e_ = None
-        if e_ and bl[e_[1] * W + e_[0]] not in (B_OCEAN,):
-            ents.append(e_)
-    for k, ((bx0, by0, bx1, by1), ent) in enumerate(zip(boxes, ents)):
-        clear(ent[0], ent[1], 2)
-        theme = bl[ent[1] * W + ent[0]]
-        theme = {B_MOUNTAIN: B_PLAINS, B_BEACH: B_PLAINS, B_OCEAN: B_PLAINS}.get(theme, theme)
-        name, floor_t, wall_t = DUNGEON_THEMES.get(theme, DUNGEON_THEMES[B_PLAINS])
-        for yy in range(by0 - 2, by1 + 2):
-            for xx in range(bx0 - 2, bx1 + 2):
-                i = yy * W + xx
-                tl[i], dec[i], bl[i] = T_DEEP, D_NONE, B_OCEAN
-        for yy in range(by0, by1):
-            for xx in range(bx0, bx1):
-                i = yy * W + xx
-                tl[i], bl[i] = wall_t, theme
-        cell = S // 3
-        rooms = {}
-        for gy in range(3):
-            for gx in range(3):
-                rw, rh = rnd.randint(6, 9), rnd.randint(6, 9)
-                rx = min(max(bx0 + 1, bx0 + gx * cell + (cell - rw) // 2 + rnd.randint(-1, 1)), bx1 - rw - 1)
-                ry = min(max(by0 + 1, by0 + gy * cell + (cell - rh) // 2 + rnd.randint(-1, 1)), by1 - rh - 1)
-                rooms[(gx, gy)] = (rx, ry, rw, rh)
-                for yy in range(ry, ry + rh):
-                    for xx in range(rx, rx + rw):
-                        tl[yy * W + xx] = floor_t
-        ctr = lambda r: (r[0] + r[2] // 2, r[1] + r[3] // 2)
-
-        def corridor(a, b):
-            (ax, ay), (bx, by) = ctr(rooms[a]), ctr(rooms[b])
-            x, y = ax, ay
-            while x != bx:
-                for o in (0, 1):
-                    tl[(y + o) * W + x] = floor_t
-                x += 1 if bx > x else -1
-            while y != by:
-                for o in (0, 1):
-                    tl[y * W + x + o] = floor_t
-                y += 1 if by > y else -1
-        start = (rnd.randint(0, 2), 2)
-        depth = {start: 0}
-        stack = [start]
-        while stack:
-            cur = stack[-1]
-            nb = [(cur[0] + dx, cur[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
-                  if (cur[0] + dx, cur[1] + dy) in rooms and (cur[0] + dx, cur[1] + dy) not in depth]
-            if nb:
-                n = rnd.choice(nb)
-                depth[n] = depth[cur] + 1
-                corridor(cur, n)
-                stack.append(n)
-            else:
-                stack.pop()
-        for _ in range(2):
-            a = rnd.choice(list(rooms))
-            b = (a[0] + rnd.choice((-1, 1)), a[1])
-            if b in rooms:
-                corridor(a, b)
-        boss_room = max(depth, key=lambda q: depth[q])
-        deco = {B_CURSED: (D_TOMB, D_PILLAR), B_SNOW: (D_ICESPIKE, D_PILLAR), B_VOLCANO: (D_OBSIDIAN, D_BONES),
-                B_CRYSTAL: (D_CRYSTAL, D_GLOWSHROOM), B_DESERT: (D_PILLAR, D_BONES), B_SWAMP: (D_GLOWSHROOM, D_MUSHROOM),
-                B_FOREST: (D_GLOWSHROOM, D_BUSH), B_PLAINS: (D_BONES, D_PILLAR)}.get(theme, (D_PILLAR, D_BONES))
-        table = BIOMES[theme]['enemies'] or BIOMES[B_PLAINS]['enemies']
-        kinds = [kk for kk, ww in table.items() for _ in range(ww) if not ENEMIES[kk].get('elite')] or ['esqueleto']
-        for key, (rx, ry, rw, rh) in rooms.items():
-            for (xx, yy) in ((rx, ry), (rx + rw - 1, ry), (rx, ry + rh - 1), (rx + rw - 1, ry + rh - 1)):
-                dec[yy * W + xx] = D_CAMPFIRE
-            for _ in range(rnd.randint(1, 3)):
-                xx, yy = rnd.randint(rx + 1, rx + rw - 2), rnd.randint(ry + 1, ry + rh - 2)
-                if (xx, yy) != ctr((rx, ry, rw, rh)):
-                    dec[yy * W + xx] = rnd.choice(deco)
-            if key not in (start, boss_room):
-                c = px(*ctr((rx, ry, rw, rh)))
-                gm.packs.append((c[0], c[1], [rnd.choice(kinds) for _ in range(rnd.randint(3, 5))], 3, rnd.random() < 0.45))
-        sr = rooms[start]
-        sc = ctr(sr)
-        for yy in range(sc[1] - 1, sc[1] + 3):
-            for xx in range(sc[0] - 1, sc[0] + 2):
-                dec[yy * W + xx] = D_NONE
-        br = rooms[boss_room]
-        bc = ctr(br)
-        for yy in range(br[1], br[1] + br[3]):
-            for xx in range(br[0], br[0] + br[2]):
-                if dec[yy * W + xx] not in (D_CAMPFIRE,):
-                    dec[yy * W + xx] = D_NONE
-        cands_b = [bk for bk in FIELD_BOSSES if theme in BOSSES[bk]['biome']] or FIELD_BOSSES
-        boss = rnd.choice(cands_b)
-        chest_t = (bc[0], max(br[1], bc[1] - 2))
-        add_chest(chest_t[0], chest_t[1], 5)
-        cid = chest_id[0] - 1
-        did = len(gm.dungeons)
-        gm.dungeons.append({'id': did, 'name': name, 'theme': theme, 'ex': px(*ent)[0], 'ey': px(*ent)[1],
-                            'ix': px(sc[0], sc[1] + 2)[0], 'iy': px(sc[0], sc[1] + 2)[1], 'box': [bx0, by0, bx1, by1],
-                            'boss': boss, 'bx': px(*bc)[0], 'by': px(bc[0], bc[1] + 1)[1], 'uniq': uniq_order[k % len(uniq_order)],
-                            'chest': cid, 'qx': px(*sc)[0], 'qy': px(*sc)[1]})
-        add_poi('dungeon', ent[0], ent[1], did=did, name=name)
-        add_poi('dexit', sc[0], sc[1], did=did, name=name)
+        if e_:
+            clear(e_[0], e_[1], 2)
+            dg_ents.append(e_)
 
     # ---------------------------------------------------------- manadas errantes
     prog('Soltando a las bestias...')
-    for _ in range(460):
+    for _ in range(int(460 * AREA)):
         tx, ty = rnd.randrange(6, W - 6), rnd.randrange(6, H - 6)
         i = ty * W + tx
         if tl[i] in SOLID_TILES or tl[i] in (T_SHALLOW, T_LAVA, T_BRIDGE) or dec[i] in SOLID_DECOR:
@@ -711,9 +593,87 @@ def generate(seed, progress=None):
             pack.append(rnd.choice(kinds))
         gm.packs.append((px(tx, ty)[0], px(tx, ty)[1], pack, tier_at(tx, ty), False))
 
+    build_dungeon_strip(gm, rnd, dg_ents, add_poi, px)
     gm.rebuild_solid()
     prog('Listo')
     return gm
+
+
+# ------------------------------------------------------------- mazmorras: arenas en una franja fuera de la isla
+ARENA_BIOME = {T_ASH: B_VOLCANO, T_ROAD: B_PLAINS, T_GRASS: B_FOREST, T_ICE: B_SNOW, T_FLOOR: B_CURSED, T_CRYSTAL: B_CRYSTAL,
+               T_CURSED: B_CURSED, T_SAND: B_DESERT}
+
+
+def build_dungeon_strip(gm, rnd, ents, add_poi, px):
+    """Añade filas bajo la isla y talla en ellas una arena circular por cada arma única."""
+    W, H = gm.w, gm.h
+    R = ARENA_R
+    cell = 2 * (R + 5) + 4
+    extra = cell
+    gm.tiles.extend(bytes([T_DEEP]) * (W * extra))
+    gm.decor.extend(bytes(W * extra))
+    gm.biome.extend(bytes([B_OCEAN]) * (W * extra))
+    gm.solid = bytearray(W * (H + extra))
+    gm.ih = H
+    gm.h = H + extra
+    tl, dec, bl = gm.tiles, gm.decor, gm.biome
+    order = rnd.sample(DUNGEON_ORDER, len(DUNGEON_ORDER))
+    for k, (cat, ent) in enumerate(zip(order, ents)):
+        A = DUNGEON_ARENAS[cat]
+        cx, cy = cell // 2 + k * cell, H + extra // 2
+        if cx + R + 4 >= W:
+            break
+        bio = ARENA_BIOME.get(A['floor'], B_CURSED)
+        for yy in range(cy - R - 3, cy + R + 4):
+            for xx in range(cx - R - 3, cx + R + 4):
+                d = math.hypot(xx - cx, yy - cy)
+                i = yy * W + xx
+                if d <= R:
+                    tl[i], bl[i] = A['floor'], bio
+                elif d <= R + 1.6:
+                    tl[i], bl[i] = A['wall'], bio
+        lay = A.get('layout', 'ring')
+        spots = []
+        if lay == 'aisle':          # catedral: dos filas de columnas
+            for j in range(-3, 4):
+                spots += [(cx - 7, cy + j * 4), (cx + 7, cy + j * 4)]
+        elif lay == 'open':         # sin obstáculos (duelo / vacío)
+            spots = []
+        elif lay == 'scatter':
+            for j in range(9):
+                a = rnd.random() * math.tau
+                d = rnd.uniform(6, R - 3)
+                spots.append((int(cx + math.cos(a) * d), int(cy + math.sin(a) * d)))
+        else:
+            n = A.get('ndeco', 8)
+            for j in range(n):
+                a = j / n * math.tau + 0.2
+                spots.append((int(round(cx + math.cos(a) * (R - 4))), int(round(cy + math.sin(a) * (R - 4)))))
+        for (xx, yy) in spots:
+            if abs(xx - cx) <= 1 and yy > cy + R - 6:
+                continue
+            dec[yy * W + xx] = A['deco']
+        for j in range(int(R * R * 0.08)):
+            a = rnd.random() * math.tau
+            d = rnd.uniform(3, R - 1)
+            xx, yy = int(cx + math.cos(a) * d), int(cy + math.sin(a) * d)
+            if dec[yy * W + xx] == D_NONE and A.get('soft'):
+                dec[yy * W + xx] = rnd.choice(A['soft'])
+        ix, iy = cx, cy + R - 3
+        for yy in range(iy - 2, iy + 3):
+            for xx in range(ix - 2, ix + 3):
+                dec[yy * W + xx] = D_NONE
+        for yy in range(cy - 3, cy + 4):
+            for xx in range(cx - 3, cx + 4):
+                dec[yy * W + xx] = D_NONE
+        did = len(gm.dungeons)
+        ex, ey = px(*ent)
+        gm.dungeons.append({'id': did, 'name': A['name'], 'theme': bio, 'arena': cat, 'ex': ex, 'ey': ey,
+                            'ix': px(ix, iy - 1)[0], 'iy': px(ix, iy - 1)[1], 'box': [cx - R - 3, cy - R - 3, cx + R + 4, cy + R + 4],
+                            'boss': A['boss'], 'bx': px(cx, cy)[0], 'by': px(cx, cy - 2)[1], 'uniq': cat, 'chest': -1,
+                            'qx': px(ix, iy + 1)[0], 'qy': px(ix, iy + 1)[1], 'cx': px(cx, cy)[0], 'cy': px(cx, cy)[1], 'r': R * TILE})
+        add_poi('dungeon', ent[0], ent[1], did=did, name=A['name'])
+        add_poi('dexit', ix, iy + 1, did=did, name=A['name'])
 
 
 # ------------------------------------------------------------- santuario (lobby jugable)

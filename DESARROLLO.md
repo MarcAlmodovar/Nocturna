@@ -27,13 +27,13 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 - [x] Arreglar cierre al usar habilidades (eventos `ucast`/`form`/`song` sin coordenadas en `snapshot`).
 - [x] Registro de errores en `~/.local/share/nocturna/errores.log` (`main.log_error`, `server.srv_log_error`).
 - [x] `mazmorras.py`: datos de los 8 jefes de mazmorra (`DBOSSES`), ataques propios (`DB_SPECIAL`) y arenas (`DUNGEON_ARENAS`).
-- [ ] Generar cada mazmorra como una arena única (en `worldgen.py`), sin pasillos.
-- [ ] Servidor: jefe de mazmorra dormido → cinemática → fase 2 con cambio de escenario → suelta el arma única.
-- [ ] Ataques propios de los 8 jefes de mazmorra (servidor).
+- [x] Generar cada mazmorra como una arena única: franja de 8 arenas bajo la isla (`worldgen.build_dungeon_strip`, `gm.ih` = alto de la isla).
+- [x] Servidor: jefe dormido → despierta a <430 px → cinemática (`fintro`) → fase 2 (`dphase`) → suelta el arma (`dclear`). En `server_dungeon.py`.
+- [x] Ataques propios de los 8 jefes de mazmorra (37 ataques en `server_dungeon.py`) + peligros de escenario en fase 2 (`dboss_env`).
 - [ ] Dibujo de los 8 jefes y sus cinemáticas (cliente).
 - [ ] Fondos animados de cada arena de mazmorra (cliente).
 - [ ] Arenas únicas de los 4 jefes finales (suelo, decoración, fondo animado, cambio en fase 2).
-- [ ] Mapa más grande.
+- [x] Mapa más grande: isla 432×432 (antes 352), recuentos de POIs ×1,5, tormenta y fases ajustadas.
 - [ ] Pruebas automáticas sin errores + capturas revisadas.
 
 ## Cómo probar
@@ -43,6 +43,12 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-03 (Arch)** — Fase A, parte servidor: franja de arenas, mapa 432, `server_dungeon.py` con los 8 jefes.
+  Probado con `t_dg_srv.py` (despiertan, 37 ataques, fase 2, sueltan su arma, 0 errores).
+  Pendiente: todo lo del cliente (dibujo de jefes, cinemáticas, fondos, proyectiles nuevos: `onda_f`, `rayo_e`, `luna_e`,
+  `petalo`, `lanza_hielo`, `murcielago`, `estrella_e`; campos `hielo`; eventos `dphase`, `dclear`, `iai`, `islash`, `bats`, `gust`;
+  estilos de peligro: círculo 6=rayo, línea 3=rayo 4=iaido 5=estrella; `me['dgs']=[id, 0 dormido|1 lucha|2 fase2|3 vencido]`).
 
 - **2026-12-03** — Arreglado el cierre con habilidades (Q/R/C). Añadido registro de errores. Creado `mazmorras.py`.
   Proyecto pasado del disco de clase (Mint) a este Arch; `.venv` recreado con Python 3.14 + pygame-ce 2.5.8.

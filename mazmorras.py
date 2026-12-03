@@ -56,31 +56,32 @@ DB_INTRO_DUR = {'rey_ceniza': 6.4, 'dragon_trueno': 6.4, 'kagetsu': 5.8, 'reina_
 # --------------------------------------------------------------------------- arenas
 # uniq: arma única que guarda. floor/wall: tiles. deco: decoración sólida en anillo. sky: fondo animado del cliente.
 DUNGEON_ARENAS = {
-    'u_solnegro': dict(boss='rey_ceniza', name='Trono de Ceniza', floor=T_ASH, wall=T_ROCK, deco=D_OBSIDIAN, sky='lava',
+    'u_solnegro': dict(boss='rey_ceniza', name='Trono de Ceniza', floor=T_ASH, wall=T_ROCK, deco=D_OBSIDIAN, sky='lava', layout='ring', ndeco=6, soft=[D_BONES],
                        lore='Un rey que se negó a apagarse. Su trono flota sobre un mar de lava.',
                        p2='¡El sol se vuelve negro y la lava sube!', amb=((150, 96, 80), (110, 52, 40))),
-    'u_tormenta': dict(boss='dragon_trueno', name='Picos del Cielo Partido', floor=T_ROAD, wall=T_ROCK, deco=D_BOULDER, sky='nubes',
+    'u_tormenta': dict(boss='dragon_trueno', name='Picos del Cielo Partido', floor=T_ROAD, wall=T_ROCK, deco=D_BOULDER, sky='nubes', layout='scatter', soft=[D_TUFT],
                        lore='Por encima de las nubes, donde el rayo nace, duerme un dragón enroscado en la montaña.',
                        p2='¡La tormenta se desata sobre la cumbre!', amb=((120, 130, 160), (70, 74, 110))),
-    'u_luna': dict(boss='kagetsu', name='Jardín de la Luna Creciente', floor=T_GRASS, wall=T_WALL, deco=D_PILLAR, sky='luna',
+    'u_luna': dict(boss='kagetsu', name='Jardín de la Luna Creciente', floor=T_GRASS, wall=T_WALL, deco=D_PILLAR, sky='luna', layout='ring', ndeco=6, soft=[D_FLOWERS, D_FLOWERS, D_TUFT],
                    lore='Un jardín eterno bajo la luna. Un espadachín espera sentado a su último rival.',
                    p2='¡La luna se tiñe de rojo! Los pétalos cortan', amb=((120, 120, 170), (120, 60, 80))),
-    'u_glaciar': dict(boss='reina_glacial', name='Lago del Invierno Eterno', floor=T_ICE, wall=T_SNOW, deco=D_ICESPIKE, sky='hielo',
+    'u_glaciar': dict(boss='reina_glacial', name='Lago del Invierno Eterno', floor=T_ICE, wall=T_SNOW, deco=D_ICESPIKE, sky='hielo', layout='scatter',
                       lore='La reina que congeló su propio reino para que nada envejeciera jamás.',
                       p2='¡Ventisca! El hielo se resquebraja', amb=((170, 190, 220), (110, 130, 170))),
-    'u_carmesi': dict(boss='conde_carmesi', name='Catedral Carmesí', floor=T_FLOOR, wall=T_WALL, deco=D_PILLAR, sky='catedral',
+    'u_carmesi': dict(boss='conde_carmesi', name='Catedral Carmesí', floor=T_FLOOR, wall=T_WALL, deco=D_PILLAR, sky='catedral', layout='aisle', soft=[D_BONES],
                       lore='Cada noche celebra misa para sus invitados. Nunca sale ninguno.',
                       p2='¡La luna roja se alza! La catedral sangra', amb=((130, 90, 110), (120, 40, 54))),
-    'u_cometa': dict(boss='astrologo', name='Observatorio Estelar', floor=T_CRYSTAL, wall=T_WALL, deco=D_CRYSTAL, sky='espacio',
+    'u_cometa': dict(boss='astrologo', name='Observatorio Estelar', floor=T_CRYSTAL, wall=T_WALL, deco=D_CRYSTAL, sky='espacio', layout='ring', ndeco=5,
                      lore='Quiso leer el destino en las estrellas y acabó cayendo entre ellas.',
                      p2='¡Las estrellas caen! El observatorio flota a la deriva', amb=((110, 110, 170), (80, 70, 150))),
-    'u_vacio': dict(boss='devoradora', name='Horizonte de Sucesos', floor=T_CURSED, wall=T_WALL, deco=D_OBSIDIAN, sky='agujero',
+    'u_vacio': dict(boss='devoradora', name='Horizonte de Sucesos', floor=T_CURSED, wall=T_WALL, deco=D_OBSIDIAN, sky='agujero', layout='open',
                     lore='Aquí no llega ni la luz. Algo hambriento espera en el centro de todo.',
                     p2='¡El horizonte se cierra! No te alejes del centro', amb=((96, 80, 120), (60, 40, 90))),
-    'u_dragon': dict(boss='dragon_ancestral', name='Nido del Primer Dragón', floor=T_SAND, wall=T_ROCK, deco=D_BONES, sky='atardecer',
+    'u_dragon': dict(boss='dragon_ancestral', name='Nido del Primer Dragón', floor=T_SAND, wall=T_ROCK, deco=D_BOULDER, sky='atardecer', layout='scatter', soft=[D_BONES, D_BONES],
                      lore='El primer dragón eligió morir en la cima del mundo. No llegó a morir.',
                      p2='¡El nido arde! Ignareth alza el vuelo', amb=((200, 140, 110), (170, 80, 50))),
 }
+DUNGEON_ORDER = list(DUNGEON_ARENAS)
 DBOSS_TO_UNIQ = {v['boss']: k for k, v in DUNGEON_ARENAS.items()}
 ARENA_R = 17          # radio de la arena en casillas
 DUNGEON_BOX = 42      # tamaño del recuadro reservado en el mar

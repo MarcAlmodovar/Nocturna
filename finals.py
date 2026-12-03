@@ -38,18 +38,25 @@ class FinalsMixin:
 
     def update_dormant(self, b, dt):
         b.dorm_t += dt
-        near = any(p.alive and (p.x - b.x) ** 2 + (p.y - b.y) ** 2 < 520 ** 2 for p in self.plist())
-        if not near and b.dorm_t < 14:
-            return
+        db = getattr(b, 'dboss', False)
+        if db:
+            near, who = self.dboss_wake_check(b)
+            if not near:
+                return
+        else:
+            near = any(p.alive and (p.x - b.x) ** 2 + (p.y - b.y) ** 2 < 520 ** 2 for p in self.plist())
+            if not near and b.dorm_t < 14:
+                return
+            who = self.plist()
         b.dormant = False
-        dur = FINTRO_DUR.get(b.kind, 6.0)
+        dur = DB_INTRO_DUR.get(b.kind, 6.0) if db else FINTRO_DUR.get(b.kind, 6.0)
         b.intro = dur
         b.fin_intro = True
         b.invuln = True
         b.igen = self.fintro_gen(b)
         b.iwait = 0.0
         self.ev('fintro', b.x, b.y, b.kind, b.id, dur)
-        for p in self.plist():
+        for p in who:
             p.iframe = max(p.iframe, dur + 0.5)
             p.mounted = False
 
@@ -68,6 +75,9 @@ class FinalsMixin:
 
     def fintro_gen(self, b):
         k = b.kind
+        if getattr(b, 'dboss', False):
+            yield from self.dintro_gen(b)
+            return
         if k == 'rey_empalado':
             yield 3.8
             self.ev('shake', b.x, b.y, 12)

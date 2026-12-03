@@ -324,7 +324,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
         for d in self.gm.dungeons:
             x0, y0, x1, y1 = d['box']
             pygame.draw.rect(sm_, (16, 30, 58), (x0 - 3, y0 - 3, x1 - x0 + 6, y1 - y0 + 6))
-        self.big_map = pygame.transform.smoothscale(sm_, (640, 640))
+        self.big_map = pygame.transform.smoothscale(sm_.subsurface((0, 0, gm.w, gm.ih)), (640, 640))
 
     # ------------------------------------------------------------ eventos de UI
     def banner(self, title, sub='', dur=4.0):
@@ -1765,12 +1765,13 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
         x0, x1 = int(ox // CS), int((ox + W) // CS)
         y0, y1 = int(oy // CS), int((oy + H) // CS)
         nch = gm.w // CHUNK
+        nchy = (gm.h + CHUNK - 1) // CHUNK
         built = 0
         if self.terrain.dirty:
             self.terrain.rebuild_dirty(2)
         for cy in range(y0, y1 + 1):
             for cx in range(x0, x1 + 1):
-                if 0 <= cx < nch and 0 <= cy < nch:
+                if 0 <= cx < nch and 0 <= cy < nchy:
                     surf = self.terrain.get(cx, cy)
                     s.blit(surf, (cx * CS - ox, cy * CS - oy))
                 else:
@@ -1778,7 +1779,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
         # precarga de bloques vecinos
         for cy in range(y0 - 1, y1 + 2):
             for cx in range(x0 - 1, x1 + 2):
-                if 0 <= cx < nch and 0 <= cy < nch and (cx, cy) not in self.terrain.cache:
+                if 0 <= cx < nch and 0 <= cy < nchy and (cx, cy) not in self.terrain.cache:
                     if built < 1:
                         self.terrain.get(cx, cy)
                         built += 1
@@ -3647,7 +3648,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
             pygame.draw.line(s, col, (mx, my + 6), (mx, my + 16), 2)
             if ok:
                 self.drop_hover = (wx, wy)
-                dc = math.hypot(tx - self.gm.w / 2, ty - self.gm.h / 2) / (self.gm.w / 2)
+                dc = math.hypot(tx - self.gm.w / 2, ty - self.gm.ih / 2) / (self.gm.w / 2)
                 tier = max(1, min(3, BIOMES[b]['tier'] + (1 if dc > 0.62 else 0) - (1 if dc < 0.2 else 0)))
                 info = (BIOMES[b]['name'], tier)
         # panel lateral

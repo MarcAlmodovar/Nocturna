@@ -3,7 +3,7 @@
 import random
 
 TILE = 32
-MAP_W = MAP_H = 352
+MAP_W = MAP_H = 432
 CHUNK = 16
 TICK = 1 / 30
 PORT = 5555
@@ -706,3 +706,8 @@ ENEMIES['titere_gigante'] = E(n='Gran Títere', hp=900, dmg=34, spd=150, r=26, a
                               col2=(200, 170, 120), wpn='martillo', rng=80, cd=1.2, wu=0.35, runes=0)
 ENEMIES['lobo_espectral'] = E(n='Lobo espectral', hp=220, dmg=14, spd=260, r=13, ai='minion', shape='quad', style='lobo', col=(90, 210, 200),
                               col2=(200, 255, 250), rng=30, cd=0.8, wu=0.15, runes=0)
+
+
+# ---------------------------------------------------------------- jefes de las mazmorras únicas
+from mazmorras import DBOSSES, DB_SPECIAL, DB_INTRO_DUR, DUNGEON_ARENAS, DUNGEON_ORDER  # noqa: E402
+BOSSES.update(DBOSSES)

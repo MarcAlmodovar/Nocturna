@@ -8,9 +8,10 @@ from worldgen import generate, generate_hub, blocked, move_circle, line_clear
 from net import Listener, Broadcaster, LocalConn, local_ip
 from finals import FinalsMixin
 from server_ext import ExtMixin
+from server_dungeon import DungeonMixin
 
 TAU = math.tau
-R0, R1, R2 = 6600, 2700, 760
+R0, R1, R2 = int(6600 * MAP_W / 352), int(2700 * MAP_W / 352), 760
 
 
 def boss_scale(n):
@@ -206,7 +207,7 @@ class Ent:
 
 
 # =================================================================== mundo
-class World(FinalsMixin, ExtMixin):
+class World(FinalsMixin, ExtMixin, DungeonMixin):
     def __init__(self, gm, mode, speed, players, hub=False):
         self.gm = gm
         self.mode = mode
@@ -273,11 +274,7 @@ class World(FinalsMixin, ExtMixin):
                 b = self.spawn_boss(bk, x, y)
                 b.arena = i
             self.create_merchants()
-            for d in gm.dungeons:
-                b = self.spawn_boss(d['boss'], d['bx'], d['by'])
-                b.dungeon = d['id']
-                b.base_hp *= 0.85
-                b.mhp = b.hp = b.mhp * 0.85
+            self.spawn_dbosses()
         for p in players.values():
             self.place_new_player(p)
 
@@ -394,7 +391,7 @@ class World(FinalsMixin, ExtMixin):
     # ------------------------------------------------------------ fases / tormenta
     def phases(self):
         k = self.speed
-        return [('explora', 270 * k), ('cierre', 75 * k), ('explora', 200 * k), ('cierre', 60 * k), ('noche', None)]
+        return [('explora', 310 * k), ('cierre', 85 * k), ('explora', 230 * k), ('cierre', 70 * k), ('noche', None)]
 
     def land(self, p, x, y, auto=False):
         """Aterriza al jugador en el punto elegido del mapa."""
@@ -454,7 +451,7 @@ class World(FinalsMixin, ExtMixin):
         for i, (gx, gy) in enumerate(pick):
             x, y = self.free_spot_near(gx + 100, gy + 30, 18, 50)
             tx, ty = int(x // TILE), int(y // TILE)
-            dc = math.hypot(tx - self.gm.w / 2, ty - self.gm.h / 2) / (self.gm.w / 2)
+            dc = math.hypot(tx - self.gm.w / 2, ty - self.gm.ih / 2) / (self.gm.w / 2)
             b = self.gm.biome_at(x, y)
             tier = max(1, min(3, BIOMES[b]['tier'] + (1 if dc > 0.62 else 0) - (1 if dc < 0.2 else 0)))
             m = {'id': i, 'x': x, 'y': y, 'tier': tier, 'stock': [], 'flask': set()}
@@ -549,7 +546,7 @@ class World(FinalsMixin, ExtMixin):
         self.phase_i = 0
         ph = self.phases()
         self.phase_name, self.phase_t = ph[0][0], ph[0][1]
-        cx, cy = self.gm.w * TILE / 2, self.gm.h * TILE / 2
+        cx, cy = self.gm.w * TILE / 2, self.gm.ih * TILE / 2
         t1 = self.land_point(cx, cy, (R0 - R1) * 0.45)
         t2 = self.land_point(t1[0], t1[1], (R1 - R2) * 0.7)
         self.circles = [(cx, cy, R0), (t1[0], t1[1], R1), (t2[0], t2[1], R2)]
@@ -593,6 +590,8 @@ class World(FinalsMixin, ExtMixin):
             return
         s = self.storm
         name = self.phase_name
+        if self.gm.dungeons:
+            self.dboss_env(dt)
         if name == 'final':
             self.final_env(dt)
             if self.arena_target is not None and s[2] > self.arena_target:
@@ -2581,6 +2580,8 @@ class World(FinalsMixin, ExtMixin):
                 q.rs['bosses'] += 1
         self.ev('shake', e.x, e.y, 20)
         self.ev('bossdie', e.x, e.y, e.kind)
+        if getattr(e, 'dboss', False):
+            self.dboss_reward(e, p)
         if p and self.mode == 'pvp':
             p.score += 10 if e.final else 5
         if e.final:
@@ -3730,9 +3731,13 @@ class World(FinalsMixin, ExtMixin):
         lvl = 2 if b.final else (1 if b.night else 0)
         if b.final:
             self._tk = 0.7 if b.p3 else (0.82 if b.p2 else 0.92)
+        elif getattr(b, 'dboss', False):
+            self._tk = 0.84 if b.p2 else 0.95
         if not b.p2 and b.hp < b.mhp * 0.5:
             if b.final:
                 self.final_phase(b, 1)
+            elif getattr(b, 'dboss', False):
+                self.dboss_phase(b)
             b.p2 = True
             b.spdmul = 1.3
             b.dmg *= 1.12
@@ -3786,6 +3791,10 @@ class World(FinalsMixin, ExtMixin):
                     if b.last_atk in ('cover', 'meteorfield', 'impale', 'sundevour'):
                         opts = [o for o in opts if o not in ('cover', 'meteorfield', 'impale', 'sundevour')] or opts
                     opts = [o for o in opts if o != b.last_atk] or opts
+                elif getattr(b, 'dboss', False):
+                    sp1, sp2 = DB_SPECIAL.get(b.kind, ([], []))
+                    opts = opts + sp1 + sp1 + (sp2 + sp2 if b.p2 else [])
+                    opts = [o for o in opts if o != b.last_atk] or opts
                 atk = self.rnd.choice(opts)
                 b.last_atk = atk
                 b.gen = getattr(self, 'ba_' + atk)(b)
@@ -3802,6 +3811,8 @@ class World(FinalsMixin, ExtMixin):
                         b.idle_t = 0.12
                     if b.final:
                         b.idle_t = min(b.idle_t, 0.08 if b.p3 else (0.2 if b.p2 else 0.35))
+                    elif getattr(b, 'dboss', False):
+                        b.idle_t = min(b.idle_t, 0.22 if b.p2 else 0.45)
                     b.hidden = False
                     b.invuln = False
 
@@ -4378,7 +4389,7 @@ class World(FinalsMixin, ExtMixin):
                         ca, sa = math.cos(h['a']), math.sin(h['a'])
                         src = self.ents.get(h.get('owner'))
                         self.ev('lblast', int(h['x']), int(h['y']), round(h['a'], 3), int(h['len']), int(h['w']), h.get('elem', ''),
-                                1 if h.get('sword') else 2 if h.get('tent') else 0)
+                                1 if h.get('sword') else 2 if h.get('tent') else 3 if h.get('bolt') else 4 if h.get('iai') else 0)
                         for p in self.plist():
                             rx, ry = p.x - h['x'], p.y - h['y']
                             along = rx * ca + ry * sa
@@ -4441,7 +4452,7 @@ class World(FinalsMixin, ExtMixin):
             k = h['k']
             if k == 'circle':
                 hz.append(['c', int(h['x']), int(h['y']), int(h['r']), round(1 - h['t'] / h['tt'], 2), h['elem'], h['team'] == 'p',
-                           1 if h.get('meteor') else 2 if h.get('pillar') else 3 if h.get('spike') else 4 if h.get('sky') else 5 if h.get('sword') else 0])
+                           1 if h.get('meteor') else 2 if h.get('pillar') else 3 if h.get('spike') else 4 if h.get('sky') else 5 if h.get('sword') else 6 if h.get('bolt') else 0])
             elif k == 'ring':
                 hz.append(['r', int(h['x']), int(h['y']), int(h['r']), int(h['w']), h['elem'], h['team'] == 'p'])
             elif k == 'beam':
@@ -4455,7 +4466,7 @@ class World(FinalsMixin, ExtMixin):
                 hz.append(['f', int(h['x']), int(h['y']), int(h['r']), h['kind'], round(h['dur'], 1)])
             elif k == 'line':
                 hz.append(['l', int(h['x']), int(h['y']), round(h['a'], 3), int(h['len']), int(h['w']), round(1 - h['t'] / h['tt'], 2),
-                           1 if h.get('sword') else 2 if h.get('tent') else 0])
+                           1 if h.get('sword') else 2 if h.get('tent') else 3 if h.get('bolt') else 4 if h.get('iai') else 5 if h.get('star') else 0])
             elif k == 'arc':
                 hz.append(['a', int(h['x']), int(h['y']), round(h['a'], 3), int(h['rng']), round(h['arc'], 2), round(1 - h['t'] / h['tt'], 2)])
         lo = []
@@ -4490,6 +4501,10 @@ class World(FinalsMixin, ExtMixin):
                 if e.boss and e.dungeon is None:
                     fb.append([int(e.x), int(e.y), e.kind, 1 if (e.night or e.final) else 0])
             snap['fb'] = fb
+        if self.gm.dungeons:
+            dgs = self.dg_stage(p)
+            if dgs:
+                me['dgs'] = dgs
         if self.over:
             snap['over'] = self.over
             me['rs'] = p.rs

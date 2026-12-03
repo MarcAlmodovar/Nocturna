@@ -23,7 +23,8 @@ def ui_wrap(text, font, maxw):
     return lines + ([cur] if cur else [])
 
 CONTROLS = [
-    ('Movimiento', [(['W', 'A', 'S', 'D'], 'Moverse'), (['Espacio'], 'Rodar (invulnerable)'), (['V'], 'Llamar / bajar del caballo')]),
+    ('Movimiento', [(['W', 'A', 'S', 'D'], 'Moverse'), (['Espacio'], 'Rodar (invulnerable)'), (['V'], 'Llamar / bajar del caballo'),
+                    (['G'], 'Señalar lo que hay bajo el cursor'), (['T'], 'Pedir ayuda'), (['Z'], 'Gesto: ¡Vamos!')]),
     ('Combate', [(['Clic izq.'], 'Ataque ligero (mantener)'), (['Clic der.'], 'Ataque cargado'), (['C'], 'Arte del arma'),
                  (['Q'], 'Habilidad'), (['R'], 'Definitiva'), (['1', '2', '3'], 'Cambiar de arma'), (['X'], 'Soltar arma')]),
     ('Mundo', [(['E'], 'Interactuar · recoger · reanimar'), (['F'], 'Beber frasco'), (['M'], 'Mapa'), (['Tab'], 'Inventario'),
@@ -421,11 +422,13 @@ class MenusUI:
         if ev.button == 1 and inside:
             self.map_mark = (u / f, v / f)
             self.sfx.play('ui', 0.6)
+            self.d_share_mark()
             return True
         if ev.button == 3:
             if getattr(self, 'map_mark', None):
                 self.map_mark = None
                 self.sfx.play('ui', 0.4)
+                self.d_share_mark()
             return True
         return inside
 
@@ -486,6 +489,7 @@ class MenusUI:
         if d < 60:
             self.map_mark = None
             self.sfx.play('ui', 0.5)
+            self.d_share_mark()
             return
         col = (120, 255, 200)
         if -20 < x < W_ + 20 and -20 < y < H_ + 20:

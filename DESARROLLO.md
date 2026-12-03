@@ -104,7 +104,9 @@ Tanda 1 (recomendada):
 - [x] D15. Niveles de Noche I-X (`contenido_d.NOCHE_LEVELS`, acumulativos, +10 % de Ecos cada uno). Al ganar en
       Noche N se desbloquea N+1 (`save['noche_max']`). El HUD muestra nivel y pactos bajo el panel del día.
       Se pasan al mundo con `gm.d_cfg` antes de crearlo (`server_d.d_mods_init`).
-- [ ] D19. Marcadores compartidos y gestos en cooperativo.
+- [x] D19. Señales: [G] señala lo que hay bajo el cursor (enemigo, botín o «aquí»), [T] pide ayuda, [Z] gesto
+      «¡Vamos!». La marca del mapa se comparte con los aliados (`['ping', 'marca'|'quitar', x, y]`). Se ven en el
+      mundo, en el borde de la pantalla con distancia y en los mapas (`client_d.draw_d_pings`).
 Tanda 2:
 - [ ] D3. Catacumbas cortas con trampas.
 - [ ] D6. Consumibles (bombas, cuchillos, aceites elementales, pociones) con ranura rápida.
@@ -126,6 +128,8 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-03** — D19 señales y gestos. Prueba `pruebas/t_senales.py` (dos jugadores). Tanda 1 de la fase D terminada.
 
 - **2026-12-03** — D13 bestiario. Prueba `pruebas/t_bestiario.py`.
 

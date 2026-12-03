@@ -1189,6 +1189,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
             self.shop_action(p, a)
         elif isinstance(a, list) and a and a[0] == 'smith':
             self.d_smith_action(p, a)
+        elif isinstance(a, list) and a and a[0] == 'ping':
+            self.d_ping(p, a)
         elif isinstance(a, list) and a and a[0] == 'drop':
             i = a[1] if len(a) > 1 else p.slot
             if 0 <= i < 3 and p.weapons[i] and sum(1 for w in p.weapons if w) > 1:

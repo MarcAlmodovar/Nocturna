@@ -194,3 +194,14 @@ def bestiary_pages():
     if rest:
         pages.append(('Errantes', rest))
     return pages
+
+# --------------------------------------------------------------------------- señales y gestos (D19)
+# clase: (texto, color, duración)
+PINGS = {
+    'aqui': ('Aquí', (255, 235, 150), 6.0),
+    'enemigo': ('¡Enemigo!', (255, 90, 80), 6.0),
+    'botin': ('Botín', (130, 220, 255), 6.0),
+    'ayuda': ('¡Ayuda!', (255, 120, 200), 8.0),
+    'vamos': ('¡Vamos!', (160, 255, 150), 2.5),
+    'marca': ('Marca', (120, 255, 200), 120.0),
+}

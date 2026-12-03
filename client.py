@@ -539,6 +539,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 self.pending_ev.append('mount')
             elif k == pygame.K_x:
                 self.pending_ev.append(['drop', self.me.get('sl', 0)])
+            elif k in (pygame.K_g, pygame.K_t, pygame.K_z):
+                self.d_ping_key(k)
             elif k == pygame.K_m:
                 self.show_map = not self.show_map
                 self.show_inv = False
@@ -1877,6 +1879,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 pygame.draw.circle(s, (150, 90, 255), (W / 2, H / 2), int((1 - self.dg_fade) * 700 + i * 30), 3)
         self.draw_texts(s, ox, oy)
         self.draw_mark_world(s, ox, oy)
+        self.draw_d_pings(s, ox, oy)
         s.blit(self.vignette, (0, 0))
         self.draw_hud(s)
         self.draw_d_hud(s)

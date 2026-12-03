@@ -12,7 +12,7 @@ from gfx import shade, mix, add_glow
 
 TAU = math.tau
 W_, H_ = 1280, 720
-D_EVENTS = ('forge', 'pbreak', 'crush', 'shbreak', 'blink', 'wev', 'meteor', 'wave', 'wevok', 'wevfail', 'fade')
+D_EVENTS = ('ping', 'forge', 'pbreak', 'crush', 'shbreak', 'blink', 'wev', 'meteor', 'wave', 'wevok', 'wevfail', 'fade')
 
 
 class DClient:
@@ -25,6 +25,7 @@ class DClient:
         self.smiths = []
         self.smith = None
         self.smith_rects = []
+        self.pings = []
 
     def d_on_snap(self, m):
         if 'wv' in m:
@@ -70,6 +71,8 @@ class DClient:
             P.burst(x, y, 22, (190, 230, 255), 300, 0.6, 4, 0, 200, 3)
             self.float_text(x, y - r - 24, 'Escudo roto', (170, 220, 255), 'small', -40, 1.0)
             self.sfx.play('crit', 0.5)
+        elif k == 'ping':
+            self.d_on_ping(ev)
         elif k == 'forge':
             x, y, r = ev[1], ev[2], ev[3]
             P.burst(x + 18, y - 4, 30, RARITY_COLORS[r], 260, 0.7, 3, 0, 300, 1)
@@ -283,6 +286,7 @@ class DClient:
 
     def draw_d_map(self, mm, f, ox, oy, k):
         t = self.t
+        self.draw_d_map_pings(mm, f, ox, oy, k)
         for sid, x, y in self.smiths:
             X, Y = x * f - ox, y * f - oy
             pygame.draw.polygon(mm, (20, 16, 16), [(X - 5 * k, Y - 3 * k), (X + 5 * k, Y - 3 * k), (X + 3 * k, Y + 1 * k), (X - 3 * k, Y + 1 * k)])
@@ -726,3 +730,108 @@ class DClient:
                 F.blit(s, 'tiny', ln, cx + 10, yy, (160, 200, 170))
                 yy += 14
         F.blit(s, 'tiny', 'Flechas o rueda: cambiar de bioma   ·   [Esc] cerrar', x0 + 30, y0 + h_ - 26, (150, 140, 130))
+
+    # ------------------------------------------------------------------ señales y gestos (D19)
+    def d_ping_key(self, key):
+        if self.hub and key != pygame.K_z:
+            return
+        mx, my = self.mouse_world
+        if key == pygame.K_t:
+            self.pending_ev.append(['ping', 'ayuda', 0, 0])
+        elif key == pygame.K_z:
+            self.pending_ev.append(['ping', 'vamos', 0, 0])
+        else:
+            kind = 'aqui'
+            best = 55 ** 2
+            for v in self.ents.values():
+                if v.d[8] & 128:
+                    continue
+                d2 = (v.x - mx) ** 2 + (v.y - my) ** 2
+                if d2 < best:
+                    best, kind, mx, my = d2, 'enemigo', v.x, v.y
+            if kind == 'aqui':
+                for l in self.loot or ():
+                    lx, ly = l[1], l[2]
+                    if (lx - mx) ** 2 + (ly - my) ** 2 < 40 ** 2:
+                        kind, mx, my = 'botin', lx, ly
+                        break
+            self.pending_ev.append(['ping', kind, round(mx), round(my)])
+
+    def d_share_mark(self):
+        mk = getattr(self, 'map_mark', None)
+        if self.hub:
+            return
+        if mk:
+            self.pending_ev.append(['ping', 'marca', round(mk[0]), round(mk[1])])
+        else:
+            self.pending_ev.append(['ping', 'quitar', 0, 0])
+
+    def _pinger(self, pid):
+        if pid == self.myid:
+            return 'Tú', shade(self.my_col(), 1.1)
+        v = self.others.get(pid)
+        if v is None:
+            return '?', (220, 220, 220)
+        ch = v.d[6]
+        return v.d[10], CHARACTERS[ch]['col'] if ch in CHARACTERS else (220, 220, 220)
+
+    def d_on_ping(self, ev):
+        _, pid, kind, x, y = ev[:5]
+        if self.mode == 'pvp' and pid != self.myid:
+            return
+        if kind in ('marca', 'quitar'):
+            self.pings = [q for q in self.pings if not (q[0] == pid and q[1] == 'marca')]
+            if kind == 'quitar' or pid == self.myid:
+                return
+        name, col = self._pinger(pid)
+        if kind == 'vamos':
+            self.float_text(x, y - 46, f'{name}: ¡Vamos!' if pid != self.myid else '¡Vamos!', PINGS['vamos'][1], 'uib', -24, 2.0)
+            self.sfx.play('lvl', 0.25)
+            return
+        self.pings = [q for q in self.pings if not (q[0] == pid and q[1] != 'marca')] + [[pid, kind, x, y, self.t]]
+        self.sfx.play('bell' if kind == 'ayuda' else 'ui', 0.5 if kind == 'ayuda' else 0.7)
+        if pid != self.myid and kind != 'marca':
+            self.notify(f'{name}: {PINGS[kind][0]}', PINGS[kind][1])
+
+    def _ping_alive(self):
+        self.pings = [q for q in self.pings if self.t - q[4] < PINGS[q[1]][2]]
+        return self.pings
+
+    def draw_d_pings(self, s, ox, oy):
+        if not self.pings or self.hub:
+            return
+        t = self.t
+        F = self.F
+        for pid, kind, x, y, t0 in self._ping_alive():
+            txt, col, life = PINGS[kind]
+            age = t - t0
+            name, pc = self._pinger(pid)
+            sx, sy = x - ox, y - oy
+            if -20 < sx < W_ + 20 and -20 < sy < H_ + 20:
+                if age < 0.6:
+                    rr = 10 + age / 0.6 * 60
+                    pygame.draw.circle(s, col, (sx, sy), rr, 2)
+                pygame.draw.circle(s, col, (sx, sy), 9 + 2 * math.sin(t * 6), 2)
+                by = sy - 34 - 4 * math.sin(t * 3)
+                pygame.draw.polygon(s, (0, 0, 0), [(sx - 9, by - 9), (sx + 9, by - 9), (sx, by + 4)])
+                pygame.draw.polygon(s, col, [(sx - 7, by - 8), (sx + 7, by - 8), (sx, by + 2)])
+                F.blit(s, 'small', txt if pid == self.myid else f'{name}: {txt}', sx, by - 28, col, 'tc')
+            else:
+                a = math.atan2(sy - H_ / 2, sx - W_ / 2)
+                m = 46
+                k = min((W_ / 2 - m) / max(1e-6, abs(math.cos(a))), (H_ / 2 - m - 70) / max(1e-6, abs(math.sin(a))))
+                ex, ey = W_ / 2 + math.cos(a) * k, H_ / 2 + math.sin(a) * k
+                pts = [(ex + math.cos(a) * 14, ey + math.sin(a) * 14), (ex + math.cos(a + 2.5) * 10, ey + math.sin(a + 2.5) * 10),
+                       (ex + math.cos(a - 2.5) * 10, ey + math.sin(a - 2.5) * 10)]
+                pygame.draw.polygon(s, (0, 0, 0), [(px_ + 1, py_ + 1) for px_, py_ in pts])
+                pygame.draw.polygon(s, col, pts)
+                dist = math.hypot(x - self.px, y - self.py) / TILE
+                F.blit(s, 'tiny', f'{txt} · {dist:.0f} m', ex - math.cos(a) * 18, ey - math.sin(a) * 18, col, 'c')
+
+    def draw_d_map_pings(self, mm, f, ox, oy, k):
+        for pid, kind, x, y, t0 in self.pings:
+            col = PINGS[kind][1]
+            X, Y = x * f - ox, y * f - oy
+            r = (4 + 1.5 * math.sin(self.t * 6)) * k
+            pygame.draw.circle(mm, (0, 0, 0), (X, Y), r + 1.5 * k)
+            pygame.draw.circle(mm, col, (X, Y), r)

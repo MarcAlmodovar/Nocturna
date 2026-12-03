@@ -555,3 +555,17 @@ class DMixin:
             p.rs['forge'] = p.rs.get('forge', 0) + 1
             p.stats = self.calc_stats(p)
         p.pev.append(['smith', m['id'], self.d_smith_costs(p)])
+
+    # ================================================================ señales (D19)
+    def d_ping(self, p, a):
+        if len(a) < 4 or a[1] not in PINGS and a[1] != 'quitar':
+            return
+        if not isinstance(a[2], (int, float)) or not isinstance(a[3], (int, float)):
+            return
+        k = a[1]
+        if k not in ('marca', 'quitar'):
+            if self.time < getattr(p, 'ping_t', -9):
+                return
+            p.ping_t = self.time + 0.45
+        x, y = (p.x, p.y) if k in ('ayuda', 'vamos') else (float(a[2]), float(a[3]))
+        self.ev('ping', p.id, k, int(x), int(y))

@@ -75,6 +75,7 @@ class MenusUI:
         self.end_t = None
         self.fps_acc = [0.0, 0, 0.0]
         self.menu_t = {}
+        self.kb_sel = None
 
     # ------------------------------------------------------------------ pausa
     def _pause_buttons(self):
@@ -301,6 +302,206 @@ class MenusUI:
             F.blit(s, 'ui', 'volver al santuario', x - 250 + w1 + 8, H_ - 83, (255, 240, 200))
             w2 = ui.keycap(s, F, 'Esc', x + 60, H_ - 84)
             F.blit(s, 'ui', 'salir al menú', x + 60 + w2 + 8, H_ - 83, (255, 240, 200))
+
+    # ------------------------------------------------------------------ teclado en menús de clic
+    def kbnav_rects(self):
+        try:
+            if self.table_menu:
+                return [pygame.Rect(r) for r in self.table_buttons().values()]
+            if self.metashop:
+                return [pygame.Rect(r) for r, a in self.meta_rects]
+            if self.vestidor or self.caliz:
+                return [pygame.Rect(r) for r, a in self.ext_rects]
+            if self.arsenal:
+                return [pygame.Rect(r) for r, a in self.arsenal_rects]
+            if self.shop:
+                return [pygame.Rect(r) for r, a in getattr(self, 'shop_rects', [])]
+        except (TypeError, ValueError):
+            return None
+        return None
+
+    def kbnav_event(self, ev):
+        """True si consume el evento; un evento de clic sintético si hay que pulsar; None si no hace nada."""
+        rects = self.kbnav_rects()
+        if not rects:
+            self.kb_sel = None
+            return None
+        if ev.type == pygame.MOUSEMOTION:
+            self.kb_sel = None
+            return None
+        if ev.type != pygame.KEYDOWN:
+            return None
+        dirs = {pygame.K_UP: (0, -1), pygame.K_DOWN: (0, 1), pygame.K_LEFT: (-1, 0), pygame.K_RIGHT: (1, 0),
+                pygame.K_w: (0, -1), pygame.K_s: (0, 1), pygame.K_a: (-1, 0), pygame.K_d: (1, 0)}
+        sel = getattr(self, 'kb_sel', None)
+        if ev.key in dirs:
+            dx, dy = dirs[ev.key]
+            if sel is None:
+                r = min(rects, key=lambda r_: (r_.y // 20, r_.x))
+                self.kb_sel = r.center
+            else:
+                best, bs = None, 1e9
+                for r in rects:
+                    vx, vy = r.centerx - sel[0], r.centery - sel[1]
+                    along = vx * dx + vy * dy
+                    if along <= 4:
+                        continue
+                    perp = abs(vx * dy - vy * dx)
+                    sc = along + perp * 2.5
+                    if sc < bs:
+                        best, bs = r, sc
+                if best is not None:
+                    self.kb_sel = best.center
+            self.sfx.play('ui', 0.25)
+            return True
+        if ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE) and sel is not None:
+            if any(r.collidepoint(sel) for r in rects):
+                return pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=sel)
+        return None
+
+    def draw_kbnav(self, s):
+        sel = getattr(self, 'kb_sel', None)
+        if sel is None:
+            return
+        rects = self.kbnav_rects() or []
+        for r in rects:
+            if r.collidepoint(sel):
+                g = 2 + int(2 * (0.5 + 0.5 * math.sin(self.t * 8)))
+                pygame.draw.rect(s, ui.HOVER, r.inflate(g * 2, g * 2), 2, border_radius=4)
+                ui.diamond(s, r.x - g - 2, r.centery, 4, ui.HOVER)
+                ui.diamond(s, r.right + g + 2, r.centery, 4, ui.HOVER)
+                return
+
+    def draw_overlay(self, s, name, on, fn):
+        """Dibuja un menú superpuesto con animación de apertura."""
+        if not on:
+            self.menu_t.pop(name, None)
+            return
+        t0 = self.menu_t.setdefault(name, self.t)
+        ui.open_anim(s, fn, self.t - t0)
+
+    # ------------------------------------------------------------------ mapa grande: zoom y marcador
+    MAP_SIZE = 640
+
+    def map_geom(self):
+        size = self.MAP_SIZE
+        z = getattr(self, 'map_z', 1.0)
+        v = size / z
+        f = size / (self.gm.w * TILE)
+        c = getattr(self, 'map_c', None)
+        if c is None or z <= 1.0:
+            c = (self.px * f, self.py * f) if z > 1.0 else (size / 2, size / 2)
+        cx = max(v / 2, min(size - v / 2, c[0]))
+        cy = max(v / 2, min(size - v / 2, c[1]))
+        self.map_c = (cx, cy)
+        crop = pygame.Rect(int(cx - v / 2), int(cy - v / 2), int(v), int(v))
+        x0, y0 = W_ / 2 - size / 2, H_ / 2 - size / 2
+        return size, z, f, crop, x0, y0
+
+    def map_event(self, ev):
+        """Rueda: zoom hacia el cursor. Clic izq.: poner marcador. Clic der.: quitarlo. Devuelve True si lo consume."""
+        if ev.type != pygame.MOUSEBUTTONDOWN:
+            return False
+        size, z, f, crop, x0, y0 = self.map_geom()
+        mx, my = ev.pos
+        inside = x0 <= mx < x0 + size and y0 <= my < y0 + size
+        # posición del cursor en coordenadas del mapa completo
+        u = crop.x + (mx - x0) / size * crop.w
+        v = crop.y + (my - y0) / size * crop.h
+        if ev.button in (4, 5):
+            nz = max(1.0, min(4.0, z * (1.25 if ev.button == 4 else 0.8)))
+            if inside and nz > 1.0:
+                # mantener el punto bajo el cursor
+                nv = size / nz
+                self.map_c = (u - (mx - x0) / size * nv + nv / 2, v - (my - y0) / size * nv + nv / 2)
+            self.map_z = nz
+            return True
+        if ev.button == 1 and inside:
+            self.map_mark = (u / f, v / f)
+            self.sfx.play('ui', 0.6)
+            return True
+        if ev.button == 3:
+            if getattr(self, 'map_mark', None):
+                self.map_mark = None
+                self.sfx.play('ui', 0.4)
+            return True
+        return inside
+
+    def draw_bigmap(self, s):
+        size, z, f, crop, x0, y0 = self.map_geom()
+        ui.dim(s, 120)
+        if crop.w >= size:
+            mm = self.big_map.copy()
+        else:
+            mm = pygame.transform.smoothscale(self.big_map.subsurface(crop), (size, size))
+        fz = f * z
+        ox, oy = crop.x * z, crop.y * z
+        sm = self.storm
+        ov = pygame.Surface((size, size), pygame.SRCALPHA)
+        ov.fill((80, 10, 80, 110))
+        pygame.draw.circle(ov, (0, 0, 0, 0), (sm[0] * fz - ox, sm[1] * fz - oy), sm[2] * fz)
+        mm.blit(ov, (0, 0))
+        pygame.draw.circle(mm, (230, 80, 200), (sm[0] * fz - ox, sm[1] * fz - oy), sm[2] * fz, 2)
+        if sm[8] < sm[2] - 10:
+            pygame.draw.circle(mm, (255, 255, 255), (sm[6] * fz - ox, sm[7] * fz - oy), sm[8] * fz, 1)
+        self.draw_map_icons(mm, fz, ox, oy, 1.3 if z < 2 else 1.6)
+        ui.panel(s, (x0 - 14, y0 - 48, size + 28, size + 96), 240)
+        s.blit(mm, (x0, y0))
+        pygame.draw.rect(s, ui._shade(ui.GOLD, 0.6), (x0, y0, size, size), 1)
+        self.F.blit(s, 'med', 'Mapa de Limhaven', W_ / 2, y0 - 40, (240, 225, 190), 'tc')
+        self.F.blit(s, 'tiny', f'x{z:.1f}', x0 + size - 4, y0 - 20, ui.DIM, 'tr')
+        leg = [('◆ Gracia', (255, 210, 90)), ('✚ Iglesia', (255, 255, 255)), ('● Jefe', (255, 80, 80)), ('▲ Campamento', (230, 140, 60)),
+               ('■ Ruinas', (170, 170, 180)), ('● Mercader', (255, 200, 70)), ('▼ Mazmorra', (190, 120, 255)), ('○ Próxima zona', (255, 255, 255)),
+               ('✦ Tu marca', (120, 255, 200))]
+        lx = x0
+        for txt, col in leg:
+            w_, _ = self.F.blit(s, 'tiny', txt, lx, y0 + size + 8, col)
+            lx += w_ + 12
+        self.F.blit(s, 'tiny', 'Rueda: zoom  ·  Clic: marcar  ·  Clic der.: quitar marca  ·  [M] cerrar', W_ / 2, y0 + size + 28, ui.DIM, 'tc')
+
+    def draw_map_mark(self, mm, f, ox, oy, k):
+        mk = getattr(self, 'map_mark', None)
+        if not mk:
+            return
+        X, Y = mk[0] * f - ox, mk[1] * f - oy
+        p = 0.5 + 0.5 * math.sin(self.t * 4)
+        pygame.draw.circle(mm, (120, 255, 200), (X, Y), (6 + 3 * p) * k, 1)
+        pts = []
+        for i in range(8):
+            a = i / 8 * math.tau - math.pi / 2
+            r = (5 if i % 2 == 0 else 2) * k
+            pts.append((X + math.cos(a) * r, Y + math.sin(a) * r))
+        pygame.draw.polygon(mm, (20, 60, 50), [(x + 1, y + 1) for x, y in pts])
+        pygame.draw.polygon(mm, (120, 255, 200), pts)
+
+    def draw_mark_world(self, s, ox, oy):
+        """Columna de luz en el marcador y flecha en el borde de la pantalla si está fuera."""
+        mk = getattr(self, 'map_mark', None)
+        if not mk or self.hub or (self.cur_dungeon() if hasattr(self, 'cur_dungeon') else None):
+            return
+        x, y = mk[0] - ox, mk[1] - oy
+        d = math.hypot(mk[0] - self.px, mk[1] - self.py)
+        if d < 60:
+            self.map_mark = None
+            self.sfx.play('ui', 0.5)
+            return
+        col = (120, 255, 200)
+        if -20 < x < W_ + 20 and -20 < y < H_ + 20:
+            for i in range(6):
+                a = 90 - i * 14
+                pygame.draw.line(s, (int(col[0] * a / 90), int(col[1] * a / 90), int(col[2] * a / 90)), (x, y), (x, y - 60 - i * 30), max(1, 6 - i))
+            pygame.draw.circle(s, col, (x, y), 6 + 2 * math.sin(self.t * 4), 2)
+            return
+        a = math.atan2(y - H_ / 2, x - W_ / 2)
+        m = 40
+        k = min((W_ / 2 - m) / max(1e-6, abs(math.cos(a))), (H_ / 2 - m - 70) / max(1e-6, abs(math.sin(a))))
+        ex, ey = W_ / 2 + math.cos(a) * k, H_ / 2 + math.sin(a) * k
+        tip = (ex + math.cos(a) * 14, ey + math.sin(a) * 14)
+        l_ = (ex + math.cos(a + 2.4) * 10, ey + math.sin(a + 2.4) * 10)
+        r_ = (ex + math.cos(a - 2.4) * 10, ey + math.sin(a - 2.4) * 10)
+        pygame.draw.polygon(s, (10, 30, 25), [(p[0] + 2, p[1] + 2) for p in (tip, l_, r_)])
+        pygame.draw.polygon(s, col, [tip, l_, r_])
+        self.F.blit(s, 'tiny', f'{int(d / TILE)} m', ex - math.cos(a) * 20, ey - math.sin(a) * 20 - 6, col, 'tc')
 
     # ------------------------------------------------------------------ utilidades
     def menus_overlay_dim(self, s):

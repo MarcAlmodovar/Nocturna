@@ -463,6 +463,13 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI)
         if self.pause and not self.over:
             self.pause_event(ev)
             return
+        if self.show_map and self.map_event(ev):
+            return
+        kb = self.kbnav_event(ev)
+        if kb is True:
+            return
+        if kb is not None:
+            ev = kb
         if self.me.get('drop'):
             self.drop_event(ev)
             return
@@ -1854,6 +1861,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI)
                 a_ = self.t * 3 + i
                 pygame.draw.circle(s, (150, 90, 255), (W / 2, H / 2), int((1 - self.dg_fade) * 700 + i * 30), 3)
         self.draw_texts(s, ox, oy)
+        self.draw_mark_world(s, ox, oy)
         s.blit(self.vignette, (0, 0))
         self.draw_hud(s)
         self.draw_fps(s, dt)
@@ -3392,28 +3400,19 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI)
             F.blit(s, 'ui', msg, W / 2, H / 2 - 84, (230, 220, 210), 'c')
         # --- superposiciones
         self.menus_overlay_dim(s)
-        if self.table_menu:
-            self.draw_table(s)
-        if self.metashop:
-            self.draw_metashop(s)
-        if self.journal:
-            self.draw_journal(s)
-        if self.vestidor:
-            self.draw_vestidor(s)
-        if self.caliz:
-            self.draw_caliz(s)
-        if self.arsenal:
-            self.draw_arsenal(s, me)
-        if self.shop:
-            self.draw_shop(s, me)
+        self.draw_overlay(s, 'table', self.table_menu, self.draw_table)
+        self.draw_overlay(s, 'metashop', self.metashop, self.draw_metashop)
+        self.draw_overlay(s, 'journal', self.journal, self.draw_journal)
+        self.draw_overlay(s, 'vestidor', self.vestidor, self.draw_vestidor)
+        self.draw_overlay(s, 'caliz', self.caliz, self.draw_caliz)
+        self.draw_overlay(s, 'arsenal', self.arsenal, lambda surf: self.draw_arsenal(surf, me))
+        self.draw_overlay(s, 'shop', self.shop, lambda surf: self.draw_shop(surf, me))
         if me.get('drop'):
             self.draw_drop(s, me)
-        if self.grace_menu:
-            self.draw_grace(s, me)
-        if self.show_map:
-            self.draw_bigmap(s)
-        if self.show_inv:
-            self.draw_inventory(s, me, c)
+        self.draw_overlay(s, 'grace', self.grace_menu, lambda surf: self.draw_grace(surf, me))
+        self.draw_overlay(s, 'map', self.show_map, self.draw_bigmap)
+        self.draw_overlay(s, 'inv', self.show_inv, lambda surf: self.draw_inventory(surf, me, c))
+        self.draw_kbnav(s)
         if self.show_help:
             self.draw_controls(s, self.t - self.menu_t.get('help', -9))
         if self.pause:
@@ -3776,6 +3775,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI)
         a = self.facing
         pygame.draw.polygon(mm, (255, 255, 255), [(X + math.cos(a) * 6 * k, Y + math.sin(a) * 6 * k), (X + math.cos(a + 2.5) * 4 * k, Y + math.sin(a + 2.5) * 4 * k),
                                                   (X + math.cos(a - 2.5) * 4 * k, Y + math.sin(a - 2.5) * 4 * k)])
+        self.draw_map_mark(mm, f, ox, oy, k)
 
     def draw_drop(self, s, me):
         F = self.F
@@ -3854,33 +3854,6 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI)
             y += 20
         mx, my = pygame.mouse.get_pos()
         pygame.draw.circle(s, (255, 255, 255), (mx, my), 2)
-
-    def draw_bigmap(self, s):
-        size = 640
-        x0, y0 = W / 2 - size / 2, H / 2 - size / 2
-        dim = pygame.Surface((W, H), pygame.SRCALPHA)
-        dim.fill((0, 0, 0, 170))
-        s.blit(dim, (0, 0))
-        mm = self.big_map.copy()
-        f = size / (self.gm.w * TILE)
-        sm = self.storm
-        ov = pygame.Surface((size, size), pygame.SRCALPHA)
-        ov.fill((80, 10, 80, 110))
-        pygame.draw.circle(ov, (0, 0, 0, 0), (sm[0] * f, sm[1] * f), sm[2] * f)
-        mm.blit(ov, (0, 0))
-        pygame.draw.circle(mm, (230, 80, 200), (sm[0] * f, sm[1] * f), sm[2] * f, 2)
-        if sm[8] < sm[2] - 10:
-            pygame.draw.circle(mm, (255, 255, 255), (sm[6] * f, sm[7] * f), sm[8] * f, 1)
-        self.draw_map_icons(mm, f, 0, 0, 1.3)
-        panel(s, (x0 - 10, y0 - 40, size + 20, size + 80), 230)
-        s.blit(mm, (x0, y0))
-        self.F.blit(s, 'med', 'Mapa de Limhaven', W / 2, y0 - 34, (240, 225, 190), 'tc')
-        leg = [('◆ Lugar de Gracia', (255, 210, 90)), ('✚ Iglesia (+1 frasco)', (255, 255, 255)), ('● Jefe', (255, 80, 80)),
-               ('▲ Campamento', (230, 140, 60)), ('■ Ruinas', (170, 170, 180)), ('● Mercader', (255, 200, 70)), ('▼ Mazmorra', (190, 120, 255)), ('○ Próxima zona segura', (255, 255, 255))]
-        lx = x0
-        for txt, col in leg:
-            w_, _ = self.F.blit(s, 'tiny', txt, lx, y0 + size + 10, col)
-            lx += w_ + 18
 
     def draw_prompt(self, s, me):
         if me.get('dead') or me.get('dn'):
@@ -3995,8 +3968,26 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI)
             if cur:
                 diff = it['d'] - cur['d']
                 col = (120, 255, 140) if diff >= 0 else (255, 110, 100)
-                txt = 'Hueco libre: se añadirá' if None in me['ws'] else f"vs. equipada: {'+' if diff >= 0 else ''}{diff:.0f} daño"
-                F.blit(s, 'small', txt, x0 + 12, yy, col)
+                if None in me['ws']:
+                    F.blit(s, 'small', 'Hueco libre: se añadirá', x0 + 12, yy, col)
+                else:
+                    txt = f"{'▲' if diff > 0 else ('▼' if diff < 0 else '=')} {'+' if diff >= 0 else ''}{diff:.0f} daño"
+                    dr = it['r'] - cur['r']
+                    if dr:
+                        txt += f"   ·   rareza {'▲' if dr > 0 else '▼'}"
+                    F.blit(s, 'small', txt, x0 + 12, yy, col)
+                    F.blit(s, 'tiny', 'NUEVA', x0 + w_ - 12, y0 + 10, (150, 230, 160), 'tr')
+                    # ficha del arma equipada al lado, para comparar
+                    cl = item_lines(cur)
+                    ch_ = 44 + len(cl) * 17 + 8
+                    cx0 = x0
+                    cy0 = y0 + h_ + 8 if y0 + h_ + 8 + ch_ <= H - 4 else y0 - ch_ - 8
+                    panel(s, (cx0, cy0, w_, ch_), 215, shade(RARITY_COLORS[cur['r']], 0.7))
+                    F.blit(s, 'tiny', 'EQUIPADA', cx0 + w_ - 12, cy0 + 10, ui.DIM, 'tr')
+                    F.blit(s, 'uib', cur['n'], cx0 + 12, cy0 + 6, shade(RARITY_COLORS[cur['r']], 0.85))
+                    F.blit(s, 'tiny', RARITY_NAMES[cur['r']], cx0 + 12, cy0 + 26, shade(RARITY_COLORS[cur['r']], 0.7))
+                    for i, ln in enumerate(cl):
+                        F.blit(s, 'tiny', ln, cx0 + 12, cy0 + 44 + i * 17, (185, 180, 172))
         else:
             F.blit(s, 'small', 'Sustituye al talismán de menor rareza' if None not in me['ta'] else 'Hueco libre: se añadirá', x0 + 12, yy, (200, 200, 220))
 

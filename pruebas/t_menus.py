@@ -60,6 +60,13 @@ def openclose(name, setup, close):
     if only and name not in only: return
     g.cine = None; setup(); run(8); g.cine = None; run(1); shot(name); close(); run(2)
 openclose('hub_mesa', lambda: setattr(g, 'table_menu', True), lambda: setattr(g, 'table_menu', False))
+if not only or 'hub_teclado' in only:
+    g.cine = None; g.table_menu = True; run(5)
+    run(1, [key(pygame.K_DOWN)]); run(1, [key(pygame.K_RIGHT)]); run(1, [key(pygame.K_RIGHT)]); run(4)
+    assert g.kb_sel is not None
+    shot('hub_teclado')
+    run(1, [key(pygame.K_RETURN)]); run(3)
+    g.table_menu = False; run(2)
 openclose('hub_tienda', lambda: setattr(g, 'metashop', {'open': True}), lambda: setattr(g, 'metashop', None))
 openclose('hub_diario', lambda: setattr(g, 'journal', {'scroll': 0}), lambda: setattr(g, 'journal', None))
 openclose('hub_pausa', lambda: g.set_pause(True), lambda: g.set_pause(False))
@@ -72,16 +79,28 @@ w = srv.world; p = w.players[1]
 run(150); p.dropping = False; run(20)
 openclose('inventario', lambda: setattr(g, 'show_inv', True), lambda: setattr(g, 'show_inv', False))
 openclose('mapa', lambda: setattr(g, 'show_map', True), lambda: setattr(g, 'show_map', False))
+if not only or 'mapa_zoom' in only:
+    g.cine = None; g.show_map = True; run(3)
+    M = lambda b, pos: pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=b, pos=pos)
+    run(1, [M(4, (W // 2 + 60, H // 2 - 40))]); run(1, [M(4, (W // 2 + 60, H // 2 - 40))]); run(1, [M(4, (W // 2 + 60, H // 2 - 40))])
+    run(1, [M(1, (W // 2 + 150, H // 2 + 100))]); run(5)
+    assert g.map_mark is not None and g.map_z > 1.5, (g.map_mark, g.map_z)
+    shot('mapa_zoom')
+    g.show_map = False; run(5); shot('marca_mundo')
+if not only or 'comparar' in only:
+    import random as _r
+    rr = _r.Random(3)
+    g.cine = None
+    p.weapons = [make_weapon(rr, 1, 'espada'), make_weapon(rr, 2, 'hacha'), make_weapon(rr, 0, 'arco')]
+    p.slot = 0
+    w.add_loot(p.x + 20, p.y, make_weapon(rr, 3, 'lanza'))
+    run(15); shot('comparar')
 openclose('ayuda', lambda: setattr(g, 'show_help', True), lambda: setattr(g, 'show_help', False))
 openclose('gracia', lambda: setattr(g, 'grace_menu', True), lambda: setattr(g, 'grace_menu', False))
 openclose('pausa', lambda: g.set_pause(True), lambda: g.set_pause(False))
-if not only or 'fin' in only:
-    w.end_game('victoria') if hasattr(w, 'end_game') else None
-    run(90); g.cine = None; run(1); shot('fin')
-print('ok')
 # navegación de la pausa con teclado
 if not only or 'pausa_nav' in only:
-    g.over = None; g.cine = None
+    g.cine = None
     g.set_pause(True); run(3)
     run(1, [key(pygame.K_DOWN)]); run(1, [key(pygame.K_RETURN)]); run(20)
     assert g.pmenu == 'opts', g.pmenu
@@ -93,3 +112,7 @@ if not only or 'pausa_nav' in only:
     run(1, [key(pygame.K_ESCAPE)]); run(1, [key(pygame.K_ESCAPE)]); run(2)
     assert not g.pause
     print('pausa_nav ok')
+if not only or 'fin' in only:
+    w.end_game('victoria') if hasattr(w, 'end_game') else None
+    run(90); g.cine = None; run(1); shot('fin')
+print('ok')

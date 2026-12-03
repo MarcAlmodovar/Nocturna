@@ -5,9 +5,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 
 ## Estado actual
 
-- **Fase en curso:** C (menús).
+- **Fase en curso:** C terminada. Siguiente: D (mecánicas y contenido).
 - **Último paso terminado:** ver el registro de abajo.
-- **Siguiente paso:** el primero sin marcar de la lista de la fase C.
+- **Siguiente paso:** que el usuario pruebe la fase C; después proponer y apuntar la lista de la fase D.
 
 ## Decisiones del usuario
 
@@ -73,9 +73,12 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 - [x] Controles con teclas dibujadas y consejos. Pantalla final animada con tarjetas por jugador y cifras que suben.
 - [x] Fuentes: respaldo automático para símbolos que la fuente principal no tiene (✓ ★ ◆ ✚ salían como cuadros en Arch).
       Libro de las Gestas sin textos desbordados.
-- [ ] Menús del santuario (Mesa Redonda, Custodio, Vestidor, Cáliz, Arsenal, mercader) con teclado y animación de apertura.
-- [ ] Mapa grande: zoom con la rueda y marcador propio.
-- [ ] Inventario: comparar un arma nueva con la equipada.
+- [x] Menús de clic (Mesa Redonda, Custodio, Vestidor, Cáliz, Arsenal, mercader) con teclado: flechas/WASD eligen el botón
+      más cercano en esa dirección, Enter lo pulsa (`kbnav_*`). Todos los menús superpuestos se abren con animación (`draw_overlay`).
+- [x] Mapa grande con zoom (rueda, hacia el cursor, hasta x4) y marcador propio (clic; clic der. lo quita). El marcador sale en
+      el minimapa, como columna de luz en el mundo y como flecha con distancia en el borde de la pantalla; se borra al llegar.
+      Solo local (no se comparte con otros jugadores).
+- [x] Comparar armas: al mirar un arma del suelo sale la equipada debajo, con diferencia de daño y rareza.
 
 ## Cómo probar
 
@@ -88,6 +91,7 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 - **2026-12-03 (Arch)** — Fase C empezada: `ui.py`, `ajustes.py`, `client_menus.py`; título, opciones, pausa, controles y
   pantalla final nuevos; respaldo de fuentes para símbolos. Prueba nueva `pruebas/t_menus.py` (capturas de todos los menús
   + navegación de la pausa con teclado).
+  Después: teclado en menús de clic, animación de apertura, mapa con zoom y marcador, comparar armas. Fase C terminada.
 
 - **2026-12-03 (Arch)** — Fase B: lanzador de escritorio; escenario vivo y vegetación animada. Prueba nueva
   `pruebas/t_amb_cli.py` (capturas por bioma y ms por fotograma: 3,6–5,1 ms).

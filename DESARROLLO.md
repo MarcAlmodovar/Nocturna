@@ -5,9 +5,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 
 ## Estado actual
 
-- **Fase en curso:** A (mazmorras únicas + arenas únicas de jefes finales + mapa más grande).
+- **Fase en curso:** A terminada. Siguiente: B (gráficos, animaciones, escenarios animados en el mundo abierto).
 - **Último paso terminado:** ver el registro de abajo.
-- **Siguiente paso:** el primero sin marcar de la lista de la fase A.
+- **Siguiente paso:** esperar el visto bueno del usuario sobre la fase A y empezar la B.
 
 ## Decisiones del usuario
 
@@ -30,11 +30,11 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 - [x] Generar cada mazmorra como una arena única: franja de 8 arenas bajo la isla (`worldgen.build_dungeon_strip`, `gm.ih` = alto de la isla).
 - [x] Servidor: jefe dormido → despierta a <430 px → cinemática (`fintro`) → fase 2 (`dphase`) → suelta el arma (`dclear`). En `server_dungeon.py`.
 - [x] Ataques propios de los 8 jefes de mazmorra (37 ataques en `server_dungeon.py`) + peligros de escenario en fase 2 (`dboss_env`).
-- [ ] Dibujo de los 8 jefes y sus cinemáticas (cliente).
-- [ ] Fondos animados de cada arena de mazmorra (cliente).
-- [ ] Arenas únicas de los 4 jefes finales (suelo, decoración, fondo animado, cambio en fase 2).
+- [x] Dibujo de los 8 jefes (`gfx_dungeon.py`) y sus cinemáticas (`client_dungeon.py`: `dpose`, `DINTRO_FX`).
+- [x] Fondos animados de cada arena (`client_dungeon._bg_*`), cambio en fase 2, clima, luz ambiente, proyectiles y peligros nuevos.
+- [x] Arenas únicas de los 4 jefes finales: fondo (`_fin_*`) y suelo (`draw_final_floor`) propios, cambian por fase. Solo visual (cliente).
 - [x] Mapa más grande: isla 432×432 (antes 352), recuentos de POIs ×1,5, tormenta y fases ajustadas.
-- [ ] Pruebas automáticas sin errores + capturas revisadas.
+- [x] Pruebas automáticas sin errores + capturas revisadas (mazmorras, finales, prueba aleatoria de habilidades).
 
 ## Cómo probar
 
@@ -43,6 +43,12 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-03 (Arch)** — Fase A terminada (parte cliente): dibujo y cinemáticas de los 8 jefes de mazmorra, fondos animados
+  con cambio en fase 2, clima, proyectiles y estilos de peligro nuevos, arenas únicas de los 4 Señores de la Noche.
+  Además: la barra de vida no sale con el jefe dormido; no se ven jefes de otras arenas; la franja de arenas se tapa desde la isla.
+  Pruebas: `t_dg_srv.py`, `t_dg_cli.py`, `t_fin_cli.py`, `fuzz.py` (3 semillas × 25) → 0 errores. Las pruebas viven en el
+  scratchpad de la sesión (no en el repo): si se pierden, se pueden rehacer siguiendo esta descripción.
 
 - **2026-12-03 (Arch)** — Fase A, parte servidor: franja de arenas, mapa 432, `server_dungeon.py` con los 8 jefes.
   Probado con `t_dg_srv.py` (despiertan, 37 ataques, fase 2, sueltan su arma, 0 errores).

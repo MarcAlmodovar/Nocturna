@@ -11,6 +11,7 @@ import gfx_ext
 from client_meta import MetaUI
 from client_finals import FinalsFX
 from client_ext import ExtUI, EXT_EVENTS
+from client_dungeon import DungeonFX
 from gfx import shade, mix, add_glow, glow, shadow, pt, epoly, max_glow, puff
 
 TAU = math.tau
@@ -171,7 +172,7 @@ class View:
 
 
 # =================================================================== cliente
-class GameClient(MetaUI, FinalsFX, ExtUI):
+class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -275,6 +276,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
         self.ext_init()
         self.meta_init()
         self.finals_init()
+        self.dungeon_init()
         if self.hub:
             self.show_help = False
             self.banner('BASTIÓN DEL CREPÚSCULO', 'Mesa Redonda: expedición · Héroes · Armería [B] · Custodio: mejoras · Gestas: logros')
@@ -370,6 +372,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
             self.parts.update(dt)
             self.update_fx(dt)
             self.update_fintro()
+            self.dungeon_update(dt)
         self.check_reward()
         self.draw(dt)
         if self.exit and self.pause:
@@ -1058,6 +1061,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
         if k in ('fintro', 'fphase', 'dive', 'howl', 'devour'):
             self.on_final_ev(ev)
             return
+        if k in ('dphase', 'dclear', 'iai', 'islash', 'bats', 'gust'):
+            self.on_dungeon_ev(ev)
+            return
         if k in EXT_EVENTS:
             self.on_ext_ev(ev)
             return
@@ -1290,6 +1296,10 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
                     P.add(x + math.cos(a) * d_, y + math.sin(a) * d_, self.rng.uniform(-60, 60), -120, 0.7, 6, (20, 40, 50), 3, 300, 1)
             elif sty == 1:
                 col = (230, 225, 240)
+            elif sty == 3:
+                col = (255, 250, 170)
+            elif sty == 4:
+                col = (220, 235, 255)
             self.fx.append(['lblast', x, y, a, L, w, 0.0, 0.3, col])
             for i in range(10):
                 d_ = self.rng.uniform(0, L)
@@ -1563,7 +1573,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
         if ph == 'hub':
             return (150, 138, 190)
         if self.gm.dungeons and self.gm.in_dungeon(self.px, self.py):
-            return (92, 84, 118)
+            return self.dg_ambient(self.gm.in_dungeon(self.px, self.py)) or (92, 84, 118)
         fa = self.final_ambient() if ph in ('final', 'alba') else None
         if fa:
             return fa
@@ -1704,12 +1714,16 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
         self.draw_terrain(s, ox, oy, lights, glows)
         dg = self.cur_dungeon()
         if dg:
-            self.draw_dungeon_void(s, ox, oy, dg, lights)
+            if not self.draw_dg_world(s, ox, oy, dg, lights, glows):
+                self.draw_dungeon_void(s, ox, oy, dg, lights)
+        elif self.gm.h > self.gm.ih and self.gm.ih * TILE - oy < H:
+            pygame.draw.rect(s, (14, 28, 56), (0, self.gm.ih * TILE - oy, W, H))
         self.alpha.fill((0, 0, 0, 0))
         self.draw_pois(s, ox, oy, lights, glows)
         self.draw_decals(self.alpha, ox, oy)
         if self.storm[9] in ('final', 'alba'):
-            self.draw_arena(self.alpha, ox, oy)
+            if not self.draw_final_floor(self.alpha, ox, oy):
+                self.draw_arena(self.alpha, ox, oy)
         self.draw_hazards(self.alpha, ox, oy, glows, lights)
         if self.timestops:
             self.draw_timestops(self.alpha, ox, oy)
@@ -1743,6 +1757,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
                 fl_ = pygame.Surface((W, H))
                 fl_.fill(shade(self.sflash[2], self.sflash[0] / self.sflash[1]))
                 s.blit(fl_, (0, 0), special_flags=pygame.BLEND_ADD)
+        if dg:
+            self.draw_dg_overlay(s, dg)
         if not dg:
             self.draw_storm(s, ox, oy)
             self.draw_weather(s)
@@ -2023,6 +2039,14 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
                     glows.append((x, y, r * (0.3 + prog * 0.5), (150, 130, 80)))
                 elif typ == 4:
                     glows.append((x, y, r * (0.3 + prog * 0.6), (120, 130, 230)))
+                elif typ == 6:
+                    if prog > 0.75 or int(t * 10) % 3 == 0:
+                        rr_ = random.Random(int(x * 7 + y))
+                        pts_ = [(sx + rr_.uniform(-30, 30), sy - 500)]
+                        for q in range(6):
+                            pts_.append((pts_[-1][0] + rr_.uniform(-24, 24), sy - 500 + (q + 1) * 500 / 6))
+                        pygame.draw.lines(A, (255, 255, 210, int(60 + 180 * prog)), False, pts_, 2)
+                    glows.append((x, y, r * (0.3 + prog * 0.6), (200, 190, 90)))
                 elif typ == 5:
                     fall = (1 - prog) * 360
                     bx_, by_ = sx, sy - fall
@@ -2099,6 +2123,12 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
                         a = self.rng.random() * TAU
                         d = math.sqrt(self.rng.random()) * r
                         self.parts.add(x + math.cos(a) * d, y + math.sin(a) * d, 0, -30, 0.5, 3, (220, 30, 50), 0)
+                elif kind == 'hielo':
+                    pygame.draw.circle(A, (170, 225, 255, int(70 * fade)), (sx, sy), r)
+                    pygame.draw.circle(A, (230, 245, 255, int(140 * fade)), (sx, sy), r, 2)
+                    for j in range(5):
+                        a_ = j * 1.3
+                        pygame.draw.line(A, (255, 255, 255, int(120 * fade)), (sx, sy), (sx + math.cos(a_) * r * 0.8, sy + math.sin(a_) * r * 0.8), 1)
                 elif kind == 'tinta':
                     pygame.draw.circle(A, (6, 14, 18, int(170 * fade)), (sx, sy), r)
                     pygame.draw.circle(A, (60, 230, 190, int(120 * fade)), (sx, sy), r, 2)
@@ -2227,7 +2257,10 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
                 _, x, y, a, L, w, prog = h[:7]
                 sty = h[7] if len(h) > 7 else 0
                 poly = self.rect_poly(x - ox, y - oy, a, L, w)
-                lc = (255, 60, 40) if sty != 2 else (60, 230, 180)
+                lc = {2: (60, 230, 180), 3: (250, 240, 110), 4: (190, 215, 255), 5: (200, 170, 255)}.get(sty, (255, 60, 40))
+                if sty == 4:
+                    ca_, sa_ = math.cos(a), math.sin(a)
+                    pygame.draw.line(A, (255, 255, 255, int(80 + 160 * prog)), (x - ox, y - oy), (x - ox + ca_ * L, y - oy + sa_ * L), 1)
                 pygame.draw.polygon(A, (*lc, int(40 + 80 * prog)), poly)
                 pygame.draw.polygon(A, (*mix(lc, (255, 255, 255), 0.2), 160), poly, 2)
                 if sty == 1:
@@ -2344,7 +2377,11 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
     def draw_entities(self, s, ox, oy, lights, glows):
         self.draw_corpses(s, ox, oy)
         items = []
+        gm = self.gm
+        myz = gm.in_dungeon(self.px, self.py) if gm.dungeons else None
         for v in self.ents.values():
+            if gm.dungeons and (myz is not None or v.y > gm.ih * TILE) and gm.in_dungeon(v.x, v.y) is not myz:
+                continue
             items.append((v.y, 0, v))
         for v in self.others.values():
             y = self.py if v.d[0] == self.myid else v.y
@@ -2455,6 +2492,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
                     self.parts.add(x + self.rng.uniform(-r, r), y + self.rng.uniform(-r, r), 0, -15, 0.4, 3, (90, 80, 110), 0)
                 return
         if boss and kind in FINALS and self.draw_final_ent(s, v, kind, data, sx, sy, x, y, face, r, fl, flash, lights, glows):
+            return
+        if boss and kind in DBOSSES and self.draw_dboss_ent(s, v, kind, data, sx, sy, x, y, face, r, fl, flash, lights, glows):
             return
         if shape == 'dummy':
             gfx.draw_dummy(s, sx, sy, self.t, flash, 1.0 if flash else 0.0)
@@ -2741,6 +2780,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
             a = math.atan2(vy, vx)
             col = self.proj_col(kind, mine)
             ca, sa = math.cos(a), math.sin(a)
+            if self.draw_dg_proj(s, pid, kind, x, y, sx, sy, a, vx, vy, glows, lights):
+                continue
             if self.draw_ext_proj(s, pid, kind, x, y, sx, sy, a, vx, vy, glows, lights):
                 continue
             if kind == 'onda':
@@ -3037,7 +3078,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
 
     def draw_storm(self, s, ox, oy):
         if self.storm[9] == 'final':
-            self.draw_void(s, ox, oy)
+            if not self.draw_final_world(s, ox, oy):
+                self.draw_void(s, ox, oy)
             return
         if self.storm[9] == 'alba' and self.me.get('arena'):
             return
@@ -3456,7 +3498,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI):
         bd = 1100 ** 2
         for v in self.ents.values():
             d = v.d
-            if d[8] & 4 and d[8] & 2048:
+            if d[8] & 4 and d[8] & 2048 and not d[8] & 32768:
+                if self.gm.dungeons and self.gm.in_dungeon(v.x, v.y) is not self.gm.in_dungeon(self.px, self.py):
+                    continue
                 dd = (v.x - self.px) ** 2 + (v.y - self.py) ** 2
                 if dd < bd:
                     best, bd = v, dd

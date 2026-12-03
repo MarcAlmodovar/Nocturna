@@ -69,14 +69,32 @@ Cada uno espera en la arena y **despierta con su propia cinemática** cuando te 
 - **Gharok, la Bestia que Devora el Sol**: cae del cielo, aúlla y se traga el sol. Saltos en cadena, garras, aullido con lobos,
   devorar el sol (te atrae y estalla). Fases: anillo de fuego y eclipse con meteoritos.
 
-### Mazmorras
-Al entrar cruzas a **otro mundo**: fuera de la mazmorra solo hay oscuridad, no hay tormenta y el minimapa solo muestra la mazmorra.
-Su cofre final guarda una de las **8 armas únicas**, cada una con movimientos propios:
-Espadón del Sol Negro (corte gigante de fuego · C: pira de fuego negro), Lanza del Cielo Partido (lanza de rayo · C: tormenta),
+### Mazmorras: un dominio y un jefe por cada arma única
+Hay 8 mazmorras, una por arma única. Al entrar apareces directamente en **una sola arena**, en otro mundo con su propio
+fondo animado. En el centro duerme su jefe: al acercarte **despierta con una cinemática**; a mitad de combate **el escenario
+cambia** (fase 2, con peligros propios del lugar) y al vencerlo suelta **su arma única**. De noche quedan selladas.
+
+| Dominio | Jefe | Despertar | Fase 2 | Arma |
+|---|---|---|---|---|
+| Trono de Ceniza | Azhrak, el Rey Ceniza | se alza del trono y arranca su espadón del suelo | el sol se vuelve negro, sube la lava | Espadón del Sol Negro |
+| Picos del Cielo Partido | Vyrnax, el Dragón del Cielo Partido | enroscado en la cumbre, lo despierta un rayo | tormenta: rayos caen sin parar | Lanza del Cielo Partido |
+| Jardín de la Luna Creciente | Kagetsu, el Maestro de los Mil Cortes | meditando, se levanta y desenvaina en un destello | luna roja, los pétalos cortan | Hoja de la Luna Creciente |
+| Lago del Invierno Eterno | Hrima, la Reina del Invierno Eterno | congelada en un bloque de hielo que estalla | ventisca, el hielo se rompe | Martillo del Invierno Eterno |
+| Catedral Carmesí | Conde Vaelor | una nube de murciélagos se junta y hace una reverencia | luna roja, la catedral sangra | Guadaña de la Luna Roja |
+| Observatorio Estelar | Orrevan, el Astrólogo Caído | las estrellas se alinean y abre su único ojo | lluvia de estrellas | Báculo del Cometa |
+| Horizonte de Sucesos | Nhal, la Que Devora la Luz | un punto negro crece y abre sus fauces | el horizonte se cierra y te atrae | Colmillos del Vacío |
+| Nido del Primer Dragón | Ignareth, el Primer Dragón | cae del cielo, abre las alas y escupe fuego | el nido arde | Arco del Dragón Ancestral |
+
+Armas únicas: Espadón del Sol Negro (corte gigante de fuego · C: pira de fuego negro), Lanza del Cielo Partido (lanza de rayo · C: tormenta),
 Hoja de la Luna Creciente (tres lunas · C: mil cortes entre enemigos), Martillo del Invierno Eterno (abanico de hielo ·
 C: era glacial que congela y estalla), Guadaña de la Luna Roja (hoces gemelas · C: luna de sangre que atrae y cura),
 Báculo del Cometa (cometa · C: lluvia de estrellas), Colmillos del Vacío (teletransporte a la espalda · C: singularidad)
 y Arco del Dragón Ancestral (flecha explosiva · C: aliento del dragón).
+
+### Arenas de los Señores de la Noche
+Cada Señor tiene su propio mundo alrededor de la arena: Nocturnus un eclipse que crece, Valdrak un cielo carmesí con espadas
+flotando y un campo de espadas clavadas, Ysolde un mar de tinta con tentáculos y ojos en la oscuridad, y Gharok un desierto
+bajo un sol que se va eclipsando en cada fase.
 
 ### LAN
 1. Uno pulsa **Crear partida LAN**.
@@ -125,7 +143,7 @@ Puertos usados: **5555/TCP** para el juego y **5556/UDP** para el descubrimiento
 - **Despertar de los personajes:** cada uno se transforma al cumplir su propia condición (por ejemplo, Sombra con 8 críticos por la espalda o la Guardiana curando 500 de vida). La barra está bajo el retrato.
 - **Caballo (V):** +80 % de velocidad y atropella enemigos. Absorbe parte del daño y, si cae, tarda 20 s en volver.
 - **Entorno destructible:** árboles, rocas, tumbas, cristales, tiendas y columnas se rompen a golpes. Los jefes los arrasan.
-- **Mazmorras (▼ morado en el mapa):** salas con enemigos de élite, un jefe y un cofre con un **arma única** que tiene un efecto especial propio. De noche quedan selladas.
+- **Mazmorras (▼ morado en el mapa):** 8 dominios, cada uno con una arena, un jefe propio y su **arma única**. De noche quedan selladas.
 
 ## Enemigos humanos
 Hay menos enemigos que antes, pero entre ellos aparecen **humanos y humanoides** con patrones complejos (no tienen más vida ni más daño, son más listos):

@@ -5,9 +5,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 
 ## Estado actual
 
-- **Fase en curso:** C terminada. Siguiente: D (mecánicas y contenido).
+- **Fase en curso:** D (mecánicas y contenido). El usuario pidió hacer las 19 propuestas.
 - **Último paso terminado:** ver el registro de abajo.
-- **Siguiente paso:** que el usuario pruebe la fase C; después proponer y apuntar la lista de la fase D.
+- **Siguiente paso:** el primero sin marcar de la lista de la fase D (orden: primero la tanda recomendada).
 
 ## Decisiones del usuario
 
@@ -79,6 +79,31 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
       el minimapa, como columna de luz en el mundo y como flecha con distancia en el borde de la pantalla; se borra al llegar.
       Solo local (no se comparte con otros jugadores).
 - [x] Comparar armas: al mirar un arma del suelo sale la equipada debajo, con diferencia de daño y rareza.
+
+## Fase D — lista de tareas (el usuario pidió todas)
+
+Tanda 1 (recomendada):
+- [ ] D1. Eventos del mundo: luna de sangre, lluvia de meteoritos, caravana del mercader, jefe errante, grieta del vacío.
+- [ ] D2. Pactos en la Mesa Redonda (maldiciones a cambio de más Ecos).
+- [ ] D5. Herrero: mejorar armas +1..+5 con runas y fusionar dos iguales para subir rareza.
+- [ ] D9. Élites con rasgos (veloz, explosivo, escudo de escarcha, vampírico, teletransporte, invocador...).
+- [ ] D10. Postura: romper la guardia de enemigos/jefes → aturdidos + golpe crítico especial.
+- [ ] D13. Bestiario (ficha, dibujo, historia, debilidades, bajas; páginas completas dan Ecos).
+- [ ] D15. Niveles de Noche +1..+10 tras ganar.
+- [ ] D19. Marcadores compartidos y gestos en cooperativo.
+Tanda 2:
+- [ ] D3. Catacumbas cortas con trampas.
+- [ ] D6. Consumibles (bombas, cuchillos, aceites elementales, pociones) con ranura rápida.
+- [ ] D7. Familias de talismanes (13 → ~30) con bonificación por pareja.
+- [ ] D8. Invocaciones (aliado temporal).
+- [ ] D12. Cazadores de la noche (invasor con equipo de jugador).
+- [ ] D14. Reto diario (semilla + pactos del día, récord).
+- [ ] D16. Ampliar el Bastión con Ecos.
+- [ ] D17. Clima que afecta al juego.
+Tanda 3:
+- [ ] D4. Zonas especiales nuevas (coliseo, torre del mago, ciudad hundida, bosque de setas).
+- [ ] D11. Enemigos nuevos por bioma.
+- [ ] D18. Personajes y encargos en la isla (prepara el modo historia).
 
 ## Cómo probar
 

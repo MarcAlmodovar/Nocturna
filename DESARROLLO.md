@@ -14,6 +14,8 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   4 ríos, 4 lagos, 16 lugares con planos en texto de `planos.py`, 28 Lugares de Gracia). Servidor: `server_story.py`
   (enemigos alrededor de cada jugador según la región, sin tormenta ni días, gracias y muerte). Cliente: `client_story.py`
   (minimapa por trozos, mapa del mundo con niebla, avisos de región). Guardado en `historia_guardado.py`.
+- **Relleno del mundo hecho** (pedido por el usuario: «lo veo muy vacío»): 1.265 sitios pequeños con enemigos, cofres y
+  70 mercaderes. En H4 y H6–H8 se les añade su historia región por región.
 - **Siguiente paso:** fase H2 (personaje: creador, atributos, armaduras, recogida DS3, runas, Gracias con viaje rápido, ranuras).
 
 ## Decisiones del usuario
@@ -174,6 +176,19 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-07** — Relleno del mundo (entre H1 y H2, opción 2 elegida por el usuario):
+  - `mundo.SITES`: 9 tipos de sitio pequeño (campamento de bandidos, ruinas, torre de vigía, cementerio, santuario, círculo
+    de piedras, mina abandonada, mercader ambulante, guarida) con planos en `planos.py`; se colocan siempre igual, uno cada
+    ~150 casillas (1.265 en total), lejos de caminos, ríos, lagos, pueblos, macizos y montañas de frontera, con preferencia
+    por bioma (cementerios en la Necrópolis, minas en montaña...). Índices por trozo para estampar y buscar rápido.
+  - Servidor: al acercarse aparecen los enemigos del sitio (gente, muertos, bestia o los de la región; a veces élite);
+    al matarlos todos «LUGAR DESPEJADO» y runas; vuelven a aparecer al descansar en una gracia. 1.200 cofres (nivel según
+    región y tipo de sitio), guardados al abrirlos. 70 mercaderes (sitios de mercader y las aldeas).
+  - Cliente: aviso «Descubierto: …» y iconos por tipo en el mapa y el minimapa (atenuados si ya abriste su cofre).
+  - `GameMap.chests_near` / `BigMap.chests_near` y `sites_near`: el cliente y el servidor solo miran los cofres cercanos.
+  - `t_historia.py` visita un sitio de cada tipo (enemigos, despejar, cofre, descubrimiento, guardado de cofres).
+    Fuzz historia 42 y Expedición 34 → 0 errores.
 
 - **2026-12-07** — H1 (mundo grande del modo historia):
   - `mundo.py`: plano fijo (regiones con fronteras deformadas y manchas del bioma vecino, costa, caminos y ríos con curvas,

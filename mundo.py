@@ -106,6 +106,34 @@ RIVERS = [[(60, 160), (70, 178), (64, 196), (48, 214), (30, 232), (14, 246)],
 LAKES = [((120, 108), 7), ((196, 150), 6), ((62, 88), 5), ((210, 40), 6)]
 
 
+# sitios pequeños del relleno: nombre, plano, peso, preferencia por bioma, enemigos (mín, máx), grupo, élite, +nivel de cofre
+SITES = {
+    'campamento': dict(name='Campamento de bandidos', plan='campamento', w=5, pack=(3, 5), group='gente', elite=0.35),
+    'ruina': dict(name='Ruinas olvidadas', plan='ruina_peq', w=5, pack=(2, 4), group='region', elite=0.2,
+                  pref={B_FOREST: 1.6, B_CRYSTAL: 1.4}),
+    'torre': dict(name='Torre de vigía', plan='torre', w=3, pack=(2, 3), group='gente', elite=0.3, pref={B_PLAINS: 1.5, B_SNOW: 1.4}),
+    'cementerio': dict(name='Cementerio', plan='cementerio', w=2.5, pack=(3, 5), group='muertos', elite=0.25,
+                       pref={B_CURSED: 3.0, B_SWAMP: 1.5}),
+    'santuario': dict(name='Santuario', plan='santuario', w=2, pack=(0, 0)),
+    'circulo': dict(name='Círculo de piedras', plan='circulo', w=2, pack=(1, 2), group='region', elite=1.0, tier=1),
+    'mina': dict(name='Mina abandonada', plan='mina', w=3, pack=(2, 4), group='region', elite=0.3, tier=1,
+                 pref={B_SNOW: 1.8, B_VOLCANO: 1.8, B_DESERT: 1.5, B_FOREST: 0.4, B_SWAMP: 0.2}),
+    'mercader': dict(name='Mercader ambulante', plan='mercader', w=1.2, pack=(0, 0)),
+    'guarida': dict(name='Guarida', plan='guarida', w=2, pack=(1, 1), group='bestia', elite=1.0, tier=1),
+}
+# grupos de enemigos por bioma para los sitios
+SITE_GROUPS = {
+    'gente': {B_PLAINS: ['bandido', 'arquero', 'capitan', 'espadachin', 'ballestero', 'lancero'], B_BEACH: ['bandido', 'pirata', 'arquero'],
+              B_FOREST: ['duende', 'druida', 'ballestero', 'acechador'], B_SWAMP: ['bruja', 'hereje', 'ahogado'],
+              B_DESERT: ['nomada', 'sacerdote_sol', 'danzarin'], B_SNOW: ['guardia_norte', 'mago_hielo', 'ballestero'],
+              B_VOLCANO: ['cultista', 'piro_renegado', 'caballero_ceniza'], B_CRYSTAL: ['monje', 'arquero_cristal', 'centinela'],
+              B_CURSED: ['templario', 'inquisidor', 'nigromante']},
+    'muertos': {None: ['esqueleto', 'esq_arquero', 'gul', 'espectro'], B_CURSED: ['esqueleto', 'esq_arquero', 'caballero_maldito', 'banshee', 'gul']},
+    'bestia': {B_PLAINS: ['oso'], B_BEACH: ['oso'], B_FOREST: ['treant', 'oso'], B_SWAMP: ['golem_lodo'], B_DESERT: ['gusano'],
+               B_SNOW: ['yeti', 'mamut'], B_VOLCANO: ['golem_magma'], B_CRYSTAL: ['golem_cristal'], B_CURSED: ['caballero_maldito']},
+}
+
+
 # charcas por bioma: (casilla del centro, casilla del borde, umbral de ruido; más alto = más charcas)
 POOLS = {B_VOLCANO: (T_LAVA, T_ASH, 0.365), B_SNOW: (T_ICE, T_ICE, 0.351), B_SWAMP: (T_SHALLOW, T_SHALLOW, 0.408),
          B_DESERT: (T_SHALLOW, T_GRASS, 0.304), B_CURSED: (T_SHALLOW, T_SWAMP, 0.328)}
@@ -186,6 +214,87 @@ class Plan:
             self.graces.append((int(m[0]) * TILE + 16 + 3 * TILE, int(m[1]) * TILE + 16))
         sp = PLACE_BY_KEY['brezal']
         self.spawn = (sp['x'] * TILE + 16, (sp['y'] + len(planos.PLANOS['aldea']) // 2 + 5) * TILE + 16)
+        # sitios pequeños repartidos por todo el mundo
+        self.sites = []
+        self._place_sites()
+        for st in self.sites:
+            self.structs.append((st['sx'], st['sy'], st['w'], st['h'], st['plan'], st['id']))
+        self.struct_idx = {}
+        for stc in self.structs:
+            sx, sy, w, h = stc[:4]
+            for gx in range(sx // GCH, (sx + w) // GCH + 1):
+                for gy in range(sy // GCH, (sy + h) // GCH + 1):
+                    self.struct_idx.setdefault((gx, gy), []).append(stc)
+        self.site_idx = {}
+        for st in self.sites:
+            self.site_idx.setdefault((st['x'] // GCH, st['y'] // GCH), []).append(st)
+        # cofres y mercaderes
+        self.chests = {}
+        self.merchants = []
+        for st in self.sites:
+            for (cx, cy) in planos.find(st['plan'], 'C'):
+                cid = 1000 + st['id']
+                st['chest'] = cid
+                self.chests[cid] = ((st['sx'] + cx) * TILE + 16, (st['sy'] + cy) * TILE + 16, st['tier'])
+            for (mx, my) in planos.find(st['plan'], 'M'):
+                self.merchants.append(((st['sx'] + mx) * TILE + 16, (st['sy'] + my) * TILE + 16, st['tier']))
+        for p in PLACES:
+            if p['plan'] == 'aldea':
+                bp = planos.PLANOS['aldea']
+                gx, gy = planos.grace_pos('aldea')
+                self.merchants.append(((p['x'] - len(bp[0]) // 2 + gx + 4) * TILE + 16, (p['y'] - len(bp) // 2 + gy + 1) * TILE + 16,
+                                       BIOMES[REGIONS[self.region(p['x'], p['y'])[0]][2]]['tier']))
+        self.chest_idx = {}
+        for cid, (x, y, t) in self.chests.items():
+            self.chest_idx.setdefault((int(x // TILE) // GCH, int(y // TILE) // GCH), []).append(cid)
+
+    def _near_line(self, idx, x, y, d):
+        for (x1, y1, x2, y2, wdt) in idx.get((int(x) // GCH, int(y) // GCH), ()):
+            if _seg_dist2(x, y, x1, y1, x2, y2) < (d + wdt) ** 2:
+                return True
+        return False
+
+    def _place_sites(self):
+        CELL = 104
+        n = WORLD // CELL
+        sid = 0
+        for j in range(n):
+            for i in range(n):
+                r = random.Random(SEED * 7 + j * 1009 + i * 17)
+                if r.random() > 0.34:
+                    continue
+                x = i * CELL + r.randint(14, CELL - 14)
+                y = j * CELL + r.randint(14, CELL - 14)
+                land = self.land(x, y)
+                if land < 40:
+                    continue
+                if math.hypot(x - SOL_C[0], y - SOL_C[1]) < SOL_R1 + 60:
+                    continue
+                if any(abs(x - p['x']) < 80 and abs(y - p['y']) < 70 for p in PLACES):
+                    continue
+                if any(math.hypot(x - c[0], y - c[1]) < rr + 14 for c, rr in self.lakes):
+                    continue
+                if self._near_line(self.road_idx, x, y, 12) or self._near_line(self.river_idx, x, y, 12):
+                    continue
+                if fbm(x, y, 170, 71, 3) > 0.64:
+                    continue        # dentro de un macizo rocoso
+                wx = x + (fbm(x, y, 220, 11, 2) - 0.5) * 120
+                wy = y + (fbm(x, y, 220, 23, 2) - 0.5) * 120
+                ri, bd = self.region(wx, wy)
+                if ri == 8 or bd < 20 or (bd < 85 and fbm(x, y, 90, 31, 2) > 0.48):
+                    continue        # Solmeria o montañas de frontera entre regiones
+                b = REGIONS[ri][2]
+                if b in POOLS and pool_noise(x, y) < POOLS[b][2] + 0.04:
+                    continue
+                kinds = list(SITES)
+                ws = [SITES[k]['w'] * SITES[k].get('pref', {}).get(b, 1.0) for k in kinds]
+                k = r.choices(kinds, ws)[0]
+                bp = planos.PLANOS[SITES[k]['plan']]
+                h, w = len(bp), len(bp[0])
+                tier = BIOMES[b]['tier'] + SITES[k].get('tier', 0)
+                self.sites.append(dict(id=sid, k=k, x=x, y=y, sx=x - w // 2, sy=y - h // 2, w=w, h=h, plan=SITES[k]['plan'],
+                                       name=SITES[k]['name'], biome=b, region=ri, tier=max(1, min(4, tier))))
+                sid += 1
 
     def _index(self, lines, margin):
         idx = {}
@@ -456,7 +565,7 @@ def _gen_iter(gx, gy):
                     decor[idx] = d_
                     break
     # estructuras con plano
-    for (sx, sy, w, h, bp, key) in P.structs:
+    for (sx, sy, w, h, bp, key) in P.struct_idx.get(k, ()):
         if sx + w < X0 or sx >= X0 + N or sy + h < Y0 or sy >= Y0 + N:
             continue
         planos.stamp(bp, sx, sy, X0, Y0, N, tiles, decor, biome)
@@ -523,7 +632,26 @@ class BigMap(GameMap):
         self.spawn = P.spawn
         self.final_arena = (0, 0)
         self.places = PLACES
+        self.sites = P.sites
+        self.chests = dict(P.chests)
         self.d_cfg = {'pacts': [], 'nl': 0}
+
+    def chests_near(self, x, y):
+        """Cofres en los trozos que rodean al punto (x, y) en píxeles."""
+        P = plan()
+        gx, gy = int(x // TILE) // GCH, int(y // TILE) // GCH
+        for oy in (-1, 0, 1):
+            for ox in (-1, 0, 1):
+                for cid in P.chest_idx.get((gx + ox, gy + oy), ()):
+                    yield cid, self.chests[cid]
+
+    def sites_near(self, x, y, r=1):
+        """Sitios pequeños en los trozos que rodean al punto (x, y) en píxeles."""
+        P = plan()
+        gx, gy = int(x // TILE) // GCH, int(y // TILE) // GCH
+        for oy in range(-r, r + 1):
+            for ox in range(-r, r + 1):
+                yield from P.site_idx.get((gx + ox, gy + oy), ())
 
     # ----------------------------------------------------------- trozos
     def chunk(self, gx, gy):

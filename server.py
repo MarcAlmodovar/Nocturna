@@ -1401,7 +1401,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin):
         if best is not None:
             self.pickup(p, best)
             return
-        for cid, (cx, cy, tier) in self.gm.chests.items():
+        for cid, (cx, cy, tier) in self.gm.chests_near(p.x, p.y):
             if cid not in self.opened and (cx - p.x) ** 2 + (cy - p.y) ** 2 < 70 ** 2:
                 self.open_chest(cid, p)
                 return
@@ -4671,6 +4671,7 @@ class Server:
         self.players = self.fresh_players()
         self.world = World(self.gm, 'coop', 1.0, self.players)
         self.world.st_save = sv
+        self.world.opened = set(int(c) for c in sv.get('opened', []) if isinstance(c, int))
         self.sync_meta()
         for pid, c in self.conns.items():
             c.send(self.welcome(pid))

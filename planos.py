@@ -6,6 +6,7 @@ Leyenda:
   R  roca            (espacio) terreno del bioma sin decoración                `  dejar lo que haya
   P  columna         S  estatua            T  árbol           t  tienda        F  hoguera          B  peñasco
   x  tumba           f  flores             G  Lugar de Gracia (suelo)
+  C  cofre (suelo)   M  mercader (suelo)   b  huesos          r  escombros      m  setas
 """
 from data import *
 
@@ -119,6 +120,99 @@ RRRRRRRRRRRRRRRRRR###..###....###..###RRRRRRRRRRRRRRRRRR
 """
 
 
+# ------------------------------------------------------------------ sitios pequeños (relleno del mundo)
+PLANOS['campamento'] = """
+``  t     t  ``
+`             `
+ t    r    t  
+    ,,,,,     
+ r ,,,F,,, B  
+    ,,,,,     
+ t     C   t  
+`  r       r `
+``   t   t  ``
+"""
+
+PLANOS['ruina_peq'] = """
+`##### `` ##.#`
+`#...   `   .#`
+`#.P.    x   #`
+ #..         .
+    ...C..   P
+ P   ...    r#
+`##r  ## .##`
+"""
+
+PLANOS['torre'] = """
+``  ###  ``
+` ##...## `
+ #.......# 
+ #...C...# 
+ #.......# 
+ ` ##.## ` 
+``   ,   ``
+"""
+
+PLANOS['cementerio'] = """
+ x  x  x  x  x 
+               
+ x  x  x  x  x 
+       S       
+ x  x  C  x  x 
+               
+ x  x     x  x 
+       ,       
+"""
+
+PLANOS['santuario'] = """
+`    P P    `
+   P     P   
+ P   f f   P 
+    f S f    
+ P   fCf   P 
+   P     P   
+`    P,P    `
+"""
+
+PLANOS['circulo'] = """
+`   B   B   `
+  B       B  
+ B    m    B 
+     mCm     
+ B         B 
+  B       B  
+`   B   B   `
+"""
+
+PLANOS['mina'] = """
+`RRRRRRRRRRRRR`
+RRRRRR...RRRRRR
+RRRR.......RRRR
+RRR....C....RRR
+RRRR.......RRRR
+`RRRRR...RRRRR`
+``RRRRR.RRRRR``
+``````` ```````
+"""
+
+PLANOS['mercader'] = """
+`  T      `
+  t  F  t  
+     M     
+   ,,,,,   
+"""
+
+PLANOS['guarida'] = """
+`   b   b   `
+  b   r   b  
+ b         b 
+ r    C    r 
+ b         b 
+  b   r   b  
+`   b   b   `
+"""
+
+
 def _parse(txt):
     rows = [r for r in txt.split('\n')]
     while rows and not rows[0].strip('\n'):
@@ -133,8 +227,15 @@ for _k in list(PLANOS):
     PLANOS[_k] = _parse(PLANOS[_k])
 
 CH_TILE = {'#': T_WALL, '.': T_FLOOR, ',': T_ROAD, '=': T_BRIDGE, '~': T_SHALLOW, 'w': T_DEEP, 'R': T_ROCK,
-           'P': T_FLOOR, 'S': T_FLOOR, 'G': T_FLOOR, 'F': None, 't': None, 'T': None, 'B': None, 'x': None, 'f': None, ' ': None}
-CH_DECOR = {'P': D_PILLAR, 'S': D_STATUE, 'T': D_TREE, 't': D_TENT, 'F': D_CAMPFIRE, 'B': D_BOULDER, 'x': D_TOMB, 'f': D_FLOWERS}
+           'P': T_FLOOR, 'S': T_FLOOR, 'G': T_FLOOR, 'F': None, 't': None, 'T': None, 'B': None, 'x': None, 'f': None, ' ': None,
+           'C': None, 'M': None, 'b': None, 'r': None, 'm': None}
+CH_DECOR = {'P': D_PILLAR, 'S': D_STATUE, 'T': D_TREE, 't': D_TENT, 'F': D_CAMPFIRE, 'B': D_BOULDER, 'x': D_TOMB, 'f': D_FLOWERS,
+            'b': D_BONES, 'r': D_RUBBLE, 'm': D_GLOWSHROOM}
+
+
+def find(key, ch):
+    """Posiciones (x, y) del carácter ch dentro del plano."""
+    return [(x, y) for y, row in enumerate(PLANOS[key]) for x, c in enumerate(row) if c == ch]
 
 
 def grace_pos(key):

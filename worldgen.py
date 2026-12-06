@@ -122,6 +122,9 @@ class GameMap:
         m.npcs = d.get('npcs', [])
         return m
 
+    def chests_near(self, x, y):
+        return self.chests.items()
+
     def in_dungeon(self, x, y):
         tx, ty = x / TILE, y / TILE
         for d in self.dungeons:

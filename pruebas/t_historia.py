@@ -67,6 +67,39 @@ for i, r in enumerate(mundo.REGIONS):
     ne = sum(1 for e in w.ents.values() if e.alive and abs(e.x - p.x) < 1500 and abs(e.y - p.y) < 1500)
     print(f'region {r[0]:11s} -> {g.gm.region_name(p.x, p.y):34s} enemigos cerca {ne}')
 
+# sitios pequeños: aparecen sus enemigos, se despejan, cofre y aviso de descubrimiento
+P = mundo.plan()
+print('sitios', len(P.sites), 'cofres', len(P.chests), 'mercaderes', len(w.merchants))
+hechos = set()
+orden = sorted(P.sites, key=lambda st: (st['region'] != 0, st['id']))
+for st in orden:
+    if st['k'] in hechos or st['region'] == 8:
+        continue
+    hechos.add(st['k'])
+    cx, cy = st['x'] * TILE + 16, st['y'] * TILE + 16
+    x, y = w.free_spot_near(cx, cy + 5 * TILE, 16, 200)
+    w.tp(p, x, y)
+    run(45, st['k']); g.banners = []; run(1)
+    pygame.image.save(screen, f'{OUT}/H_sitio_{st["k"]}.png')
+    vivos = w.st_site_live.get(st['id'], set())
+    n0 = len(vivos)
+    for eid in list(vivos):
+        e = w.ents.get(eid)
+        if e:
+            w.kill_ent(e, p)
+    if 'chest' in st:
+        w.tp(p, *w.free_spot_near(P.chests[st['chest']][0], P.chests[st['chest']][1] + 30, 14, 60))
+        run(5)
+        for _ in range(12):
+            if st["chest"] in w.opened: break
+            w.interact(p); run(2)
+    run(10)
+    print(f"  {st['k']:11s} {st['name']:24s} enemigos {n0}  despejado {st['id'] in w.st_site_clear}  cofre abierto {st.get('chest') in w.opened}"
+          f"  descubierto {st['id'] in g.st_sites}")
+assert len(g.st_sites) >= 8
+g.show_map = True; g.map_z = 4.0; g.map_c = None; run(25); pygame.image.save(screen, f'{OUT}/H_mapa_sitios.png'); g.show_map = False; g.map_z = 1.0
+abiertos = set(w.opened)
+
 # cabalgar en línea recta 3000 casillas: tiempos de fotograma al cruzar trozos
 pl = mundo.PLACE_BY_KEY['brezal']
 x, y = w.free_spot_near(pl['x'] * TILE, (pl['y'] + 30) * TILE, 16, 200)
@@ -108,4 +141,6 @@ p2 = srv2.world.players[1]
 print('restaurado: nivel', p2.lvl, 'runas', p2.runes, 'distancia', round(math.hypot(p2.x - pos[0], p2.y - pos[1])), 'tocón', hit and srv2.world.gm.decor[hit[1] * mundo.WORLD + hit[0]] == 25,
       'descubierto', len(g2.st_seen))
 assert p2.lvl == 7 and p2.runes == 1234
+assert abiertos <= srv2.world.opened, 'los cofres abiertos no se guardan'
+print('cofres abiertos guardados', len(srv2.world.opened))
 print('ok')

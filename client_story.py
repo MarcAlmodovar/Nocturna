@@ -38,6 +38,7 @@ class StoryUI:
         self.st_mini = {}
         self.st_map = hg.load_map()
         self.st_seen = set(tuple(c) for c in self.st_map.get('seen', []))
+        self.st_sites = set(int(i) for i in self.st_map.get('sites', []) if isinstance(i, int))
         self.st_seen_dirty = True
         self.st_disc_t = 0.0
         self.st_save_t = 20.0
@@ -66,6 +67,7 @@ class StoryUI:
 
     def story_save_map(self):
         self.st_map['seen'] = sorted(self.st_seen)
+        self.st_map['sites'] = sorted(self.st_sites)
         hg.save_map(self.st_map)
 
     def story_update(self, dt):
@@ -73,6 +75,12 @@ class StoryUI:
         if self.st_disc_t <= 0:
             self.st_disc_t = 0.5
             self.story_discover()
+            tx, ty = self.px / TILE, self.py / TILE
+            for st in self.gm.sites_near(self.px, self.py):
+                if st['id'] not in self.st_sites and abs(st['x'] - tx) < 28 and abs(st['y'] - ty) < 22:
+                    self.st_sites.add(st['id'])
+                    self.notify(f"Descubierto: {st['name']}", (240, 220, 160))
+                    self.sfx.play('ui', 0.4)
         self.st_save_t -= dt
         if self.st_save_t <= 0:
             self.st_save_t = 20.0
@@ -153,6 +161,38 @@ class StoryUI:
         self.st_big = base
         return base
 
+    def story_site_icon(self, mm, st, X, Y, k=1.0):
+        kind = st['k']
+        done = st.get('chest') is not None and st['chest'] in self.opened
+        col = SITE_COLS.get(kind, (200, 200, 200))
+        if done:
+            col = (col[0] // 2 + 50, col[1] // 2 + 50, col[2] // 2 + 50)
+        d = 3.5 * k
+        dark = (24, 18, 14)
+        if kind == 'campamento':
+            pts = [(X, Y - d - 1), (X + d + 1, Y + d), (X - d - 1, Y + d)]
+            pygame.draw.polygon(mm, dark, [(a + (1 if a > X else -1), b + 1) for a, b in pts])
+            pygame.draw.polygon(mm, col, pts)
+        elif kind in ('ruina', 'torre', 'mina'):
+            r = pygame.Rect(0, 0, d * 2, d * (2.8 if kind == 'torre' else 2))
+            r.center = (X, Y)
+            pygame.draw.rect(mm, dark, r.inflate(2, 2))
+            pygame.draw.rect(mm, col, r)
+        elif kind == 'cementerio':
+            pygame.draw.line(mm, dark, (X, Y - d - 1), (X, Y + d + 1), 4)
+            pygame.draw.line(mm, col, (X, Y - d), (X, Y + d), 2)
+            pygame.draw.line(mm, col, (X - d * 0.7, Y - d * 0.3), (X + d * 0.7, Y - d * 0.3), 2)
+        elif kind == 'santuario':
+            pts = [(X, Y - d), (X + d, Y), (X, Y + d), (X - d, Y)]
+            pygame.draw.polygon(mm, dark, pts, 3)
+            pygame.draw.polygon(mm, col, pts)
+        elif kind == 'circulo':
+            pygame.draw.circle(mm, dark, (X, Y), d + 1, 3)
+            pygame.draw.circle(mm, col, (X, Y), d, 2)
+        else:
+            pygame.draw.circle(mm, dark, (X, Y), d + 1)
+            pygame.draw.circle(mm, col, (X, Y), d)
+
     def story_place_seen(self, p):
         c = (p['x'] // DISC, p['y'] // DISC)
         return c in self.st_seen
@@ -190,6 +230,12 @@ class StoryUI:
         fz = f * z
         ox, oy = crop.x * z, crop.y * z
         self.story_map_labels(mm, fz, ox, oy)
+        P = mundo.plan()
+        for sid in self.st_sites:
+            st = P.sites[sid]
+            X, Y = st['x'] * TILE * fz - ox, st['y'] * TILE * fz - oy
+            if -6 < X < size + 6 and -6 < Y < size + 6:
+                self.story_site_icon(mm, st, X, Y, 1.0 if z < 2 else 1.4)
         for (x, y) in self.gm.graces:
             if (int(x // TILE) // DISC, int(y // TILE) // DISC) in self.st_seen:
                 X, Y = x * fz - ox, y * fz - oy
@@ -211,7 +257,13 @@ class StoryUI:
         here = self.gm.region_name(self.px, self.py)
         pct = 100 * len(self.st_seen) / (NDISC * NDISC)
         self.F.blit(s, 'small', f'Estás en: {here}   ·   Explorado {pct:.0f}%', x0 + size / 2, y0 + size + 12, (220, 210, 190), 'tc')
-        self.F.blit(s, 'tiny', '◆ Lugar de Gracia   ■ Pueblo / castillo   Rueda: zoom   Clic: marca', x0 + size / 2, y0 + size + 34, ui.DIM, 'tc')
+        self.F.blit(s, 'tiny', f'◆ Gracia  ■ Pueblo  ▲ Campamento  ● Mercader / guarida  ✚ Cementerio   ·   Lugares descubiertos: {len(self.st_sites)}'
+                    '   ·   Rueda: zoom  Clic: marca', x0 + size / 2, y0 + size + 34, ui.DIM, 'tc')
+
+
+SITE_COLS = {'campamento': (235, 140, 60), 'ruina': (175, 172, 180), 'torre': (200, 190, 170), 'cementerio': (235, 235, 245),
+             'santuario': (150, 210, 255), 'circulo': (190, 120, 255), 'mina': (170, 120, 80), 'mercader': (255, 205, 70),
+             'guarida': (230, 70, 60)}
 
 
 def gfx_shade(c, k):

@@ -63,6 +63,7 @@ def save(world):
         e['grace'] = list(g) if g else None
         players[p.name] = e
     out = {'v': SAVE_VERSION, 'mods': [[x, y, v] for (x, y), v in world.gm.mods.items()], 'players': players,
+           'opened': sorted(world.opened),
            'time': round(world.time + sv.get('time', 0))}
     _write(PATH, out)
     sv['players'] = players

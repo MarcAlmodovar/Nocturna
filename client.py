@@ -2219,7 +2219,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 if not used:
                     glows.append((cx, cy - 14, 40, (255, 230, 170)))
                     lights.append((cx, cy, 200, (255, 230, 190)))
-        for cid, (cx, cy, tier) in self.gm.chests.items():
+        for cid, (cx, cy, tier) in self.gm.chests_near(self.camx, self.camy):
             sx, sy = cx - ox, cy - oy
             if -40 < sx < W + 40 and -40 < sy < H + 40:
                 opened = cid in self.opened
@@ -3932,6 +3932,11 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 X, Y = x * f - ox, y * f - oy
                 if -5 < X < size + 5 and -5 < Y < size + 5:
                     pygame.draw.polygon(mm, (255, 210, 90), [(X, Y - 4), (X + 3, Y), (X, Y + 4), (X - 3, Y)])
+            for st in self.gm.sites_near(self.px, self.py, 2):
+                if st['id'] in self.st_sites:
+                    X, Y = st['x'] * sc - ox, st['y'] * sc - oy
+                    if -6 < X < size + 6 and -6 < Y < size + 6:
+                        self.story_site_icon(mm, st, X, Y, 1.0)
             for v in self.others.values():
                 if v.d[0] != self.myid:
                     pygame.draw.circle(mm, (100, 200, 255), (v.x * f - ox, v.y * f - oy), 3)
@@ -4131,7 +4136,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             prompt = f"[E] Recoger: {item['n']}" + ('  (copia de prueba)' if self.hub else '')
             self.draw_tooltip(s, item, me)
         else:
-            for cid, (cx, cy, tier) in self.gm.chests.items():
+            for cid, (cx, cy, tier) in self.gm.chests_near(x, y):
                 if cid not in self.opened and (cx - x) ** 2 + (cy - y) ** 2 < 70 ** 2:
                     prompt = '[E] Abrir cofre'
                     break

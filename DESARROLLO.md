@@ -7,11 +7,15 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 
 - **Fases A, B, C y D terminadas**, y el sonido mejorado.
 - **Último paso terminado:** ver el registro de abajo.
-- **Siguiente paso:** hablar con el usuario del modo historia (estilo Elden Ring normal; los personajes de D18 son la base).
+- **Modo historia «Nocturna: Sons of God»:** diseño completo en **`HISTORIA.md`** (historia, mundo, sistemas, plan H1–H8).
+- **Siguiente paso:** que el usuario revise `HISTORIA.md`; después empezar la **fase H1** (motor del mundo grande por trozos).
 
 ## Decisiones del usuario
 
-- Modo historia futuro: estilo Elden Ring "normal" (un mundo y una trama). Las historias de cada personaje
+- Modo historia: ver `HISTORIA.md` (decisiones del 2026-12-06: mapa fijo enorme de ~15 min a caballo, ciudades con NPCs
+  amistosos, casa por módulos tipo Tears of the Kingdom, niveles y atributos, runas perdidas al morir, cooperativo,
+  recogida tipo DS3, creador de personajes, jefes tipo Gael/Margit, historia de Manolo y David Pons Thomas).
+- Modo historia, idea original: estilo Elden Ring "normal" (un mundo y una trama). Las historias de cada personaje
   son un extra: completarlas da bonificadores o habilidades nuevas a ese personaje.
 - Gráficos: seguir dibujando por código (sin sprites ni imágenes).
 - Orden de trabajo:
@@ -164,6 +168,9 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-06** — Diseño del modo historia en `HISTORIA.md`: decisiones del usuario, historia ampliada (mito, Deicidio,
+  Hijos de Dios, facciones, actos, finales), regiones, ciudades, casa, sistemas, jefes y plan por fases H1–H8.
 
 - **2026-12-06** — Sonido nuevo: efectos variados y posicionales, música por fases y ambientes por bioma/clima. Prueba `pruebas/t_sonido.py` (dibuja las formas de onda en `S_ondas.png`).
 

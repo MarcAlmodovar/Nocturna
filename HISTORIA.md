@@ -27,6 +27,11 @@ Lo marcado con **(usuario)** es decisión suya; lo demás son propuestas que se 
   **el espíritu de Manolo aparece, te conviertes en el verdadero dios** y le haces frente.
 - **(usuario)** Complejidad tipo One Piece: corrupción, líderes ocultos, la historia se descubre con objetos y NPCs.
 - **(usuario)** Nombre: algo como **Nocturna: Sons of God**.
+- **(usuario, 2026-12-06)** **Todos los jefes de la historia son nuevos**: no se reutiliza ningún jefe del modo Expedición
+  (ni los 4 Señores de la Noche ni los 8 jefes de mazmorra).
+- **(usuario, 2026-12-06)** Le gustan las propuestas de Claude: Dones divinos, ecos, murales, libros en la biblioteca,
+  paredes falsas, puzles, mapa por fragmentos, armadura visible, compañeros como «ecos de otros hijos», invasiones.
+- **(usuario, 2026-12-06)** Pregunta si se puede cambiar la vista cenital: opciones en la sección 7.
 
 ---
 
@@ -58,14 +63,16 @@ Lo marcado con **(usuario)** es decisión suya; lo demás son propuestas que se 
 
 David cazó a los nueve hijos para que nadie pudiera heredar el alma de su padre.
 
-- **Cuatro fueron capturados y corrompidos** a la fuerza con Resquicios: son los **Señores de la Noche**
-  (los cuatro jefes finales que ya existen en el juego). Cada uno guarda un gran Resquicio para el Rey:
-  - **Aurel, Nocturnus, el Primogénito.** El mayor. Aceptó servir a David para proteger a los demás y se odia por ello.
-    Sabe toda la verdad. Te pone a prueba antes de dejarse vencer.
-  - **Casimir, el Rey Empalado.** El orgulloso. Se rebeló y David lo empaló en su propio trono; sigue vivo.
-  - **Selene, la Madre del Abismo.** Cuidaba de los niños mortales; la corrupción la convirtió en una madre que «protege»
-    devorando.
-  - **Tobías, la Bestia del Eclipse.** El pequeño. Ya no recuerda que fue humano. Llora entre ataques.
+- **Cuatro fueron capturados y corrompidos** a la fuerza con Resquicios: son los **Hijos Encadenados**.
+  Cada uno guarda un gran Resquicio para el Rey (jefes nuevos, nada que ver con el modo Expedición):
+  - **Lisandro, el Lobo de la Corona.** El pequeño. David lo convirtió en su perro de caza: medio caballero, medio bestia,
+    con el collar del Rey. Ya no recuerda que fue humano; en la segunda fase te suplica que pares.
+  - **Madre Ilse, la Santa de Cera.** Cuidaba de los huérfanos. La Iglesia la convirtió en una «santa viviente» de cera
+    y velas que nunca se apagan; ahora «protege» a los niños sellándolos en cera.
+  - **Ramiro, el Campeón Eterno.** El orgulloso. Lleva mil años encadenado a la arena del Gran Coliseo, obligado a ganar
+    cada combate para entretener a la nobleza. Quiere perder y no puede.
+  - **Elías, el Astrónomo Ciego.** El mayor. Aceptó servir a David para proteger a los demás y se arrancó los ojos para no
+    ver lo que hizo. Sabe toda la verdad; te pone a prueba antes de dejarse vencer.
 - **Tres murieron** en la cacería. Sus ecos aparecen en zonas opcionales (historia del pasado).
 - **Uno desapareció**: **el Peregrino de Ceniza**. Lleva mil años devorando las cenizas de sus hermanos muertos para
   hacerse con su poder. Jefe opcional final, estilo Gael.
@@ -77,7 +84,7 @@ David cazó a los nueve hijos para que nadie pudiera heredar el alma de su padre
 - Eres un caballero de la Guardia Gris. En el **prólogo** te ordenan participar en la **Cosecha**: arrasar una aldea
   para sacar el Resquicio que llevaban sus habitantes. Te niegas, huyes y caes al mar.
 - Despiertas en la costa de **Limhaven**. Nadie te recuerda: eres el **Caballero Olvidado**.
-- Al absorber tu primer Resquicio (al vencer a Tobías) **no te corrompes**: en lugar de eso ganas un **Don divino**.
+- Al absorber tu primer Resquicio (al vencer a Lisandro) **no te corrompes**: en lugar de eso ganas un **Don divino**.
   A partir de ahí el Concilio sabe que existes.
 
 ### 2.5 Facciones (la parte «One Piece»: cada una oculta algo)
@@ -111,22 +118,24 @@ David cazó a los nueve hijos para que nadie pudiera heredar el alma de su padre
 2. **Acto I — El Caballero Olvidado** (Limhaven y Bosque Umbrío).
    - La aldea de **Brezal** te acoge: primeros NPCs amigos y la casa.
    - Sir Gaspar en el **Castillo Gris**.
-   - **Tobías, la Bestia del Eclipse**: primer Resquicio y tu primer Don.
+   - **Lisandro, el Lobo de la Corona**: primer Resquicio y tu primer Don.
 3. **Acto II — La Llama Velada** (Ciénaga Podrida y Necrópolis).
-   - Catedrales, laboratorios de santos, la decisión de Odo.
-   - **Selene, la Madre del Abismo**.
+   - Catedrales, laboratorios de santos, la decisión de Odo; la **Reina Ahogada** de la ciudad hundida (opcional).
+   - **Madre Ilse, la Santa de Cera**, en la Catedral de la Llama Velada.
    - **Aldren revela tu origen.**
 4. **Acto III — El precio del oro** (Desierto de Ceniza Dorada y Fauces del Volcán).
    - La ciudad del **Gran Coliseo** y su torneo, el mercado negro, la traición o lealtad de Pim.
-   - **Casimir, el Rey Empalado**.
+   - **Bruna, la Forjadora de Juramentos**, que forja las cadenas de los Hijos.
+   - **Ramiro, el Campeón Eterno**, final del torneo.
    - Descubres que existe **el Concilio**.
 5. **Acto IV — Hijos de Dios** (Cumbres Gélidas y Bosque Cristalino).
+   - **Halvard, el Lobo Blanco**, comandante de la Guardia Gris, en la Ciudadela del Invierno.
    - La academia de la **Torre de las Mil Lentes**; los ecos de la Noche Roja.
-   - **Aurel, Nocturnus**, que te cuenta toda la verdad antes y después del combate.
+   - **Elías, el Astrónomo Ciego**, que te cuenta toda la verdad antes y después del combate.
    - Sabes que David mató a tu padre y que detrás está la Noche Primera.
 6. **Acto V — La Aurora Robada** (Solmeria, la Ciudad Dorada).
    - Subida a la ciudad-palacio tipo Anor Londo.
-   - El Pontífice, los Velos y Sir Gaspar si sigue vivo.
+   - **Pontífice Lucan, el Santo Hambriento**, los Velos que quedan y Sir Gaspar si sigue vivo.
    - **David Pons Thomas** en tres fases:
      1. el rey caballero, técnico y orgulloso;
      2. el rey con la Espada sin Nombre;
@@ -160,12 +169,12 @@ David cazó a los nueve hijos para que nadie pudiera heredar el alma de su padre
 | Región | Ciudad o aldea amiga | Mazmorra principal | Opcionales destacados |
 |---|---|---|---|
 | Limhaven (praderas) | **Brezal** (aldea inicial, casa) | Castillo Gris | Catacumbas, cuevas, torre de vigía |
-| Bosque Umbrío | Aldea de los Descendientes | Ruinas de los Primeros | Árbol hueco, guarida de Tobías |
+| Bosque Umbrío | Aldea de los Descendientes | Ruinas de los Primeros | Árbol hueco, Perrera Real (guarida de Lisandro) |
 | Ciénaga Podrida | — (aldea palafito) | **Ciudad hundida** | Laboratorio de santos |
 | Necrópolis Maldita | — | **Catedral de la Llama Velada** | Criptas, eco de un hermano muerto |
 | Desierto de Ceniza Dorada | **Arena Eterna** (ciudad del coliseo) | **Gran Coliseo** (torneo) | Mercado negro, tumbas reales |
-| Fauces del Volcán | Fragua de los Juramentos | Forja de Casimir | Minas, dragón dormido |
-| Cumbres Gélidas | **Bastión del Norte** (ciudad fortaleza) | Castillo de Aurel | Lago helado, campamento del Alba Rota |
+| Fauces del Volcán | Fragua de los Juramentos | Forja de los Juramentos (Bruna) | Minas, dragón dormido |
+| Cumbres Gélidas | **Bastión del Norte** (ciudad fortaleza) | Ciudadela del Invierno (Halvard) | Lago helado, campamento del Alba Rota |
 | Bosque Cristalino | — | **Torre de las Mil Lentes** (academia) | Observatorio, espejos |
 | **Solmeria, la Ciudad Dorada** | (abandonada) | **Palacio de la Aurora** (tipo Anor Londo) | — |
 | **Las Raíces del Dios** (subsuelo, opcional) | — | **La Tumba de Manolo** | Historia antigua, Peregrino de Ceniza |
@@ -219,8 +228,7 @@ También habrá **puerto**, **caminos con posadas**, **puentes**, **evergaols** 
   - **Inicio:** voz (sonido al atacar o ser golpeado), origen (clase inicial: Caballero, Mercenario, Hechicero,
     Explorador, Clérigo, Ladrón, Desdichado) y recuerdo inicial.
   - **Cómo se ve:** con vista grande de **retrato frontal** (dibujado por código) y vista del muñeco en el juego.
-    El juego se ve desde arriba y el muñeco es pequeño: la cara luce en el retrato y en los diálogos; en el mapa se ven
-    pelo, color de piel, capa y armadura.
+    Cuánto se ve la cara en el juego depende de la vista elegida (sección 7).
 
 ### 4.1 Jefes «de verdad» (tipo Margit / Gael)
 
@@ -237,9 +245,38 @@ También habrá **puerto**, **caminos con posadas**, **puentes**, **evergaols** 
     1. espada y capa;
     2. invoca las cenizas de sus hermanos, más rápido;
     3. el cielo se oscurece y sus ataques dejan rastro de sangre.
-  - **Tobías, la Bestia del Eclipse.** Saltos y embestidas rapidísimas; en la segunda fase suplica que pares.
+  - **Lisandro, el Lobo de la Corona.** Saltos y embestidas rapidísimas; en la segunda fase suplica que pares.
   - **David Pons Thomas.** Esgrima real, paradas que te castigan, la Espada sin Nombre que corta la luz.
     Al final, la transformación divina.
+
+### 4.2 Todos los jefes de la historia (nuevos)
+
+**Obligatorios**
+
+| Jefe | Dónde | Estilo de combate |
+|---|---|---|
+| **Sir Gaspar, el Heraldo Cojo** | Castillo Gris (Limhaven) | Tipo Margit: martillo y daga, golpes retrasados, dagas de luz |
+| **Lisandro, el Lobo de la Corona** | Perrera Real (Bosque Umbrío) | Bestia ágil con cadenas: saltos, embestidas, aullido que te frena |
+| **Madre Ilse, la Santa de Cera** | Catedral de la Llama Velada (Necrópolis) | Lenta y enorme; la cera endurece el suelo y te pega los pies; velas que estallan |
+| **Bruna, la Forjadora de Juramentos** | Forja de los Juramentos (Volcán) | Gigante con martillo y yunque; cadenas al rojo que atan la arena |
+| **Ramiro, el Campeón Eterno** | Gran Coliseo (Desierto) | Gladiador con red, tridente y escudo; el público cambia el combate |
+| **Halvard, el Lobo Blanco** | Ciudadela del Invierno (Cumbres) | Duelo con espadón y su loba Nieve: pelean en pareja |
+| **Elías, el Astrónomo Ciego** | Torre de las Mil Lentes (Bosque Cristalino) | Esgrima de luz y espejos; crea copias de ti con tus propios ataques |
+| **Pontífice Lucan, el Santo Hambriento** | Catedral Mayor de Solmeria | Clérigo que se transforma con Resquicios robados; milagros y mordiscos |
+| **David Pons Thomas, Rey de la Aurora** | Palacio de la Aurora (Solmeria) | Tres fases; la última es tu transformación en dios |
+
+**Opcionales**
+
+| Jefe | Dónde | Notas |
+|---|---|---|
+| **El Peregrino de Ceniza** | Raíces del Dios | Tipo Gael, tres fases; el más difícil del juego |
+| **La Reina Ahogada** | Ciudad hundida (Ciénaga) | Lucha en agua poco profunda; la marea sube y baja |
+| **Ignaroth, el Dragón Dormido** | Fauces del Volcán | Si lo despiertas por error te persigue por la región |
+| **El Guardián de los Primeros** | Ruinas de los Primeros | Gigante de piedra y estrellas; puerta a la historia antigua |
+| **Los campeones del torneo** | Gran Coliseo | Serie de duelos contra NPCs con armas y estilos distintos |
+| **Los Siete Velos** | Escondidos en las ciudades | Cada Velo es un NPC «amigo» (un alcalde, un mercader...). Descubrirlos con pistas da un duelo secreto |
+| **Velia, la Dama sin Rostro** | Tras David (final secreto) | Antesala de la Noche Primera |
+| **La Noche Primera** | Final secreto | Luchas junto a los ecos de tus hermanos |
 
 ---
 
@@ -264,10 +301,35 @@ También habrá **puerto**, **caminos con posadas**, **puentes**, **evergaols** 
 | **H1** | Motor del mundo grande: trozos, envío por trozos, guardado persistente, planos de edificios, mapa general |
 | **H2** | Personaje: creador, atributos y niveles, armaduras visibles, recogida estilo DS3, muerte y runas |
 | **H3** | Primera parte jugable: prólogo, Limhaven con Brezal, Castillo Gris, Sir Gaspar, opcionales de la zona |
-| **H4** | Jefes nuevos: sistema de combos con retrasos, fases y diálogos; rehacer los 4 Señores de la Noche |
+| **H4** | Jefes nuevos: sistema de combos con retrasos, fases y diálogos; los jefes de la sección 4.2 |
 | **H5** | Ciudades vivas (rutinas) y la casa por módulos |
 | **H6** | Resto de regiones una a una, con las misiones de los personajes |
 | **H7** | Solmeria, David y la transformación divina; finales |
 | **H8** | Opcionales finales (Raíces del Dios, Peregrino de Ceniza, final secreto), cooperativo e invasiones |
 
 Cada fase se probará con pruebas sin ventana y capturas, como hasta ahora, y se apuntará en DESARROLLO.md.
+
+## 7. La vista (opciones, pendiente de que el usuario elija)
+
+Maquetas en `docs/vistas/` (A es una captura real del juego; B y C son maquetas dibujadas por código).
+
+- **A) Cenital (la actual).** Todo se ve desde arriba y los personajes giran hacia donde miran.
+  - Ventaja: ya funciona.
+  - Pega: no se ven caras, fachadas ni la altura de castillos y palacios.
+- **B) Vista 3/4 (Zelda: A Link to the Past, Hyper Light Drifter, Eastward).** El suelo se ve desde arriba,
+  pero personajes y edificios de frente.
+  - Se ven fachadas, puertas, armaduras puestas y algo de la cara.
+  - **La recomendada.** El servidor, el combate, las colisiones y la red no cambian; solo cambia el dibujo de
+    personajes, enemigos y edificios, ordenados por altura en pantalla.
+  - Trabajo: medio-alto (redibujar todo lo que está de pie). Encaja con el modo historia: ciudades, palacios tipo
+    Anor Londo y la casa lucen mucho más.
+- **C) Isométrica (Diablo, Hades).** Rombos en diagonal; los edificios son cajas con volumen.
+  - Ventaja: lo más vistoso para castillos y ciudades.
+  - Pegas: hay que rehacer todo el dibujo del mundo, y apuntar con el ratón y moverse en diagonal se complica.
+  - Trabajo: alto.
+- **D) Lateral (Hollow Knight, Blasphemous, Salt and Sanctuary).** Otro juego distinto: saltos y plataformas.
+  - No encaja con un mundo abierto de 15 minutos a caballo; habría que rehacer la física y el combate.
+  - No recomendada.
+- **E) 3D de verdad.** pygame no hace 3D; habría que cambiar de motor (Godot) y rehacer todo el juego.
+  - Sin modelos ni texturas quedaría pobre.
+  - No recomendada.

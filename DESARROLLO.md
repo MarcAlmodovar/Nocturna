@@ -8,7 +8,7 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 - **Fases A, B, C y D terminadas**, y el sonido mejorado.
 - **Último paso terminado:** ver el registro de abajo.
 - **Modo historia «Nocturna: Sons of God»:** diseño completo en **`HISTORIA.md`** (historia, mundo, sistemas, plan H1–H8).
-- **Siguiente paso:** que el usuario revise `HISTORIA.md`; después empezar la **fase H1** (motor del mundo grande por trozos).
+- **Siguiente paso:** que el usuario elija la vista (`HISTORIA.md` sección 7, maquetas en `docs/vistas/`); después empezar la **fase H1**.
 
 ## Decisiones del usuario
 
@@ -168,6 +168,9 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-06** — `HISTORIA.md`: todos los jefes de la historia son nuevos (tabla 4.2; los Hijos Encadenados sustituyen a
+  los Señores de la Noche), propuestas de Claude aprobadas, opciones de vista (sección 7) con maquetas en `docs/vistas/`.
 
 - **2026-12-06** — Diseño del modo historia en `HISTORIA.md`: decisiones del usuario, historia ampliada (mito, Deicidio,
   Hijos de Dios, facciones, actos, finales), regiones, ciudades, casa, sistemas, jefes y plan por fases H1–H8.

@@ -344,17 +344,21 @@ También habrá **puerto**, **caminos con posadas**, **puentes**, **evergaols** 
 
 ## 6. Plan por fases
 
-| Fase | Contenido |
-|---|---|
-| **H0** | **Vista 3/4**: redibujar personajes, enemigos, árboles, edificios y jefes de pie y ordenados por altura en pantalla; también en el modo Expedición |
-| **H1** | Motor del mundo grande: trozos, envío por trozos, guardado persistente, planos de edificios, mapa general |
-| **H2** | Personaje: creador, atributos y niveles, armaduras visibles, recogida estilo DS3, muerte y runas |
-| **H3** | Primera parte jugable: prólogo, Limhaven con Brezal, Castillo Gris, Sir Gaspar, opcionales de la zona |
-| **H4** | Jefes nuevos: sistema de combos con retrasos, fases y diálogos; los jefes de la sección 4.2 |
-| **H5** | Ciudades vivas (rutinas) y la casa por módulos |
-| **H6** | Resto de regiones una a una, con las misiones de los personajes |
-| **H7** | Solmeria, David y la transformación divina; finales |
-| **H8** | Opcionales finales (Raíces del Dios, Peregrino de Ceniza, final secreto), cooperativo e invasiones |
+Orden pensado para que al final de cada fase haya algo que se pueda probar jugando.
+
+| Fase | Qué se hace | Qué podrás probar al terminarla |
+|---|---|---|
+| **H0 — Vista 3/4** | Redibujar de pie todos los personajes (8 clases y sus formas), enemigos, jefes, árboles, rocas, muros, ruinas, cofres y estructuras. Orden por altura en pantalla, sombras, muros con fachada. Pasar también el modo Expedición entero | El juego actual completo (Expedición y LAN) en vista 3/4 |
+| **H1 — Mundo enorme** | Mapa de ~9.000×9.000 casillas por trozos de 64×64: se genera siempre igual desde un plano de regiones, caminos y ríos. El servidor simula solo lo cercano y envía trozos al moverte. Planos de edificios en texto. Mapa general y guardado del mundo | Recorrer el mundo a caballo de punta a punta (~15 min) con regiones, caminos y ríos, sin tirones |
+| **H2 — Personaje** | Creador de personajes (cuerpo, cara, pelo, barba, marcas, voz, origen). Atributos y niveles con runas. Armaduras por piezas visibles. Recogida estilo DS3. Al morir pierdes las runas y quedan en tu mancha. Lugares de Gracia (descansar, subir nivel, viaje rápido). Ranuras de guardado | Crear tu caballero, subir de nivel, morir y recuperar runas, viajar entre Gracias |
+| **H3 — Jefes nuevos** | Motor de jefes «de verdad»: combos con retrasos, cadenas variables, lectura del jugador, fases, frases, barra de postura, arenas con niebla. Primeros jefes: **Ulric** y **Sir Gaspar** | Pelear contra Gaspar como en un Souls |
+| **H4 — Prólogo y Acto I** | Prólogo en Solmeria (tutorial y huida). Limhaven, Brezal, Castillo Gris con atajos y el Bosque Umbrío. Jefes 1–6. Ecos, murales y libros. Primer Don divino. Opcionales de la zona | Unas 4 horas de historia jugable |
+| **H5 — Ciudades y casa** | NPCs con rutinas de día y noche, tiendas, posada y tablón. Diálogos que cambian con la historia. Casa por módulos en Brezal (terreno, constructora, muebles, vecinos) | Vivir en Brezal y construirte la casa |
+| **H6 — Acto II** | Ciénaga, ciudad hundida, Necrópolis y Catedral. Jefes 7–11. Decisión de Odo. Aldren revela tu origen | Unas 3,5 horas más |
+| **H7 — Acto III** | Desierto, ciudad de Arena Eterna, torneo del Gran Coliseo, mercado negro, Volcán y Forja. Jefes 12–17. Combate a caballo. Pim | Unas 4 horas más |
+| **H8 — Acto IV** | Cumbres, Ciudadela del Invierno, Bosque Cristalino, Torre de las Mil Lentes. Jefes 18–21. Revelación de Sibila y de la verdad | Unas 3,5 horas más |
+| **H9 — Acto V y finales** | Solmeria tipo Anor Londo, Palacio de la Aurora. Jefes 22–26. David en tres fases con la transformación divina. Los 3 finales normales | La historia principal completa (~17,5 h) |
+| **H10 — Opcionales y cooperativo** | Raíces del Dios, Peregrino de Ceniza, jefes opcionales, los 5 Velos ocultos, final secreto con la Noche Primera. Cooperativo de la historia por LAN e invasiones PvP. Pulido y equilibrio | El juego entero (~35–40 h con todo) |
 
 Cada fase se probará con pruebas sin ventana y capturas, como hasta ahora, y se apuntará en DESARROLLO.md.
 

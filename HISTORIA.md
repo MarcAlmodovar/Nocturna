@@ -32,6 +32,8 @@ Lo marcado con **(usuario)** es decisión suya; lo demás son propuestas que se 
 - **(usuario, 2026-12-06)** Le gustan las propuestas de Claude: Dones divinos, ecos, murales, libros en la biblioteca,
   paredes falsas, puzles, mapa por fragmentos, armadura visible, compañeros como «ecos de otros hijos», invasiones.
 - **(usuario, 2026-12-06)** Pregunta si se puede cambiar la vista cenital: opciones en la sección 7.
+- **(usuario, 2026-12-06)** **Elige la vista 3/4.** También se pasa a ella el modo Expedición, para que todo el juego se vea igual.
+- **(usuario, 2026-12-06)** **La historia principal sola debe durar 15–20 horas** → 26 jefes obligatorios (sección 4.2).
 
 ---
 
@@ -113,6 +115,8 @@ David cazó a los nueve hijos para que nadie pudiera heredar el alma de su padre
   Sabe quién eres. Vuelve más adelante y, si cumples su misión oculta, muere dándote su martillo y su confesión.
 
 ### 2.7 Actos
+
+La lista completa de jefes obligatorios por acto está en la sección 4.2.
 
 1. **Prólogo — La huida.** Solmeria de noche, la Cosecha, la huida; tutorial de combate; caída al mar.
 2. **Acto I — El Caballero Olvidado** (Limhaven y Bosque Umbrío).
@@ -251,19 +255,63 @@ También habrá **puerto**, **caminos con posadas**, **puentes**, **evergaols** 
 
 ### 4.2 Todos los jefes de la historia (nuevos)
 
-**Obligatorios**
+**Obligatorios: 26 jefes** (la historia principal sola debe durar **15–20 horas**, decisión del usuario)
 
-| Jefe | Dónde | Estilo de combate |
-|---|---|---|
-| **Sir Gaspar, el Heraldo Cojo** | Castillo Gris (Limhaven) | Tipo Margit: martillo y daga, golpes retrasados, dagas de luz |
-| **Lisandro, el Lobo de la Corona** | Perrera Real (Bosque Umbrío) | Bestia ágil con cadenas: saltos, embestidas, aullido que te frena |
-| **Madre Ilse, la Santa de Cera** | Catedral de la Llama Velada (Necrópolis) | Lenta y enorme; la cera endurece el suelo y te pega los pies; velas que estallan |
-| **Bruna, la Forjadora de Juramentos** | Forja de los Juramentos (Volcán) | Gigante con martillo y yunque; cadenas al rojo que atan la arena |
-| **Ramiro, el Campeón Eterno** | Gran Coliseo (Desierto) | Gladiador con red, tridente y escudo; el público cambia el combate |
-| **Halvard, el Lobo Blanco** | Ciudadela del Invierno (Cumbres) | Duelo con espadón y su loba Nieve: pelean en pareja |
-| **Elías, el Astrónomo Ciego** | Torre de las Mil Lentes (Bosque Cristalino) | Esgrima de luz y espejos; crea copias de ti con tus propios ataques |
-| **Pontífice Lucan, el Santo Hambriento** | Catedral Mayor de Solmeria | Clérigo que se transforma con Resquicios robados; milagros y mordiscos |
-| **David Pons Thomas, Rey de la Aurora** | Palacio de la Aurora (Solmeria) | Tres fases; la última es tu transformación en dios |
+| # | Acto | Jefe | Dónde | Estilo de combate |
+|---|---|---|---|---|
+| 1 | Prólogo | **Ulric, el Cosechador** | Aldea de la Cosecha (Solmeria) | Verdugo de la Guardia Gris con hoz doble; jefe tutorial |
+| 2 | I | **La Bestia del Molino** | Molino de Brezal | Granjero convertido en oso por un Resquicio; liberar Brezal da acceso a la aldea |
+| 3 | I | **Sir Gaspar, el Heraldo Cojo** | Puerta del Castillo Gris | Tipo Margit: martillo y daga, golpes retrasados, dagas de luz |
+| 4 | I | **Lady Corvina, la Castellana Cuervo** | Torre del homenaje del Castillo Gris | Esgrima rápida; se deshace en cuervos y reaparece a tu espalda |
+| 5 | I | **El Ciervo de Musgo** | Entrada del Bosque Umbrío | Espíritu del bosque: cornadas, raíces que salen del suelo |
+| 6 | I | **Lisandro, el Lobo de la Corona** | Perrera Real (Bosque Umbrío) | Bestia ágil con cadenas: saltos, embestidas, aullido que te frena |
+| 7 | II | **Los Hermanos Sanguijuela** | Camino de la Ciénaga | Pareja: uno te atrapa, el otro te drena; si muere uno el otro se enfurece |
+| 8 | II | **La Reina Ahogada** | Ciudad hundida | Lucha en agua poco profunda; la marea sube y baja |
+| 9 | II | **Osric, el Sepulturero Mayor** | Puertas de la Necrópolis | Pala y ataúd a la espalda; entierra la arena y saca muertos |
+| 10 | II | **Bastian, el Inquisidor** | Nave de la Catedral | Mangual y hogueras; te marca y castiga si te curas |
+| 11 | II | **Madre Ilse, la Santa de Cera** | Altar de la Catedral de la Llama Velada | Lenta y enorme; la cera te pega los pies; velas que estallan |
+| 12 | III | **Zahir, el Jinete del Simún** | Dunas del Desierto | **Combate a caballo** dentro de una tormenta de arena |
+| 13 | III | **Los Gemelos de Bronce** | Torneo del Gran Coliseo (ronda 1) | Escudo y lanza; se cubren el uno al otro |
+| 14 | III | **Kesh, la Lanza Roja** | Torneo del Gran Coliseo (ronda 2) | Duelista rapidísima; esquiva y contraataca |
+| 15 | III | **Ramiro, el Campeón Eterno** | Final del torneo | Gladiador con red, tridente y escudo; el público cambia el combate |
+| 16 | III | **Gorm, el Capataz** | Minas del Volcán | Pico gigante y explosiones de gas; derrumba el techo |
+| 17 | III | **Bruna, la Forjadora de Juramentos** | Forja de los Juramentos | Gigante con martillo y yunque; cadenas al rojo que atan la arena |
+| 18 | IV | **El Coloso de Escarcha** | Lago helado de las Cumbres | Enorme y lento; el hielo se rompe bajo sus golpes |
+| 19 | IV | **Halvard, el Lobo Blanco** | Ciudadela del Invierno | Duelo con espadón y su loba Nieve: pelean en pareja |
+| 20 | IV | **Sibila, la Archimaga** | Biblioteca de la Torre de las Mil Lentes | Rectora de la academia. **Se revela que es uno de los Siete Velos** |
+| 21 | IV | **Elías, el Astrónomo Ciego** | Cima de la Torre | Esgrima de luz y espejos; crea copias de ti con tus propios ataques |
+| 22 | V | **Los Centinelas, Sol y Ceniza** | Puente de Solmeria | Pareja de guardianes del palacio, uno rápido y otro pesado |
+| 23 | V | **Sir Gaspar, el Heraldo Caído** (o Redimido) | Jardines del Palacio | Revancha; si cumpliste su misión pelea a tu lado contra el siguiente |
+| 24 | V | **Pontífice Lucan, el Santo Hambriento** | Catedral Mayor de Solmeria | Clérigo que se transforma con Resquicios robados; milagros y mordiscos |
+| 25 | V | **Remedios, el Primer Velo** | Sala del Concilio | **La alcaldesa de Brezal**, la que te vendió el terreno: líder oculta del Concilio |
+| 26 | V | **David Pons Thomas, Rey de la Aurora** | Palacio de la Aurora | Tres fases; la última es tu transformación en dios |
+
+(Las parejas cuentan como un jefe; cada ronda del torneo es un jefe aparte con su barra.)
+
+### 4.3 Cómo salen las 15–20 horas de la historia principal
+
+| Parte | Tiempo aproximado |
+|---|---|
+| Prólogo (tutorial, huida) | 0,5 h |
+| Acto I (Limhaven, Brezal, Castillo Gris, Bosque Umbrío) | 3,5 h |
+| Acto II (Ciénaga, ciudad hundida, Necrópolis, Catedral) | 3,5 h |
+| Acto III (Desierto, Arena Eterna y torneo, Volcán y Forja) | 4 h |
+| Acto IV (Cumbres, Ciudadela, Bosque Cristalino, Torre) | 3,5 h |
+| Acto V (Solmeria, Palacio, final) | 2,5 h |
+| **Total historia principal** | **~17,5 h** |
+
+- **De dónde sale:**
+  - ~26 jefes × 10–20 min con reintentos ≈ 6 h;
+  - **10 mazmorras grandes obligatorias** (castillos, catedral, ciudad hundida, coliseo, forja, ciudadela, torre,
+    palacio) de 30–50 min cada una ≈ 6 h;
+  - viajes, ciudades, misiones obligatorias de la trama y subir de nivel ≈ 5 h.
+- **Para que no sea relleno:**
+  - cada región tiene una **misión principal con historia** (por ejemplo, liberar Brezal, el juicio de Odo, el torneo,
+    el asedio de la Ciudadela), no solo «mata al jefe»;
+  - entre jefes, **mazmorras con atajos** (puertas que se abren desde el otro lado, ascensores) al estilo Souls.
+- **Contenido opcional** (otras 15–25 h):
+  - jefes opcionales, catacumbas, cuevas, evergaols, secretos;
+  - misiones de los personajes, la casa, las Raíces del Dios y el final secreto.
 
 **Opcionales**
 
@@ -274,7 +322,7 @@ También habrá **puerto**, **caminos con posadas**, **puentes**, **evergaols** 
 | **Ignaroth, el Dragón Dormido** | Fauces del Volcán | Si lo despiertas por error te persigue por la región |
 | **El Guardián de los Primeros** | Ruinas de los Primeros | Gigante de piedra y estrellas; puerta a la historia antigua |
 | **Los campeones del torneo** | Gran Coliseo | Serie de duelos contra NPCs con armas y estilos distintos |
-| **Los Siete Velos** | Escondidos en las ciudades | Cada Velo es un NPC «amigo» (un alcalde, un mercader...). Descubrirlos con pistas da un duelo secreto |
+| **Los otros cinco Velos** | Escondidos en las ciudades | Cada Velo es un NPC «amigo» (un mercader, un capitán...). Descubrirlos con pistas da un duelo secreto |
 | **Velia, la Dama sin Rostro** | Tras David (final secreto) | Antesala de la Noche Primera |
 | **La Noche Primera** | Final secreto | Luchas junto a los ecos de tus hermanos |
 
@@ -298,6 +346,7 @@ También habrá **puerto**, **caminos con posadas**, **puentes**, **evergaols** 
 
 | Fase | Contenido |
 |---|---|
+| **H0** | **Vista 3/4**: redibujar personajes, enemigos, árboles, edificios y jefes de pie y ordenados por altura en pantalla; también en el modo Expedición |
 | **H1** | Motor del mundo grande: trozos, envío por trozos, guardado persistente, planos de edificios, mapa general |
 | **H2** | Personaje: creador, atributos y niveles, armaduras visibles, recogida estilo DS3, muerte y runas |
 | **H3** | Primera parte jugable: prólogo, Limhaven con Brezal, Castillo Gris, Sir Gaspar, opcionales de la zona |
@@ -309,7 +358,7 @@ También habrá **puerto**, **caminos con posadas**, **puentes**, **evergaols** 
 
 Cada fase se probará con pruebas sin ventana y capturas, como hasta ahora, y se apuntará en DESARROLLO.md.
 
-## 7. La vista (opciones, pendiente de que el usuario elija)
+## 7. La vista (elegida: B, 3/4)
 
 Maquetas en `docs/vistas/` (A es una captura real del juego; B y C son maquetas dibujadas por código).
 

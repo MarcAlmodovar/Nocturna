@@ -32,6 +32,11 @@ Fase D (mecánicas y contenido):
     .venv/bin/python pruebas/t_encargos.py          # personajes y encargos
     .venv/bin/python pruebas/t_sonido.py            # sonido: música/ambiente según la situación, posicional, formas de onda
 
+Fase H0 (vista 3/4):
+
+    .venv/bin/python pruebas/t_vista34.py [jefes]   # todos los enemigos (o jefes) de pie en filas (V_enemigos_N.png)
+    .venv/bin/python pruebas/t_vista34_jug.py      # Bastión, caballo, formas y jugador caído (V_*.png)
+
 En las pruebas `g.frame` ya hace avanzar el servidor local; no hace falta llamar a `srv.update`.
 
 Usan `HOME` en una carpeta temporal (`/tmp/nocturna_pruebas/home`) para no tocar el guardado real,

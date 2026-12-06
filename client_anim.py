@@ -230,7 +230,6 @@ class AnimFX:
         for sd in (-1, 1):
             f = sn * sd * 6
             fx, fy = sx + ca * f - sa * sd * 5, sy + 4 + sa * f + ca * sd * 5
-            pygame.draw.ellipse(s, boot, (fx - 4, fy - 3, 8, 6))
             feet.append((fx + x - sx, fy + y - sy))
         last = self.step_ph.get(pid, 0)
         cur = 1 if sn > 0 else -1

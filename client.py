@@ -8,6 +8,7 @@ from data import *
 from worldgen import GameMap, move_circle
 import gfx
 import gfx_ext
+import gfx34
 import ajustes
 import ui
 from client_meta import MetaUI
@@ -2619,12 +2620,30 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         for v in self.others.values():
             y = self.py if v.d[0] == self.myid else v.y
             items.append((y, 1, v))
+        # lo alto del escenario (árboles, columnas, muros) entra en el mismo orden que las criaturas
+        CS = CHUNK * TILE
+        for cy in range(int(oy // CS), int((oy + H + 140) // CS) + 1):
+            for cx in range(int((ox - 60) // CS), int((ox + W + 60) // CS) + 1):
+                meta = self.terrain.meta.get((cx, cy))
+                if not meta or len(meta) < 8:
+                    continue
+                for it in meta[6]:
+                    if -70 < it[0] - ox < W + 70 and -8 < it[1] - oy < H + 130:
+                        items.append((it[1], 2, it))
+                for st_ in meta[7]:
+                    if -st_[3].get_height() < st_[2] - oy < H:
+                        items.append((st_[0], 3, st_))
         items.sort(key=lambda q: q[0])
+        fade = (self.px - ox, self.py - oy - 20)
         for _, typ, v in items:
             if typ == 0:
                 self.draw_enemy(s, v, ox, oy, lights, glows)
-            else:
+            elif typ == 1:
                 self.draw_player(s, v, ox, oy, lights, glows)
+            elif typ == 2:
+                gfx34.draw_decor(s, v, ox, oy, self.t, self.sway_at(v[0], v[1]), fade)
+            else:
+                s.blit(v[3], (v[1] - ox, v[2] - oy))
 
     def draw_enemy(self, s, v, ox, oy, lights, glows):
         d = v.d
@@ -2719,6 +2738,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 a_ = self.rng.random() * TAU
                 self.parts.add(x + math.cos(a_) * r, y + math.sin(a_) * r, 0, -60, 0.7, 5, col2, 1)
         k = r / 14
+        top_y = sy - r
         if hidden and shape != 'worm':
             if boss and shape == 'worm':
                 pass
@@ -2730,10 +2750,21 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 if self.rng.random() < 0.3:
                     self.parts.add(x + self.rng.uniform(-r, r), y + self.rng.uniform(-r, r), 0, -15, 0.4, 3, (90, 80, 110), 0)
                 return
-        if boss and kind in FINALS and self.draw_final_ent(s, v, kind, data, sx, sy, x, y, face, r, fl, flash, lights, glows):
+        if boss and kind in gfx34.BOSS_STYLES and self.draw_dboss_ent(s, v, kind, data, sx, sy, x, y, face, r, fl, flash, lights, glows):
+            top_y = sy - 50 * r / 15
+            self.draw_enemy_d(s, d, sx, sy, r, boss, ally, hp, mhp, shape, glows)
             return
-        if boss and kind in DBOSSES and self.draw_dboss_ent(s, v, kind, data, sx, sy, x, y, face, r, fl, flash, lights, glows):
-            return
+        if boss and (kind in FINALS or kind in DBOSSES):
+            tl = gfx34.Tilt(r * 2.4)
+            gfx34.no_shadows(True)
+            try:
+                fn = self.draw_final_ent if kind in FINALS else self.draw_dboss_ent
+                done = fn(tl.surf, v, kind, data, tl.c, tl.c, x, y, face, r, fl, flash, lights, glows)
+            finally:
+                gfx34.no_shadows(False)
+            if done:
+                tl.put(s, sx, sy, r, 0.55)
+                return
         if shape == 'dummy':
             gfx.draw_dummy(s, sx, sy, self.t, flash, 1.0 if flash else 0.0)
             if hp < mhp:
@@ -2752,49 +2783,69 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             if ally:
                 gfx.draw_ghost(s, sx, sy, face, col, t, kk, flash, 120)
             gfx.draw_humanoid(s, sx, sy, face, col, col2, style, t, kk, wpn, wang, flash, moving)
+            top_y = sy - 47 * kk
             if style in ('lich', 'nigromante', 'faraon', 'heraldo', 'errante'):
                 glows.append((x + math.cos(face) * 6 * kk, y + math.sin(face) * 6 * kk, 14 * kk, col2))
-        elif shape == 'quad':
-            gfx.draw_quad(s, sx, sy, face, col, col2, style, t, k * (0.9 if boss else 1), flash, moving or st == 3)
-        elif shape == 'spider':
-            gfx.draw_spider(s, sx, sy, face, col, col2, t, k, flash, moving)
-            if boss:
-                glows.append((x + math.cos(face) * r * 0.4, y + math.sin(face) * r * 0.4, 16, (255, 40, 40)))
-        elif shape == 'scorpion':
-            gfx.draw_scorpion(s, sx, sy, face, col, t, k, flash, moving or st == 3, style == 'escarabajo')
-        elif shape == 'blob':
-            gfx.draw_blob(s, sx, sy, col, t, r, flash, data.get('glow', False), face)
-        elif shape == 'swarm':
-            gfx.draw_swarm(s, sx, sy, col, t, r * 1.3, flash)
-        elif shape == 'worm':
-            gfx.draw_worm(s, sx, sy, face, col, col2, t, k * (0.75 if boss else 1), flash, hidden)
-            if hidden:
-                for i in range(2):
-                    self.parts.add(x + self.rng.uniform(-r, r), y + self.rng.uniform(-6, 6), self.rng.uniform(-30, 30), -40, 0.5, 4, (150, 130, 90), 0, 150)
+        if shape == 'quad':
+            kq = k * (0.9 if boss else 1)
+            gfx.draw_quad(s, sx, sy, face, col, col2, style, t, kq, flash, moving or st == 3)
+            top_y = sy - 34 * kq
         elif shape == 'big':
             gfx.draw_big(s, sx, sy, face, col, col2, style, t, r / 20, flash, moving)
-        elif shape == 'mushroom':
-            gfx.draw_mushroom(s, sx, sy, face, col, col2, t, k, flash, st == 1)
-        elif shape == 'ghost':
-            gfx.draw_ghost(s, sx, sy, face, col, t, k, flash, 120 if ally else 175)
-            glows.append((x, y, r * 1.6, shade(col, 0.6)))
-            lights.append((x, y, 100, col))
-        elif shape == 'flyer':
-            gfx.draw_flyer(s, sx, sy, face, col, col2, style, t, k, flash)
-        elif shape == 'turret':
-            gfx.draw_turret(s, sx, sy, face, col, style, t, k, flash, st == 1)
-            glows.append((x, y - 4, 20, col))
-            lights.append((x, y, 140, col))
-        elif shape == 'hydra':
-            gfx.draw_hydra(s, sx, sy, face, col, col2, t, r / 30, flash)
-        elif shape == 'dragon':
-            gfx.draw_dragon(s, sx, sy, face, col, col2, t, r / 36, flash)
-            if st == 1 or fl & 1024:
-                glows.append((x + math.cos(face) * r * 1.2, y + math.sin(face) * r * 1.2, 20, col2))
-        elif shape == 'nightlord':
-            gfx.draw_nightlord(s, sx, sy, face, col, col2, t, r / 40, flash, bool(fl & 1024))
-            glows.append((x, y - 14, r * 1.4, (120, 40, 200) if not fl & 1024 else (255, 170, 60)))
-            lights.append((x, y, 500, (200, 120, 255)))
+            top_y = sy - 72 * r / 20
+        if shape not in ('dummy', 'humanoid', 'quad', 'big'):
+            tl = gfx34.Tilt(r * (2.6 if shape in ('dragon', 'hydra', 'nightlord') else 1.6))
+            s0, sx0, sy0 = s, sx, sy
+            s, sx, sy = tl.surf, tl.c, tl.c
+            gfx34.no_shadows(True)
+            try:
+                if False:
+                    pass
+                elif shape == 'spider':
+                    gfx.draw_spider(s, sx, sy, face, col, col2, t, k, flash, moving)
+                    if boss:
+                        glows.append((x + math.cos(face) * r * 0.4, y + math.sin(face) * r * 0.4, 16, (255, 40, 40)))
+                elif shape == 'scorpion':
+                    gfx.draw_scorpion(s, sx, sy, face, col, t, k, flash, moving or st == 3, style == 'escarabajo')
+                elif shape == 'blob':
+                    gfx.draw_blob(s, sx, sy, col, t, r, flash, data.get('glow', False), face)
+                elif shape == 'swarm':
+                    gfx.draw_swarm(s, sx, sy, col, t, r * 1.3, flash)
+                elif shape == 'worm':
+                    gfx.draw_worm(s, sx, sy, face, col, col2, t, k * (0.75 if boss else 1), flash, hidden)
+                    if hidden:
+                        for i in range(2):
+                            self.parts.add(x + self.rng.uniform(-r, r), y + self.rng.uniform(-6, 6), self.rng.uniform(-30, 30), -40, 0.5, 4, (150, 130, 90), 0, 150)
+                elif shape == 'mushroom':
+                    gfx.draw_mushroom(s, sx, sy, face, col, col2, t, k, flash, st == 1)
+                elif shape == 'ghost':
+                    gfx.draw_ghost(s, sx, sy, face, col, t, k, flash, 120 if ally else 175)
+                    glows.append((x, y, r * 1.6, shade(col, 0.6)))
+                    lights.append((x, y, 100, col))
+                elif shape == 'flyer':
+                    gfx.draw_flyer(s, sx, sy, face, col, col2, style, t, k, flash)
+                elif shape == 'turret':
+                    gfx.draw_turret(s, sx, sy, face, col, style, t, k, flash, st == 1)
+                    glows.append((x, y - 4, 20, col))
+                    lights.append((x, y, 140, col))
+                elif shape == 'hydra':
+                    gfx.draw_hydra(s, sx, sy, face, col, col2, t, r / 30, flash)
+                elif shape == 'dragon':
+                    gfx.draw_dragon(s, sx, sy, face, col, col2, t, r / 36, flash)
+                    if st == 1 or fl & 1024:
+                        glows.append((x + math.cos(face) * r * 1.2, y + math.sin(face) * r * 1.2, 20, col2))
+                elif shape == 'nightlord':
+                    gfx.draw_nightlord(s, sx, sy, face, col, col2, t, r / 40, flash, bool(fl & 1024))
+                    glows.append((x, y - 14, r * 1.4, (120, 40, 200) if not fl & 1024 else (255, 170, 60)))
+                    lights.append((x, y, 500, (200, 120, 255)))
+            finally:
+                gfx34.no_shadows(False)
+            s, sx, sy = s0, sx0, sy0
+            tl.put(s, sx, sy, r, gfx34.LIFT_BY_SHAPE.get(shape, 0.5), shadow_k=0.5 if shape in ('flyer', 'swarm', 'ghost') else 1.0)
+            if shape in ('flyer', 'swarm', 'ghost'):
+                top_y = sy - r * (1 + gfx34.LIFT_BY_SHAPE.get(shape, 0.5))
+            else:
+                top_y = sy - r * (0.75 + gfx34.LIFT_BY_SHAPE.get(shape, 0.5))
         if fl & 8192:
             pts_ = [(sx + math.cos(face + o) * (r + 10), sy + math.sin(face + o) * (r + 10)) for o in [(-0.9 + i * 0.15) for i in range(13)]]
             pygame.draw.lines(s, (180, 220, 255), False, pts_, 3)
@@ -2810,17 +2861,17 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if fl & 8:
             pygame.draw.circle(s, (170, 220, 255), (sx, sy), r + 3, 2)
         if fl & 64:
-            pygame.draw.circle(s, (255, 60, 60), (sx, sy - r - 14), 6, 2)
-            pygame.draw.line(s, (255, 60, 60), (sx - 9, sy - r - 14), (sx + 9, sy - r - 14), 1)
-            pygame.draw.line(s, (255, 60, 60), (sx, sy - r - 23), (sx, sy - r - 5), 1)
+            pygame.draw.circle(s, (255, 60, 60), (sx, top_y - 14), 6, 2)
+            pygame.draw.line(s, (255, 60, 60), (sx - 9, top_y - 14), (sx + 9, top_y - 14), 1)
+            pygame.draw.line(s, (255, 60, 60), (sx, top_y - 23), (sx, top_y - 5), 1)
         if fl & 512:
             for i in range(3):
                 a = self.t * 5 + i / 3 * TAU
-                pygame.draw.circle(s, (255, 240, 120), (sx + math.cos(a) * 10, sy - r - 8 + math.sin(a) * 3), 2)
+                pygame.draw.circle(s, (255, 240, 120), (sx + math.cos(a) * 10, top_y - 8 + math.sin(a) * 3), 2)
         # barra de vida
         if not boss and hp < mhp and not ally:
             bw = max(26, r * 2.2)
-            by = sy - r - 12 - (8 if shape == 'flyer' else 0)
+            by = top_y - 12 - (8 if shape == 'flyer' else 0)
             pygame.draw.rect(s, (20, 10, 10), (sx - bw / 2 - 1, by - 1, bw + 2, 5))
             pygame.draw.rect(s, (200, 40, 40) if not fl & 1 else (230, 180, 60), (sx - bw / 2, by, bw * max(0, hp / mhp), 3))
             if fl & 1 and not self.d_extra(d)[1]:
@@ -2893,8 +2944,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if fl & 1:
             # caído
             surf = pygame.Surface((80, 80), pygame.SRCALPHA)
-            gfx.draw_humanoid(surf, 40, 40, aim + 1.5, shade(c['col'], 0.6), shade(c['col2'], 0.6), char, 0, 1.0, None, None, False, False)
-            s.blit(surf, (sx - 40, sy - 40))
+            gfx.draw_humanoid(surf, 40, 66, math.pi / 2, shade(c['col'], 0.6), shade(c['col2'], 0.6), char, 0, 1.0, None, None, False, False)
+            surf = pygame.transform.rotate(surf, 90 if math.cos(aim) < 0 else -90)
+            s.blit(surf, (sx - 40, sy - 52))
             pygame.draw.circle(s, (255, 60, 60), (sx, sy - 34), 12, 2)
             if rev > 0:
                 pts = [(sx, sy - 34)] + [(sx + math.sin(i / 20 * TAU * rev / 2.5) * 12, sy - 34 - math.cos(i / 20 * TAU * rev / 2.5) * 12) for i in range(21)]
@@ -2939,9 +2991,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 if abs(mvx) + abs(mvy) > 0.5:
                     v.mang = math.atan2(mvy, mvx)
                     hang = v.mang
-            gfx.draw_horse(s, sx - math.cos(hang) * 6, sy - lift + 4 - math.sin(hang) * 6, hang, t, moving)
-            glows.append((x + math.cos(hang) * 46, y + math.sin(hang) * 46, 16, (60, 160, 150)))
-            sy -= 6
+            saddle = gfx.draw_horse(s, sx, sy - lift + 2, hang, t, moving)
+            glows.append((x + math.cos(hang) * 30, y - 34 + math.sin(hang) * 10, 16, (60, 160, 150)))
+            sy = saddle + 12 + lift
             if moving and self.rng.random() < 0.4:
                 self.parts.add(x - math.cos(hang) * 26, y - math.sin(hang) * 26, 0, -10, 0.5, 5, (90, 230, 220), 1)
         inv = fl & 4
@@ -2964,13 +3016,29 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             p = (self.t - sw['t0']) / sw['dur']
         if not me:
             col = (140, 220, 255) if self.mode == 'coop' else (255, 120, 110)
-            self.F.blit(s, 'tiny', f'{name}  Nv{lvl}', sx, sy - 40, col, 'tc')
+            self.F.blit(s, 'tiny', f'{name}  Nv{lvl}', sx, sy - 74, col, 'tc')
             bw = 34
-            pygame.draw.rect(s, (20, 10, 10), (sx - bw / 2 - 1, sy - 26, bw + 2, 5))
-            pygame.draw.rect(s, (80, 220, 110) if self.mode == 'coop' else (220, 70, 60), (sx - bw / 2, sy - 25, bw * max(0, hp / max(1, mhp)), 3))
+            pygame.draw.rect(s, (20, 10, 10), (sx - bw / 2 - 1, sy - 60, bw + 2, 5))
+            pygame.draw.rect(s, (80, 220, 110) if self.mode == 'coop' else (220, 70, 60), (sx - bw / 2, sy - 59, bw * max(0, hp / max(1, mhp)), 3))
 
     def draw_body(self, s, sx, sy, aim, char, skin, wcat, t, scale, wang, moving, glowc, x, y, lights, glows):
         col, col2, style, aura = gfx_ext.char_look(char, skin)
+        if wcat in ('f_bestia', 'f_dragon', 'f_espectro'):
+            # formas de transformación: dibujo cenital inclinado (vista 3/4)
+            R = 26 * scale
+            tl = gfx34.Tilt(R * 1.6)
+            gfx34.no_shadows(True)
+            try:
+                self.draw_form(tl.surf, tl.c, tl.c, aim, col, col2, wcat, t, scale, moving, x, y, lights, glows)
+            finally:
+                gfx34.no_shadows(False)
+            tl.put(s, sx, sy, R, 0.6 if wcat != 'f_espectro' else 1.0, shadow_k=0.8)
+        else:
+            gfx_ext.draw_char(s, sx, sy, aim, char, skin, t, scale, wcat, wang, moving, glowc)
+        if aura and self.rng.random() < 0.35:
+            self._aura_parts(aura, x, y, glows)
+
+    def draw_form(self, s, sx, sy, aim, col, col2, wcat, t, scale, moving, x, y, lights, glows):
         if wcat == 'f_bestia':
             gfx_ext.draw_beast(s, sx, sy, aim, col, col2, t, 2.0 * scale, moving)
             glows.append((x, y, 40, (160, 30, 30)))
@@ -2987,9 +3055,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             glows.append((x, y - 8, 46, shade(col2, 0.7)))
             if self.rng.random() < 0.6:
                 self.parts.add(x + self.rng.uniform(-10, 10), y + self.rng.uniform(-6, 6), 0, -40, 0.7, 4, col2, 1)
-        else:
-            gfx_ext.draw_char(s, sx, sy, aim, char, skin, t, scale, wcat, wang, moving, glowc)
-        if aura and self.rng.random() < 0.35:
+
+    def _aura_parts(self, aura, x, y, glows):
+        if True:
             ac = gfx_ext.AURA_COL.get(aura, (255, 255, 255))
             a_ = self.rng.random() * TAU
             r_ = self.rng.uniform(8, 20)
@@ -3020,6 +3088,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         for pid, kind, x, y, vx, vy, mine in self.projs:
             x += vx * dtp
             y += vy * dtp
+            if -40 < x - ox < W + 40 and -40 < y - oy < H + 40:
+                gfx.shadow(s, x - ox, y - oy, 6, 2.5, 60)
+            y -= gfx34.LIFT          # vuelan a la altura del pecho
             sx, sy = x - ox, y - oy
             if not (-40 < sx < W + 40 and -40 < sy < H + 40):
                 continue
@@ -3160,10 +3231,11 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
 
     # ------------------------------------------------------------ efectos
     def fx_pos(self, pid):
+        """Posición de los efectos de un jugador: a la altura del pecho (vista 3/4)."""
         if pid == self.myid:
-            return self.px, self.py
+            return self.px, self.py - gfx34.LIFT
         v = self.others.get(pid)
-        return (v.x, v.y) if v else None
+        return (v.x, v.y - gfx34.LIFT) if v else None
 
     def draw_fx(self, s, ox, oy, glows):
         for f in self.fx:
@@ -3225,7 +3297,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 else:
                     continue
                 p = tt / dur
-                sx, sy = x - ox, y - oy
+                sx, sy = x - ox, y - oy - gfx34.LIFT
                 if spin:
                     a0, a1 = ang, ang + TAU * min(1, p * 1.6) * dirn
                 else:

@@ -469,3 +469,9 @@ DRAW = {'rey_ceniza': draw_rey_ceniza, 'dragon_trueno': draw_dragon_trueno, 'kag
 # escala base de cada uno respecto a su radio
 KSCALE = {'rey_ceniza': 19, 'dragon_trueno': 24, 'kagetsu': 11, 'reina_glacial': 14, 'conde_carmesi': 11, 'astrologo': 14,
           'devoradora': 22, 'dragon_ancestral': 30}
+
+# vista 3/4: los jefes con forma humana se dibujan de pie
+import gfx34 as _g34  # noqa: E402
+for _k in _g34.BOSS_STYLES:
+    DRAW[_k] = _g34.make_boss_drawer(_k, KSCALE[_k])
+STANDING = set(_g34.BOSS_STYLES)

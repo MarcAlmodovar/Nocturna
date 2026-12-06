@@ -32,20 +32,24 @@ def char_look(char, skin):
 
 
 def draw_char(s, x, y, face, char, skin, t, scale=1.0, wcat=None, wang=None, moving=True, glowc=None, fl=False):
+    """Personaje jugable de pie (vista 3/4) con sus adornos propios. (x, y) son los pies."""
     col, col2, style, aura = char_look(char, skin)
     st = gfx.HUMAN_STYLES.get(style, {})
     k = scale
+    shy = y - 27 * k
     if st.get('wings_d'):
-        flap = math.sin(t * 3) * 0.25
+        flap = math.sin(t * 3) * 4 * k
         for sd in (-1, 1):
-            base = pt(x, y, face, -4 * k, sd * 6 * k)
-            tip = pt(x, y, face + sd * flap, -16 * k, sd * 30 * k)
-            mid = pt(x, y, face, -22 * k, sd * 16 * k)
-            pygame.draw.polygon(s, shade(col, 0.7), [base, tip, mid])
-            pygame.draw.lines(s, col2, False, [base, tip, mid], max(1, int(2 * k)))
+            base = (x + sd * 4 * k, shy + 2 * k)
+            tip = (x + sd * 30 * k, shy - 18 * k - flap)
+            mid = (x + sd * 20 * k, shy + 12 * k)
+            low = (x + sd * 26 * k, shy - 2 * k)
+            pygame.draw.polygon(s, shade(col, 0.7), [base, tip, low, mid])
+            pygame.draw.lines(s, col2, False, [base, tip, low, mid], max(1, int(2 * k)))
     gfx.draw_humanoid(s, x, y, face, col, col2, style, t, scale, wcat, wang, fl, moving, glowc)
+    hy = y - 35 * k
     if st.get('clock'):
-        cx, cy = x + math.cos(t * 1.5) * 16 * k, y - 18 * k + math.sin(t * 1.5) * 4 * k
+        cx, cy = x + math.cos(t * 1.5) * 16 * k, hy - 14 * k + math.sin(t * 1.5) * 4 * k
         pygame.draw.circle(s, (240, 225, 170), (cx, cy), int(6 * k))
         pygame.draw.circle(s, (90, 70, 40), (cx, cy), int(6 * k), 1)
         pygame.draw.line(s, (40, 30, 20), (cx, cy), (cx + math.cos(t * 4) * 4 * k, cy + math.sin(t * 4) * 4 * k), 1)
@@ -53,11 +57,11 @@ def draw_char(s, x, y, face, char, skin, t, scale=1.0, wcat=None, wang=None, mov
     if st.get('strings'):
         for i in range(3):
             fx = x + (i - 1) * 7 * k
-            pygame.draw.line(s, (235, 235, 245), (fx, y - 26 * k), (fx + math.sin(t * 2 + i) * 3, y - 6 * k), 1)
+            pygame.draw.line(s, (235, 235, 245), (fx, hy - 30 * k), (fx + math.sin(t * 2 + i) * 3, hy - 4 * k + i * 6 * k), 1)
     if st.get('vials'):
         for i, c_ in enumerate(((255, 120, 40), (120, 200, 255), (140, 230, 80))):
-            p_ = pt(x, y, face, -2 * k, (-6 + i * 6) * k)
-            pygame.draw.rect(s, c_, (p_[0] - 2 * k, p_[1] - 3 * k, 4 * k, 6 * k))
+            vx = x - 6 * k + i * 6 * k
+            pygame.draw.rect(s, c_, (vx - 2 * k, y - 14 * k, 4 * k, 6 * k))
     return aura
 
 

@@ -8,7 +8,10 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 - **Fases A, B, C y D terminadas**, y el sonido mejorado.
 - **Último paso terminado:** ver el registro de abajo.
 - **Modo historia «Nocturna: Sons of God»:** diseño completo en **`HISTORIA.md`** (historia, mundo, sistemas, plan H1–H8).
-- **Siguiente paso:** **fase H0** (vista 3/4 en todo el juego, elegida por el usuario); después la H1 (mundo grande).
+- **En curso: fase H0** (vista 3/4 en todo el juego). Hecho: base de la vista (`gfx34.py`), árboles/columnas/rocas altas y muros
+  con cara ordenados con las criaturas, personas de pie (todas las clases y enemigos humanos), cuadrúpedos y gigantes de perfil,
+  caballo de perfil con jinete, 5 jefes de mazmorra de pie, el resto de criaturas y jefes «inclinados», tajos y proyectiles a la
+  altura del pecho. Falta: montañas con cara, mesas/estaciones del Bastión, repaso general. Después la H1 (mundo grande).
 
 ## Decisiones del usuario
 
@@ -168,6 +171,15 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-07** — H0 (vista 3/4), primera parte. Nuevo `gfx34.py`:
+  - decoración alta como figuras (con copa que se mece y se aclara si tapa al jugador) y muros con techo y cara, todo ordenado
+    por la y de su base junto a criaturas y jugadores (`client.draw_entities`);
+  - `draw_humanoid` de pie con 4 vistas continuas (frente, espalda, lados) y todos los cascos/estilos; `draw_quad`, `draw_big`
+    y `draw_horse` de perfil; los antiguos siguen como `*_top`;
+  - el resto de criaturas y los jefes no humanos se dibujan en un lienzo y se «inclinan» (`gfx34.Tilt`);
+  - 5 jefes de mazmorra de pie (`gfx34.BOSS_STYLES`, cascos nuevos); retratos, NPC, estatuas, nombres y barras ajustados.
+  Pruebas nuevas `pruebas/t_vista34.py [jefes]` y `pruebas/t_vista34_jug.py`; fuzz 31 → 0 errores; demás pruebas pasan.
 
 - **2026-12-06** — El usuario elige la vista 3/4 y pide que la historia principal dure 15–20 h: `HISTORIA.md` pasa a 26 jefes
   obligatorios (4.2) con reparto de horas por acto (4.3); nueva fase H0 (vista 3/4) antes de la H1.

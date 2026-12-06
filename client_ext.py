@@ -342,7 +342,7 @@ class ExtUI:
             col, col2, style, aura = gfx_ext.char_look(ch, sid or '')
             if aura:
                 add_glow(s, cx + 128, cy + 110, 70, shade(gfx_ext.AURA_COL.get(aura, (200, 200, 200)), 0.4))
-            gfx_ext.draw_char(s, cx + 128, cy + 110, math.pi / 2 + math.sin(self.t) * 0.6, ch, sid or '', self.t, 3.2, CHARACTERS[ch]['weapon'],
+            gfx_ext.draw_char(s, cx + 128, cy + 182, math.pi / 2 + math.sin(self.t) * 0.6, ch, sid or '', self.t, 3.0, CHARACTERS[ch]['weapon'],
                               math.pi / 2 + 0.7, False)
             name = SKINS[sid]['name'] if sid else 'Original'
             F.blit(s, 'uib', name, cx + 128, cy + 196, (255, 235, 200), 'tc')

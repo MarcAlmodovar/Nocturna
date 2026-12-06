@@ -1600,7 +1600,7 @@ class DClient:
         pygame.draw.rect(s, (30, 26, 24), pr)
         pygame.draw.rect(s, (140, 120, 90), pr, 1)
         tmp = pygame.Surface((70, 80), pygame.SRCALPHA)
-        gfx.draw_humanoid(tmp, 35, 44, math.pi / 2, N['col'], N['col2'], N['style'], self.t * 0.3, 1.0, N['wpn'], math.pi / 2 + 0.5, False, False)
+        gfx.draw_humanoid(tmp, 35, 77, math.pi / 2 - 0.3, N['col'], N['col2'], N['style'], self.t * 0.3, 1.45, N['wpn'], math.pi / 2 + 0.5, False, False)
         s.blit(pygame.transform.scale(tmp, (140, 160)), pr.topleft)
         known = self.save.get('npcs', {}).get(D['k'], 0)
         F.blit(s, 'sub', N['name'], x0 + 176, y0 + 16, (255, 225, 170))

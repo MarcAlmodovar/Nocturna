@@ -99,7 +99,12 @@ def puff(surf, x, y, r, col, alpha):
 _shadow_cache = {}
 
 
+NO_SHADOW = False
+
+
 def shadow(surf, x, y, rx, ry, alpha=70):
+    if NO_SHADOW:
+        return
     key = (int(rx), int(ry), alpha)
     s = _shadow_cache.get(key)
     if s is None:
@@ -240,7 +245,7 @@ class Terrain:
             if c0[2] > 155 and r.random() < 0.35:
                 pygame.draw.ellipse(surf, (232, 236, 244), (x - 10, y - 12, 18, 9))
         # decoración (incluye márgenes para copas que cruzan bloques)
-        live, trees = [], []
+        live, trees, talls = [], [], []
         self._live = (live, trees, cx * S, cy * S)
         for j in range(-2, N + 2):
             for i in range(-2, N + 2):
@@ -254,7 +259,15 @@ class Terrain:
                         if 0 <= i < N and 0 <= j < N:
                             self.live_decor(d, tx, ty, x0, y0)
                         continue
-                    self.draw_decor(surf, d, tx, ty, x0, y0, inside=0 <= i < N and 0 <= j < N)
+                    if d in gfx34.TALL_DECOR:
+                        if 0 <= i < N and 0 <= j < N:
+                            r = self.tile_rand(tx, ty, 7)
+                            ddx, ddy = r.randint(-5, 5), r.randint(-5, 5)
+                            talls.append((cx * S + x0 + ddx, cy * S + y0 + ddy, gfx34.decor_variant(r, d, gm.biome[ty * gm.w + tx])))
+                            if d in (D_TREE, D_BIGTREE, D_PINE, D_SNOWPINE, D_BOULDER, D_PILLAR, D_STATUE):
+                                shadow(surf, x0 + ddx + 4, y0 + ddy + 2, 15 if d != D_BIGTREE else 26, 7 if d != D_BIGTREE else 11, 80)
+                    else:
+                        self.draw_decor(surf, d, tx, ty, x0, y0, inside=0 <= i < N and 0 <= j < N)
                     if 0 <= i < N and 0 <= j < N:
                         if d == D_CRYSTAL:
                             lights.append((tx * TILE + 16, ty * TILE + 16, 90, (160, 90, 255)))
@@ -263,7 +276,9 @@ class Terrain:
                         elif d == D_CAMPFIRE:
                             fires.append((tx * TILE + 16, ty * TILE + 16))
         self._live = None
-        self.meta[(cx, cy)] = (water, lava, lights, fires, live, trees)
+        talls.sort(key=lambda q: q[1])
+        walls = gfx34.wall_strips(gm, cx, cy, self.tile_rand)
+        self.meta[(cx, cy)] = (water, lava, lights, fires, live, trees, talls, walls)
         return surf.convert() if pygame.display.get_init() and pygame.display.get_surface() else surf
 
     def tile_detail(self, s, t, tx, ty, x0, y0):
@@ -771,7 +786,7 @@ def draw_statue(s, x, y, char, t, active=False, near=False):
     pygame.draw.polygon(s, (170, 166, 176) if not active else (230, 200, 120), [(px_, py_ - 4) for px_, py_ in pts], 2)
     col = mix(c['col'], (150, 150, 160), 0.25)
     col2 = mix(c['col2'], (170, 170, 180), 0.25)
-    draw_humanoid(s, x, y - 8, math.pi / 2 + math.sin(t * 0.8) * 0.1, col, col2, char, 0, 1.25, c['weapon'], math.pi / 2 + 0.7, False, False)
+    draw_humanoid(s, x, y + 1, math.pi / 2 + math.sin(t * 0.8) * 0.1, col, col2, char, 0, 1.25, c['weapon'], math.pi / 2 + 0.7, False, False)
 
 
 
@@ -818,7 +833,12 @@ HUMAN_STYLES = {
 }
 
 
-def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=None, fl=False, moving=True, glowc=None, alpha=255, rarity_col=None):
+def draw_humanoid(*a, **kw):
+    """Persona de pie (vista 3/4): ver gfx34.draw_humanoid."""
+    return gfx34.draw_humanoid(*a, **kw)
+
+
+def draw_humanoid_top(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=None, fl=False, moving=True, glowc=None, alpha=255, rarity_col=None):
     st = HUMAN_STYLES.get(style, {})
     k = scale
     C = (lambda c: WHITE) if fl else (lambda c: c)
@@ -964,7 +984,11 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
 
 
 # =================================================================== criaturas
-def draw_quad(s, x, y, face, col, col2, style, t, k=1.0, fl=False, moving=True):
+def draw_quad(*a, **kw):
+    return gfx34.draw_quad(*a, **kw)
+
+
+def draw_quad_top(s, x, y, face, col, col2, style, t, k=1.0, fl=False, moving=True):
     C = (lambda c: WHITE) if fl else (lambda c: c)
     L = 16 * k
     W = 8 * k
@@ -1138,7 +1162,11 @@ def draw_worm(s, x, y, face, col, col2, t, k=1.0, fl=False, hidden=False):
         pygame.draw.line(s, C((240, 230, 210)), pt(hp[0], hp[1], face, 6 * k, 0), (hp[0] + math.cos(a) * 16 * k, hp[1] + math.sin(a) * 16 * k), max(1, int(2 * k)))
 
 
-def draw_big(s, x, y, face, col, col2, style, t, k=1.0, fl=False, moving=True):
+def draw_big(*a, **kw):
+    return gfx34.draw_big(*a, **kw)
+
+
+def draw_big_top(s, x, y, face, col, col2, style, t, k=1.0, fl=False, moving=True):
     C = (lambda c: WHITE) if fl else (lambda c: c)
     R = 20 * k
     shadow(s, x + 5 * k, y + 8 * k, R * 1.1, R * 0.8, 80)
@@ -1422,11 +1450,16 @@ def talisman_icon(key, size=44, rarity=0):
 def char_portrait(char, size=64, t=0.0):
     c = CHARACTERS[char]
     s = pygame.Surface((size, size), pygame.SRCALPHA)
-    draw_humanoid(s, size / 2, size / 2 + 2, -math.pi / 2, c['col'], c['col2'], char, t, scale=size / 34, wpn=c['weapon'], wang=-math.pi / 2 + 0.6, moving=False)
+    k = size / 30
+    draw_humanoid(s, size / 2, size * 0.44 + 35 * k, math.pi / 2 - 0.35, c['col'], c['col2'], char, t, scale=k, wpn=None, moving=False)
     return s
 
 
-def draw_horse(s, x, y, ang, t, moving=True, k=1.35):
+def draw_horse(*a, **kw):
+    return gfx34.draw_horse(*a, **kw)
+
+
+def draw_horse_top(s, x, y, ang, t, moving=True, k=1.35):
     """Corcel espectral (vista cenital)."""
     body, dark, mane, light = (96, 86, 112), (44, 38, 54), (90, 235, 225), (140, 130, 160)
     gal = t * 14 if moving else 0
@@ -1529,3 +1562,6 @@ def draw_unique_weapon(s, cat, x, y, a, k=1.0):
         pygame.draw.polygon(s, (255, 120, 40), [P(12, -3), P(18, 0), P(12, 3)])
         return P(14)
     return P(10)
+
+
+import gfx34  # noqa: E402  (al final: gfx34 usa funciones de este módulo)

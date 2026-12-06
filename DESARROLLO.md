@@ -11,7 +11,8 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 - **En curso: fase H0** (vista 3/4 en todo el juego). Hecho: base de la vista (`gfx34.py`), árboles/columnas/rocas altas y muros
   con cara ordenados con las criaturas, personas de pie (todas las clases y enemigos humanos), cuadrúpedos y gigantes de perfil,
   caballo de perfil con jinete, 5 jefes de mazmorra de pie, el resto de criaturas y jefes «inclinados», tajos y proyectiles a la
-  altura del pecho. Falta: montañas con cara, mesas/estaciones del Bastión, repaso general. Después la H1 (mundo grande).
+  altura del pecho, montañas con acantilado. **H0 terminada** a falta de que el usuario la pruebe.
+- **Siguiente paso:** fase H1 (mundo grande por trozos), después de que el usuario dé el visto bueno a la vista.
 
 ## Decisiones del usuario
 
@@ -172,7 +173,10 @@ Tanda 3:
 
 ## Registro
 
-- **2026-12-07** — H0 (vista 3/4), primera parte. Nuevo `gfx34.py`:
+- **2026-12-06** — H0: montañas de pie (`gfx34.rock_strips`: peñascos levantados y acantilado delante, ordenados con todo lo demás).
+  Prueba `pruebas/t_vista34_montana.py`. Fuzz 32 → 0 errores.
+
+- **2026-12-06** — H0 (vista 3/4), primera parte. Nuevo `gfx34.py`:
   - decoración alta como figuras (con copa que se mece y se aclara si tapa al jugador) y muros con techo y cara, todo ordenado
     por la y de su base junto a criaturas y jugadores (`client.draw_entities`);
   - `draw_humanoid` de pie con 4 vistas continuas (frente, espalda, lados) y todos los cascos/estilos; `draw_quad`, `draw_big`

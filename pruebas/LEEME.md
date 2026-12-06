@@ -36,6 +36,7 @@ Fase H0 (vista 3/4):
 
     .venv/bin/python pruebas/t_vista34.py [jefes]   # todos los enemigos (o jefes) de pie en filas (V_enemigos_N.png)
     .venv/bin/python pruebas/t_vista34_jug.py      # Bastión, caballo, formas y jugador caído (V_*.png)
+    .venv/bin/python pruebas/t_vista34_montana.py  # junto a una montaña: acantilados (V_montana.png)
 
 En las pruebas `g.frame` ya hace avanzar el servidor local; no hace falta llamar a `srv.update`.
 

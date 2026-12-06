@@ -1128,3 +1128,69 @@ def _extra_helms(s, x, hy, dx, dy, helm, k, C, t, hr, ex, back):
             pygame.draw.circle(s, C((255, 240, 170)), (x + math.cos(a) * 14 * k, hy - 12 * k + math.sin(a) * 4 * k), max(1, int(1.5 * k)))
         return True
     return False
+
+
+# =================================================================== montañas con acantilado
+ROCK_H = 28
+
+
+def rock_strips(gm, cx, cy, rnd_fn, col_fn):
+    """Como los muros, pero rocas orgánicas: techo de peñascos levantado ROCK_H y acantilado delante."""
+    N = CHUNK
+    out = []
+    for j in range(N):
+        ty = cy * N + j
+        row = [i for i in range(-1, N + 1) if gm.tile(cx * N + i, ty) == T_ROCK]
+        if not any(0 <= i < N for i in row):
+            continue
+        H_ = TILE + ROCK_H + 30
+        surf = pygame.Surface((N * TILE + 2 * TILE, H_), pygame.SRCALPHA)
+        top0 = 22                                   # y del techo dentro de la tira
+        # acantilados (solo en el borde de delante)
+        for i in row:
+            tx = cx * N + i
+            if gm.tile(tx, ty + 1) == T_ROCK:
+                continue
+            c0 = col_fn(tx, ty)
+            r = rnd_fn(tx, ty, 21)
+            x0 = (i + 1) * TILE
+            fy0 = top0 + TILE - 6
+            fy1 = top0 + TILE + ROCK_H - 4 + r.randint(-3, 3)
+            pts = [(x0 - 3, fy0), (x0 + TILE + 3, fy0), (x0 + TILE + 2, fy1 + r.randint(-3, 3)), (x0 + TILE * 0.6, fy1 + r.randint(0, 5)),
+                   (x0 + TILE * 0.25, fy1 + r.randint(-2, 4)), (x0 - 2, fy1)]
+            pygame.draw.polygon(surf, shade(c0, 0.5), pts)
+            for k_ in range(4):
+                xx = x0 + 4 + k_ * 8 + r.randint(-2, 2)
+                pygame.draw.line(surf, shade(c0, 0.38), (xx, fy0 + 3), (xx + r.randint(-3, 3), fy1 - 3), 2)
+            pygame.draw.line(surf, shade(c0, 0.7), (x0, fy0 + 1), (x0 + TILE, fy0 + 1), 2)
+        # techo: peñascos
+        for i in row:
+            tx = cx * N + i
+            c0 = col_fn(tx, ty)
+            r = rnd_fn(tx, ty, 3)
+            x = (i + 1) * TILE + 16 + r.randint(-3, 3)
+            y = top0 + 14 + r.randint(-3, 3)
+            rr = r.randint(21, 25)
+            pts = [(x + math.cos(a_ / 7 * TAU + 0.3) * rr * r.uniform(0.8, 1.08), y + math.sin(a_ / 7 * TAU + 0.3) * rr * 0.9 * r.uniform(0.8, 1.08)) for a_ in range(7)]
+            pygame.draw.polygon(surf, shade(c0, 0.8 + r.random() * 0.06), pts)
+        for i in row:
+            tx = cx * N + i
+            c0 = col_fn(tx, ty)
+            r = rnd_fn(tx, ty, 3)
+            x = (i + 1) * TILE + 16 + r.randint(-3, 3)
+            y = top0 + 14 + r.randint(-3, 3)
+            rr = r.randint(21, 25)
+            r.random(); r.random()
+            pts = [(x - 3 + math.cos(a_ / 6 * TAU + 0.5) * (rr - 7) * r.uniform(0.75, 1.1), y - 4 + math.sin(a_ / 6 * TAU + 0.5) * (rr - 8) * r.uniform(0.75, 1.1)) for a_ in range(6)]
+            pygame.draw.polygon(surf, shade(c0, 0.97 + r.random() * 0.06), pts)
+            if gm.tile(tx, ty - 1) != T_ROCK:
+                pygame.draw.polygon(surf, shade(c0, 1.14), [(px_, py_ - 4) for px_, py_ in pts[3:]] + [(x - 3, y - 6)])
+            if r.random() < 0.5:
+                a = r.random() * math.tau
+                pygame.draw.line(surf, shade(c0, 0.8), (x + math.cos(a) * 4, y + math.sin(a) * 4), (x + math.cos(a) * 13, y + math.sin(a) * 13), 1)
+            if c0[2] > 155 and r.random() < 0.35:
+                pygame.draw.ellipse(surf, (232, 236, 244), (x - 10, y - 12, 18, 9))
+        if pygame.display.get_init() and pygame.display.get_surface():
+            surf = surf.convert_alpha()
+        out.append(((ty + 1) * TILE, (cx * N - 1) * TILE, ty * TILE - ROCK_H - top0 + (TILE - TILE), surf))
+    return out

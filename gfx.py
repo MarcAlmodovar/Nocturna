@@ -204,22 +204,8 @@ class Terrain:
                     water.append((tx, ty, t))
                 elif t == T_LAVA:
                     lava.append((tx, ty))
-        # montañas: masas rocosas orgánicas con acantilados
-        rocks = []
-        for j in range(-2, N + 2):
-            for i in range(-2, N + 2):
-                tx, ty = cx * N + i, cy * N + j
-                if gm.tile(tx, ty) == T_ROCK:
-                    r = self.tile_rand(tx, ty, 3)
-                    rocks.append((i * TILE + 16 + r.randint(-3, 3), j * TILE + 16 + r.randint(-3, 3), r.randint(19, 23), r, tx, ty))
+        # montañas: se dibujan de pie (gfx34.rock_strips); aquí solo una base oscura
         RC = TILE_COLORS[T_ROCK]
-        for (x, y, rr, r, tx, ty) in rocks:
-            if gm.tile(tx, ty + 1) != T_ROCK:
-                pygame.draw.circle(surf, (0, 0, 0), (x + 3, y + 16), rr)
-        for (x, y, rr, r, tx, ty) in rocks:
-            if gm.tile(tx, ty + 1) != T_ROCK:
-                pygame.draw.circle(surf, shade(RC, 0.5), (x, y + 10), rr)
-                pygame.draw.circle(surf, shade(RC, 0.62), (x - 2, y + 8), rr - 2)
         def rock_col(tx, ty):
             nb = [self.gm.biome[min(self.gm.h - 1, max(0, ty + oy)) * self.gm.w + min(self.gm.w - 1, max(0, tx + ox))] for ox, oy in ((-3, 0), (3, 0), (0, 3), (0, -3))]
             if B_SNOW in nb:
@@ -231,19 +217,11 @@ class Terrain:
             if B_CRYSTAL in nb or B_CURSED in nb:
                 return (92, 84, 100)
             return RC
-        for (x, y, rr, r, tx, ty) in rocks:
-            c0 = rock_col(tx, ty)
-            pygame.draw.circle(surf, shade(c0, 0.9 + r.random() * 0.06), (x, y), rr)
-        for (x, y, rr, r, tx, ty) in rocks:
-            c0 = rock_col(tx, ty)
-            pygame.draw.circle(surf, shade(c0, 0.98 + r.random() * 0.05), (x - 3, y - 4), rr - 6)
-            if gm.tile(tx, ty - 1) != T_ROCK:
-                pygame.draw.circle(surf, shade(c0, 1.12), (x - 3, y - 8), max(3, rr - 10))
-            if r.random() < 0.5:
-                a = r.random() * math.tau
-                pygame.draw.line(surf, shade(c0, 0.8), (x + math.cos(a) * 4, y + math.sin(a) * 4), (x + math.cos(a) * 13, y + math.sin(a) * 13), 1)
-            if c0[2] > 155 and r.random() < 0.35:
-                pygame.draw.ellipse(surf, (232, 236, 244), (x - 10, y - 12, 18, 9))
+        self._rock_col = rock_col
+        for j in range(N):
+            for i in range(N):
+                if gm.tile(cx * N + i, cy * N + j) == T_ROCK:
+                    pygame.draw.rect(surf, shade(rock_col(cx * N + i, cy * N + j), 0.45), (i * TILE, j * TILE, TILE, TILE))
         # decoración (incluye márgenes para copas que cruzan bloques)
         live, trees, talls = [], [], []
         self._live = (live, trees, cx * S, cy * S)
@@ -277,7 +255,7 @@ class Terrain:
                             fires.append((tx * TILE + 16, ty * TILE + 16))
         self._live = None
         talls.sort(key=lambda q: q[1])
-        walls = gfx34.wall_strips(gm, cx, cy, self.tile_rand)
+        walls = gfx34.wall_strips(gm, cx, cy, self.tile_rand) + gfx34.rock_strips(gm, cx, cy, self.tile_rand, rock_col)
         self.meta[(cx, cy)] = (water, lava, lights, fires, live, trees, talls, walls)
         return surf.convert() if pygame.display.get_init() and pygame.display.get_surface() else surf
 

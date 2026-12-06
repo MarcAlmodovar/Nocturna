@@ -10,6 +10,7 @@ from finals import FinalsMixin
 from server_ext import ExtMixin
 from server_dungeon import DungeonMixin
 from server_d import DMixin
+from server_story import StoryMixin
 from contenido_d import PACTS, NOCHE_MAX, daily_today, daily_seed, daily_pacts
 
 TAU = math.tau
@@ -209,13 +210,14 @@ class Ent:
 
 
 # =================================================================== mundo
-class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
+class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin):
     def __init__(self, gm, mode, speed, players, hub=False):
         self.gm = gm
         self.mode = mode
         self.speed = speed
         self.players = players
         self.hub = hub
+        self.story = False
         self.host_pid = None
         self.meta = {}
         self.ents = {}
@@ -266,6 +268,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
                     it = make_weapon(self.rnd, 2, cat)
                 lid = self.add_loot(x, y, it)
                 self.loot[lid]['inf'] = True
+        elif getattr(gm, 'big', False):
+            self.story_init()
         else:
             self.start_day(1)
             for pk in gm.packs:
@@ -323,6 +327,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
         p.st = p.mst = p.stats['mst']
         if self.hub:
             p.ult = 100
+        elif self.story:
+            self.story_place(p)
         else:
             self.apply_meta_start(p)
             self.d_apply_start(p)
@@ -351,7 +357,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
         p.st = p.mst = p.stats['mst']
 
     def set_meta(self, p, up):
-        if not isinstance(up, dict):
+        if not isinstance(up, dict) or self.story:
             return
         clean = {}
         if isinstance(up.get('_chars'), list):
@@ -581,7 +587,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
             p.drop_t = self.phase_t
 
     def update_phase(self, dt):
-        if self.over or self.hub:
+        if self.over or self.hub or self.story:
             return
         if self.phase_name == 'caida':
             self.phase_t -= dt
@@ -896,6 +902,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
         self.update_hazards(dt)
         self.update_loot(dt)
         self.update_phase(dt)
+        if self.story:
+            self.story_update(dt)
         self.d_update(dt)
         self.check_wipe()
         for k in [k for k, e in self.ents.items() if not e.alive]:
@@ -1425,6 +1433,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
             p.hp = p.mhp
             p.status.clear()
             p.pev.append(['grace'])
+            if self.story:
+                self.story_rest(p, self.near_grace(p))
             self.ev('heal', p.x, p.y)
             return
         for i, (cx, cy) in enumerate(self.gm.churches):
@@ -2422,7 +2432,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
             p.resp_t = 999
         else:
             p.resp_t = 7.0
-            lost = p.runes // 2
+            lost = p.runes if self.story else p.runes // 2
             if lost > 0:
                 for lid in [k for k, l in self.loot.items() if l['k'] == 's' and l['owner'] == p.id]:
                     del self.loot[lid]
@@ -2437,7 +2447,12 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
         p.hp = max(1.0, p.mhp * frac)
         p.st = p.mst
         p.iframe = 2.0
-        if at_grace:
+        if at_grace and self.story:
+            g = self.story_respawn_point(p)
+            x, y = self.free_spot_near(g[0], g[1], 16, 60)
+            self.tp(p, x, y)
+            p.flasks = p.mflasks
+        elif at_grace:
             s = self.storm
             best, bd = None, 1e18
             for g in self.gm.graces:
@@ -2455,7 +2470,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
             p.flasks = p.mflasks
 
     def check_wipe(self):
-        if self.over or self.mode != 'coop' or self.hub:
+        if self.over or self.mode != 'coop' or self.hub or self.story:
             return
         pl = self.plist()
         if not pl or any(p.dropping for p in pl):
@@ -2554,6 +2569,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
         e.alive = False
         e.hp = 0
         self.ev('die', e.x, e.y, e.kind, 1 if e.boss else 0, e.id)
+        if self.story:
+            self.story_enemy_died(e)
         if e.team == 'p':
             return
         if p is None and e.last_hitter in self.players:
@@ -4572,7 +4589,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin):
 class Server:
     """Gestiona conexiones, el santuario (lobby jugable) y la partida."""
 
-    def __init__(self, host_name='Anfitrión', port=PORT, lan=True):
+    def __init__(self, host_name='Anfitrión', port=PORT, lan=True, story=False):
         self.listener = Listener(port) if lan else None
         self.bc = Broadcaster(host_name) if lan else None
         self.lan = lan
@@ -4591,7 +4608,10 @@ class Server:
         self.paused = False
         self.pause_t = 0.0
         self.ip = local_ip() if lan else ''
-        self.enter_hub()
+        if story:
+            self.enter_story()
+        else:
+            self.enter_hub()
 
     def add_local(self):
         a, b = LocalConn.pair()
@@ -4599,6 +4619,8 @@ class Server:
         return b
 
     def close(self):
+        if self.state == 'story':
+            self.world.story_save()
         if self.listener:
             self.listener.close()
         if self.bc:
@@ -4622,7 +4644,8 @@ class Server:
 
     def welcome(self, pid):
         p = self.players.get(pid)
-        w = {'t': 'welcome', 'id': pid, 'map': self.gm_net, 'mode': self.world.mode, 'speed': self.speed, 'hub': self.state == 'hub'}
+        w = {'t': 'welcome', 'id': pid, 'map': self.gm_net, 'mode': self.world.mode, 'speed': self.speed, 'hub': self.state == 'hub',
+             'story': self.state == 'story'}
         if p:
             w['tq'] = p.tp_seq
             w['pos'] = [round(p.x, 1), round(p.y, 1)]
@@ -4634,6 +4657,20 @@ class Server:
         self.gm_net = self.gm.to_net()
         self.players = self.fresh_players()
         self.world = World(self.gm, 'coop', 1.0, self.players, hub=True)
+        self.sync_meta()
+        for pid, c in self.conns.items():
+            c.send(self.welcome(pid))
+
+    def enter_story(self):
+        import mundo
+        import historia_guardado as hg
+        sv = hg.load()
+        self.state = 'story'
+        self.gm = mundo.BigMap(sv.get('mods'))
+        self.gm_net = self.gm.to_net()
+        self.players = self.fresh_players()
+        self.world = World(self.gm, 'coop', 1.0, self.players)
+        self.world.st_save = sv
         self.sync_meta()
         for pid, c in self.conns.items():
             c.send(self.welcome(pid))
@@ -4677,7 +4714,7 @@ class Server:
                     self.pending.remove(c)
                     c.send({'t': 'id', 'id': pid})
                     self.world.place_new_player(p)
-                    if self.state == 'game':
+                    if self.state in ('game', 'story'):
                         self.gm_net = self.gm.to_net()
                     c.send(self.welcome(pid))
                     self.world.note(f'{name} se ha unido', (160, 220, 255))

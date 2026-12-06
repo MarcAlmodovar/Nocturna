@@ -8,11 +8,13 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 - **Fases A, B, C y D terminadas**, y el sonido mejorado.
 - **Último paso terminado:** ver el registro de abajo.
 - **Modo historia «Nocturna: Sons of God»:** diseño completo en **`HISTORIA.md`** (historia, mundo, sistemas, plan H1–H8).
-- **En curso: fase H0** (vista 3/4 en todo el juego). Hecho: base de la vista (`gfx34.py`), árboles/columnas/rocas altas y muros
-  con cara ordenados con las criaturas, personas de pie (todas las clases y enemigos humanos), cuadrúpedos y gigantes de perfil,
-  caballo de perfil con jinete, 5 jefes de mazmorra de pie, el resto de criaturas y jefes «inclinados», tajos y proyectiles a la
-  altura del pecho, montañas con acantilado. **H0 terminada** a falta de que el usuario la pruebe.
-- **Siguiente paso:** fase H1 (mundo grande por trozos), después de que el usuario dé el visto bueno a la vista.
+- **H0 (vista 3/4) terminada** y aprobada por el usuario («me parece bien, esta muy bien hecho»).
+- **H1 (mundo grande) terminada**, a falta de que el usuario la pruebe: menú principal → «Modo historia (en pruebas)».
+  Mundo de 9.216×9.216 casillas (`mundo.py`) generado por trozos de 64×64 desde un plano fijo (9 regiones, costa, 17 caminos,
+  4 ríos, 4 lagos, 16 lugares con planos en texto de `planos.py`, 28 Lugares de Gracia). Servidor: `server_story.py`
+  (enemigos alrededor de cada jugador según la región, sin tormenta ni días, gracias y muerte). Cliente: `client_story.py`
+  (minimapa por trozos, mapa del mundo con niebla, avisos de región). Guardado en `historia_guardado.py`.
+- **Siguiente paso:** fase H2 (personaje: creador, atributos, armaduras, recogida DS3, runas, Gracias con viaje rápido, ranuras).
 
 ## Decisiones del usuario
 
@@ -172,6 +174,25 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-07** — H1 (mundo grande del modo historia):
+  - `mundo.py`: plano fijo (regiones con fronteras deformadas y manchas del bioma vecino, costa, caminos y ríos con curvas,
+    lagos, anillo de montañas de Solmeria con su puerta al sur) y generación determinista por trozos de 64×64: macizos
+    rocosos, mesetas con acantilado y huecos para subir, arboledas y claros, charcas por bioma (lava, hielo, agua, oasis),
+    puentes donde un camino cruza agua. `BigMap` imita a `GameMap` (capas perezosas) y solo guarda los trozos cercanos.
+    Los trozos se generan a pedazos (4 filas) antes de llegar a ellos, en el cliente y en el servidor → sin tirones.
+  - `planos.py`: planos en texto (aldea, castillo, ruina, coliseo, puerta) que se estampan en el mundo.
+  - `server_story.py`: modo sin tormenta ni días; grupos de enemigos según la región alrededor de cada jugador (no en
+    pueblos ni junto a gracias; no reaparecen enseguida donde se limpió), se retiran si nadie está cerca; aviso al cambiar
+    de región; al morir se pierden todas las runas y se vuelve a la última gracia en la que se descansó.
+  - `client_story.py`: minimapa a 1 casilla por píxel hecho con los trozos, mapa del mundo («Las Tierras de Manolo») con
+    niebla por zonas descubiertas, nombres de regiones y lugares, gracias y % explorado.
+  - `historia_guardado.py`: `historia.json` (cambios del mundo y jugadores por nombre; cada 30 s y al salir) y
+    `historia_mapa.json` (zonas descubiertas, en cada cliente).
+  - Menú principal: «Modo historia (en pruebas)». Expedición sigue con su isla al azar.
+  - A caballo (178×1,8 px/s) se cruza el mundo en ~15,5 min. Prueba nueva `pruebas/t_historia.py` (11 lugares, 9 regiones,
+    cabalgar 600 fotogramas: peor 17 ms, guardar y restaurar). Fuzz admite `HISTORIA=1`: semilla 41 → 0 errores;
+    fuzz 33 de Expedición → 0 errores; demás pruebas pasan. `t_anim_cli` ya no falla si la isla no tiene nieve.
 
 - **2026-12-06** — H0: montañas de pie (`gfx34.rock_strips`: peñascos levantados y acantilado delante, ordenados con todo lo demás).
   Prueba `pruebas/t_vista34_montana.py`. Fuzz 32 → 0 errores.

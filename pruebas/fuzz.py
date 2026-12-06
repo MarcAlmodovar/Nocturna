@@ -10,10 +10,13 @@ from data import *
 from contenido import RELIC_ORDER
 screen=pygame.display.set_mode((W,H)); F=Fonts(); sfx=Sfx()
 seed=int(sys.argv[1]); N=int(sys.argv[2])
-srv=Server('t',lan=False); conn=srv.add_local(); conn.send({'t':'hello','name':'T','char':'vanguardia'})
+HIST=bool(os.environ.get('HISTORIA'))
+if HIST:
+    import historia_guardado; historia_guardado.delete()
+srv=Server('t',lan=False,story=HIST); conn=srv.add_local(); conn.send({'t':'hello','name':'T','char':'vanguardia'})
 for _ in range(10): srv.update(0.02)
 srv.metas[1]={'_chars':list(CHARACTERS),'_weapons':list(NEW_WEAPONS),'_skins':[],'_relics':[]}
-srv.start_game()
+if not HIST: srv.start_game()
 msgs=conn.recv(); wi=[i for i,m in enumerate(msgs) if m.get('t')=='welcome'][-1]
 g=GameClient(screen,conn,msgs[wi],srv,sfx,F,'T',msgs[wi+1:])
 w=srv.world; p=w.players[1]
@@ -44,6 +47,8 @@ for it in range(N):
             n_=rnd.choice(w.gm.npcs); w.tp(p,n_['x'],n_['y']+50); w.d_npc_action(p,['npc',n_['id'],'accept']); w.interact(p)
         elif rnd.random()<0.35 and w.gm.dungeons:
             d=rnd.choice(w.gm.dungeons); w.tp(p,d['bx'],d['by']+250)
+        elif HIST:
+            w.tp(p,*w.free_spot_near(rnd.uniform(0.1,0.9)*w.gm.w*TILE,rnd.uniform(0.1,0.9)*w.gm.h*TILE,16,400))
         else:
             w.tp(p,rnd.uniform(4000,9000),rnd.uniform(4000,9000))
         for k in range(rnd.randrange(2,6)):

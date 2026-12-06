@@ -248,6 +248,8 @@ class App:
                 state = self.start_host(lan=False)
             elif state == 'host':
                 state = self.start_host(lan=True)
+            elif state == 'story':
+                state = self.start_host(lan=False, story=True)
             elif state == 'join':
                 state = self.join()
             elif state == 'quit':
@@ -262,9 +264,9 @@ class App:
         self.sfx.ambient(None, None)
         cx = W / 2
         nf = TextField((cx - 160, 300, 320, 40), self.name, 16, 'Tu nombre')
-        items = [('Jugar en solitario', 'solo'), ('Crear partida LAN', 'host'), ('Unirse a partida LAN', 'join'),
-                 ('Opciones', 'opts'), ('Controles', 'help'), ('Salir', 'quit')]
-        bts = [Button((cx - 160, 362 + i * 50, 320, 42), t, k, danger=k == 'quit') for i, (t, k) in enumerate(items)]
+        items = [('Jugar en solitario', 'solo'), ('Modo historia (en pruebas)', 'story'), ('Crear partida LAN', 'host'),
+                 ('Unirse a partida LAN', 'join'), ('Opciones', 'opts'), ('Controles', 'help'), ('Salir', 'quit')]
+        bts = [Button((cx - 160, 352 + i * 44, 320, 38), t, k, danger=k == 'quit') for i, (t, k) in enumerate(items)]
         nav = ui.MenuNav(len(bts))
         sub = None
         opts = None
@@ -355,10 +357,12 @@ class App:
         pygame.event.pump()
 
     # --------------------------------------------------------- anfitrión
-    def start_host(self, lan):
+    def start_host(self, lan, story=False):
         from server import Server
+        if story:
+            self.loading('Despertando en las Tierras de Manolo...')
         try:
-            srv = Server(self.name, lan=lan)
+            srv = Server(self.name, lan=lan, story=story)
         except OSError as e:
             return self.error(f'No se pudo abrir el puerto {PORT}: {e}')
         conn = srv.add_local()
@@ -443,7 +447,8 @@ class App:
     # --------------------------------------------------------- partida
     def play(self, conn, welcome, srv, pre):
         while True:
-            self.loading('Entrando en el Santuario...' if welcome.get('hub') else 'Viajando a Limhaven...')
+            self.loading('Entrando en el Santuario...' if welcome.get('hub') else
+                         ('Despertando en las Tierras de Manolo...' if welcome.get('story') else 'Viajando a Limhaven...'))
             game = GameClient(self.screen, conn, welcome, srv, self.sfx, self.F, self.name, pre)
             fails = 0
             while True:

@@ -443,6 +443,8 @@ class MenusUI:
         return inside
 
     def draw_bigmap(self, s):
+        if getattr(self, 'story', False):
+            return self.story_draw_bigmap(s)
         size, z, f, crop, x0, y0 = self.map_geom()
         ui.dim(s, 120)
         if crop.w >= size:

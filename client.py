@@ -19,6 +19,7 @@ from client_ambient import AmbientFX
 from client_anim import AnimFX
 from client_menus import MenusUI
 from client_d import DClient, D_EVENTS, cons_icon
+from client_story import StoryUI
 from sfx import ELEM_SFX
 from contenido_d import tal_pair, TAL_FAMILIES
 from gfx import shade, mix, add_glow, glow, shadow, pt, epoly, max_glow, puff
@@ -241,7 +242,7 @@ class View:
 
 
 # =================================================================== cliente
-class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient):
+class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -275,7 +276,12 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.drop_hover = None
         self.over_wait = False
         self.cfg = {}
-        self.gm = GameMap.from_net(welcome['map'])
+        self.story = bool(welcome.get('story'))
+        if welcome['map'].get('big'):
+            import mundo
+            self.gm = mundo.BigMap.from_net(welcome['map'])
+        else:
+            self.gm = GameMap.from_net(welcome['map'])
         self.terrain = gfx.Terrain(self.gm)
         self.me = {}
         self.px, self.py = welcome.get('pos') or self.gm.spawn
@@ -333,7 +339,10 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.vignette = self.make_vignette()
         self.red_vig = self.make_vignette((120, 0, 0), 200)
         self.portraits = {c: gfx.char_portrait(c, 64) for c in CHARACTERS}
-        self.build_minimap()
+        if self.story:
+            self.story_client_init()
+        else:
+            self.build_minimap()
         self.lmb = self.rmb = False
         self.e_held = False
         self.exit = False
@@ -457,6 +466,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.draw(dt)
         if self.exit and self.pause:
             self.set_pause(False)
+        if self.exit and self.story:
+            self.story_save_map()
         return 'menu' if self.exit else None
 
     def loading_screen(self, text):
@@ -1095,6 +1106,10 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         k = pe[0]
         if self.d_on_pev(pe):
             return
+        if k == 'region':
+            self.banner(pe[1].upper(), '', 3.5)
+            self.sfx.play('ui', 0.5)
+            return
         if k == 'tp':
             self.px, self.py = pe[1], pe[2]
             self.tq = pe[3]
@@ -1333,6 +1348,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             gm.decor[i] = new
             gm.solid[i] = 1 if (gm.tiles[i] in SOLID_TILES or new in SOLID_DECOR) else 0
             self.terrain.invalidate(tx, ty)
+            if self.story:
+                self.story_decor_changed(tx, ty)
             mat = DECOR_MAT.get(old, 'piedra')
             if abs(cx - self.px) < 1400 and abs(cy - self.py) < 900:
                 if mat == 'madera':
@@ -1838,6 +1855,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 self.banners.pop(0)
         self.update_weather(dt)
         self.ambient_update(dt)
+        if self.story:
+            self.story_update(dt)
 
     # ------------------------------------------------------------ clima
     def update_weather(self, dt):
@@ -3852,6 +3871,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         sm = self.storm
         ph, tl, day = sm[9], sm[10], sm[11]
         mm, ss = int(tl) // 60, int(tl) % 60
+        if ph == 'historia':
+            return
         if ph == 'hub':
             panel(s, (W / 2 - 220, 8, 440, 74), 170)
             self.F.blit(s, 'med', 'BASTIÓN DEL CREPÚSCULO', W / 2, 12, (240, 220, 170), 'tc')
@@ -3894,7 +3915,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
     def draw_minimap(self, s):
         size = 210
         x0, y0 = W - size - 14, 12
-        sc = 3
+        sc = 1 if self.story else 3
         pxm, pym = self.px / TILE * sc, self.py / TILE * sc
         area = pygame.Rect(pxm - size / 2, pym - size / 2, size, size)
         mm = pygame.Surface((size, size))
@@ -3905,6 +3926,20 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if dgm:
             self.draw_dungeon_minimap(mm, dgm, size, f, ox, oy)
             pygame.draw.circle(mm, (255, 255, 255), (pxm - ox, pym - oy), 3)
+        elif self.story:
+            self.story_minimap(mm, ox, oy, sc)
+            for (x, y) in self.gm.graces:
+                X, Y = x * f - ox, y * f - oy
+                if -5 < X < size + 5 and -5 < Y < size + 5:
+                    pygame.draw.polygon(mm, (255, 210, 90), [(X, Y - 4), (X + 3, Y), (X, Y + 4), (X - 3, Y)])
+            for v in self.others.values():
+                if v.d[0] != self.myid:
+                    pygame.draw.circle(mm, (100, 200, 255), (v.x * f - ox, v.y * f - oy), 3)
+            X, Y = self.px * f - ox, self.py * f - oy
+            a = self.facing
+            pygame.draw.polygon(mm, (255, 255, 255), [(X + math.cos(a) * 6, Y + math.sin(a) * 6), (X + math.cos(a + 2.5) * 4, Y + math.sin(a + 2.5) * 4),
+                                                      (X + math.cos(a - 2.5) * 4, Y + math.sin(a - 2.5) * 4)])
+            self.draw_map_mark(mm, f, ox, oy, 1.0)
         else:
             mm.blit(self.mm3, (0, 0), area)
             sm = self.storm
@@ -3917,7 +3952,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         pygame.draw.rect(s, GOLD, (x0, y0, size, size), 1)
         b = self.gm.biome_at(self.px, self.py)
         dg = self.gm.in_dungeon(self.px, self.py) if self.gm.dungeons else None
-        self.F.blit(s, 'small', dg['name'] if dg else ('Bastión del Crepúsculo' if self.hub else BIOMES[b]['name']), x0 + size / 2, y0 + size + 8, (220, 210, 190) if not dg else (210, 170, 255), 'tc')
+        zname = dg['name'] if dg else ('Bastión del Crepúsculo' if self.hub else (self.gm.region_name(self.px, self.py) if self.story else BIOMES[b]['name']))
+        self.F.blit(s, 'small', zname, x0 + size / 2, y0 + size + 8, (220, 210, 190) if not dg else (210, 170, 255), 'tc')
         self.F.blit(s, 'tiny', '[M] Mapa  [Tab] Inventario  [H] Ayuda', x0 + size / 2, y0 + size + 28, (150, 140, 130), 'tc')
 
     def draw_map_icons(self, mm, f, ox, oy, k):

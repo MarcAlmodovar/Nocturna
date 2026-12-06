@@ -31,6 +31,9 @@ for tile, name in ((T_SNOW, 'nieve'), (T_DESERT, 'arena')):
         tx, ty = (k * 7919) % gm.w, (k * 104729) % gm.ih
         if all(gm.tile(tx + ox, ty + oy) == tile for ox in range(-5, 6, 2) for oy in range(-3, 4, 3)):
             spot = (tx * TILE + 16, ty * TILE + 16); break
+    if spot is None:
+        print('sin zona de', name, 'en esta isla (se omite)')
+        continue
     for e in list(w.ents.values()):
         if not getattr(e, 'boss', False) and math.hypot(e.x - spot[0], e.y - spot[1]) < 1600:
             e.hp = 0

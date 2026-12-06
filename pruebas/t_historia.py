@@ -96,7 +96,7 @@ for st in orden:
     run(10)
     print(f"  {st['k']:11s} {st['name']:24s} enemigos {n0}  despejado {st['id'] in w.st_site_clear}  cofre abierto {st.get('chest') in w.opened}"
           f"  descubierto {st['id'] in g.st_sites}")
-assert len(g.st_sites) >= 8
+assert len(g.st_sites) >= len(hechos)
 g.show_map = True; g.map_z = 4.0; g.map_c = None; run(25); pygame.image.save(screen, f'{OUT}/H_mapa_sitios.png'); g.show_map = False; g.map_z = 1.0
 abiertos = set(w.opened)
 

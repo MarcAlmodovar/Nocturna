@@ -34,6 +34,9 @@ Lo marcado con **(usuario)** es decisión suya; lo demás son propuestas que se 
 - **(usuario, 2026-12-06)** Pregunta si se puede cambiar la vista cenital: opciones en la sección 7.
 - **(usuario, 2026-12-06)** **Elige la vista 3/4.** También se pasa a ella el modo Expedición, para que todo el juego se vea igual.
 - **(usuario, 2026-12-06)** **La historia principal sola debe durar 15–20 horas** → 26 jefes obligatorios (sección 4.2).
+- **(usuario, 2026-12-07)** **Nada de contenido genérico.** El mundo debe ser denso, pero **cada sitio** (ruina, campamento,
+  torre, cueva…) **tiene su historia y su razón de estar ahí**. Los sitios se diseñan a mano región por región en H4 y
+  H6–H8 (lista `DESIGNED_SITES` de `mundo.py`); se descartó un relleno de 1.265 sitios al azar.
 
 ---
 

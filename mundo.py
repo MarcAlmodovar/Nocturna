@@ -106,7 +106,12 @@ RIVERS = [[(60, 160), (70, 178), (64, 196), (48, 214), (30, 232), (14, 246)],
 LAKES = [((120, 108), 7), ((196, 150), 6), ((62, 88), 5), ((210, 40), 6)]
 
 
-# sitios pequeños del relleno: nombre, plano, peso, preferencia por bioma, enemigos (mín, máx), grupo, élite, +nivel de cofre
+# Sitios pequeños. Decisión del usuario (2026-12-07): nada genérico; cada sitio se diseña a mano con su historia y su razón de
+# estar ahí, región por región (H4, H6–H8), y se añade a DESIGNED_SITES como
+#   dict(k='campamento', x=..., y=..., name='Campamento de los desertores de Ulric', story='...')
+DESIGNED_SITES = []
+
+# Tipos de sitio (plantillas): nombre por defecto, plano, peso, preferencia por bioma, enemigos (mín, máx), grupo, élite, +nivel de cofre
 SITES = {
     'campamento': dict(name='Campamento de bandidos', plan='campamento', w=5, pack=(3, 5), group='gente', elite=0.35),
     'ruina': dict(name='Ruinas olvidadas', plan='ruina_peq', w=5, pack=(2, 4), group='region', elite=0.2,
@@ -255,46 +260,18 @@ class Plan:
         return False
 
     def _place_sites(self):
-        CELL = 104
-        n = WORLD // CELL
-        sid = 0
-        for j in range(n):
-            for i in range(n):
-                r = random.Random(SEED * 7 + j * 1009 + i * 17)
-                if r.random() > 0.34:
-                    continue
-                x = i * CELL + r.randint(14, CELL - 14)
-                y = j * CELL + r.randint(14, CELL - 14)
-                land = self.land(x, y)
-                if land < 40:
-                    continue
-                if math.hypot(x - SOL_C[0], y - SOL_C[1]) < SOL_R1 + 60:
-                    continue
-                if any(abs(x - p['x']) < 80 and abs(y - p['y']) < 70 for p in PLACES):
-                    continue
-                if any(math.hypot(x - c[0], y - c[1]) < rr + 14 for c, rr in self.lakes):
-                    continue
-                if self._near_line(self.road_idx, x, y, 12) or self._near_line(self.river_idx, x, y, 12):
-                    continue
-                if fbm(x, y, 170, 71, 3) > 0.64:
-                    continue        # dentro de un macizo rocoso
-                wx = x + (fbm(x, y, 220, 11, 2) - 0.5) * 120
-                wy = y + (fbm(x, y, 220, 23, 2) - 0.5) * 120
-                ri, bd = self.region(wx, wy)
-                if ri == 8 or bd < 20 or (bd < 85 and fbm(x, y, 90, 31, 2) > 0.48):
-                    continue        # Solmeria o montañas de frontera entre regiones
-                b = REGIONS[ri][2]
-                if b in POOLS and pool_noise(x, y) < POOLS[b][2] + 0.04:
-                    continue
-                kinds = list(SITES)
-                ws = [SITES[k]['w'] * SITES[k].get('pref', {}).get(b, 1.0) for k in kinds]
-                k = r.choices(kinds, ws)[0]
-                bp = planos.PLANOS[SITES[k]['plan']]
-                h, w = len(bp), len(bp[0])
-                tier = BIOMES[b]['tier'] + SITES[k].get('tier', 0)
-                self.sites.append(dict(id=sid, k=k, x=x, y=y, sx=x - w // 2, sy=y - h // 2, w=w, h=h, plan=SITES[k]['plan'],
-                                       name=SITES[k]['name'], biome=b, region=ri, tier=max(1, min(4, tier))))
-                sid += 1
+        """Coloca los sitios diseñados a mano (DESIGNED_SITES). Cada uno tiene su razón de estar en la historia."""
+        for sid, d in enumerate(DESIGNED_SITES):
+            cfg = SITES[d['k']]
+            bp = planos.PLANOS[cfg['plan']]
+            h, w = len(bp), len(bp[0])
+            x, y = d['x'], d['y']
+            ri = self.region(x, y)[0]
+            b = REGIONS[ri][2]
+            tier = BIOMES[b]['tier'] + cfg.get('tier', 0)
+            self.sites.append(dict(id=sid, k=d['k'], x=x, y=y, sx=x - w // 2, sy=y - h // 2, w=w, h=h, plan=cfg['plan'],
+                                   name=d.get('name', cfg['name']), biome=b, region=ri, tier=max(1, min(4, tier)),
+                                   story=d.get('story', '')))
 
     def _index(self, lines, margin):
         idx = {}

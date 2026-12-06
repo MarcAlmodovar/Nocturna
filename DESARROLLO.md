@@ -14,8 +14,8 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   4 ríos, 4 lagos, 16 lugares con planos en texto de `planos.py`, 28 Lugares de Gracia). Servidor: `server_story.py`
   (enemigos alrededor de cada jugador según la región, sin tormenta ni días, gracias y muerte). Cliente: `client_story.py`
   (minimapa por trozos, mapa del mundo con niebla, avisos de región). Guardado en `historia_guardado.py`.
-- **Relleno del mundo hecho** (pedido por el usuario: «lo veo muy vacío»): 1.265 sitios pequeños con enemigos, cofres y
-  70 mercaderes. En H4 y H6–H8 se les añade su historia región por región.
+- **Relleno genérico descartado por el usuario** (2026-12-07): quiere un mundo denso donde todo tenga su historia. Queda el
+  motor de sitios (`mundo.SITES`, `DESIGNED_SITES` vacía) para colocar a mano sitios con historia en H4 y H6–H8.
 - **Siguiente paso:** fase H2 (personaje: creador, atributos, armaduras, recogida DS3, runas, Gracias con viaje rápido, ranuras).
 
 ## Decisiones del usuario
@@ -176,6 +176,10 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-07** — El usuario no quiere contenido genérico: se quitan los 1.265 sitios al azar. Se conservan el motor
+  (plantillas de sitio, enemigos al acercarse, cofres guardados, iconos y avisos) y los mercaderes de las aldeas.
+  Los sitios irán en `mundo.DESIGNED_SITES`, cada uno con su historia. Decisión anotada en `HISTORIA.md` (sección 1).
 
 - **2026-12-07** — Relleno del mundo (entre H1 y H2, opción 2 elegida por el usuario):
   - `mundo.SITES`: 9 tipos de sitio pequeño (campamento de bandidos, ruinas, torre de vigía, cementerio, santuario, círculo

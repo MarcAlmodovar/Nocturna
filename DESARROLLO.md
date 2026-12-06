@@ -5,9 +5,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 
 ## Estado actual
 
-- **Fase en curso:** D (mecánicas y contenido). El usuario pidió hacer las 19 propuestas.
+- **Fases A, B, C y D terminadas**, y el sonido mejorado.
 - **Último paso terminado:** ver el registro de abajo.
-- **Siguiente paso:** el primero sin marcar de la lista de la fase D (orden: primero la tanda recomendada).
+- **Siguiente paso:** hablar con el usuario del modo historia (estilo Elden Ring normal; los personajes de D18 son la base).
 
 ## Decisiones del usuario
 
@@ -24,11 +24,17 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 
 ## Para más adelante (pedido por el usuario)
 
-- [ ] **Mejorar los sonidos.** Ahora `sfx.py` sintetiza unos pocos efectos genéricos al arrancar (mono, 22 kHz, sin archivos).
-  Ideas: más variedad (pasos según suelo, impactos según arma y material, voces/rugidos propios de cada jefe),
-  variaciones aleatorias de tono para que no se repitan, sonido posicional (volumen/paneo según distancia),
-  ambiente por bioma y por arena de mazmorra (lava, viento, ventisca, catedral...), música procedural por fases
-  (exploración, noche, jefe, jefe final) y un control de volumen en el menú de pausa.
+- [x] **Mejorar los sonidos** (hecho el 2026-12-06). Todo sigue generándose por código, sin archivos:
+  - `sintesis.py`: piezas básicas (tablas de onda, cuerda pulsada, campanas, coro, percusión, filtros, eco, bucles sin corte).
+  - `sfx.py`: 56 efectos con 118 variantes (golpes según el material, ataques según el arma, elementos, rugidos, muertes según
+    el enemigo, pasos según el suelo, trampas, portales, monedas...). Estéreo y posicional: volumen según la distancia y
+    reparto izquierda/derecha. El cliente pone la posición de cada evento (`GameClient.on_ev` → `sfx.ctx`).
+  - `musica.py`: 6 temas (menú, Bastión, día, noche, jefe, jefe final) y 13 ambientes por bioma, clima, mazmorra y Bastión.
+    Se eligen en `client_d.audio_update` y se funden entre sí.
+  - Caché en `~/.local/share/nocturna/sonido/v<VERSION>_<rate>/`: efectos ~1 s la primera vez; música y ambientes ~15 s en
+    un proceso aparte (empiezan a sonar al estar listos). Subir `sfx.VERSION` al cambiar una receta.
+  - Opciones: volumen de efectos, música y ambiente por separado.
+  - Ideas para más adelante: voz/rugido propio para cada jefe y tema propio para cada jefe final.
 
 ## Fase A — lista de tareas
 
@@ -158,6 +164,8 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-06** — Sonido nuevo: efectos variados y posicionales, música por fases y ambientes por bioma/clima. Prueba `pruebas/t_sonido.py` (dibuja las formas de onda en `S_ondas.png`).
 
 - **2026-12-03** — Repositorio subido a GitHub (privado): https://github.com/MarcAlmodovar/Nocturna (`git push` para subir cambios; en otro ordenador `gh repo clone MarcAlmodovar/Nocturna`).
 

@@ -227,6 +227,7 @@ class App:
 
     def frame(self):
         dt = min(0.05, self.clock.tick(60) / 1000)
+        self.sfx.update(dt)
         evs = pygame.event.get()
         for ev in evs:
             if ev.type == pygame.QUIT:
@@ -256,6 +257,9 @@ class App:
     # --------------------------------------------------------- título
     def title(self):
         pygame.mouse.set_visible(True)
+        self.sfx.listener = None
+        self.sfx.music('menu')
+        self.sfx.ambient(None, None)
         cx = W / 2
         nf = TextField((cx - 160, 300, 320, 40), self.name, 16, 'Tu nombre')
         items = [('Jugar en solitario', 'solo'), ('Crear partida LAN', 'host'), ('Unirse a partida LAN', 'join'),

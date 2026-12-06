@@ -13,7 +13,7 @@ from gfx import shade, mix, add_glow
 
 TAU = math.tau
 W_, H_ = 1280, 720
-D_EVENTS = ('wxch', 'throw', 'quaff', 'ping', 'forge', 'pbreak', 'crush', 'shbreak', 'blink', 'wev', 'meteor', 'wave', 'wevok', 'wevfail', 'fade', 'zone', 'spore', 'goldshroom', 'rise', 'shell', 'drain', 'enrage', 'qready', 'qnew', 'qdone', 'qitem')
+D_EVENTS = ('wxch', 'throw', 'quaff', 'ping', 'forge', 'pbreak', 'crush', 'shbreak', 'blink', 'wev', 'meteor', 'wave', 'wevok', 'wevfail', 'fade', 'zone', 'spore', 'goldshroom', 'rise', 'shell', 'drain', 'enrage', 'qready', 'qnew', 'qdone', 'qitem', 'trap')
 
 
 _cicons = {}
@@ -118,7 +118,7 @@ class DClient:
             self.impacts.append([x, y, self.t, 0.45, (255, 230, 140), r * 2.5 + 40, 0.0])
             self.float_text(x, y - r - 30, '¡GUARDIA ROTA!', (255, 225, 120), 'dmgc', -40, 1.3)
             P.burst(x, y, 18, (255, 220, 120), 260, 0.5, 3, 0, 0, 1)
-            self.sfx.play('crit', 0.9)
+            self.sfx.play('break', 0.9)
             if math.hypot(x - self.px, y - self.py) < 700:
                 self.shake = max(self.shake, 5)
                 self.fx_freeze = max(self.fx_freeze, 0.08)
@@ -129,8 +129,7 @@ class DClient:
             self.float_text(x, y - r - 46, '¡GOLPE CRÍTICO!', (255, 120, 90), 'dmgc', -30, 1.4)
             P.burst(x, y, 30, (255, 200, 160), 380, 0.6, 4, 0, 0, 1)
             P.burst(x, y, 14, (150, 20, 20), 200, 0.8, 5, 0, 120, 3)
-            self.sfx.play('crit', 1.0)
-            self.sfx.play('boom', 0.6)
+            self.sfx.play('crush', 1.0)
             if math.hypot(x - self.px, y - self.py) < 800:
                 self.shake = max(self.shake, 11)
                 self.fx_freeze = max(self.fx_freeze, 0.14)
@@ -139,14 +138,14 @@ class DClient:
             x, y, r = ev[1], ev[2], ev[3]
             P.burst(x, y, 22, (190, 230, 255), 300, 0.6, 4, 0, 200, 3)
             self.float_text(x, y - r - 24, 'Escudo roto', (170, 220, 255), 'small', -40, 1.0)
-            self.sfx.play('crit', 0.5)
+            self.sfx.play('ice', 0.7)
         elif k == 'wxch':
             if ev[1] != self.wx and not self.hub:
                 self.notify(WEATHERS[ev[1]][1], (190, 210, 230))
             self.wx = ev[1]
         elif k == 'throw':
             self.throws = getattr(self, 'throws', []) + [[ev[1], ev[2], ev[3], ev[4], self.t, ev[5]]]
-            self.sfx.play('swing', 0.6)
+            self.sfx.play('swing_light', 0.6)
         elif k == 'quaff':
             x, y, kk = ev[1], ev[2], ev[3]
             col = CONSUMABLES.get(kk, ('', '', (255, 255, 255)))[2]
@@ -158,7 +157,7 @@ class DClient:
             x, y, r = ev[1], ev[2], ev[3]
             P.burst(x + 18, y - 4, 30, RARITY_COLORS[r], 260, 0.7, 3, 0, 300, 1)
             P.burst(x + 18, y - 4, 16, (255, 200, 100), 160, 0.5, 2, 0, 400, 1)
-            self.sfx.play('crit', 0.6)
+            self.sfx.play('hit_metal', 0.8)
             self.sfx.play('chest', 0.5)
         elif k == 'wev':
             self.sfx.play('bell', 0.7)
@@ -169,13 +168,14 @@ class DClient:
             P.burst(x, y, 60, (255, 160, 60), 520, 1.0, 5, 0, 200, 3)
             P.burst(x, y, 40, (90, 80, 80), 300, 1.6, 6, 0, 60, 3)
             self.sfx.play('boom', 1.0)
+            self.sfx.play('fire', 0.6)
             if math.hypot(x - self.px, y - self.py) < 1200:
                 self.shake = max(self.shake, 16)
                 self.sflash = [0.25, 0.25, (160, 110, 60)]
         elif k == 'wave':
             x, y, n, kind = ev[1], ev[2], ev[3], ev[4]
             self.float_text(x, y - 70, f'Oleada {n}/3', (255, 220, 140) if kind == 'caravana' else (200, 150, 255), 'big', -20, 1.8)
-            self.sfx.play('roar', 0.5)
+            self.sfx.play('roar_big', 0.5)
         elif k == 'zone':
             zk, st, x, y = ev[1], ev[2], ev[3], ev[4]
             if st == 1:
@@ -187,7 +187,7 @@ class DClient:
                 self.float_text(x, y - 80, '¡Zona superada!', ZONE_INFO[zk][2], 'big', -20, 2.2)
         elif k == 'spore':
             x, y = ev[1], ev[2]
-            self.sfx.play('magic', 0.3)
+            self.sfx.play('poison', 0.6)
             for i in range(26):
                 a = self.rng.random() * TAU
                 v = self.rng.uniform(30, 110)
@@ -197,16 +197,19 @@ class DClient:
             self.sfx.play('heal', 0.7)
             P.burst(ev[1], ev[2], 30, (255, 220, 110), 220, 0.9, 3, 0, -80, 1)
         elif k == 'shell':
-            self.sfx.play('hit', 0.3)
+            self.sfx.play('hit_metal', 0.5)
             P.burst(ev[1], ev[2], 8, (230, 230, 210), 160, 0.35, 2, 0, 0, 0)
         elif k == 'drain':
+            self.sfx.play('blood', 0.4)
             P.burst(ev[1], ev[2], 10, (220, 40, 60), 90, 0.6, 3, 0, -50, 1)
         elif k == 'enrage':
             self.sfx.play('roar', 0.6)
             self.float_text(ev[1], ev[2] - ev[3] - 30, '¡Furia!', (255, 90, 60), 'uib', -30, 1.4)
             P.burst(ev[1], ev[2], 30, (255, 80, 40), 220, 0.8, 4, 0, -40, 1)
+        elif k == 'trap':
+            self.sfx.play('arrow', 0.6)
         elif k == 'qnew':
-            self.sfx.play('bell', 0.4)
+            self.sfx.play('ui_open', 0.6)
         elif k == 'qready':
             self.sfx.play('lvl', 0.6)
         elif k == 'qitem':
@@ -216,6 +219,7 @@ class DClient:
             self.sfx.play('lvl', 0.9)
             P.burst(ev[3], ev[4], 40, (255, 220, 120), 260, 1.0, 4, 0, -60, 1)
         elif k == 'rise':
+            self.sfx.play('splash', 0.5)
             P.burst(ev[1], ev[2], 18, (120, 180, 210), 160, 0.7, 3, 0, -40, 0)
         elif k == 'wevok':
             self.sfx.play('lvl', 0.8)
@@ -223,6 +227,7 @@ class DClient:
         elif k == 'wevfail':
             self.notify(f'{EVENT_NAMES.get(ev[1], "Evento")}: has llegado tarde', (220, 140, 120))
         elif k == 'fade':
+            self.sfx.play('death_ghost', 0.4)
             P.burst(ev[1], ev[2], 40, (60, 40, 70), 200, 1.2, 6, 0, -40, 1)
         elif k == 'blink':
             for (x, y) in ((ev[1], ev[2]), (ev[3], ev[4])):
@@ -1362,7 +1367,8 @@ class DClient:
             sx, sy = dx - ox, dy - oy
             if -200 < sx < W_ + 200 and -200 < sy < H_ + 200:
                 F.blit(s, 'small', 'Catacumbas', sx, sy + 18, (200, 190, 170), 'tc')
-        for tr in traps:
+        ups = self.__dict__.setdefault('_trap_up', {})
+        for i, tr in enumerate(traps):
             sx, sy = tr['x'] - ox, tr['y'] - oy
             if not (-40 < sx < W_ + 40 and -40 < sy < H_ + 40):
                 continue
@@ -1370,6 +1376,10 @@ class DClient:
             ph = (T + tr['off']) % per
             k = tr['k']
             if k == 'pinchos':
+                up_now = ph >= per - win
+                if up_now and not ups.get(i):
+                    self.sfx.play('spike', 0.5, tr['x'], tr['y'])
+                ups[i] = up_now
                 pygame.draw.rect(s, (40, 36, 40, 255), (sx - 15, sy - 15, 30, 30))
                 pygame.draw.rect(s, (80, 74, 70, 255), (sx - 15, sy - 15, 30, 30), 2)
                 up = ph >= per - win
@@ -1652,3 +1662,46 @@ class DClient:
             F.blit(s, 'tiny', txt, x, y, (170, 240, 150) if done else (220, 210, 190), 'tr')
             y += 16
         return y + 6
+
+    # ------------------------------------------------------------------ música y ambiente
+    AMB_BIOME = {0: 'mar', 1: 'mar', 2: 'viento', 3: 'bosque', 4: 'cienaga', 5: 'desierto', 6: 'nieve', 7: 'volcan', 8: 'cristal',
+                 9: 'necro', 10: 'viento'}
+    AMB_WX = {'lluvia': 'lluvia', 'tormenta': 'tormenta', 'ventisca': 'nieve', 'arena': 'desierto', 'ceniza': 'volcan'}
+
+    def audio_update(self, dt):
+        """Coloca al oyente y elige música y ambiente (cada medio segundo)."""
+        sf = self.sfx
+        sf.listener = (self.px, self.py)
+        self._aud_t = getattr(self, '_aud_t', 0.0) - dt
+        if self._aud_t > 0:
+            return
+        self._aud_t = 0.5
+        gm = self.gm
+        ph = self.storm[9] if self.storm else 'explora'
+        dg = gm.dungeons and gm.in_dungeon(self.px, self.py)
+        boss = None
+        for v in self.ents.values():
+            d = v.d
+            if d[8] & 4 and d[8] & 2048 and not d[8] & 32768 and (v.x - self.px) ** 2 + (v.y - self.py) ** 2 < 1300 ** 2:
+                boss = d[1]
+                break
+        if self.hub:
+            mus = 'bastion'
+        elif boss:
+            mus = 'final' if boss in FINALS else 'jefe'
+        elif ph in ('noche', 'final') or dg:
+            mus = 'noche'
+        else:
+            mus = 'dia'
+        sf.music(mus, 0.85 if mus in ('dia', 'bastion') else 1.0)
+        if self.hub:
+            sf.ambient('hoguera', None, 0.6)
+            return
+        if dg:
+            sf.ambient('cripta', None, 0.8)
+            return
+        b = gm.biome_at(self.px, self.py)
+        wx = self.AMB_WX.get(self.d_wx_local())
+        if wx and wx == self.AMB_BIOME.get(b):
+            wx = None
+        sf.ambient(self.AMB_BIOME.get(b, 'viento'), wx, 0.55 if wx else 0.8, 0.9)

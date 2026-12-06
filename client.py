@@ -18,6 +18,7 @@ from client_ambient import AmbientFX
 from client_anim import AnimFX
 from client_menus import MenusUI
 from client_d import DClient, D_EVENTS, cons_icon
+from sfx import ELEM_SFX
 from contenido_d import tal_pair, TAL_FAMILIES
 from gfx import shade, mix, add_glow, glow, shadow, pt, epoly, max_glow, puff
 
@@ -430,6 +431,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.handle_event(ev)
         if not frozen:
             self.update_local(dt)
+        self.audio_update(dt)
         self.send_input()
         msgs = self.pre + self.conn.recv()
         self.pre = []
@@ -1107,8 +1109,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.leap = len(pe) > 4 and pe[4] == 'leap'
             self.roll_t = 0
         elif k == 'grace':
+            self.sfx.play('grace', 0.7)
             self.grace_menu = True
-            self.sfx.play('heal')
         elif k == 'got':
             self.notify(f'Obtenido: {pe[1]}', RARITY_COLORS[pe[2]])
             self.sfx.play('pickup')
@@ -1159,7 +1161,69 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.banner(c['name'], c['title'], 2.5)
             self.sfx.play('lvl', 0.6)
 
+    HEAVY_CATS = ('mandoble', 'martillo', 'hacha', 'guadana', 'alabarda', 'mangual', 'campana', 'paves', 'tridente', 'f_bestia',
+                  'f_dragon', 'u_solnegro', 'u_dragon', 'rodela')
+    LIGHT_CATS = ('daga', 'katana', 'punos', 'nunchaku', 'abanicos', 'hoces', 'latigo', 'guanteletes', 'f_espectro', 'u_luna')
+    SHOT_CATS = ('arco', 'ballesta', 'cuchillos', 'chakram', 'bumeran', 'arpon', 'baraja', 'arcabuz')
+    CAST_CATS = ('baston', 'sello', 'tomo', 'vara', 'orbes', 'serpentina')
+
+    def swing_sound(self, cat):
+        if cat in self.HEAVY_CATS:
+            return 'swing_heavy'
+        if cat in self.LIGHT_CATS:
+            return 'swing_light'
+        if cat in self.SHOT_CATS:
+            return 'boom' if cat == 'arcabuz' else 'arrow'
+        if cat in self.CAST_CATS:
+            return 'cast'
+        return 'swing'
+
+    def hit_sound(self, x, y):
+        """Golpe según lo que hay donde cae: armadura suena a metal, esqueletos a hueso."""
+        best, bd = None, 50 ** 2
+        for v in self.ents.values():
+            dd = (v.x - x) ** 2 + (v.y - y) ** 2
+            if dd < bd:
+                best, bd = v, dd
+        if best is not None:
+            d = ENEMIES.get(best.d[1]) or BOSSES.get(best.d[1]) or {}
+            st = d.get('style') or ''
+            if st in ('armadura', 'caballero', 'templario', 'cristal', 'magma', 'comandante', 'inquisidor') or d.get('shape') == 'turret' \
+                    or 'golem' in best.d[1] or d.get('trait') == 'caparazon':
+                return 'hit_metal'
+            if st in ('esqueleto',) or best.d[1] in ('esqueleto', 'esq_arquero'):
+                return 'hit_bone'
+        return 'hit'
+
+    def death_sound(self, d, boss):
+        if boss or d.get('shape') == 'big':
+            return 'death_big'
+        if d.get('shape') == 'ghost':
+            return 'death_ghost'
+        if d.get('style') == 'esqueleto':
+            return 'death_bone'
+        return 'death'
+
+    PID_EVENTS = ('sw', 'ucast', 'song', 'form', 'tf', 'ult', 'skill', 'ping')
+
     def on_ev(self, ev):
+        """Reparte un evento del servidor. Los sonidos que dispare salen de su posición (estéreo y distancia)."""
+        sf = self.sfx
+        sf.ctx = None
+        if len(ev) > 2:
+            if ev[0] in self.PID_EVENTS:
+                if ev[1] != self.myid:
+                    v = self.others.get(ev[1])
+                    if v is not None:
+                        sf.ctx = (v.x, v.y)
+            elif isinstance(ev[1], (int, float)) and isinstance(ev[2], (int, float)) and not isinstance(ev[1], bool):
+                sf.ctx = (ev[1], ev[2])
+        try:
+            self._on_ev(ev)
+        finally:
+            sf.ctx = None
+
+    def _on_ev(self, ev):
         k = ev[0]
         P = self.parts
         if k in ('fintro', 'fphase', 'dive', 'howl', 'devour'):
@@ -1189,11 +1253,13 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 self.sfx.play('crit', 0.6)
             elif kind == 'n':
                 col, key = (245, 240, 230), 'dmg'
-                self.sfx.play('hit', 0.45)
+                self.sfx.play(self.hit_sound(x, y), 0.5)
             else:
                 col, key = ELEM_COLORS.get(kind, (255, 255, 255)), 'dmg'
                 if kind in ('fuego', 'veneno'):
                     key = 'small'
+                else:
+                    self.sfx.play_elem(kind, 0.45)
             if ajustes.get('dmgnum'):
                 self.float_text(x + R.uniform(-10, 10), y, str(amt), col, key, -60 if kind != 'c' else -80, 0.9 if kind != 'c' else 1.2)
             self.anim_on_dmg(x, y, amt, kind)
@@ -1218,7 +1284,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             P.burst(x, y, n, col, 220 if not boss else 420, 0.8, 4, 0, 0, 2.5)
             P.burst(x, y, n // 2, (40, 30, 40), 90, 1.2, 8, 3, -30, 1)
             P.burst(x, y, 6, (255, 240, 200), 140, 0.6, 18, 1, 0, 2)
-            self.sfx.play('death', 0.5)
+            self.sfx.play(self.death_sound(d, boss), 0.6 if boss else 0.5)
         elif k == 'sw':
             pid, cat, ang, anim, rng, arc, dirn, dur = ev[1:9]
             self.swings[pid] = dict(t0=self.t, dur=max(0.08, dur), cat=cat, ang=ang, anim=anim, dir=dirn, arc=arc)
@@ -1233,28 +1299,31 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 return
             elem = v.d[15] if v else ''
             col = ELEM_COLORS.get(elem or '', (255, 255, 255))
+            sw_snd = self.swing_sound(cat)
             if anim == 'arc':
                 self.fx.append(['slash', pid, ang, rng, arc, dirn, 0.0, max(0.12, min(0.28, dur)), col, False])
-                self.sfx.play('swing', 0.6)
+                self.sfx.play(sw_snd, 0.6)
             elif anim == 'spin':
                 self.fx.append(['slash', pid, ang, rng, TAU, dirn, 0.0, max(0.16, min(0.3, dur)), col, True])
-                self.sfx.play('swing', 0.7)
+                self.sfx.play(sw_snd, 0.7)
             elif anim == 'thrust':
                 self.fx.append(['thrust', pid, ang, rng, 0.0, 0.16, col])
-                self.sfx.play('swing', 0.5)
+                self.sfx.play(sw_snd, 0.5)
             elif anim == 'whirl':
                 self.fx.append(['whirl', pid, rng, 0.0, dur, col])
-                self.sfx.play('swing', 0.8)
+                self.sfx.play(sw_snd, 0.8)
             elif anim == 'slam':
-                self.sfx.play('swing', 0.7)
+                self.sfx.play('swing_heavy', 0.75)
             elif anim == 'parry':
                 self.fx.append(['ring', x, y, 40, 0.0, 0.25, (160, 210, 255)])
-                self.sfx.play('ui', 0.8)
+                self.sfx.play('swing_light', 0.6)
             elif anim == 'shield':
                 self.fx.append(['ring', x + math.cos(ang) * 20, y + math.sin(ang) * 20, 46, 0.0, 0.25, (200, 220, 255)])
-                self.sfx.play('hit', 0.5)
+                self.sfx.play('block', 0.6)
             else:
-                self.sfx.play('arrow' if cat in ('arco', 'ballesta', 'cuchillos', 'chakram') else 'magic', 0.5)
+                self.sfx.play(sw_snd, 0.5)
+                if elem:
+                    self.sfx.play_elem(elem, 0.25)
                 P.burst(x + math.cos(ang) * 20, y + math.sin(ang) * 20, 5, col, 90, 0.25, 3, 1)
         elif k == 'brk':
             _, cx, cy, tx, ty, new, old = ev[:7]
@@ -1286,7 +1355,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             P.burst(x, y, 24, (90, 230, 220), 160, 0.8, 5, 1, -30, 2)
             P.burst(x, y, 12, (60, 50, 70), 80, 1.0, 9, 3, -20, 1)
             if mode == 1:
-                self.sfx.play('magic', 0.6)
+                self.sfx.play('whistle', 0.7)
+                self.sfx.play('magic', 0.4)
             elif mode == 2:
                 self.sfx.play('death', 0.6)
         elif k == 'ucast':
@@ -1392,7 +1462,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             P.burst(x, y, 12, (255, 240, 190) if not counter else (255, 90, 80), 220, 0.3, 2, 2)
             self.fx.append(['ring', x, y, 26, 0.0, 0.2, (220, 230, 255)])
             self.float_text(x, y - 20, '¡Contraataque!' if counter else 'Bloqueado', (255, 110, 90) if counter else (200, 210, 230), 'small', -30, 0.8)
-            self.sfx.play('ui', 0.7)
+            self.sfx.play('block', 0.9)
         elif k == 'dust':
             P.burst(ev[1], ev[2] + 8, 10, (150, 135, 110), 90, 0.5, 7, 3, -10, 3)
         elif k == 'lblast':
@@ -1414,7 +1484,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             for i in range(10):
                 d_ = self.rng.uniform(0, L)
                 P.add(x + math.cos(a) * d_, y + math.sin(a) * d_, self.rng.uniform(-30, 30), self.rng.uniform(-60, -20), 0.6, 5, col, 1)
-            self.sfx.play('bolt', 0.4)
+            self.sfx.play('bolt' if sty in (3, 0) and not el else ELEM_SFX.get(el, 'swing_heavy'), 0.5)
         elif k == 'bjump':
             x, y = ev[1], ev[2]
             P.burst(x, y, 30, (150, 135, 110), 260, 0.7, 9, 3, -40, 2)
@@ -1434,7 +1504,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.fx.append(['ring', x, y, 300, 0.0, 0.9, (190, 110, 255)])
             P.burst(x, y, 80, (200, 140, 255), 500, 1.4, 6, 1)
             self.shake = max(self.shake, 8)
-            self.sfx.play('bell')
+            self.sfx.play('portal')
             self.notify('Un portal se ha abierto: búscalo en el mapa', (210, 160, 255))
         elif k == 'portal_tp':
             x, y = ev[1], ev[2]
@@ -1444,7 +1514,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 P.add(x + math.cos(a_) * 80, y + math.sin(a_) * 80, -math.cos(a_) * 200, -math.sin(a_) * 200, 0.4, 5, (230, 200, 255), 1)
             if math.hypot(x - self.px, y - self.py) < 120:
                 self.sflash = [0.6, 0.6, (200, 150, 255)]
-                self.sfx.play('magic', 1.0)
+                self.sfx.play('portal', 1.0)
         elif k == 'collapse':
             self.shake = max(self.shake, 16)
             self.sflash = [0.4, 0.4, (120, 40, 160)]
@@ -1470,7 +1540,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.fx.append(['flash', ev[1], ev[2], 120, 0.0, 0.25, (170, 220, 255)])
             P.burst(ev[1], ev[2], 24, (200, 230, 255), 300, 0.4, 3, 2)
             self.float_text(ev[1], ev[2] - 40, '¡PARADA!', (180, 220, 255), 'uib', -40, 1.0)
-            self.sfx.play('crit')
+            self.sfx.play('parry')
             self.shake = max(self.shake, 5)
         elif k == 'land':
             x, y = ev[1], ev[2]
@@ -1498,6 +1568,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             if d < 700:
                 self.shake = max(self.shake, min(10, r / 18) * (1 - d / 700))
                 self.sfx.play('boom', 0.6 * (1 - d / 800) + 0.15)
+                if elem and elem != 'roca':
+                    self.sfx.play_elem(elem, 0.5)
         elif k == 'bolt':
             self.fx.append(['bolt', ev[1], ev[2], ev[3], ev[4], 0.0, 0.18, self.jag(ev[1], ev[2], ev[3], ev[4])])
             self.sfx.play('bolt', 0.5)
@@ -1506,7 +1578,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.fx.append(['bolt', x + R.uniform(-60, 60), y - 600, x, y, 0.0, 0.2, self.jag(x + R.uniform(-60, 60), y - 600, x, y, 14)])
             self.fx.append(['flash', x, y, 90, 0.0, 0.2, (250, 240, 140)])
             P.burst(x, y, 10, (250, 240, 140), 200, 0.4, 3, 2)
-            self.sfx.play('bolt', 0.6)
+            self.sfx.play('thunder', 0.8)
         elif k in ('heal', 'eheal'):
             x, y = ev[1], ev[2]
             for _ in range(14):
@@ -1562,7 +1634,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.sfx.play('chest')
         elif k == 'p2':
             P.burst(ev[1], ev[2], 60, (255, 60, 60), 400, 1.0, 5, 1)
-            self.sfx.play('roar')
+            self.sfx.play('roar_big')
         elif k == 'spawn':
             col = ELEM_COLORS.get(ev[3], (150, 100, 200))
             self.fx.append(['portal', ev[1], ev[2], 0.0, 0.8, col])
@@ -1570,9 +1642,11 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             P.burst(ev[1], ev[2], 6, col, 60, 0.5, 12, 1)
         elif k == 'pick':
             P.burst(ev[1], ev[2], 16, RARITY_COLORS[ev[3]], 120, 0.6, 4, 1, -40)
+            self.sfx.play('pickup', 0.6)
         elif k == 'runes':
             if math.hypot(ev[1] - self.px, ev[2] - self.py) < 1400:
                 self.float_text(ev[1], ev[2] - 20, f'+{ev[3]}', (255, 214, 120), 'small', -35, 1.3)
+                self.sfx.play('coin', 0.5)
                 for _ in range(5):
                     P.add(ev[1] + R.uniform(-10, 10), ev[2], R.uniform(-40, 40), R.uniform(-80, -30), 0.8, 4, (255, 210, 110), 1)
         elif k == 'bleed':
@@ -1589,7 +1663,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         elif k == 'roar':
             d = math.hypot(ev[1] - self.px, ev[2] - self.py)
             if d < 1500:
-                self.sfx.play('roar', 0.8)
+                self.sfx.play('roar' if (abs(ev[1] - self.px) < 40 and abs(ev[2] - self.py) < 40) or any(
+                    abs(v.x - ev[1]) < 40 and abs(v.y - ev[2]) < 40 for v in self.others.values()) else 'roar_big', 0.8)
                 self.shake = max(self.shake, 6)
         elif k == 'skill':
             self.sfx.play('magic', 0.6)
@@ -1606,6 +1681,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 P.burst(x + R.uniform(-40, 40), y + R.uniform(-40, 40), 30, (255, 220, 160), 500, 1.4, 6, 1)
             self.fx.append(['ring', x, y, 400, 0.0, 0.8, (255, 230, 180)])
             self.sfx.play('boom')
+            self.sfx.play('death_big')
 
     def add_crack(self, x, y, r):
         if len(self.decals) > 60:

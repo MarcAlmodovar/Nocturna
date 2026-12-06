@@ -30,6 +30,7 @@ Fase D (mecánicas y contenido):
     .venv/bin/python pruebas/t_zonas.py             # coliseo, torre, ciudad hundida, bosque de setas
     .venv/bin/python pruebas/t_enemigos_d.py        # enemigos nuevos por bioma y sus rasgos
     .venv/bin/python pruebas/t_encargos.py          # personajes y encargos
+    .venv/bin/python pruebas/t_sonido.py            # sonido: música/ambiente según la situación, posicional, formas de onda
 
 En las pruebas `g.frame` ya hace avanzar el servidor local; no hace falta llamar a `srv.update`.
 

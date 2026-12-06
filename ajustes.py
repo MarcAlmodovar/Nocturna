@@ -15,6 +15,8 @@ CFG = os.path.join(os.path.expanduser('~'), '.nocturna.json')
 
 DEFAULTS = {
     'vol': 0.8,          # volumen de efectos 0..1
+    'mus': 0.55,         # volumen de la música 0..1
+    'amb': 0.7,          # volumen del ambiente (viento, lluvia...) 0..1
     'fullscreen': 0,
     'shake': 1.0,        # intensidad del temblor de pantalla 0..1
     'dmgnum': 1,         # números de daño
@@ -64,7 +66,9 @@ def save():
 def apply(sfx=None):
     """Aplica lo que afecta a sistemas externos (volumen, pantalla completa)."""
     if sfx is not None:
-        sfx.master = get('vol')
+        sfx.fx_vol = get('vol')
+        sfx.mus_vol = get('mus')
+        sfx.amb_vol = get('amb')
     try:
         surf = pygame.display.get_surface()
         if surf is not None:
@@ -78,7 +82,7 @@ def apply(sfx=None):
 class OptionsMenu:
     """Panel de opciones. `event(ev)` devuelve 'close' al salir; `draw(s, F, dt)` lo pinta."""
 
-    W, H = 620, 470
+    W, H = 620, 570
 
     def __init__(self, sfx=None, screen_size=(1280, 720)):
         self.sfx = sfx
@@ -87,13 +91,15 @@ class OptionsMenu:
         x, y, w = self.x0 + 40, self.y0 + 84, self.W - 80
         self.items = [
             ui.Slider((x, y, w, 40), 'Volumen de efectos', get('vol')),
-            ui.Toggle((x, y + 50, w, 40), 'Pantalla completa', int(get('fullscreen'))),
-            ui.Slider((x, y + 100, w, 40), 'Temblor de pantalla', get('shake')),
-            ui.Toggle((x, y + 150, w, 40), 'Números de daño', int(get('dmgnum'))),
-            ui.Toggle((x, y + 200, w, 40), 'Efectos de suelo y nubes', int(get('fx')), ('Bajos', 'Altos')),
-            ui.Toggle((x, y + 250, w, 40), 'Mostrar FPS', int(get('fps'))),
+            ui.Slider((x, y + 50, w, 40), 'Volumen de la música', get('mus')),
+            ui.Slider((x, y + 100, w, 40), 'Volumen del ambiente', get('amb')),
+            ui.Toggle((x, y + 150, w, 40), 'Pantalla completa', int(get('fullscreen'))),
+            ui.Slider((x, y + 200, w, 40), 'Temblor de pantalla', get('shake')),
+            ui.Toggle((x, y + 250, w, 40), 'Números de daño', int(get('dmgnum'))),
+            ui.Toggle((x, y + 300, w, 40), 'Efectos de suelo y nubes', int(get('fx')), ('Bajos', 'Altos')),
+            ui.Toggle((x, y + 350, w, 40), 'Mostrar FPS', int(get('fps'))),
         ]
-        self.keys = ['vol', 'fullscreen', 'shake', 'dmgnum', 'fx', 'fps']
+        self.keys = ['vol', 'mus', 'amb', 'fullscreen', 'shake', 'dmgnum', 'fx', 'fps']
         self.back = ui.Button((sw / 2 - 110, self.y0 + self.H - 70, 220, 42), 'Volver')
         self.nav = ui.MenuNav(len(self.items) + 1)
         self.t = 0.0

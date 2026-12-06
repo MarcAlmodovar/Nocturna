@@ -25,6 +25,11 @@ DUST_COL = {T_SNOW: (245, 248, 255), T_SAND: (225, 205, 150), T_DESERT: (220, 19
             T_SHALLOW: (190, 220, 255), T_CURSED: (110, 90, 120), T_CRYSTAL: (200, 170, 255), T_ICE: (220, 240, 255)}
 
 
+STEP_SFX = {T_GRASS: 'step_grass', T_FOREST: 'step_grass', T_CURSED: 'step_grass', T_SWAMP: 'step_water', T_SHALLOW: 'step_water',
+            T_SAND: 'step_sand', T_DESERT: 'step_sand', T_ASH: 'step_sand', T_SNOW: 'step_snow', T_ICE: 'step_stone',
+            T_ROAD: 'step_stone', T_FLOOR: 'step_stone', T_CRYSTAL: 'step_stone', T_ROCK: 'step_stone', T_BRIDGE: 'step_wood'}
+
+
 class AnimFX:
     def anim_init(self):
         self.impacts = []      # [x, y, t0, dur, col, size, ang]
@@ -233,6 +238,12 @@ class AnimFX:
             self.step_ph[pid] = cur
             fx, fy = feet[0 if cur > 0 else 1]
             tt = self.gm.tile(int(fx // TILE), int(fy // TILE))
+            snd = STEP_SFX.get(tt)
+            if snd:
+                if me:
+                    self.sfx.play(snd, 0.55)
+                else:
+                    self.sfx.play(snd, 0.4, x, y)
             dc = DUST_COL.get(tt)
             if dc and self.rng.random() < 0.85:
                 for i in range(2 if tt not in (T_SNOW, T_SAND, T_DESERT, T_ASH) else 3):

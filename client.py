@@ -31,6 +31,7 @@ from client_hogar import HogarUI  # noqa: E402
 from client_muerte import MuerteUI  # noqa: E402
 from client_molino import MolinoUI  # noqa: E402
 from client_castillo import CastilloUI  # noqa: E402
+from client_misiones import MisionesUI  # noqa: E402
 from mando import PAD  # noqa: E402
 import heroe
 from sfx import ELEM_SFX
@@ -261,7 +262,7 @@ class View:
 
 # =================================================================== cliente
 class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI,
-                 VecinosUI, HogarUI, MuerteUI, MolinoUI, CastilloUI):
+                 VecinosUI, HogarUI, MuerteUI, MolinoUI, CastilloUI, MisionesUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -346,6 +347,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.ar_ui_init()
         self.pr_ui_init()
         self.vc_ui_init()
+        self.qs_init()
         self.ca_ui_init()
         self.md_init()
         PAD.ctx = self.pad_mode
@@ -517,6 +519,17 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 return
         if self.pause and not self.over:
             self.pause_event(ev)
+            return
+        if self.story and ev.type == pygame.KEYDOWN and ev.key == pygame.K_j and self.qs_can_open():
+            self.qs_toggle()                # el Diario (también desde el mapa)
+            return
+        if self.story and self.show_quest:
+            if ev.type == pygame.KEYDOWN:
+                self.qs_key(ev.key)
+                if self.show_map:
+                    self.show_quest = False
+            elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+                self.qs_click(ev.pos)
             return
         if self.show_map and self.map_event(ev):
             return
@@ -990,13 +1003,13 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         return bool(self.cine) and self.cine['kind'] in ('boss', 'trans', 'fintro') and self.cine['t'] < self.cine['dur'] - 0.4
 
     def ui_blocking(self):
-        return self.show_map or self.grace_menu or self.pause or self.show_inv or bool(self.over) or self.table_menu or self.meta_blocking() or \
+        return self.show_map or self.show_quest or self.grace_menu or self.pause or self.show_inv or bool(self.over) or self.table_menu or self.meta_blocking() or \
             bool(self.me.get('drop')) or bool(self.arsenal) or bool(self.shop) or bool(self.smith) or bool(self.obras_menu) or bool(self.npc_dlg) or bool(self.mg_mirla) or bool(self.ar_smith) or \
             bool(self.ca_menu) or (self.story and self.pr_blocking())
 
     def pad_mode(self):
         """Para el mando: 'menu' si hay un menú abierto (los botones hacen de flechas, Intro y Esc), si no 'game'."""
-        if self.pause or self.show_map or self.show_inv or self.grace_menu or self.ui_blocking() or \
+        if self.pause or self.show_map or self.show_quest or self.show_inv or self.grace_menu or self.ui_blocking() or \
                 (self.story and (self.pr_intro or self.ca_menu)):
             return 'menu'
         return 'game'
@@ -1035,6 +1048,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.pr_update(dt)
         self.vc_update(dt)
         self.cg_sync()
+        self.qs_update(dt)
         self.md_update(dt)
         self.mg_update(dt)
         self.roll_cd = max(0.0, self.roll_cd - dt)
@@ -3802,6 +3816,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.draw_drop(s, me)
         self.draw_overlay(s, 'grace', self.grace_menu, lambda surf: (self.story_draw_grace if self.story else self.draw_grace)(surf, me))
         self.draw_overlay(s, 'map', self.show_map, self.draw_bigmap)
+        if self.story:
+            self.draw_overlay(s, 'quest', self.show_quest, self.qs_draw)
         self.draw_overlay(s, 'inv', self.show_inv, lambda surf: (self.inv_draw(surf, me) if self.story else self.draw_inventory(surf, me, c)))
         if self.story:
             self.draw_overlay(s, 'mirla', bool(self.mg_mirla), lambda surf: self.mg_draw_mirla(surf, me))
@@ -4222,7 +4238,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         dg = self.gm.in_dungeon(self.px, self.py) if self.gm.dungeons else None
         zname = dg['name'] if dg else ('Bastión del Crepúsculo' if self.hub else (self.gm.region_name(self.px, self.py) if self.story else BIOMES[b]['name']))
         self.F.blit(s, 'small', zname, x0 + size / 2, y0 + size + 8, (220, 210, 190) if not dg else (210, 170, 255), 'tc')
-        self.F.blit(s, 'tiny', '[M] Mapa  [Tab] Inventario  [H] Ayuda', x0 + size / 2, y0 + size + 28, (150, 140, 130), 'tc')
+        self.F.blit(s, 'tiny', '[M] Mapa  [J] Diario  [Tab] Inventario  [H] Ayuda' if self.story else '[M] Mapa  [Tab] Inventario  [H] Ayuda',
+                    x0 + size / 2, y0 + size + 28, (150, 140, 130), 'tc')
 
     def draw_map_icons(self, mm, f, ox, oy, k):
         t = self.t

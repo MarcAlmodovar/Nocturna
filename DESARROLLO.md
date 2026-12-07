@@ -211,6 +211,18 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-08** — **El Diario (registro de misiones)**, pedido por el usuario («haz que haya un registro de misiones»).
+  - `misiones.py` (datos) y `client_misiones.py` (pantalla, `MisionesUI`). Se abre con [J]; con mando, Y desde el
+    mapa (`mando.MENU['y']`).
+  - **Tres secciones**: misiones en curso, rumores (lo que has oído y aún no has aceptado) y cumplidas. Cada misión es un
+    diario con entradas escritas por el protagonista, que salen según condiciones (`pro>=`, `mol>=`, `cg>=`, `jd:`,
+    `open:`, `casa:`), y arriba lo que toca hacer ahora.
+  - **Estado**: no guarda nada propio; todo sale del estado que ya manda el servidor.
+  - **Seguir una misión**: [Intro] la marca, y su objetivo es el que sale arriba en el juego (`qs_tracked_goal`, que usa
+    `mol_draw_hud`).
+  - **Avisos**: «MISIÓN NUEVA», «MISIÓN CUMPLIDA», y una nota cuando hay una entrada nueva o un rumor.
+  - **Misiones**: la Cosecha de Espigal, la luz del molino, el diezmo de Brezal y Echar raíces (secundaria: la casita).
+  - Prueba: `pruebas/t_misiones.py` (capturas Q_*).
 - **2026-12-07** — **H4c: el Castillo Gris y el diezmo de Brezal.**
   - **Historia** (`castillo.py`): la Guardia baja a Brezal la noche después de la Bestia y se lleva a Nico y a Liebre como
     «diezmo» de la Cosecha (al orfanato de la Guardia, donde te criaste). Sir Gaspar deja dicho: «Que venga el desertor a

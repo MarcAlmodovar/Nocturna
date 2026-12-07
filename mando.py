@@ -13,6 +13,7 @@ En el juego (como en los Souls):
     stick izquierdo: andar · stick derecho: apuntar (si no, apuntas hacia donde andas)
 En los menús:
     A aceptar (Intro) · B volver (Esc) · cruceta y stick izquierdo: moverse · Back pestaña (Tab) · LB/RB ←/→
+    Y en el mapa: el Diario (las misiones); Y otra vez lo cierra
 """
 import math
 import time
@@ -44,7 +45,7 @@ GAME = {'a': pygame.K_e, 'b': pygame.K_SPACE, 'x': pygame.K_f, 'y': pygame.K_c, 
         'start': pygame.K_ESCAPE, 'back': pygame.K_TAB, 'ls': pygame.K_v, 'rs': pygame.K_m}
 MENU = {'a': pygame.K_RETURN, 'b': pygame.K_ESCAPE, 'start': pygame.K_ESCAPE, 'back': pygame.K_TAB,
         'up': pygame.K_UP, 'down': pygame.K_DOWN, 'left': pygame.K_LEFT, 'right': pygame.K_RIGHT,
-        'lb': pygame.K_LEFT, 'rb': pygame.K_RIGHT, 'x': pygame.K_e}
+        'lb': pygame.K_LEFT, 'rb': pygame.K_RIGHT, 'x': pygame.K_e, 'y': pygame.K_j}
 REPEAT = {'up', 'down', 'left', 'right', 'lb', 'rb'}
 
 

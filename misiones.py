@@ -1,0 +1,75 @@
+# -*- coding: utf-8 -*-
+"""Modo historia: el registro de misiones, «el Diario» (datos; la pantalla está en client_misiones.py).
+
+Pedido por el usuario el 2026-12-07 («haz que haya un registro de misiones»). Se abre con [J] (con mando: Y desde el
+mapa). No guarda nada propio: todo sale del estado de cada historia que ya manda el servidor (prólogo 'pro', molino
+'mol', castillo 'cg', jefes vencidos 'jd', casas). Cada misión es un diario: se van añadiendo entradas según avanza,
+escritas como las escribiría el protagonista, y arriba va lo que toca hacer ahora.
+
+Condiciones (cadenas), que evalúa el cliente:
+  'pro>=etapa'  etapa del prólogo (prologo.STAGES; sin prólogo cuenta como 'hecho')
+  'mol>=etapa'  etapa de la Bestia del Molino (molino.STAGES)
+  'cg>=etapa'   etapa del diezmo de Brezal (castillo.STAGES)
+  'jd:jefe'     jefe vencido
+  'open:puerta' puerta del castillo abierta (castillo.DOORS)
+  'casa:brezal' tienes la casita de Brezal
+Varias separadas por ' & ' tienen que cumplirse todas.
+"""
+
+QUESTS = [
+    dict(k='cosecha', name='La Cosecha de Espigal', kind='main', where='Espigal y el Recodo del Náufrago',
+         who='La Guardia Gris', start='pro>=cuartel', done='pro>=hecho', goal='pro',
+         entries=[
+             ('pro>=cuartel', 'Hoy es la Cosecha de Espigal. Tobías dice que la columna baja al anochecer y que esta '
+                              'vez vamos nosotros. La sargento Brask quiere vernos en el patio antes.'),
+             ('pro>=orden', 'Espigal, de noche. El capitán Bertrán nos manda registrar las casas: el Resquicio cayó '
+                            'en su pozo y la aldea entera es la Cosecha.'),
+             ('pro>=traicion', 'En una casa había una mujer, Marta, y su hija, Nela. No las he matado. Ahora la '
+                               'Guardia me busca a mí.'),
+             ('pro>=huida', 'Ulric, el verdugo, cerró la plaza con sus hoces. Lo he dejado atrás. Solo queda el '
+                            'Salto del Segador.'),
+             ('pro>=aldren', 'El torrente me ha dejado en el Recodo del Náufrago. Alguien había encendido una '
+                             'hoguera: un caballero viejo, sin blasón.'),
+             ('pro>=mision', 'El caballero me ha regalado su caballo, Ceniza, y me manda a Brezal: «Busca a Mirla, la '
+                             'herbolaria. Dile que te manda el viejo del río».'),
+             ('pro>=hecho', 'Mirla me ha acogido en Brezal. En los tablones de la Guardia cuelga mi cara: desertor, '
+                            'por lo de Espigal. Quinientas runas.'),
+         ]),
+    dict(k='molino', name='La luz del molino', kind='main', where='Brezal', who='Benita, la del molinero',
+         rumor='mol>=rumor & pro>=hecho', start='mol>=llave', done='mol>=hecho', goal='mol',
+         rumor_text='En Brezal dicen que el molinero, Ruperto, está enfermo y no sale. Su mujer, Benita, le deja la '
+                    'comida en la puerta. Liebre jura que de noche se mueve una luz roja en el ventanuco de arriba.',
+         entries=[
+             ('mol>=llave', 'Benita me ha dado la llave del molino. Ruperto lleva tres semanas encerrado; el trigo de '
+                            'este año lo compró barato, de la Cosecha de Espigal.'),
+             ('mol>=prado', 'Al abrir, algo enorme ha reventado la pared de atrás y ha huido al prado del norte. '
+                            'Llevaba el delantal de molinero.'),
+             ('mol>=hecho', 'Era Ruperto. En un saco de la Cosecha venía una piedrecita roja: el Resquicio del pozo '
+                            'de Espigal. Se la tragó con la harina. Benita lo enterrará junto a la muela.'),
+         ]),
+    dict(k='diezmo', name='El diezmo de Brezal', kind='main', where='Brezal y el Castillo Gris', who='Remedios, la alcaldesa',
+         start='cg>=diezmo', done='cg>=vuelta', goal='cg',
+         entries=[
+             ('cg>=diezmo', 'Esa noche, lejos, se oían cascos de caballo hacia Brezal, y se veían antorchas.'),
+             ('cg>=castillo', 'La Guardia se ha llevado a Nico y a Liebre: el diezmo de la Cosecha, dos años antes, por '
+                              'esconder una bestia del Rey. Los tienen en el Castillo Gris. El que manda dejó dicho: '
+                              '«Que venga el desertor a por ellos».'),
+             ('jd:gaspar', 'Sir Gaspar, el Heraldo Cojo, guardaba el patio. Ha caído, pero no ha muerto: se ha ido '
+                           'envuelto en una luz que no era suya. La guarnición ha subido el rastrillo.'),
+             ('cg>=castillo & open:reja', 'En los calabozos, una palanca sube la reja que da al patio de armas.'),
+             ('cg>=libres', 'Nico y Liebre estaban en la celda de en medio. Bodo, el carcelero, tenía las llaves. '
+                            'La castellana de los cuervos los iba a mandar a la Perrera Real, «a ver al perro del Rey».'),
+             ('cg>=vuelta', 'Los niños han llegado a Brezal antes que yo. El pueblo me ha dado lo que guardaba para '
+                            'pagar el diezmo.'),
+         ]),
+    dict(k='raices', name='Echar raíces', kind='side', where='Brezal', who='Remedios, la alcaldesa',
+         rumor='pro>=hecho', start='casa:brezal', done='casa:brezal',
+         rumor_text='Remedios dice que el terreno del sureste de Brezal, el de la valla, está sin dueño desde que la '
+                    'Guardia se llevó a los Ferrán. Lo vende por 1500 runas.',
+         entries=[
+             ('casa:brezal', 'He comprado la casita del sureste de Brezal. Una cama, un hogar y un sitio donde volver.'),
+         ]),
+]
+QUEST_BY_KEY = {q['k']: q for q in QUESTS}
+
+SECTIONS = [('active', 'En curso'), ('rumor', 'Rumores'), ('done', 'Cumplidas')]

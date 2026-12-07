@@ -19,7 +19,8 @@ PY = gfx34.PROJ_Y
 # fotograma clave: mano derecha y mano izquierda = (ángulo respecto a la mirada, distancia, altura, ángulo del arma,
 # arma hacia arriba (+) o hacia abajo (-)); cuerpo = (inclinación, agacharse, salto, giro)
 _I = {'gaspar': ((0.9, 11, -2, 0.7, -0.35), (-0.9, 10, 0, -0.3, 0.0)),
-      'ulric': ((1.0, 12, 0, 0.5, -0.2), (-1.0, 12, 0, -0.5, -0.2))}
+      'ulric': ((1.0, 12, 0, 0.5, -0.2), (-1.0, 12, 0, -0.5, -0.2)),
+      'bestia': ((0.7, 14, -5, 0.5, -0.4), (-0.7, 14, -5, -0.5, -0.4))}     # encorvado, las zarpas colgando delante
 KF = {
     'gaspar': {
         'over_w': ((0.25, 5, 24, 0.0, 1.0), (-0.9, 9, 2, -0.4, 0.0), (-3, 0, 0, 0)),
@@ -65,12 +66,39 @@ KF = {
         'summon': ((1.2, 10, 30, 0.8, 1.0), (-1.2, 10, 30, -0.8, 1.0), (-4, 0, 0, 0)),
     },
 }
+KF['bestia'] = {
+    # zarpazos: la zarpa sale de atrás y arriba y cruza por delante
+    'side_w': ((2.2, 14, 14, 2.6, 0.3), (-0.6, 13, -2, -0.4, -0.2), (-3, 4, 0, -0.5)),
+    'side_s': ((-1.2, 22, 2, -1.5, 0.0), (-0.8, 13, -4, -0.6, -0.3), (7, 6, 0, 0.5)),
+    'back_w': ((0.6, 13, -2, 0.4, -0.2), (-2.2, 14, 14, -2.6, 0.3), (-3, 4, 0, 0.5)),
+    'back_s': ((0.8, 13, -4, 0.6, -0.3), (1.2, 22, 2, 1.5, 0.0), (7, 6, 0, -0.5)),
+    # a cuatro patas: rasca el suelo y embiste
+    'stab_w': ((0.35, 16, -14, 0.2, -0.9), (-0.35, 16, -14, -0.2, -0.9), (-4, 14, 0, 0)),
+    'stab_s': ((0.25, 22, -16, 0.1, -0.9), (-0.25, 22, -16, -0.1, -0.9), (12, 16, 0, 0)),
+    # se levanta sobre las patas de atrás y cae con las dos zarpas
+    'over_w': ((0.5, 8, 30, 0.3, 1.0), (-0.5, 8, 30, -0.3, 1.0), (-6, -3, 0, 0)),
+    'over_h': ((0.5, 7, 34, 0.3, 1.0), (-0.5, 7, 34, -0.3, 1.0), (-8, -4, 0, 0)),
+    'over_s': ((0.3, 24, -10, 0.1, -0.8), (-0.3, 24, -10, -0.1, -0.8), (11, 12, 0, 0)),
+    'over_r': ((0.5, 18, -12, 0.3, -0.8), (-0.5, 18, -12, -0.3, -0.8), (5, 10, 0, 0)),
+    'jump_w': ((0.4, 14, -12, 0.2, -0.8), (-0.4, 14, -12, -0.2, -0.8), (0, 15, 0, 0)),
+    'jump_a': ((0.6, 12, 22, 0.4, 0.8), (-0.6, 12, 22, -0.4, 0.8), (0, 0, 46, 0)),
+    'jump_s': ((0.3, 24, -12, 0.1, -0.8), (-0.3, 24, -12, -0.1, -0.8), (8, 14, 0, 0)),
+    # el rugido: brazos abiertos, la cabeza atrás
+    'summon': ((1.9, 16, 12, 2.2, 0.4), (-1.9, 16, 12, -2.2, 0.4), (-7, -2, 0, 0)),
+    'taunt': ((1.6, 14, 6, 1.8, 0.2), (-1.6, 14, 6, -1.8, 0.2), (-4, 2, 0, 0)),
+    # llora: de rodillas, con las zarpas tapándose la cara
+    'kneel': ((0.4, 5, 26, 0.2, 0.9), (-0.4, 5, 26, -0.2, 0.9), (4, 15, 0, 0)),
+    'stagger': ((1.3, 14, -6, 1.0, -0.8), (-1.3, 14, -6, -1.0, -0.8), (-6, 9, 0, 0)),
+}
 BODY0 = (0, 0, 0, 0)
 
 # estilo del muñeco de cada jefe
 STYLE = {
     'ulric': dict(helm='capucha', head=(36, 30, 34), skin=(196, 150, 120), bw=1.25, shw=1.3, armw=1.5, armc=(196, 150, 120),
                   handc=(64, 46, 36), legc=(50, 44, 40), bootc=(36, 30, 26), cape=None, sash=(120, 30, 26), eyes=(16, 12, 12)),
+    # Ruperto: un oso de pie, enorme y encorvado, con los jirones del delantal de molinero todavía puestos
+    'bestia': dict(helm='calvo', head=(88, 62, 42), skin=(88, 62, 42), eyes=(250, 210, 90), bw=1.75, shw=1.2, armw=2.4, armc=(96, 68, 46),
+                   handc=(58, 42, 32), legc=(82, 58, 40), bootc=(52, 38, 28), cape=None, sash=(222, 214, 196)),
     'gaspar': dict(helm='yelmo', head=(150, 152, 165), bw=1.15, shw=1.3, armw=1.3, armc=(112, 116, 128), handc=(150, 152, 165),
                    legc=(80, 84, 96), bootc=(60, 62, 72), cape=(64, 68, 86), pauldron=True, pauldc=(160, 164, 178), robe=True,
                    sash=(196, 160, 70)),
@@ -166,7 +194,12 @@ class JefesUI:
         col = data['col']
         col2 = data['col2']
         sty = dict(STYLE.get(kind, {}))
-        sty['crouch'] = crouch
+        sty['crouch'] = crouch + (5 if kind == 'bestia' else 0)       # la Bestia nunca se pone del todo derecha
+        if kind == 'bestia':
+            sty['extra'] = None
+            beast_extra = lambda s_, x_, y_, hy, shy, dx, dy, kk, C: self.jf_beast_extra(s_, x_, hy, shy, dx, dy, kk, C, p2, v, glows)
+        else:
+            beast_extra = None
         if kind == 'ulric' and p2:
             sty['eyes'] = (255, 60, 50)       # con rabia, los ojos le brillan bajo la capucha
         if kind == 'gaspar' and v.mv > 0.4:
@@ -194,7 +227,40 @@ class JefesUI:
             glows.append((v.x, v.y - 20, 70 * k / 1.6, (200, 160, 60) if kind == 'gaspar' else (170, 30, 30)))
         lights.append((v.x, v.y, 220, (255, 220, 160) if kind == 'gaspar' else (200, 120, 110)))
         gfx34.draw_humanoid(s, x, y, face, col, col2, '_jefe', t, k, None, None, flash, v.mv > 0.4, None,
-                            styles={'_jefe': sty})
+                            styles={'_jefe': sty}, extra=beast_extra)
+        if kind == 'bestia':
+            self.jf_beast_head(s, x, y - 35 * k + sty['crouch'] * k, face, k, p2, flash)
+
+    def jf_beast_extra(self, s, x, hy, shy, dx, dy, k, C, p2, v, glows):
+        """La Bestia: el hocico (si mira hacia ti) y el Resquicio que le brilla en el pecho."""
+        if dy < -0.25:
+            return
+        pulse = 0.5 + 0.5 * math.sin(self.t * (5 if p2 else 2.5))
+        cx, cy = x + dx * 3 * k, shy + 7 * k
+        r = (3.2 + 1.2 * pulse) * k
+        pygame.draw.polygon(s, C((120 + int(100 * pulse), 20, 20)), [(cx, cy - r), (cx + r * 0.7, cy), (cx, cy + r), (cx - r * 0.7, cy)])
+        pygame.draw.circle(s, (255, 190, 170), (int(cx), int(cy - r * 0.3)), max(1, int(k)))
+        glows.append((v.x + dx * 3 * k, v.y - 20 * k, (14 + 10 * pulse) * k, (210, 40, 30)))
+
+    def jf_beast_head(self, s, x, hy, face, k, p2, flash):
+        """Encima de la cabeza del muñeco: orejas redondas de oso y, si mira hacia ti, el hocico y los ojos."""
+        dx, dy = math.cos(face), math.sin(face)
+        fur, dark = ((255, 255, 255), (255, 255, 255)) if flash else ((88, 62, 42), (60, 42, 30))
+        hr = 7 * k
+        for sd in (-1, 1):
+            ex, ey = x + sd * hr * 0.8 - dx * 1.5 * k, hy - hr * 0.8
+            pygame.draw.circle(s, dark, (int(ex), int(ey)), int(2.8 * k))
+            pygame.draw.circle(s, fur, (int(ex), int(ey)), int(2.1 * k))
+            pygame.draw.circle(s, (130, 92, 70), (int(ex), int(ey)), max(1, int(1.1 * k)))
+        if dy < -0.25:
+            return
+        sx, sy = x + dx * 5 * k, hy + 3 * k
+        pygame.draw.ellipse(s, (150, 114, 80) if not flash else fur, (sx - 4 * k, sy - 2.5 * k, 8 * k, 5.5 * k))
+        pygame.draw.circle(s, (24, 18, 16), (int(sx + dx * 2.5 * k), int(sy - 0.5 * k)), max(1, int(1.6 * k)))
+        if abs(dx) < 0.8:
+            ec = (255, 70, 50) if p2 else (250, 210, 90)
+            for sd in (-1, 1):
+                pygame.draw.circle(s, ec, (int(x + sd * 2.8 * k + dx * 2 * k), int(hy - 1.5 * k)), max(1, int(1.1 * k)))
 
     # ---------------------------------------------------------------- muerte del jefe
     def jf_dead_update(self, dt):
@@ -267,6 +333,17 @@ class JefesUI:
 
     def jf_weapon(self, s, kind, side, hand, a, k, C, pose, p2, glows):
         hx, hy = hand
+        if kind == 'bestia':
+            # tres garras curvas por zarpa; con rabia, manchadas de rojo
+            ca, sa = math.cos(a), math.sin(a)
+            for sd in (-2.6, 0, 2.6):
+                px, py = -sa * sd * k, ca * sd * k
+                p0 = (hx + px + ca * 2 * k, hy + py + sa * 2 * k)
+                p1 = (hx + px * 1.2 + ca * 8 * k, hy + py * 1.2 + sa * 8 * k - 1.5 * k)
+                pygame.draw.line(s, C((236, 228, 210)), p0, p1, max(1, int(1.6 * k)))
+                if p2:
+                    pygame.draw.circle(s, (170, 30, 26), (int(p1[0]), int(p1[1])), max(1, int(k)))
+            return
         if kind == 'ulric':
             self.jf_sickle(s, hx, hy, a, k, C, p2, side)
             return
@@ -399,11 +476,18 @@ class JefesUI:
             return True
         if k == 'jsw':
             x, y, ang, rng, half, kind, p2 = ev[1:8]
-            col = (255, 235, 200) if kind == 'gaspar' else (230, 220, 220)
+            col = (255, 235, 200) if kind == 'gaspar' else (240, 200, 180) if kind == 'bestia' else (230, 220, 220)
             if p2:
                 col = (255, 214, 110) if kind == 'gaspar' else (240, 90, 80)
             self.jf_fx.append(['arc', x, y, ang, rng, half, 0.0, 0.22, col])
             self.sfx.play('swing', 0.7)
+            return True
+        if k == 'jroar':
+            # el rugido de la Bestia (1: el grande, que empuja)
+            self.sfx.play('roar_big' if ev[3] else 'roar', 1.0 if ev[3] else 0.7)
+            self.shake = max(self.shake, 10 if ev[3] else 4)
+            if ev[3]:
+                self.jf_fx.append(['spin', ev[1], ev[2], 0.0, 200, 0.0, 0.0, 0.4, (240, 200, 170)])
             return True
         if k == 'jspin':
             x, y, r, kind = ev[1:5]

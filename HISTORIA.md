@@ -318,7 +318,7 @@ También habrá **puerto**, **caminos con posadas**, **puentes**, **evergaols** 
 | # | Acto | Jefe | Dónde | Estilo de combate |
 |---|---|---|---|---|
 | 1 | Prólogo | **Ulric, el Cosechador** | Aldea de la Cosecha (Solmeria) | Verdugo de la Guardia Gris con hoz doble; jefe tutorial |
-| 2 | I | **La Bestia del Molino** | Molino de Brezal | Granjero convertido en oso por un Resquicio; liberar Brezal da acceso a la aldea |
+| 2 | I | **La Bestia del Molino** ✔ | Molino de Brezal (Prado del Molino) | Ruperto, el molinero, convertido en oso por un Resquicio que venía en el trigo de la Cosecha de Espigal; hecho en H4b (`molino.py`) |
 | 3 | I | **Sir Gaspar, el Heraldo Cojo** | Puerta del Castillo Gris | Tipo Margit: martillo y daga, golpes retrasados, dagas de luz |
 | 4 | I | **Lady Corvina, la Castellana Cuervo** | Torre del homenaje del Castillo Gris | Esgrima rápida; se deshace en cuervos y reaparece a tu espalda |
 | 5 | I | **El Ciervo de Musgo** | Entrada del Bosque Umbrío | Espíritu del bosque: cornadas, raíces que salen del suelo |

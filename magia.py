@@ -111,6 +111,10 @@ SPELLS = {
                    col=(220, 70, 60), mv=A(t='tithe', r=130, cnt=2, heal=0.03, cd=1.0), boss='ulric',
                    desc='Dos hoces de luz roja giran a tu alrededor; cada golpe te devuelve un poco de vida.',
                    story='La Iglesia cobraba el diezmo de la Cosecha en vidas. Ulric era quien lo recogía.'),
+    'rugido_molino': dict(n='Rugido del Molino', school='h', fp=18, req={'int': 12}, sl=1, dmg=13, fam='onda', elem='sangrado',
+                          col=(200, 70, 50), mv=A(t='mnova', r=150, kb=560, cd=1.0), boss='bestia',
+                          desc='Un rugido que empuja a todo lo que tienes cerca y lo hace sangrar.',
+                          story='Ruperto rugía para que nadie entrara en el molino. No era rabia: era miedo a lo que haría.'),
 }
 SCHOOL_NAME = {'h': 'Hechicería', 'm': 'Milagro'}
 SCHOOL_ATTR = {'h': 'int', 'm': 'fe'}
@@ -123,6 +127,9 @@ SOULS = {
     'gaspar': dict(n='Luz arrancada del Heraldo', runes=3200, col=(255, 222, 120),
                    story='No es su alma: es la luz que el Rey le concedió y que tu golpe le arrancó. Sir Gaspar sigue vivo.',
                    opts=[('w', 'u_martillo_heraldo'), ('s', 'dagas_heraldo')]),
+    'bestia': dict(n='Resquicio del molino', runes=1800, col=(200, 60, 50),
+                   story='La piedrecita roja que Ruperto se tragó con la harina. Aún está caliente. Late, despacio, como si comiera.',
+                   opts=[('w', 'u_garras'), ('s', 'rugido_molino')]),
 }
 
 # ---------------------------------------------------------------- dónde se encuentra cada cosa (con su historia)

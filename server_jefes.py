@@ -95,6 +95,13 @@ class JefesMixin:
         for k, a in J.ARENAS.items():
             if a['boss'] in self.j_done:
                 continue
+            if not self.j_open(a):
+                # todavía no toca (la historia no ha llegado): ni jefe ni niebla
+                b = self.j_get(k)
+                if b is not None and k not in self.j_fight:
+                    del self.ents[b.id]
+                    self.j_boss.pop(k, None)
+                continue
             ax, ay, R = a['x'], a['y'], a['r']
             near = any(abs(p.x - ax) < R + 1800 and abs(p.y - ay) < R + 1800 for p in pl)
             b = self.j_get(k)
@@ -139,9 +146,16 @@ class JefesMixin:
         else:
             p.x, p.y = nx, ny
 
+    def j_open(self, a):
+        """¿Ya está el jefe en su arena? Algunos esperan a la historia (need: etapa de molino.py)."""
+        need = a.get('need')
+        if not need:
+            return True
+        return self.mol_reached(need) if hasattr(self, 'mol_reached') else False
+
     def j_near_fog(self, x, y):
         for k, a in J.ARENAS.items():
-            if a['boss'] in self.j_done:
+            if a['boss'] in self.j_done or not self.j_open(a):
                 continue
             d = math.hypot(x - a['x'], y - a['y'])
             if a['r'] - 30 < d < a['r'] + 70:
@@ -263,6 +277,8 @@ class JefesMixin:
         spd = b.spd * (1.15 if b.p2 else 1.0)
         if b.kind == 'gaspar':
             spd *= 0.55 + 0.6 * abs(math.sin(self.time * 3.2))      # cojea
+        elif b.kind == 'bestia':
+            spd *= 0.75 + 0.45 * abs(math.sin(self.time * 2.6))     # anda a trompicones, como un oso
         ux, uy = dx / dist, dy / dist
         if dist > 150:
             self.j_move(b, ux * spd * dt, uy * spd * dt)
@@ -309,7 +325,11 @@ class JefesMixin:
         healing = getattr(tgt, 'flask_cd', 0) > 0.5
         if healing and dist < 560 and self.rnd.random() < 0.85:
             self.j_say(b, 'heal', 0.5)
+            if b.kind == 'bestia':
+                return 'charge' if dist > 160 else 'claws'
             return 'lunge' if b.kind == 'ulric' else self.rnd.choice(['stab', 'daggers'])
+        if b.kind == 'bestia':
+            return self.j_choose_bestia(b, tgt, dist, behind)
         if dist > 360:
             if b.kind == 'ulric':
                 return 'harvest' if b.p2 and self.rnd.random() < 0.6 else 'lunge'
@@ -502,6 +522,110 @@ class JefesMixin:
             yield from self.jm_reap(b)
         else:
             yield self.j_pose_set(b, 'over_r', 1.0)
+
+    # ================================================================ Ruperto, la Bestia del Molino (garras)
+    def j_choose_bestia(self, b, tgt, dist, behind):
+        if dist > 340:
+            return 'pounce' if b.p2 and self.rnd.random() < 0.55 else 'charge'
+        if behind and self.rnd.random() < 0.7:
+            return 'bturn'
+        # a veces el molinero vuelve un momento y se para a llorar: es tu ventana
+        if b.p2 and b.last_mv != 'weep' and self.rnd.random() < 0.13:
+            return 'weep'
+        opts = ['claws', 'claws', 'maul', 'charge'] + (['pounce', 'roar', 'claws'] if b.p2 else [])
+        opts = [o for o in opts if o != b.last_mv] or opts
+        return self.rnd.choice(opts)
+
+    def jm_claws(self, b):
+        """Zarpazos: de dos a cuatro (cinco con rabia), alternos, el último retrasado y más fuerte."""
+        n = self.rnd.randint(2, 4) + (1 if b.p2 else 0)
+        for i in range(n):
+            last = i == n - 1
+            w, s_ = ('side_w', 'side_s') if i % 2 == 0 else ('back_w', 'back_s')
+            wu = 0.5 if i == 0 else 0.28
+            if last:
+                wu = self.j_delay(b, 0.42)
+            yield self.j_pose_set(b, w, wu, 3.2 if i == 0 else 2.2)
+            b.track = 0
+            self.j_pose_set(b, s_, 0.16)
+            self.j_lunge(b, 260, 0.12)
+            yield 0.06
+            self.j_arc(b, 96, 1.05, 0.8 if not last else 1.2)
+            yield 0.12
+        yield self.j_pose_set(b, 'over_r', 0.8)
+
+    def jm_charge(self, b):
+        """Embestida a cuatro patas: se agacha, rasca el suelo y cruza la pradera. Al final se queda resoplando."""
+        yield self.j_pose_set(b, 'stab_w', 0.7, 3.0)
+        self.ev('jroar', int(b.x), int(b.y), 0)
+        b.track = 0.5
+        self.j_pose_set(b, 'stab_s', 0.55)
+        self.j_lunge(b, 660, 0.5, hit=1.3)
+        yield 0.55
+        b.track = 0
+        yield self.j_pose_set(b, 'over_r', 1.0)
+
+    def jm_maul(self, b):
+        """Se levanta sobre las patas de atrás y cae con las dos zarpas. Espera a que ruedes antes de tiempo."""
+        yield self.j_pose_set(b, 'over_w', 0.55, 2.6)
+        yield self.j_pose_set(b, 'over_h', self.j_delay(b, 0.2), 1.4)
+        b.track = 0
+        self.j_pose_set(b, 'over_s', 0.22)
+        self.j_lunge(b, 200, 0.1)
+        yield 0.08
+        fx, fy = self.j_front(b, 70)
+        self.j_slam(b, fx, fy, 104, 1.5, kb=440)
+        yield 0.15
+        yield self.j_pose_set(b, 'over_r', 0.95)
+
+    def jm_pounce(self, b):
+        """(Rabia) Salta sobre ti desde lejos y te aplasta al caer."""
+        tgt = self.players.get(b.target)
+        yield self.j_pose_set(b, 'jump_w', 0.55, 4.0)
+        b.track = 0
+        tx, ty = (tgt.x, tgt.y) if tgt else self.j_front(b, 220)
+        t = 0.5
+        d = math.hypot(tx - b.x, ty - b.y)
+        b.face = math.atan2(ty - b.y, tx - b.x)
+        self.j_pose_set(b, 'jump_a', t)
+        self.j_lunge(b, min(950, d / t), t)
+        yield t
+        self.j_pose_set(b, 'jump_s', 0.25)
+        self.j_slam(b, b.x, b.y, 124, 1.4)
+        yield 0.25
+        if self.rnd.random() < 0.5:
+            yield from self.jm_claws(b)
+            return
+        yield self.j_pose_set(b, 'over_r', 0.9)
+
+    def jm_roar(self, b):
+        """(Rabia) Ruge: empuja a todos y les quita el equilibrio. Lo que viene detrás suele ser una embestida."""
+        yield self.j_pose_set(b, 'summon', 0.8)
+        self.ev('jroar', int(b.x), int(b.y), 1)
+        for v in self.victims_of_enemy(b.x, b.y, 200):
+            ang = math.atan2(v.y - b.y, v.x - b.x)
+            self.enemy_hits(b, v, b.dmg * 0.35, math.cos(ang) * 640, math.sin(ang) * 640)
+        yield self.j_pose_set(b, 'summon', 0.5)
+        if self.rnd.random() < 0.6:
+            yield from self.jm_charge(b)
+            return
+        yield self.j_pose_set(b, 'rise', 0.4)
+
+    def jm_weep(self, b):
+        """Se acuerda de quién era: se arrodilla y se tapa la cara. Llora un rato. Es tu ventana para pegarle."""
+        b.lt = 0
+        self.j_say(b, 'weep')
+        yield self.j_pose_set(b, 'kneel', 2.0)
+        yield self.j_pose_set(b, 'rise', 0.5)
+
+    def jm_bturn(self, b):
+        """Te has puesto detrás: se revuelve con un zarpazo que lo barre todo."""
+        yield self.j_pose_set(b, 'back_w', 0.38, 6.0)
+        b.track = 0
+        self.j_pose_set(b, 'back_s', 0.2)
+        self.j_arc(b, 104, 2.4, 1.0)
+        yield 0.2
+        yield self.j_pose_set(b, 'over_r', 0.6)
 
     # ================================================================ Sir Gaspar, el Heraldo Cojo (martillo y daga)
     def jm_overhead(self, b):

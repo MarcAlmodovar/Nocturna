@@ -25,7 +25,7 @@ USE_TEXT = {
     'hierbas_lleno': 'Ya llevas los frascos llenos.',
 }
 TROPHY = {  # color y forma del recuerdo de cada jefe en su pedestal
-    'ulric': ((150, 150, 160), 'yelmo'), 'gaspar': ((200, 170, 90), 'copa'),
+    'ulric': ((150, 150, 160), 'yelmo'), 'gaspar': ((200, 170, 90), 'copa'), 'bestia': ((200, 60, 50), 'piedra'),
 }
 
 
@@ -156,6 +156,10 @@ class HogarUI:
         return None
 
     def ca_choose(self, opt):
+        if opt[0] == 'mol':
+            self.pending_ev.append(['mol', 'acepto'])
+            self.vc_dlg = None
+            return
         if opt[0] == 'buy':
             if self.me.get('ru', 0) < opt[2]:
                 self.notify(f'Te faltan runas: cuesta {opt[2]}', (255, 150, 130))
@@ -304,6 +308,11 @@ class HogarUI:
             pygame.draw.ellipse(s, col, (x - 9, y - 30 + bob, 18, 20))
             pygame.draw.rect(s, (30, 30, 34), (x - 6, y - 22 + bob, 12, 3))
             pygame.draw.line(s, (200, 60, 50), (x, y - 32 + bob), (x, y - 40 + bob), 3)
+        elif shape == 'piedra':
+            # el Resquicio del molino, apagado, en un cuenco de harina
+            pygame.draw.ellipse(s, (226, 220, 204), (x - 10, y - 19 + bob, 20, 8))
+            pygame.draw.polygon(s, col, [(x, y - 32 + bob), (x + 6, y - 24 + bob), (x, y - 17 + bob), (x - 6, y - 24 + bob)])
+            pygame.draw.line(s, (255, 150, 130), (x - 2, y - 28 + bob), (x + 1, y - 25 + bob), 1)
         else:
             pygame.draw.polygon(s, col, [(x - 9, y - 32 + bob), (x + 9, y - 32 + bob), (x + 4, y - 20 + bob), (x - 4, y - 20 + bob)])
             pygame.draw.rect(s, col, (x - 2, y - 20 + bob, 4, 8))

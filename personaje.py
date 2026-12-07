@@ -58,7 +58,7 @@ SCALING = {
     'martillo': dict(fue='A'), 'katana': dict(des='B', fue='D'), 'hacha': dict(fue='B', des='D'), 'guadana': dict(fue='C', arc='C'),
     'latigo': dict(des='B', arc='D'), 'punos': dict(fue='C', des='C'), 'arco': dict(des='B'), 'ballesta': dict(des='D'),
     'baston': dict(int='A'), 'sello': dict(fe='A'), 'tomo': dict(int='B', arc='C'), 'chakram': dict(des='B', arc='D'),
-    'cuchillos': dict(des='B', arc='C'), 'u_hoces': dict(des='B', arc='C'), 'u_daga_heraldo': dict(des='B', fe='C'), 'u_martillo_heraldo': dict(fue='B', fe='C'), 'vara': dict(int='B', fe='D'), 'rodela': dict(fue='B'), 'mangual': dict(fue='B', des='D'),
+    'cuchillos': dict(des='B', arc='C'), 'u_hoces': dict(des='B', arc='C'), 'u_garras': dict(fue='B', des='C'), 'u_daga_heraldo': dict(des='B', fe='C'), 'u_martillo_heraldo': dict(fue='B', fe='C'), 'vara': dict(int='B', fe='D'), 'rodela': dict(fue='B'), 'mangual': dict(fue='B', des='D'),
     'alabarda': dict(fue='B', des='C'), 'nunchaku': dict(des='A'), 'bumeran': dict(des='B'), 'arpon': dict(fue='C', des='C'),
     'paves': dict(fue='A'), 'abanicos': dict(des='B', arc='C'), 'arcabuz': dict(des='C', arc='C'), 'campana': dict(fe='A'),
     'serpentina': dict(arc='A'), 'orbes': dict(int='B', arc='C'), 'guanteletes': dict(fue='B'), 'hoces': dict(des='B', arc='D'),

@@ -47,7 +47,7 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   2. ✔ (hecho, falta que lo pruebe el usuario) Dos ciudades grandes con NPCs amigables: el Puerto de Limhaven (nuevo, del Gremio de la Bolsa) y Arena Eterna.
   3. ✔ (hecho, falta que lo pruebe el usuario) La casa: pequeña en Brezal y grande en el Puerto, por módulos.
   4. ✔ (hecho, falta que lo pruebe el usuario) Pantalla de muerte con personalidad, música y sonido del prólogo, mando; la escena de Marta y Nela.
-  5. H4b (Brezal y la Bestia del Molino).
+  5. ✔ (hecho, falta que lo pruebe el usuario) H4b (Brezal y la Bestia del Molino).
 
 ## Decisiones del usuario
 
@@ -208,6 +208,30 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-07** — **Paso 5 (H4b) terminado**: Brezal y la Bestia del Molino.
+  - **Historia** (`molino.py`): Ruperto, el molinero, compró barato trigo de la Cosecha de Espigal y en un saco venía el
+    Resquicio del pozo. Se lo tragó con la harina y se ha ido convirtiendo en oso. Hay cuatro etapas, que se guardan en la
+    partida como `molino`: `rumor` → `llave` (Benita te da la llave al elegir [1] «Iré a ver a Ruperto») → `prado` (al
+    abrir la puerta revienta la pared y huye) → `hecho` (cuando cae el jefe).
+  - **Servidor** (`server_molino.py`, `MolinoMixin`): la acción `['mol','acepto']`, [E] en la puerta del molino (en cada
+    etapa pasa una cosa) y `me['mol']` en la instantánea. Las arenas pueden tener `need` (`jefes.ARENAS`): hasta esa
+    etapa no hay jefe, ni niebla, ni icono en el mapa (`j_open`).
+  - **El jefe** (`jefes.DEFS['bestia']`, `server_jefes.py`): un oso enorme (escala 2,05) que anda a trompicones.
+    Ataques: tandas de zarpazos alternos con el último retrasado, embestida a cuatro patas, se alza y cae con las dos
+    zarpas, y se revuelve si te pones detrás. En la segunda fase salta desde lejos, ruge (empuja a todos, evento
+    `jroar`) y a veces se arrodilla a llorar: es la ventana para pegarle. Lleva su presentación y su epitafio.
+  - **Dibujo** (`client_jefes.py`): poses propias (KF), delantal blanco, orejas redondas, hocico, garras en las zarpas,
+    el Resquicio que late en el pecho, y ojos rojos con rabia.
+  - **El sitio**: el Prado del Molino (`planos.prado_molino`), el redil roto al noreste del molino, con huesos, cajas,
+    heno y la valla rota (`mundo.VERSION` 7).
+  - **Recompensas**: alma «Resquicio del molino». Con ella se hacen las Garras de la Bestia (`u_garras`, puños: zarpazos,
+    salto y el arte «Rugido del molino») o el hechizo `rugido_molino`. Además, un trofeo en la casa.
+  - **Cliente** (`client_molino.py`): el aviso de la puerta, la escena al abrir (rugido, temblor, nube de harina, la
+    cámara se va al prado y los gritos de Benita), el objetivo arriba con su rombo y, cuando la Bestia sale, se apaga la
+    luz roja del ventanuco. Benita, Remedios, Nico, Liebre, Ambrosio, Fermina y Casilda dicen otras cosas en cada etapa
+    (`vecinos.BY_BREZAL`).
+  - **Arreglo**: los diálogos de `pr_dlg` no se dibujaban después del prólogo (`pr_draw_dlg`).
+  - Prueba: `pruebas/t_molino.py` (capturas B_*). Pasa la batería completa.
 - **2026-12-07** — **Paso 4 terminado**: pantalla de muerte, música del prólogo, mando y la escena de Marta y Nela.
   - **Pantalla de muerte** (`muerte.py`, `client_muerte.py`, `story_death_screen` en `server_story.py`):
     - el mundo se apaga con un borde rojo;

@@ -19,6 +19,9 @@ ARENAS = {
                     story='La plaza donde la Guardia Gris reúne cada año a los elegidos para la Cosecha. Ulric los espera con sus hoces.'),
     'puerta_gris': dict(name='Patio del Heraldo', boss='gaspar', tx=3328, ty=5724, r=470,
                         story='Explanada ante la Puerta del Castillo Gris. Sir Gaspar la guarda desde que el Rey le encargó encontrarte.'),
+    # H4b: no aparece hasta que la Bestia sale del molino (molino.py, etapa 'prado')
+    'molino': dict(name='Prado del Molino', boss='bestia', tx=2858, ty=6744, r=410, need='prado',
+                   story='El prado al norte del molino de Brezal, donde las ovejas ya no pastan. Ahí duerme lo que fue Ruperto.'),
 }
 for _k, _a in ARENAS.items():
     _a['x'] = _a['tx'] * TILE + TILE // 2
@@ -45,6 +48,17 @@ DEFS = {
              'taunt': ['Ruedas como un perro asustado.', '¿Huyes? Esta pierna coja te alcanza igual.', 'Levanta el arma, al menos.'],
              'kill': ['Vuelve cuando sepas quién eres.', 'Qué pena. Tenía tantas preguntas.'],
              'die': ['Bien... muy bien. Ya sabes lo que eres. Nos veremos en Solmeria.']}),
+    # H4b: Ruperto, el molinero de Brezal. Se tragó con la harina un Resquicio que venía en el trigo de la Cosecha de Espigal.
+    'bestia': dict(
+        n='Ruperto, la Bestia del Molino', t='El molinero de Brezal', hp=1500, dmg=20, spd=132, r=26, scale=2.05, runes=1500,
+        p2=0.5, retreat=False,
+        col=(96, 68, 46), col2=(150, 40, 30),
+        say={'start': ['¡FUERA! ¡Fuera de mi molino!', 'Be... ¿Benita? No... tú no hueles a harina.'],
+             'p2': ['¡NO ME MIRES! ¡Que no me mire nadie así!', 'Tengo... HAMBRE...'],
+             'heal': ['Huele a miel... GRRRAAH', '¡Eso! ¡Dame eso!'],
+             'weep': ['Benita... Benita, cierra la puerta...', 'No quiero... no quiero...', 'El pan... se me quema el pan...'],
+             'kill': ['Perdón... perdón...', 'Otro plato... lamido...'],
+             'die': ['Dile a Benita... que no deje que se le queme el pan...']}),
 }
 
 DEATH_T = 3.2      # lo que dura la caída del jefe antes de darte su alma
@@ -64,6 +78,12 @@ LORE = {
                (None, 'No sabes quién eres, ¿verdad? Yo sí. Por eso no puedo dejarte pasar.')],
         lore='Comandante de la Guardia Gris. Sabe la verdad que la tropa ignora, y por qué el Rey quiere tu cabeza.',
         epitaph='Sir Gaspar se retira herido, envuelto en la luz que el Rey le prestó. No ha muerto: te esperará en Solmeria.'),
+    'bestia': dict(
+        intro=[(None, '...¿Benita? No. Tú no hueles a harina. Hueles a hierro. Como ellos.'),
+               (None, 'Venía en el trigo, ¿sabes? En los sacos de la Cosecha de Espigal. Una piedrecita roja, caliente, entre el grano.'),
+               (None, 'Me la tragué con la harina. Desde entonces tengo hambre. ¡Vete antes de que me acuerde de que tengo hambre!')],
+        lore='Ruperto molía el trigo de Brezal desde los doce años. El Resquicio del pozo de Espigal le llegó en un saco de la Cosecha.',
+        epitaph='Al caer, la Bestia vuelve a ser Ruperto: pequeño, calvo, cubierto de harina. Benita lo enterrará junto al molino.'),
 }
 
 

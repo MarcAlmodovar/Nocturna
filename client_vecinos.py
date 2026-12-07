@@ -161,13 +161,13 @@ class VecinosUI:
         n = self.vc_near(self.px, self.py)
         if n is None:
             return False
-        lines = n['lines']
+        lines = self.mol_lines(n)
         i = n['talks'] if n['talks'] < len(lines) else 1 + (n['talks'] - 1) % max(1, len(lines) - 1) if len(lines) > 1 else 0
         n['talks'] += 1
         text = lines[i]
         n['hold'] = line_time(text) + 2.0
         n['bub'] = None
-        self.vc_dlg = {'n': n, 'text': text, 't': 0.0, 'dur': line_time(text) + 1.5, 'opt': self.ca_vc_option(n)}
+        self.vc_dlg = {'n': n, 'text': text, 't': 0.0, 'dur': line_time(text) + 1.5, 'opt': self.mol_vc_option(n) or self.ca_vc_option(n)}
         if self.vc_dlg['opt']:
             self.vc_dlg['dur'] += 4.0
         self.sfx.play('ui', 0.4)
@@ -253,7 +253,9 @@ class VecinosUI:
             self.F.blit(box, 'ui', row, 18, 34 + i * 24, (236, 228, 210))
         if opt:
             import casas as CA
-            if opt[0] == 'buy':
+            if opt[0] == 'mol':
+                txt = '[1] «Iré a ver a Ruperto»'
+            elif opt[0] == 'buy':
                 txt = f"[1] Comprar {CA.PLOTS[opt[1]]['name']}  —  {opt[2]} runas   (tienes {self.me.get('ru', 0)})"
             else:
                 txt = '[1] Encargar cuartos para tu casa'

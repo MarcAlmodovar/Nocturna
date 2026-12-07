@@ -36,7 +36,7 @@ GOALS = {
     'mision': 'Busca a Mirla en Brezal y dile que te manda el viejo del río',
 }
 
-NAMES = {'bertran': 'Capitán Bertrán', 'marta': 'Marta', 'nela': 'Nela', 'soldado': 'Soldado de la Guardia', 'voz': '',
+NAMES = {'bertran': 'Capitán Bertrán', 'marta': 'Marta', 'nela': 'Nela', 'benita': 'Benita', 'soldado': 'Soldado de la Guardia', 'voz': '',
          'tobias': 'Tobías', 'brask': 'Sargento Brask', 'ulric': 'Ulric, el Cosechador', 'aldren': 'Caballero sin blasón',
          'mirla': 'Mirla, la herbolaria'}
 

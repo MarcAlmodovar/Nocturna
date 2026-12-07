@@ -259,6 +259,21 @@ for _i in range(18):
 PLANOS['patio_heraldo'] = _arena(14, '.', lambda x, y, d: 'r' if (x * 5 + y * 3) % 23 == 0 else ' ', _her)
 
 
+# Prado del Molino (H4b): el prado al norte del molino de Brezal donde las ovejas ya no quieren pastar. El redil de
+# Ambrosio, roto a zarpazos (trozos de valla en el borde); huesos de oveja; los sacos y cajas que Ruperto sacó a rastras del
+# molino; la muela de piedra que arrancó y tiró aquí, y la hierba aplastada donde duerme.
+_mol = {(-7, -6): 'b', (5, -8): 'b', (8, 4): 'b', (-9, 3): 'b', (-3, 8): 'b', (2, -3): 'b',
+        (-5, 5): 'k', (6, 7): 'k', (7, 6): 'u', (-8, -2): 'k', (3, 9): 'h', (-2, -9): 'h',
+        (0, 2): 'B', (9, -3): 'r', (-10, -5): 'r', (-4, -1): 'r'}
+def _mol_rim(x, y, d):
+    a = _m.atan2(y, x)
+    k = int((a + _m.pi) / _m.tau * 36)
+    if k % 6 in (0, 1, 2):      # lo que queda del redil
+        return '-' if abs(y) > abs(x) else '|'
+    return 'T' if (x * 7 + y * 5) % 9 == 0 else ('f' if (x + y) % 4 == 0 else ' ')
+PLANOS['prado_molino'] = _arena(12, ' ', _mol_rim, _mol)
+
+
 # ---------------------------------------------------------------- prólogo (H4a)
 # Marcas del guion (se pisan como terreno o suelo): A salida del jugador, K el capitán Bertrán, H escondite de Marta y Nela,
 # y trigal (lo dibuja el cliente), 1 2 3 patrullas de la Guardia, E escondite junto a la plaza, O pozo, L el Salto, N la familia al final, D Aldren, W despertar.

@@ -17,7 +17,7 @@ WORLD = 9216            # casillas de lado
 GCH = 64                # casillas por trozo de generación
 NGC = WORLD // GCH      # trozos por lado (144)
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 6
+VERSION = 7
 
 
 # =================================================================== ruido determinista
@@ -127,6 +127,9 @@ DESIGNED_SITES = [
          story='Donde la Guardia Gris reúne cada año a los elegidos para la Cosecha. Ulric, el verdugo, los espera.'),
     dict(k='arena_heraldo', x=3328, y=5724, name='Patio del Heraldo',
          story='Explanada ante la Puerta del Castillo Gris. Sir Gaspar la guarda desde que el Rey le encargó encontrarte.'),
+    # H4b: Brezal y la Bestia del Molino (molino.py)
+    dict(k='arena_molino', x=2858, y=6744, name='Prado del Molino',
+         story='El prado al norte del molino de Brezal. Las ovejas ya no pastan aquí: aquí duerme lo que salió del molino.'),
     # H4a: el prólogo (prologo.py)
     dict(k='espigal', x=4288, y=4700, name='Espigal',
          story='Aldea de segadores que cultiva el trigo de Solmeria. En primavera cayó un Resquicio en su pozo; en otoño llegó la Cosecha.'),
@@ -156,6 +159,7 @@ SITES = {
     'guarida': dict(name='Guarida', plan='guarida', w=2, pack=(1, 1), group='bestia', elite=1.0, tier=1),
     'arena_cosecha': dict(name='Plaza de la Cosecha', plan='plaza_cosecha', w=0, pack=(0, 0)),
     'arena_heraldo': dict(name='Patio del Heraldo', plan='patio_heraldo', w=0, pack=(0, 0)),
+    'arena_molino': dict(name='Prado del Molino', plan='prado_molino', w=0, pack=(0, 0)),
     'espigal': dict(name='Espigal', plan='espigal', w=0, pack=(0, 0)),
     'salto': dict(name='Salto del Segador', plan='salto', w=0, pack=(0, 0)),
     'recodo': dict(name='Recodo del Náufrago', plan='recodo', w=0, pack=(0, 0)),

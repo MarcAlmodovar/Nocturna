@@ -283,6 +283,14 @@ STORY_UNIQUE = {
                                   A(t='multi', hits=4, iv=0.06, rng=68, arc=70, m=0.6, cd=0.42, n='Ráfaga de luz')],
                            heavy=A(t='proj', proj='cuchillo', np=3, spread=0.3, spd=820, m=1.3, life=0.6, cd=0.6, st=12, n='Dagas de luz'),
                            art=A(t='dash', dist=260, m=2.8, crit=1, acd=6, st=16, n='Paso del Heraldo')),
+    'u_garras': dict(name='Garras de la Bestia', kind='melee', dmg=17, cd=0.3, st=9, kb=110, unique=True, story=True,
+                     look='punos', ucol=(150, 40, 30), elem='sangrado', upass='frenesi',
+                     udesc='Lo que quedó de las manos de Ruperto cuando volvió a ser hombre. Todavía tienen hambre.',
+                     combo=[A(t='arc', rng=70, arc=120, lunge=34, cd=0.26, n='Zarpazo'),
+                            A(t='arc', rng=70, arc=120, dir=-1, lunge=34, cd=0.26, n='Zarpazo'),
+                            A(t='multi', hits=3, iv=0.08, rng=74, arc=100, m=0.8, cd=0.5, n='Destrozar')],
+                     heavy=A(t='leap', dist=220, aoe=110, m=2.0, cd=1.0, st=24, n='Aplastar'),
+                     art=A(t='warcry', acd=14, st=0, n='Rugido del molino')),
 }
 WEAPON_CATS.update(STORY_UNIQUE)
 import magia as _magia     # catalizadores de la historia (bastones y sellos con potencia y requisitos)
@@ -780,6 +788,8 @@ BOSSES.update(DBOSSES)
 # jefes de la historia (H3): se dibujan y pelean con jefes.py / server_jefes.py / client_jefes.py
 BOSSES['ulric'] = dict(n='Ulric, el Cosechador', t='Verdugo de la Guardia Gris', hp=1150, dmg=17, spd=118, r=20, shape='jefe_h',
                        col=(58, 52, 56), col2=(170, 40, 40), elem='', atks=[], runes=900, story=True)
+BOSSES['bestia'] = dict(n='Ruperto, la Bestia del Molino', t='El molinero de Brezal', hp=1500, dmg=20, spd=132, r=26, shape='jefe_h',
+                        col=(96, 68, 46), col2=(150, 40, 30), elem='', atks=[], runes=1500, story=True)
 BOSSES['gaspar'] = dict(n='Sir Gaspar, el Heraldo Cojo', t='Comandante de la Guardia Gris', hp=2050, dmg=24, spd=104, r=21, shape='jefe_h',
                         col=(112, 116, 128), col2=(230, 196, 90), elem='', atks=[], runes=2400, story=True)
 

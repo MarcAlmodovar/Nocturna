@@ -29,6 +29,7 @@ from client_casas import CasasUI
 from client_vecinos import VecinosUI  # noqa: E402
 from client_hogar import HogarUI  # noqa: E402
 from client_muerte import MuerteUI  # noqa: E402
+from client_molino import MolinoUI  # noqa: E402
 from mando import PAD  # noqa: E402
 import heroe
 from sfx import ELEM_SFX
@@ -259,7 +260,7 @@ class View:
 
 # =================================================================== cliente
 class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI,
-                 VecinosUI, HogarUI, MuerteUI):
+                 VecinosUI, HogarUI, MuerteUI, MolinoUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -1241,6 +1242,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.ca_pev(pe)
         elif k == 'sdeath':
             self.md_pev(pe)
+        elif k == 'mol':
+            self.mol_pev(pe)
         elif k == 'grace':
             self.sfx.play('grace', 0.7)
             self.grace_menu = True
@@ -1383,6 +1386,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             return
         if k == 'casa':
             self.ca_ev(ev)
+            return
+        if k == 'mol':
+            self.mol_ev(ev)
             return
         if k == 'mgfx':
             self.mg_event(ev)
@@ -3738,7 +3744,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             F.blit(s, 'small', text, W - 16, y, col, 'tr', alpha=a)
             y += 20
         # --- interacción
-        if not self.cine and not (self.story and self.pr_fall) and not scene:
+        if not self.cine and not (self.story and (self.pr_fall or self.pr_cam)) and not scene:
             self.draw_prompt(s, me)
         if self.story and not self.cine:
             self.vc_draw_dlg(s)
@@ -3746,6 +3752,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 self.ca_draw_menu(s)
         if self.story:
             self.pr_draw_hud(s, self.ox, self.oy)
+            if not scene:
+                self.mol_draw_hud(s, self.ox, self.oy)
         # --- banners
         cine_on = bool(self.cine) and self.cine['kind'] != 'intro'
         if self.banners and not (self.show_help or self.show_inv or self.show_map or cine_on):
@@ -4406,7 +4414,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                         break
             if not prompt and self.story:
                 prompt = self.pr_prompt(x, y) or self.jf_prompt(x, y) or self.mg_prompt(x, y) or self.ar_prompt(x, y) or \
-                    self.ca_prompt(x, y) or self.vc_prompt(x, y)
+                    self.ca_prompt(x, y) or self.mol_prompt(x, y) or self.vc_prompt(x, y)
             if not prompt:
                 prompt = self.d_smith_prompt(x, y)
             if not prompt:

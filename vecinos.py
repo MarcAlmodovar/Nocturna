@@ -18,6 +18,52 @@ def _look(skin, shirt, legs, boots=(62, 48, 38), hair=(80, 56, 40), **kw):
 
 S1, S2, S3, S4 = (226, 186, 156), (204, 160, 128), (176, 130, 100), (140, 100, 76)
 
+# H4b (molino.py): lo que dicen en Brezal según la etapa de la Bestia del Molino ('by' en cada vecino). Si no tienen
+# frases para una etapa, dicen las de siempre ('lines'); en 'hecho', si no hay, las de 'prado'.
+BY_BREZAL = {
+    'benita': {
+        'llave': ['Toma, la llave grande, la del candado. Si... si no te contesta, no entres. Prométemelo.',
+                  'Llévale pan. Le gusta el de centeno. Le gustaba.',
+                  'El trigo de este año lo compró barato. De la Cosecha de Espigal, dijo. Que era una suerte.'],
+        'prado': ['¡Lo has visto! ¡Era él! Llevaba su delantal... ¡llevaba su delantal puesto!',
+                  'No le hagas daño... O sí. No lo sé. Ya no sé qué es peor.',
+                  'Ha dejado un agujero en la pared de atrás del tamaño de un carro. Mi Ruperto, que no mataba ni una mosca.'],
+        'hecho': ['Me lo has devuelto. Pequeño, frío y lleno de harina, pero era él. Gracias. Creo que gracias.',
+                  'Lo enterraré junto a la muela. Le gustaba oírla girar.',
+                  'Ahora el molino es mío. No sé moler. Aprenderé: el pueblo necesita pan.'],
+    },
+    'remedios': {
+        'prado': ['¿Una bestia en el prado del norte? Que nadie salga del pueblo hasta que se arregle. Tú sí, que llevas espada.',
+                  'El terreno del sureste sigue en venta, por cierto. Aunque ahora no sé quién querrá vivir en Brezal.'],
+        'hecho': ['Has librado a Brezal de... de Ruperto. Pobre hombre. Fermina no te cobrará la sopa en un mes.',
+                  'Los pastores vuelven a subir por el camino del norte, hacia la Aldea de los Descendientes. Ya no les da miedo.',
+                  'El terreno del sureste sigue en venta. Ahora Brezal es un buen sitio para echar raíces. Gracias a ti.',
+                  'Ese trigo de Espigal... Si la Guardia vende la Cosecha con eso dentro, no es solo cosa nuestra.'],
+    },
+    'nico': {
+        'prado': ['¡Ha salido un oso del molino! ¡Uno de verdad! ...¿Por qué Liebre dice que es el señor Ruperto?'],
+        'hecho': ['¡Yo lo dije! ¡Era el señor Ruperto! ...¿Por qué nadie está contento?',
+                  '¿Puedo ver tu espada? ¿Tiene sangre de oso? ...Vale, no quiero verla.'],
+    },
+    'liebre': {
+        'prado': ['¡La luz roja ya no está en el molino! Ahora está en el prado. Se mueve. Nico tampoco se lo cree.'],
+        'hecho': ['Ya no hay luz roja en ningún sitio. Me da un poco de pena: era bonita.'],
+    },
+    'ambrosio': {
+        'prado': ['Te lo dije: las ovejas saben cosas. Lo que duerme en el prado no es un oso. Los osos no lloran.'],
+        'hecho': ['Las ovejas vuelven a pastar al norte. Ya te lo dije: las ovejas saben cosas.',
+                  'Encontré a Ruperto entre la harina, ¿sabes? Le cerré los ojos. Tenía cara de alivio.'],
+    },
+    'fermina': {
+        'hecho': ['¡Al que libró a Brezal de la Bestia, sopa gratis hasta que reviente! Y vino. Bueno, vino no, que se acaba.',
+                  'Benita viene a comer aquí ahora. No habla mucho. Le pongo la sopa caliente y no le pregunto.'],
+    },
+    'casilda': {
+        'hecho': ['Ruperto molió el trigo de mi Julián treinta años. Que la tierra le sea ligera.',
+                  'La Guardia se llevó a nuestros niños, y ahora nos manda su trigo envenenado. Algún día alguien les cobrará.'],
+    },
+}
+
 VECINOS = {
     # ======================================================================================== Brezal
     'brezal': [
@@ -276,3 +322,8 @@ VECINOS = {
              lines=['En el Bastión servimos a Halvard antes que al Rey. El Rey está lejos. El Lobo Blanco, no.']),
     ],
 }
+
+
+for _v in VECINOS['brezal']:
+    if _v['k'] in BY_BREZAL:
+        _v['by'] = BY_BREZAL[_v['k']]

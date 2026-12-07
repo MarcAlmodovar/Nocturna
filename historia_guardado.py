@@ -112,6 +112,7 @@ def save(world):
            'picked': sorted(getattr(world, 'mg_picked', ()))}
     out.update(world.pr_save() if hasattr(world, 'pr_save') else {})
     out.update(world.ca_save() if hasattr(world, 'ca_save') else {})
+    out.update(world.mol_save() if hasattr(world, 'mol_save') else {})
     _write(PATH, out)
     sv['players'] = players
 

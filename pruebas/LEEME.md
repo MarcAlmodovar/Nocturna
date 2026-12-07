@@ -49,6 +49,7 @@ Fase H1 (mundo grande del modo historia):
     .venv/bin/python pruebas/t_pueblos.py           # cada pueblo con su plano, gracia, mercader y tejados (V_*.png)
     .venv/bin/python pruebas/t_vecinos.py           # vecinos: rutas andables, pasean, frases sueltas, [E] (N_*.png)
     .venv/bin/python pruebas/t_casa.py              # la casa: comprar en Brezal y el Puerto, módulos, muebles, guardado (C_*.png)
+    .venv/bin/python pruebas/t_molino.py            # H4b: Benita, la llave, el molino, la Bestia (2 fases), vecinos y guardado (B_*.png)
     .venv/bin/python pruebas/t_muerte.py            # pantalla de muerte: quién, frase, runas, dónde despiertas, contador (M_*.png)
     .venv/bin/python pruebas/t_mando.py             # mando: sticks, RB/RT, A, B, Start y Back, menús (sin capturas)
 

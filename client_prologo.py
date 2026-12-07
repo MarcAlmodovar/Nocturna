@@ -652,7 +652,10 @@ class PrologoUI:
 
     def pr_draw_hud(self, s, ox, oy):
         p = self.pr()
-        if not p or self.pr_intro:
+        if self.pr_intro:
+            return
+        if not p:
+            self.pr_draw_dlg(s)          # después del prólogo también hablan (H4b: Benita en el molino)
             return
         F = self.F
         st = p['s']
@@ -705,7 +708,10 @@ class PrologoUI:
             s.blit(bg, r)
             pygame.draw.rect(s, (150, 130, 90), r, 1, border_radius=3)
             self.pr_keys_text(s, txt, r.centerx, r.centery, a)
-        # diálogo
+        self.pr_draw_dlg(s)
+
+    def pr_draw_dlg(self, s):
+        F = self.F
         if self.pr_dlg and not self.pr_fall:
             from client import wrap
             who, text, _ = self.pr_dlg[0]

@@ -1571,6 +1571,14 @@ def draw_unique_weapon(s, cat, x, y, a, k=1.0):
             if sh == 1.0:
                 pygame.draw.lines(s, (130, 30, 30), False, outer[3:7], W_(1))
         return P(22, -12)
+    if cat == 'u_garras':
+        # garras de oso sobre un guante de piel: tres uñas curvas, oscuras, con la punta roja
+        pygame.draw.circle(s, (96, 68, 46), (int(P(2)[0]), int(P(2)[1])), W_(5))
+        for sd in (-4, 0, 4):
+            pts = [P(4, sd), P(10, sd * 1.1), P(15, sd * 1.25 - 2), P(18, sd * 1.3 - 5)]
+            pygame.draw.lines(s, (40, 32, 28), False, pts, W_(2))
+            pygame.draw.line(s, (170, 40, 30), pts[-2], pts[-1], W_(1))
+        return P(18, -5)
     if cat == 'u_martillo_heraldo':
         # el martillo de Gaspar: mango largo y cabeza dorada que todavía guarda la luz que robó
         pygame.draw.line(s, (90, 70, 50), P(-10), P(30), W_(4))

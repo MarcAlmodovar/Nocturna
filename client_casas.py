@@ -497,7 +497,7 @@ class CasasUI:
         else:
             s.blit(surf, (x0, y0))
         # el ventanuco de arriba: en el de Brezal, a ratos, una luz roja que se mueve
-        if broken:
+        if broken and self.me.get('mol', 'rumor') in ('rumor', 'llave'):     # cuando la Bestia sale, la luz se va con ella
             ph = (self.t + m[0] * 0.01) % 11.0
             if 6.5 < ph < 8.3:
                 k = math.sin((ph - 6.5) / 1.8 * math.pi)

@@ -517,4 +517,4 @@ def req_of(cat):
     return UNIQUE_REQ.get(cat, {})
 
 
-UNIQUE_REQ = {'u_hoces': dict(fue=12, des=16), 'u_martillo_heraldo': dict(fue=20, fe=14), 'u_daga_heraldo': dict(des=14, fe=10)}
+UNIQUE_REQ = {'u_garras': dict(fue=14, des=10), 'u_hoces': dict(fue=12, des=16), 'u_martillo_heraldo': dict(fue=20, fe=14), 'u_daga_heraldo': dict(des=14, fe=10)}

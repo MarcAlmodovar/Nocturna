@@ -384,6 +384,8 @@ class StoryUI:
     def story_grace_do(self, act):
         g = self.st_g
         me = self.me
+        if self.mg_grace_do(act):
+            return
         if act == 'lvl':
             g['tab'], g['sel'] = 'lvl', 0
         elif act == 'travel':
@@ -427,12 +429,15 @@ class StoryUI:
         if k in (pygame.K_ESCAPE, pygame.K_e):
             self.story_grace_do('back' if k == pygame.K_ESCAPE else 'exit')
             return
+        if g['tab'] in ('mem', 'fl'):
+            self.mg_grace_key(k)
+            return
         if g['tab'] == 'menu':
-            opts = ['lvl', 'travel', 'exit']
+            opts = [a for _, a in GRACE_OPTS]
             if k in (pygame.K_UP, pygame.K_w):
-                g['sel'] = (g['sel'] - 1) % 3
+                g['sel'] = (g['sel'] - 1) % len(opts)
             elif k in (pygame.K_DOWN, pygame.K_s):
-                g['sel'] = (g['sel'] + 1) % 3
+                g['sel'] = (g['sel'] + 1) % len(opts)
             elif k in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
                 self.story_grace_do(opts[g['sel']])
         elif g['tab'] == 'lvl':
@@ -465,6 +470,9 @@ class StoryUI:
         self.lmb = False
 
     def story_grace_wheel(self, d):
+        if self.st_g['tab'] == 'mem':
+            n = len(self.mg_grace_list())
+            self.st_g['scroll'] = max(0, min(max(0, n - 8), self.st_g['scroll'] - d))
         if self.st_g['tab'] == 'travel':
             n = len(self.story_grace_list())
             self.st_g['scroll'] = max(0, min(max(0, n - 9), self.st_g['scroll'] - d))
@@ -490,7 +498,7 @@ class StoryUI:
         g = self.st_g
         hit = self.st_g_hit = []
         mpos = pygame.mouse.get_pos()
-        w_, h_ = (420, 300) if g['tab'] == 'menu' else (900, 560)
+        w_, h_ = (420, 300 + 54 * (len(GRACE_OPTS) - 3)) if g['tab'] == 'menu' else (900, 560)
         x0, y0 = W / 2 - w_ / 2, H / 2 - h_ / 2
         ui.panel(s, (x0, y0, w_, h_), 238)
         gfx.add_glow(s, W / 2, y0 + 36, 70, (120, 90, 30))
@@ -506,10 +514,13 @@ class StoryUI:
                 hit.append((r, act))
 
         if g['tab'] == 'menu':
-            F.blit(s, 'small', 'Has descansado: vida y frascos restaurados', W / 2, y0 + 58, (210, 200, 180), 'tc')
-            for i, (t, a) in enumerate((('Subir de nivel', 'lvl'), ('Viajar', 'travel'), ('Salir', 'exit'))):
+            F.blit(s, 'small', 'Has descansado: vida, PM y frascos restaurados', W / 2, y0 + 58, (210, 200, 180), 'tc')
+            for i, (t, a) in enumerate(GRACE_OPTS):
                 button((W / 2 - 130, y0 + 100 + i * 54, 260, 42), t, a, g['sel'] == i)
             F.blit(s, 'tiny', '[Enter] Elegir   [Esc] Salir', W / 2, y0 + h_ - 22, (160, 150, 140), 'tc')
+            return
+        if g['tab'] in ('mem', 'fl'):
+            self.mg_draw_grace(s, me, x0, y0, w_, h_)
             return
         if g['tab'] == 'lvl':
             pc = me.get('pc') or {'a': {a: 10 for a in pj.ATTRS}, 'o': 'caballero'}
@@ -609,6 +620,9 @@ class StoryUI:
     # ------------------------------------------------------------ objetos (H2): fichas al coger y armadura
     def story_item_icon(self, it, size):
         import heroe
+        ic = self.mg_item_icon(it, size)
+        if ic is not None:
+            return ic
         if it['t'] == 'w':
             return gfx.weapon_icon(it['c'], size, it['r'], it['e'])
         if it['t'] == 'a':
@@ -639,7 +653,8 @@ class StoryUI:
             pygame.draw.line(surf, RARITY_COLORS[it['r']] + (255,), (0, 0), (0, h_), 3)
             surf.blit(self.story_item_icon(it, 46), (8, 6))
             F.blit(surf, 'uib', it['n'], 64, 8, RARITY_COLORS[it['r']])
-            F.blit(surf, 'tiny', 'Objeto obtenido' if it['t'] != 'a' else 'Armadura guardada  ·  [Tab] para ponértela', 64, 32, (190, 185, 175))
+            sub = self.mg_card_text(it) or ('Objeto obtenido' if it['t'] != 'a' else 'Armadura guardada  ·  [Tab] para ponértela')
+            F.blit(surf, 'tiny', sub, 64, 32, (190, 185, 175))
             surf.set_alpha(int(255 * max(0.0, a)))
             s.blit(surf, (x0 - (1 - min(1.0, age / 0.25)) * 30, y0))
 
@@ -686,7 +701,7 @@ class StoryUI:
         F.blit(s, 'uib', 'Estado', cx, y0 + 20, (255, 215, 140))
         rows = [('Vida', f"{int(me['hp'])}/{int(me['mhp'])}"), ('Aguante', int(me['mst'])), ('Daño', f"x{st.get('dmg', 1):.2f}"),
                 ('Reducción de daño', f"{st.get('dr', 0) * 100:.0f}%"), ('Crítico', f"{st.get('crit', 0) * 100:.0f}%"),
-                ('Velocidad', int(st.get('spd', 0))), ('Frascos', f"{me['fl']}/{me['mfl']}"), ('Runas', me['ru'])]
+                ('Velocidad', int(st.get('spd', 0))), ('Frascos', f"{me['fl']}/{me['mfl'] - me.get('fbl', 0)}  ·  {me.get('bfl', 0)}/{me.get('fbl', 0)}"), ('Runas', me['ru'])]
         for i, (k_, v_) in enumerate(rows):
             F.blit(s, 'small', k_, cx, y0 + 46 + i * 20, (200, 195, 185))
             F.blit(s, 'small', str(v_), cx + 200, y0 + 46 + i * 20, (245, 238, 220), 'tr')
@@ -720,6 +735,19 @@ class StoryUI:
                 F.blit(s, 'tiny', '  '.join(f"{pj.ATTR_NAMES[a][:3]} {g}" for a, g in sc_.items()), r.right + 8, r.y + 26, (190, 185, 175))
             else:
                 pygame.draw.rect(s, (60, 56, 60), r, 1)
+        # bolsa de armas (lo que no cabe en las manos)
+        wb = me.get('wbag') or []
+        yb = yy + 26 + 3 * 56 + 4
+        F.blit(s, 'tiny', f"Bolsa de armas ({len(wb)})  ·  clic: cambiar por la de la mano", cx, yb, (200, 190, 160))
+        for i, w__ in enumerate(wb[:5]):
+            r = pygame.Rect(cx + i * 50, yb + 16, 44, 44)
+            hov = r.collidepoint(mpos)
+            pygame.draw.rect(s, (40, 34, 30) if hov else (24, 22, 30), r)
+            s.blit(gfx.weapon_icon(w__['c'], 40, w__['r'], w__['e']), (r.x + 2, r.y + 2))
+            pygame.draw.rect(s, RARITY_COLORS[w__['r']], r, 1 + hov)
+            hit.append((r, ('wbag', i)))
+            if hov:
+                F.blit(s, 'small', w__['n'], cx, yb - 18, RARITY_COLORS[w__['r']])
         # armadura puesta
         ax = x0 + 560
         F.blit(s, 'uib', 'Armadura puesta  (clic para quitar)', ax, y0 + 20, (255, 215, 140))
@@ -772,6 +800,8 @@ class StoryUI:
                 F.blit(s, 'small', ln, ax, ty + 70 + j * 18, (175, 170, 160))
         F.blit(s, 'tiny', '[Tab] Cerrar', W / 2, y0 + h_ - 20, (160, 150, 140), 'tc')
 
+
+GRACE_OPTS = (('Subir de nivel', 'lvl'), ('Memorizar hechizos', 'mem'), ('Repartir frascos', 'fl'), ('Viajar', 'travel'), ('Salir', 'exit'))
 
 SITE_COLS = {'campamento': (235, 140, 60), 'ruina': (175, 172, 180), 'torre': (200, 190, 170), 'cementerio': (235, 235, 245),
              'santuario': (150, 210, 255), 'circulo': (190, 120, 255), 'mina': (170, 120, 80), 'mercader': (255, 205, 70),

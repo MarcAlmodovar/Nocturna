@@ -100,9 +100,15 @@ for key in ('cosecha', 'puerta_gris'):
     b = w.j_get(key)
     assert b.awake and not b.invuln
     w.hurt_ent(b, b.mhp * 3, '', p)
-    run(30)
+    run(1)
     assert a['boss'] in w.j_done, ('el jefe no queda vencido', b.hp, b.alive, b.invuln, w.j_fight, p.dead, p.x - a['x'], p.y - a['y'])
-    assert any(l['item'] and l['item'].get('c') == D['drop'] for l in w.loot.values() if l.get('item')), 'no deja su arma'
+    # cae poco a poco (animación) y después te da su alma directamente, sin soltar nada al suelo
+    for i in range(110):
+        g.frame(1 / 30, [])
+        if i in (15, 45, 70):
+            shot(f'H3_{key}_muerte{i}')
+    assert a['boss'] in p.souls, ('no te da su alma', p.souls)
+    assert not any(l.get('item') and l['item'].get('t') == 'w' and l['item']['c'].startswith('u_') for l in w.loot.values()), 'suelta un arma'
     shot(f'H3_{key}_vencido')
     sv = hg.load()
     assert a['boss'] in sv.get('bosses', []), 'no se guarda'

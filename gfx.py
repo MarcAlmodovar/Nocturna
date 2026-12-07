@@ -616,6 +616,8 @@ def draw_weapon(s, cat, x, y, a, k=1.0, glowc=None, alpha=False):
     """Dibuja un arma desde la mano (x, y) apuntando en ángulo a."""
     if cat.startswith('u_'):
         return draw_unique_weapon(s, cat, x, y, a, k)
+    if cat.startswith('m_'):
+        return draw_catalyst(s, cat, x, y, a, k)
     wc_ = WEAPON_CATS.get(cat, {})
     if wc_.get('ext'):
         import gfx_ext
@@ -1467,11 +1469,103 @@ def draw_horse_top(s, x, y, ang, t, moving=True, k=1.35):
 
 
 # ------------------------------------------------------------------ armas únicas
+def draw_catalyst(s, cat, x, y, a, k=1.0):
+    """Bastones y sellos de la historia: cada uno con su forma (ver magia.CATALYSTS)."""
+    ca, sa = math.cos(a), math.sin(a)
+    P = lambda f, sd=0: (x + (f * ca - sd * sa) * k, y + (f * sa + sd * ca) * k)
+    W_ = lambda n: max(1, int(n * k))
+    t = pygame.time.get_ticks() / 1000.0
+    c = WEAPON_CATS.get(cat, {}).get('ucol') or (150, 150, 200)
+    if cat == 'm_baston_aprendiz':
+        # vara recta de fresno con un cristal azul pequeño engastado
+        pygame.draw.line(s, (96, 70, 46), P(-12), P(32), W_(3))
+        pygame.draw.line(s, (150, 120, 80), P(28, -3), P(28, 3), W_(2))
+        pygame.draw.polygon(s, c, [P(31), P(36, -3), P(41), P(36, 3)])
+        pygame.draw.circle(s, (220, 235, 255), P(36, -1), W_(1.5))
+        return P(41)
+    if cat == 'm_baston_ermitano':
+        # rama torcida con musgo y un nudo
+        pts = [P(-12 + i * 5, 2.5 * math.sin(i * 1.3)) for i in range(10)]
+        pygame.draw.lines(s, (84, 66, 44), False, pts, W_(3))
+        for i in (3, 6):
+            pygame.draw.circle(s, (100, 140, 80), pts[i], W_(2))
+        pygame.draw.circle(s, (70, 54, 36), P(36), W_(5))
+        pygame.draw.circle(s, c, P(36), W_(3))
+        return P(38)
+    if cat == 'm_baston_primeros':
+        # piedra clara de las ruinas, aro de oro y una gema de ámbar que late
+        pygame.draw.line(s, (196, 188, 168), P(-12), P(32), W_(4))
+        pygame.draw.line(s, (150, 142, 124), P(-12, 1), P(32, 1), W_(1))
+        for f in (4, 18):
+            pygame.draw.line(s, (220, 180, 80), P(f, -3), P(f, 3), W_(2))
+        pygame.draw.circle(s, (220, 180, 80), P(37), W_(6), W_(2))
+        g = 0.75 + 0.25 * math.sin(t * 3)
+        pygame.draw.circle(s, (int(255 * g), int(170 * g), 60), P(37), W_(3.5))
+        return P(37)
+    if cat == 'm_baston_lentes':
+        # bastón de latón rematado en una lente
+        pygame.draw.line(s, (120, 96, 60), P(-12), P(30), W_(3))
+        pygame.draw.line(s, (200, 170, 100), P(26, -5), P(30, 0), W_(2))
+        pygame.draw.line(s, (200, 170, 100), P(26, 5), P(30, 0), W_(2))
+        pygame.draw.circle(s, (40, 60, 90), P(38), W_(8))
+        pygame.draw.circle(s, c, P(38), W_(6))
+        pygame.draw.circle(s, (235, 245, 255), P(36, -2), W_(2))
+        pygame.draw.circle(s, (210, 180, 110), P(38), W_(8), W_(2))
+        return P(38)
+    # sellos: se llevan en la mano, de frente
+    cc = P(10)
+    if cat == 'm_sello_llama':
+        pygame.draw.circle(s, (200, 160, 70), cc, W_(8))
+        pygame.draw.circle(s, (255, 230, 150), cc, W_(8), W_(2))
+        fl = [(cc[0], cc[1] - 5 * k), (cc[0] + 3 * k, cc[1] + 1 * k), (cc[0], cc[1] + 4 * k), (cc[0] - 3 * k, cc[1] + 1 * k)]
+        pygame.draw.polygon(s, (255, 120 + int(40 * math.sin(t * 5)), 40), fl)
+        return cc
+    if cat == 'm_sello_peregrino':
+        # medallón de cuero y madera colgado de un cordel
+        pygame.draw.line(s, (120, 96, 70), P(0), cc, W_(1))
+        pygame.draw.circle(s, (130, 96, 60), cc, W_(7))
+        pygame.draw.circle(s, (90, 64, 40), cc, W_(7), W_(2))
+        pygame.draw.line(s, c, (cc[0] - 3 * k, cc[1]), (cc[0] + 3 * k, cc[1]), W_(2))
+        pygame.draw.line(s, c, (cc[0], cc[1] - 4 * k), (cc[0], cc[1] + 4 * k), W_(2))
+        return cc
+    # m_sello_guardia: placa de acero con forma de escudo y una cruz grabada
+    pts = [(cc[0] - 7 * k, cc[1] - 7 * k), (cc[0] + 7 * k, cc[1] - 7 * k), (cc[0] + 6 * k, cc[1] + 3 * k), (cc[0], cc[1] + 9 * k),
+           (cc[0] - 6 * k, cc[1] + 3 * k)]
+    pygame.draw.polygon(s, (120, 124, 136), pts)
+    pygame.draw.polygon(s, (210, 214, 225), pts, W_(2))
+    pygame.draw.line(s, (240, 220, 150), (cc[0], cc[1] - 5 * k), (cc[0], cc[1] + 5 * k), W_(2))
+    pygame.draw.line(s, (240, 220, 150), (cc[0] - 4 * k, cc[1] - 2 * k), (cc[0] + 4 * k, cc[1] - 2 * k), W_(2))
+    return cc
+
+
 def draw_unique_weapon(s, cat, x, y, a, k=1.0):
     ca, sa = math.cos(a), math.sin(a)
     P = lambda f, sd=0: (x + (f * ca - sd * sa) * k, y + (f * sa + sd * ca) * k)
     W_ = lambda n: max(1, int(n * k))
     t = pygame.time.get_ticks() / 1000.0
+    if cat == 'u_hoces':
+        # las dos hoces de Ulric: la de la mano y su gemela, cruzada detrás
+        for sd, sh in ((7, 0.7), (0, 1.0)):
+            col = (int(200 * sh), int(196 * sh), int(186 * sh))
+            pygame.draw.line(s, (70, 50, 36), P(-5, sd), P(10, sd), W_(3))
+            # hoja en media luna: arco exterior grueso y arco interior más cerrado
+            outer = [P(9 + 14 * math.sin(u / 10 * 2.8), sd - 16 * (1 - math.cos(u / 10 * 2.8)) * 0.85) for u in range(11)]
+            inner = [P(10 + 10 * math.sin(u / 10 * 2.8), sd - 2 - 12 * (1 - math.cos(u / 10 * 2.8)) * 0.85) for u in range(11)]
+            pygame.draw.polygon(s, col, outer + inner[::-1])
+            pygame.draw.lines(s, (240, 236, 228) if sh == 1.0 else col, False, inner, W_(1))
+            if sh == 1.0:
+                pygame.draw.lines(s, (130, 30, 30), False, outer[3:7], W_(1))
+        return P(22, -12)
+    if cat == 'u_martillo_heraldo':
+        # el martillo de Gaspar: mango largo y cabeza dorada que todavía guarda la luz que robó
+        pygame.draw.line(s, (90, 70, 50), P(-10), P(30), W_(4))
+        pygame.draw.line(s, (230, 200, 120), P(-10), P(-6), W_(5))
+        head = [P(24, -11), P(38, -11), P(40, 0), P(38, 11), P(24, 11), P(22, 0)]
+        pygame.draw.polygon(s, (190, 150, 60), head)
+        pygame.draw.polygon(s, (255, 230, 150), head, W_(2))
+        g = 0.7 + 0.3 * math.sin(t * 4)
+        pygame.draw.circle(s, (255, int(240 * g), int(170 * g)), P(31), W_(4))
+        return P(38)
     if cat == 'u_solnegro':
         pygame.draw.line(s, (40, 26, 20), P(-7), P(4), W_(4))
         pygame.draw.circle(s, (255, 150, 40), P(4), W_(6))

@@ -21,6 +21,7 @@ from client_menus import MenusUI
 from client_d import DClient, D_EVENTS, cons_icon
 from client_story import StoryUI
 from client_jefes import JefesUI
+from client_magia import MagiaUI
 import heroe
 from sfx import ELEM_SFX
 from contenido_d import tal_pair, TAL_FAMILIES
@@ -249,7 +250,7 @@ class View:
 
 
 # =================================================================== cliente
-class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI):
+class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -330,6 +331,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.grace_menu = False
         self.st_looks = {}
         self.jf_init()
+        self.mg_ui_init()
         self._hero_lk = None
         self.pause = False
         self.over = None
@@ -527,6 +529,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if self.npc_dlg:
             self.npc_event(ev)
             return
+        if self.mg_mirla:
+            self.mg_mirla_event(ev)
+            return
         if self.hub and ev.type == pygame.KEYDOWN and ev.key == pygame.K_b and not self.over:
             self.open_arsenal('armas')
             return
@@ -572,7 +577,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             elif k == pygame.K_v:
                 self.pending_ev.append('mount')
             elif k == pygame.K_x:
-                self.pending_ev.append(['drop', self.me.get('sl', 0)])
+                self.pending_ev.append('spell' if self.story else ['drop', self.me.get('sl', 0)])
+            elif k == pygame.K_b and self.story:
+                self.pending_ev.append('bf')
             elif k == pygame.K_4:
                 self.pending_ev.append('cuse')
             elif k == pygame.K_5:
@@ -940,7 +947,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
 
     def ui_blocking(self):
         return self.show_map or self.grace_menu or self.pause or self.show_inv or bool(self.over) or self.table_menu or self.meta_blocking() or \
-            bool(self.me.get('drop')) or bool(self.arsenal) or bool(self.shop) or bool(self.smith) or bool(self.obras_menu) or bool(self.npc_dlg)
+            bool(self.me.get('drop')) or bool(self.arsenal) or bool(self.shop) or bool(self.smith) or bool(self.obras_menu) or bool(self.npc_dlg) or bool(self.mg_mirla)
 
     def try_roll(self):
         me = self.me
@@ -971,6 +978,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
     def update_local(self, dt):
         me = self.me
         self.jf_update(dt)
+        self.mg_update(dt)
         self.roll_cd = max(0.0, self.roll_cd - dt)
         self.atk_slow = max(0.0, self.atk_slow - dt)
         mx, my = pygame.mouse.get_pos()
@@ -1155,6 +1163,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.dash_t = self.dash_tot = pe[3]
             self.leap = len(pe) > 4 and pe[4] == 'leap'
             self.roll_t = 0
+        elif k == 'mirla':
+            self.mg_open_mirla()
         elif k == 'grace':
             self.sfx.play('grace', 0.7)
             self.grace_menu = True
@@ -1295,6 +1305,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             return
         if k[:1] == 'j' and self.jf_event(ev):
             return
+        if k == 'mgfx':
+            self.mg_event(ev)
+            return
         R = self.rng
         if k == 'dmg':
             x, y, amt, kind = ev[1], ev[2], ev[3], ev[4]
@@ -1325,6 +1338,10 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         elif k == 'die':
             x, y, kind, boss = ev[1], ev[2], ev[3], ev[4]
             eid = ev[5] if len(ev) > 5 else None
+            if boss and BOSSES.get(kind, {}).get('story'):
+                # los jefes de la historia tienen su propia caída (client_jefes.jf_dead): ni cadáver ni charco
+                self.add_crack(x, y, 120)
+                return
             v_ = self.ents.get(eid)
             if v_ is not None and len(self.corpses) < 40:
                 d_ = list(v_.d)
@@ -1988,6 +2005,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if self.story:
             self.jf_draw_fog(s, ox, oy, True)
             self.jf_draw_fx(s, ox, oy)
+            self.mg_draw_fx(s, ox, oy)
         self.draw_projectiles(s, ox, oy, lights, glows)
         self.parts.draw(s, ox, oy)
         self.draw_fx(s, ox, oy, glows)
@@ -2708,6 +2726,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 for st_ in meta[7]:
                     if -st_[3].get_height() < st_[2] - oy < H:
                         items.append((st_[0], 3, st_))
+        if self.story:
+            items.extend(self.mg_npc_items(ox, oy))
+            items.extend(self.jf_dead_items(ox, oy))
         items.sort(key=lambda q: q[0])
         fade = (self.px - ox, self.py - oy - 20)
         for _, typ, v in items:
@@ -2717,6 +2738,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 self.draw_player(s, v, ox, oy, lights, glows)
             elif typ == 2:
                 gfx34.draw_decor(s, v, ox, oy, self.t, self.sway_at(v[0], v[1]), fade)
+            elif typ == 4:
+                v(s, ox, oy, lights, glows)
             else:
                 s.blit(v[3], (v[1] - ox, v[2] - oy))
 
@@ -3184,6 +3207,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             if kind == 'daga_luz':
                 self.jf_draw_dagger(s, x, y, sx, sy, a, vx, vy, glows, lights)
                 continue
+            if self.story and self.mg_draw_proj(s, kind, x, y, sx, sy, a, vx, vy, glows, lights):
+                continue
             if self.draw_ext_proj(s, pid, kind, x, y, sx, sy, a, vx, vy, glows, lights):
                 continue
             if kind == 'onda':
@@ -3589,9 +3614,12 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         pygame.draw.rect(s, (90, 60, 50), (bx, by, bw, 16), 1)
         F.blit(s, 'tiny', f"{int(me['hp'])} / {int(mhp)}", bx + bw / 2, by + 1, (255, 240, 230), 'tc')
         sf = me['st'] / max(1, me['mst'])
-        pygame.draw.rect(s, (14, 26, 14), (bx, by + 20, bw * 0.85, 8))
-        pygame.draw.rect(s, (90, 190, 90), (bx, by + 20, int(bw * 0.85 * max(0, sf)), 8))
-        pygame.draw.rect(s, (50, 80, 50), (bx, by + 20, bw * 0.85, 8), 1)
+        sth = 6 if self.story else 8
+        pygame.draw.rect(s, (14, 26, 14), (bx, by + 20, bw * 0.85, sth))
+        pygame.draw.rect(s, (90, 190, 90), (bx, by + 20, int(bw * 0.85 * max(0, sf)), sth))
+        pygame.draw.rect(s, (50, 80, 50), (bx, by + 20, bw * 0.85, sth), 1)
+        if self.story:
+            self.mg_draw_fp_bar(s, me, bx, by + 28, bw)
         cost = me['cost']
         ru = me['ru']
         rc = (255, 214, 120) if ru < cost else (140, 255, 160)
@@ -3706,7 +3734,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.draw_overlay(s, 'grace', self.grace_menu, lambda surf: (self.story_draw_grace if self.story else self.draw_grace)(surf, me))
         self.draw_overlay(s, 'map', self.show_map, self.draw_bigmap)
         self.draw_overlay(s, 'inv', self.show_inv, lambda surf: (self.story_draw_inventory(surf, me) if self.story else self.draw_inventory(surf, me, c)))
-        if self.story and not (self.show_inv or self.shop or self.show_map or self.grace_menu or self.pause):
+        if self.story:
+            self.draw_overlay(s, 'mirla', bool(self.mg_mirla), lambda surf: self.mg_draw_mirla(surf, me))
+        if self.story and not (self.show_inv or self.shop or self.show_map or self.grace_menu or self.pause or self.mg_mirla):
             self.story_draw_cards(s)
         self.draw_kbnav(s)
         if self.show_help:
@@ -3804,6 +3834,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             if sel:
                 pygame.draw.rect(s, (255, 240, 200), (x - 3, y0 - 3, sz + 6, sz + 6), 1)
             F.blit(s, 'tiny', str(i + 1), x + 3, y0 + 1, (220, 210, 190))
+        if self.story:
+            self.mg_draw_hud(s, me, x0, y0, sz)
         x = x0 + 3 * (sz + gap) + 24
         # habilidad
         ac, am = me.get('ac', 0), me.get('am', 1)
@@ -3832,7 +3864,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             pygame.draw.rect(s, bc, (xx, y0, sz, sz), 2)
             F.blit(s, 'tiny', key, xx + 3, y0 + 1, (230, 220, 200))
             if key == 'F':
-                F.blit(s, 'uib', f"{me['fl']}/{me['mfl']}", xx + sz - 3, y0 + sz - 20, (255, 230, 220), 'tr')
+                F.blit(s, 'uib', f"{me['fl']}/{me['mfl'] - me.get('fbl', 0)}", xx + sz - 3, y0 + sz - 20, (255, 230, 220), 'tr')
             if key == 'R' and not ready:
                 F.blit(s, 'tiny', f"{me['ug']:.0f}%", xx + sz / 2, y0 + sz - 16, (255, 220, 150), 'tc')
         # talismanes
@@ -4239,7 +4271,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                         prompt = '[E] Comerciar con el mercader'
                         break
             if not prompt and self.story:
-                prompt = self.jf_prompt(x, y)
+                prompt = self.jf_prompt(x, y) or self.mg_prompt(x, y)
             if not prompt:
                 prompt = self.d_smith_prompt(x, y)
             if not prompt:

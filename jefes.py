@@ -24,11 +24,11 @@ for _k, _a in ARENAS.items():
     _a['x'] = _a['tx'] * TILE + TILE // 2
     _a['y'] = _a['ty'] * TILE + TILE // 2
 
-# jefes: vida, daño, velocidad, radio, tamaño de dibujo, runas, fase 2 (fracción de vida), lo que dejan al caer
+# jefes: vida, daño, velocidad, radio, tamaño de dibujo, runas, fase 2 (fracción de vida); al caer dan su alma (magia.SOULS)
 DEFS = {
     'ulric': dict(
         n='Ulric, el Cosechador', t='Verdugo de la Guardia Gris', hp=1150, dmg=17, spd=118, r=20, scale=1.55, runes=900,
-        p2=0.5, drop='u_hoces', retreat=False,
+        p2=0.5, retreat=False,
         col=(58, 52, 56), col2=(170, 40, 40),
         say={'start': ['Otro para la Cosecha. Arrodíllate y no dolerá.', 'Te escapaste del carro... el Rey odia que le falte grano.'],
              'p2': ['¡Basta de juegos! ¡La siega empieza ahora!'],
@@ -37,7 +37,7 @@ DEFS = {
              'die': ['Las hoces... no eran... para mí...']}),
     'gaspar': dict(
         n='Sir Gaspar, el Heraldo Cojo', t='Comandante de la Guardia Gris', hp=2050, dmg=24, spd=104, r=21, scale=1.7, runes=2400,
-        p2=0.55, drop='u_daga_heraldo', retreat=True,
+        p2=0.55, retreat=True,
         col=(112, 116, 128), col2=(230, 196, 90),
         say={'start': ['Así que eres tú. Esperaba algo más... alto.', 'El Rey me pidió tu cabeza. No te la pediré dos veces.'],
              'p2': ['Te concedo el honor de ver la luz del Heraldo.', '¡Arrodíllate ante la luz que me dieron!'],
@@ -47,13 +47,7 @@ DEFS = {
              'die': ['Bien... muy bien. Ya sabes lo que eres. Nos veremos en Solmeria.']}),
 }
 
-# armas únicas que dejan (se dan con su historia)
-UNIQUE = {
-    'u_hoces': dict(name='Hoces del Cosechador', look='guadana', story='Las hoces gemelas con las que Ulric segaba a los elegidos de la Cosecha.'),
-    'u_daga_heraldo': dict(name='Daga de luz del Heraldo', look='daga',
-                           story='Se le cayó a Sir Gaspar al retirarse. Aún brilla con la luz que el Rey le concedió.'),
-}
-
+DEATH_T = 3.2      # lo que dura la caída del jefe antes de darte su alma
 
 def arena_of(boss):
     for k, a in ARENAS.items():

@@ -42,7 +42,8 @@ def new_slot(n, sc):
     delete(n)
     _write(slot_paths(n)[0], {'v': SAVE_VERSION, 'pj': {'name': sc.get('name', ''), 'origin': sc['origin'], 'lvl': 0,
                                                       'place': '', 'time': 0, 'sc': sc}, 'players': {}})
-P_KEYS = ('char', 'lvl', 'runes', 'weapons', 'slot', 'tals', 'mflasks', 'armor', 'arm_bag')
+P_KEYS = ('char', 'lvl', 'runes', 'weapons', 'slot', 'tals', 'mflasks', 'armor', 'arm_bag', 'spells', 'att', 'spi', 'souls', 'fl_blue',
+          'bflasks', 'w_bag', 'fp')
 
 
 def _read(path):
@@ -106,7 +107,8 @@ def save(world):
         pj.update({'name': host.sc.get('name') or host.name, 'origin': host.sc['origin'], 'lvl': host.lvl, 'sc': host.sc,
                    'place': world.gm.region_name(host.x, host.y), 'time': t})
     out = {'v': SAVE_VERSION, 'pj': pj, 'mods': [[x, y, v] for (x, y), v in world.gm.mods.items()], 'players': players,
-           'opened': sorted(world.opened), 'time': t, 'bosses': sorted(getattr(world, 'j_done', ()))}
+           'opened': sorted(world.opened), 'time': t, 'bosses': sorted(getattr(world, 'j_done', ())),
+           'picked': sorted(getattr(world, 'mg_picked', ()))}
     _write(PATH, out)
     sv['players'] = players
 

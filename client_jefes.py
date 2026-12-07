@@ -11,6 +11,7 @@ import gfx
 import gfx34
 from gfx import shade, mix
 import jefes as J
+from data import BOSSES
 
 W, H = 1280, 720
 PY = gfx34.PROJ_Y
@@ -100,6 +101,8 @@ class JefesUI:
         self.jf_sub = None      # [nombre, frase, tiempo]
         self.jf_fx = []
         self.jf_fog = None
+        self.jf_dead = []       # jefes cayendo (animación de muerte)
+        self.jf_dead_n = 0
 
     def jf_kf(self, kind, pose):
         base = _I.get(kind, _I['gaspar'])
@@ -190,6 +193,75 @@ class JefesUI:
         lights.append((v.x, v.y, 220, (255, 220, 160) if kind == 'gaspar' else (200, 120, 110)))
         gfx34.draw_humanoid(s, x, y, face, col, col2, '_jefe', t, k, None, None, flash, v.mv > 0.4, None,
                             styles={'_jefe': sty})
+
+    # ---------------------------------------------------------------- muerte del jefe
+    def jf_dead_update(self, dt):
+        """El jefe se tambalea, cae de rodillas y se deshace en cenizas (o, si se retira, se va en un destello de luz).
+        Si peleabas contra él, su alma vuela hacia ti."""
+        keep = []
+        P = self.parts
+        for d in self.jf_dead:
+            d['t'] += dt
+            t = d['t']
+            x, y = d['x'], d['y']
+            k = J.DEFS.get(d['kind'], {}).get('scale', 1.6)
+            gold = d['kind'] == 'gaspar'
+            if d['retreat']:
+                if t > 1.8 and not d['flash']:
+                    d['flash'] = True
+                    self.jf_fx.append(['pillar', x, y, 0.0, 0, 0, 0.0, 1.6, GOLDL])
+                    P.burst(x, y - 40 * k, 50, (255, 230, 150), spd=220, life=1.0, size=4)
+                    self.shake = max(self.shake, 6)
+            elif t > 1.4 and self.rng.random() < 0.95:
+                # cenizas que suben del cuerpo
+                for _ in range(3):
+                    hy = self.rng.uniform(0, 60) * k * max(0.0, 1 - (t - 1.4) / 1.8)
+                    P.add(x + self.rng.uniform(-12, 12) * k, y - hy, self.rng.uniform(-14, 14), -self.rng.uniform(40, 90), 1.4, 3,
+                          (255, 140, 70) if self.rng.random() < 0.5 else (90, 84, 80), 1)
+            if d['mine'] and 1.9 < t < J.DEATH_T:
+                # su alma viene hacia ti
+                for _ in range(2):
+                    sx_, sy_ = x + self.rng.uniform(-8, 8), y - 36 * k + self.rng.uniform(-8, 8)
+                    T = 0.7
+                    P.add(sx_, sy_, (self.px - sx_) / T, (self.py - 20 - sy_) / T, T, 4,
+                          (255, 230, 150) if gold else (255, 200, 170), 1)
+            if t < J.DEATH_T + 0.4:
+                keep.append(d)
+        self.jf_dead = keep
+
+    def jf_dead_items(self, ox, oy):
+        out = []
+        for d in self.jf_dead:
+            if -200 < d['x'] - ox < W + 200 and -100 < d['y'] - oy < H + 260:
+                out.append((d['y'], 4, (lambda s, ox_, oy_, li, gl, d=d: self.jf_draw_dead(s, d, ox_, oy_, li, gl))))
+        return out
+
+    def jf_draw_dead(self, s, d, ox, oy, lights, glows):
+        t = d['t']
+        if t < 0.6:
+            pose, pp, pdur = 'stagger', t / 0.6, 0.6
+        else:
+            pose, pp, pdur = 'kneel', min(1.0, (t - 0.6) / 0.9), 0.9
+        if d['retreat']:
+            alpha = 255 if t < 1.8 else max(0, 255 * (1 - (t - 1.8) / 0.3))
+        else:
+            alpha = 255 if t < 1.4 else max(0, 255 * (1 - (t - 1.4) / 1.8))
+        if alpha <= 0:
+            return
+        class _V:
+            pass
+        v = _V()
+        v.face, v.mv, v.x, v.y = d['face'], 0, d['x'], d['y']
+        v.d = [d['id'], d['kind'], d['x'], d['y'], 0, 1, d['face'], 0, 4 | (1024 if d['p2'] else 0), 0, 1, 0, 0, 0,
+               J.POSE_ID[pose], round(pp, 2), pdur]
+        data = BOSSES.get(d['kind'])
+        if data is None:
+            return
+        lay = pygame.Surface((300, 280), pygame.SRCALPHA)
+        sink = 0 if d['retreat'] else max(0.0, t - 1.4) * 6
+        self.jf_draw(lay, v, 150, 230 + sink, data, False, lights, glows)
+        lay.set_alpha(int(alpha))
+        s.blit(lay, (d['x'] - ox - 150, d['y'] - oy - 230))
 
     def jf_weapon(self, s, kind, side, hand, a, k, C, pose, p2, glows):
         hx, hy = hand
@@ -350,8 +422,10 @@ class JefesUI:
             return True
         if k == 'jdown':
             kind, x, y, retreat = ev[1:5]
-            if retreat:
-                self.jf_fx.append(['pillar', x, y, 0.0, 0, 0, 0.0, 1.6, GOLDL])
+            face, p2, ids = (ev[5], ev[6], ev[7]) if len(ev) > 7 else (math.pi / 2, 0, [])
+            self.jf_dead_n += 1
+            self.jf_dead.append({'id': -self.jf_dead_n, 'kind': kind, 'x': x, 'y': y, 'face': face, 'p2': p2, 'retreat': retreat, 't': 0.0,
+                                 'mine': self.myid in ids, 'flash': False})
             self.sfx.play('bell', 0.8)
             return True
         return False
@@ -368,9 +442,10 @@ class JefesUI:
             if f[6] < f[7]:
                 keep.append(f)
         self.jf_fx = keep
-        alive = {v.d[0] for v in self.ents.values()}
+        alive = {v.d[0] for v in self.ents.values()} | {d['id'] for d in self.jf_dead}
         for i in [i for i in self.jf if i not in alive]:
             del self.jf[i]
+        self.jf_dead_update(dt)
 
     def jf_draw_fx(self, s, ox, oy):
         for kind, x, y, ang, rng, half, tt, dur, col in self.jf_fx:
@@ -395,12 +470,32 @@ class JefesUI:
                 r = rng * (0.6 + 0.5 * p)
                 pygame.draw.ellipse(s, col, (sx - r, sy - r * PY, 2 * r, 2 * r * PY), max(1, int(6 * (1 - p))))
             elif kind == 'pillar':
-                a = int(200 * (1 - p))
-                w = 40 + 40 * p
-                lay = pygame.Surface((int(w * 2), 420), pygame.SRCALPHA)
-                for i in range(8):
-                    pygame.draw.rect(lay, col + (max(0, a - i * 22),), (w - w * (1 - i / 8), 0, w * 2 * (1 - i / 8), 420))
-                s.blit(lay, (sx - w, sy - 400), special_flags=pygame.BLEND_RGBA_ADD)
+                # columna de luz suave: brilla de golpe y se abre y apaga
+                a = (1 - p) ** 1.5 * min(1.0, p * 8)
+                beam = self.jf_beam()
+                bw = int(beam.get_width() * (0.6 + 0.9 * p))
+                img = pygame.transform.smoothscale(beam, (max(2, bw), beam.get_height()))
+                img.set_alpha(int(255 * a))
+                s.blit(img, (sx - bw / 2, sy - beam.get_height() + 30), special_flags=pygame.BLEND_RGB_ADD)
+                g = gfx34_glow(int(70 + 40 * p), int(200 * a))
+                s.blit(g, (sx - g.get_width() / 2, sy - g.get_height() / 2), special_flags=pygame.BLEND_RGB_ADD)
+
+    def jf_beam(self):
+        b = getattr(self, '_jf_beam', None)
+        if b is None:
+            w, h = 90, 520
+            b = pygame.Surface((w, h))
+            for x in range(w):
+                u = abs(x - (w - 1) / 2) / ((w - 1) / 2)
+                hor = max(0.0, 1 - u * u) ** 2
+                for y in range(0, h, 2):
+                    v = y / h
+                    vert = min(1.0, v / 0.5) * min(1.0, (1 - v) / 0.06)
+                    k = hor * vert
+                    c = (int(255 * min(1, k * 1.3)), int(225 * min(1, k * 1.2)), int(150 * k))
+                    b.fill(c, (x, y, 1, 2))
+            self._jf_beam = b
+        return b
 
     def jf_draw_sub(self, s):
         if not self.jf_sub:
@@ -431,6 +526,24 @@ class JefesUI:
         pygame.draw.line(s, (255, 255, 240), tail, tip, 1)
         glows.append((x, y, 40, (200, 170, 70)))
         lights.append((x, y, 90, (255, 220, 140)))
+
+
+_GLOW = {}
+
+
+def gfx34_glow(r, a):
+    """Resplandor redondo (para sumar a la imagen)."""
+    key = (r // 4, a // 16)
+    g = _GLOW.get(key)
+    if g is None:
+        R = max(4, key[0] * 4)
+        g = pygame.Surface((2 * R, 2 * R))
+        for i in range(12):
+            f = 1 - i / 12
+            k = (i + 1) / 12 * (key[1] * 16) / 255
+            pygame.draw.circle(g, (int(120 * k), int(100 * k), int(50 * k)), (R, R), int(R * f))
+        _GLOW[key] = g
+    return g
 
 
 def _adelta(a, b):

@@ -31,6 +31,7 @@ class StoryMixin:
         self.st_site_live = {}    # id de sitio -> ids de sus enemigos vivos
         self.st_site_clear = set()  # sitios despejados (vuelven a poblarse al descansar en una gracia)
         self.j_init()
+        self.mg_init()
         P = mundo.plan()
         self.merchants = []
         for i, (x, y, tier) in enumerate(P.merchants):
@@ -138,6 +139,7 @@ class StoryMixin:
         p.armor = {sl: (ar.make_piece(sk, sl) if sl in ar.ORIGIN_SLOTS.get(p.sc['origin'], ar.SLOTS) else None) for sl in ar.SLOTS}
         p.arm_bag = []
         self.st_lkv = getattr(self, 'st_lkv', 0) + 1
+        self.mg_new_char(p)
 
     def story_roll(self, p):
         return ar.ROLLS.get(p.st_roll, ar.ROLLS['media'])
@@ -222,6 +224,7 @@ class StoryMixin:
         out['roll'] = p.st_roll
         if p.sc is not None:
             out['eq'] = [round(ar.load(p.armor), 1), round(ar.capacity(p.sc['attrs']['agu']), 1)]
+        out.update(self.mg_snap_me(p))
         # arenas de jefe cercanas: [clave, estado (0 niebla, 1 pelea, 2 vencido), ¿estoy dentro?]
         out['ja'] = [[k, self.j_arena_state(k), 1 if p.id in self.j_fight.get(k, {}).get('ps', ()) else 0]
                      for k, a in jefes.ARENAS.items() if abs(a['x'] - p.x) < 3000 and abs(a['y'] - p.y) < 3000]
@@ -239,6 +242,7 @@ class StoryMixin:
             p.hp, p.st = p.mhp, p.mst = p.stats['mhp'], p.stats['mst']
             x, y = self.free_spot_near(pos[0], pos[1], 16, 60)
             self.tp(p, x, y)
+            self.mg_player(p)
         elif p.sc is not None:
             self.story_new_char(p)
             p.stats = self.calc_stats(p)
@@ -344,6 +348,7 @@ class StoryMixin:
     # ------------------------------------------------------------ gracias y muerte
     def story_rest(self, p, g):
         p.st_grace = (g[0], g[1])
+        self.mg_refill(p)
         gi = self.gm.graces.index(g) if g in self.gm.graces else -1
         if gi >= 0 and gi not in p.st_graces:
             p.st_graces.add(gi)

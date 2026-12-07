@@ -251,12 +251,21 @@ RANDOM_CATS = [k for k, v in WEAPON_CATS.items() if not v.get('unique')]
 UNIQUE_ORDER = list(UNIQUE_CATS)
 # armas únicas del modo historia (las dejan los jefes; no salen al azar en Expedición)
 STORY_UNIQUE = {
-    'u_hoces': dict(name='Hoces del Cosechador', kind='melee', dmg=20, cd=0.44, st=12, kb=140, unique=True, story=True, look='guadana',
+    'u_hoces': dict(name='Hoces del Cosechador', kind='melee', dmg=20, cd=0.42, st=12, kb=140, unique=True, story=True, look='hoces',
                     ucol=(190, 60, 50), elem='sangrado', upass='frenesi', udesc='Las hoces gemelas con las que Ulric segaba a los elegidos de la Cosecha.',
-                    combo=[A(t='arc', rng=100, arc=160, cd=0.42, n='Siega'), A(t='arc', rng=100, arc=160, dir=-1, cd=0.42, n='Siega'),
-                           A(t='spin', r=118, m=1.3, cd=0.7, n='Cosecha')],
-                    heavy=A(t='boomerang', proj='guadana_s', spd=600, dist=340, m=1.6, np=2, spread=0.6, cd=1.0, st=22, n='Hoces gemelas'),
-                    art=A(t='whirl', dur=1.6, r=140, tick=0.2, m=0.6, acd=10, st=24, n='La Siega')),
+                    combo=[A(t='arc', rng=90, arc=140, lunge=46, cd=0.4, n='Tajo del verdugo'),
+                           A(t='arc', rng=90, arc=140, dir=-1, lunge=46, cd=0.4, n='Revés del verdugo'),
+                           A(t='multi', hits=2, iv=0.12, rng=96, arc=110, m=1.0, cd=0.6, n='Corte en cruz')],
+                    heavy=A(t='whirl', dur=0.62, r=112, tick=0.2, m=0.75, cd=0.9, st=22, n='La Siega'),
+                    art=A(t='harvest', dist=270, aoe=118, m=1.6, acd=8, st=24, n='Salto de la Cosecha')),
+    'u_martillo_heraldo': dict(name='Martillo de luz del Heraldo', kind='melee', dmg=31, cd=0.9, st=19, kb=300, unique=True, story=True,
+                               look='martillo', ucol=(255, 214, 110), elem='sagrado', upass='eco',
+                               udesc='Forjado con la luz que el Rey le dio a Sir Gaspar. Golpea tarde, cuando ya creías que no iba a caer.',
+                               combo=[A(t='slam', off=70, aoe=84, cd=0.85, n='Machaque'),
+                                      A(t='arc', rng=98, arc=150, dir=-1, cd=0.8, n='Barrido'),
+                                      A(t='delayed', hold=0.42, off=76, aoe=100, m=1.7, cd=1.1, n='Martillazo retrasado')],
+                               heavy=A(t='goldslam', off=84, aoe=104, m=1.8, r2=210, m2=0.8, cd=1.25, st=28, n='Martillo de luz'),
+                               art=A(t='pdaggers', cnt=3, m=0.75, acd=9, st=16, n='Dagas de luz')),
     'u_daga_heraldo': dict(name='Daga de luz del Heraldo', kind='melee', dmg=14, cd=0.24, st=7, kb=60, crit=0.2, unique=True, story=True,
                            look='daga', ucol=(255, 220, 120), elem='sagrado', upass='eco',
                            udesc='Se le cayó a Sir Gaspar al retirarse. Aún brilla con la luz que el Rey le concedió.',
@@ -266,6 +275,8 @@ STORY_UNIQUE = {
                            art=A(t='dash', dist=260, m=2.8, crit=1, acd=6, st=16, n='Paso del Heraldo')),
 }
 WEAPON_CATS.update(STORY_UNIQUE)
+import magia as _magia     # catalizadores de la historia (bastones y sellos con potencia y requisitos)
+WEAPON_CATS.update(_magia.catalyst_cats())
 MELEE_CATS = [k for k, v in WEAPON_CATS.items() if v['kind'] == 'melee' and not v.get('unique')]
 
 WEAPON_NAMES = {
@@ -579,6 +590,9 @@ def roll_rarity(rnd, tier=1, bonus=0.0):
 def make_weapon(rnd, rarity, cat=None, power=1.0):
     cat = cat or rnd.choice(RANDOM_CATS + EXTRA_DROP)
     c = WEAPON_CATS[cat]
+    if c.get('cat'):
+        # catalizador de la historia: no tiene versiones al azar (su fuerza está en la potencia y los requisitos)
+        return {'t': 'w', 'c': cat, 'n': c['name'], 'r': 3 if _magia.CATALYSTS[cat]['pot'] >= 110 else 2, 'd': 10.0, 'e': '', 'a': []}
     dmg = round(c['dmg'] * RARITY_MULT[rarity] * rnd.uniform(0.92, 1.08) * power, 1)
     elem = c.get('elem', '')
     if not elem and rnd.random() < [0.08, 0.22, 0.4, 0.6, 0.85][rarity]:

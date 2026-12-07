@@ -111,7 +111,9 @@ David cazó a los nueve hijos para que nadie pudiera heredar el alma de su padre
 - **Hermano Odo, el penitente.** Monje que descubre las mentiras de la Iglesia. **Decisión:** o lo ayudas a denunciarlas
   (se convierte en mártir y la gente se levanta), o le convences de huir (sobrevive, pero la Iglesia sigue).
 - **Vex, la cazarrecompensas.** Líder secreta del Alba Rota. Al principio te caza por la recompensa del Rey.
-- **Mirla, la herbolaria.** Traduce las inscripciones de los Primeros: con ella desbloqueas la historia antigua.
+- **Mirla, la herbolaria.** Traduce las inscripciones de los Primeros: con ella desbloqueas la historia antigua. Vive en
+  **Brezal** y sabe «escuchar» las almas: transforma las **almas de los jefes** en un arma con sus ataques o en un hechizo
+  suyo (los Primeros hicieron a Manolo con almas; ella solo sabe hacerlo con almas pequeñas). En Solmeria la quemarían.
 - **Pim, el buhonero.** Cómico, cobarde y clave: conoce las subastas de Resquicios. Puede traicionarte para pagar sus deudas.
 - **Irina, la cartógrafa.** Su padre cartografió la **tumba de Manolo** y desapareció. Sus mapas revelan zonas secretas.
 - **Sir Gaspar, el Heraldo Cojo** (nuevo). Comandante de la Guardia Gris que te persigue. Primer gran jefe (tipo Margit).
@@ -216,7 +218,17 @@ También habrá **puerto**, **caminos con posadas**, **puentes**, **evergaols** 
   Se equipan dos.
 - **Recogida estilo DS3:** brillo blanco en el suelo; al recogerlo aparece una tarjeta con el objeto y su descripción.
 - **Muerte:** pierdes las runas, que quedan en una **mancha** donde caíste; si mueres antes de recogerlas, se pierden.
-- **Lugares de Gracia:** descansar (reaparecen enemigos), subir nivel, viajar rápido.
+- **Lugares de Gracia:** descansar (reaparecen enemigos), subir nivel, memorizar hechizos, repartir frascos, viajar rápido.
+- **Magia como en los Souls** (hecho el 2026-12-07, `magia.py`):
+  - **Catalizadores con estadísticas:** bastones (hechicerías, escalan con Inteligencia) y sellos (milagros, escalan con Fe),
+    con potencia, requisitos y bonos por familia de hechizo. El arma no «tira fuego»: lanza el hechizo que lleves memorizado.
+  - **Hechizos que se encuentran:** cada uno está en un sitio con su porqué (el altar de Brezal, la Torre de las Mil Lentes,
+    la catedral...). Se memorizan en una gracia; los huecos salen de la Mente.
+  - **PM y frascos azules:** los PM salen de la Mente; los frascos se reparten entre rojos (vida) y azules (PM) en la gracia.
+- **Almas de jefe:** el jefe no suelta nada al caer: cae poco a poco (animación) y **te da su alma** directamente. Mirla la
+  convierte en un **arma con los ataques del jefe** (como el espadón de Gael), en **un hechizo suyo** o en runas.
+  - Ulric → Hoces del Cosechador (tajos del verdugo, la Siega, salto de la Cosecha) o Diezmo de la Cosecha.
+  - Sir Gaspar → Martillo de luz del Heraldo (martillazo retrasado, martillo de luz, dagas de luz) o Dagas del Heraldo.
 - **Mapa por fragmentos:** el mapa de cada región se descubre al encontrar su fragmento (o los mapas de Irina).
 - **Ciclo de día y noche y clima** (ya existe el clima de la fase D).
 - **Secretos:**

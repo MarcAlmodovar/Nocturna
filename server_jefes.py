@@ -27,6 +27,7 @@ class JefesMixin:
         self.j_boss = {}       # arena -> id del jefe puesto
         self.j_fight = {}      # arena -> {'ps': ids de jugadores dentro, 't': tiempo}
         self.j_dag = []        # dagas de luz que esperan para lanzarse
+        self.j_reward = []     # almas y runas pendientes de dar (al terminar la animación de muerte)
 
     # ================================================================ arenas
     def j_arena_state(self, k):
@@ -126,6 +127,8 @@ class JefesMixin:
                 elif d < R + 4:
                     self.j_push(p, ax, ay, R + 6, out=True)
         self.j_daggers(dt)
+        if self.j_reward:
+            self.j_rewards()
 
     def j_push(self, p, ax, ay, rr, out):
         d = math.hypot(p.x - ax, p.y - ay) or 1
@@ -614,13 +617,28 @@ class JefesMixin:
         self.j_end(k, e, won=True)
         self.j_boss.pop(k, None)
         self.ev('shake', e.x, e.y, 18)
-        self.ev('jdown', e.kind, int(e.x), int(e.y), 1 if D['retreat'] else 0)
-        self.banner('GRAN ENEMIGO ABATIDO', D['n'])
-        for q in fighters:
-            self.give_runes(q, D['runes'], e.x, e.y)
-            q.rs['bosses'] = q.rs.get('bosses', 0) + 1
-        if D.get('drop'):
-            it = make_unique(self.rnd, D['drop'])
-            it['st'] = J.UNIQUE[D['drop']]['story']
-            self.add_loot(e.x, e.y + 30, it)
+        # el jefe no desaparece: el cliente lo anima cayendo (y deshaciéndose en cenizas o, si se retira, en luz)
+        self.ev('jdown', e.kind, int(e.x), int(e.y), 1 if D['retreat'] else 0, round(e.face, 2), 1 if e.p2 else 0,
+                [q.id for q in fighters])
+        # el alma y las runas llegan cuando termina de caer, directamente (como en los Souls)
+        self.j_reward.append([self.time + J.DEATH_T, e.kind, [q.id for q in fighters], e.x, e.y])
         self.story_save()
+
+    def j_rewards(self):
+        keep = []
+        for r in self.j_reward:
+            t, kind, ids, x, y = r
+            if self.time < t:
+                keep.append(r)
+                continue
+            D = J.DEFS[kind]
+            self.banner('GRAN ENEMIGO ABATIDO', D['n'])
+            for i in ids:
+                q = self.players.get(i)
+                if q is None:
+                    continue
+                self.give_runes(q, D['runes'], q.x, q.y)
+                q.rs['bosses'] = q.rs.get('bosses', 0) + 1
+                self.mg_give_soul(q, kind)
+            self.story_save()
+        self.j_reward = keep

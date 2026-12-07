@@ -28,6 +28,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   fases, reinicio al morir, victoria y guardado) y `client_jefes.py` (poses animadas, niebla, frases, tajos y dagas de luz).
   Ulric (Plaza de la Cosecha, Solmeria, casilla 4288, 4736) y Sir Gaspar (Patio del Heraldo, al sur del Castillo Gris,
   casilla 3328, 5724).
+- **Magia como en los Souls y almas de jefe** (2026-12-07, pedido por el usuario), a falta de que la pruebe: `magia.py`
+  (catalizadores, 14 hechizos, almas, objetos repartidos), `server_magia.py` y `client_magia.py`. Los jefes caen con
+  animación y te dan su alma; Mirla, en Brezal, la transforma. Teclas: [X] cambiar hechizo, [B] frasco azul.
 - **Siguiente paso:** fase H4 (prólogo y Acto I).
 
 ## Decisiones del usuario
@@ -188,6 +191,31 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-07** — Magia como en los Souls, almas de jefe y muerte de los jefes (pedido por el usuario: «que al matar jefes
+  te den su alma y la puedas intercambiar por cosas», «varitas con estadísticas y que encuentres hechizos», «que los jefes no
+  suelten las cosas, que te las den directamente y que haya alguna animación cuando te maten»):
+  - **Catalizadores** (`magia.CATALYSTS`): 4 bastones y 3 sellos, cada uno con potencia, requisitos, bono por familia de
+    hechizo, escalado (`personaje.SCALING`) y dibujo propio (`gfx.draw_catalyst`). Con un catalizador el clic izquierdo
+    lanza el hechizo elegido; el fuerte es un empujón y [C] «Concentración» devuelve PM.
+  - **14 hechizos** (`magia.SPELLS`): 6 hechicerías, 6 milagros y 2 que salen de almas, con coste de PM, requisitos,
+    huecos de memoria, descripción e historia. Movimientos nuevos en `server_magia.mg_move` (cura, onda, bendición,
+    dagas que esperan, diezmo...) y proyectiles y efectos en `client_magia`.
+  - **PM y frascos azules**: barra azul bajo el aguante; [B] bebe un frasco azul; [X] cambia de hechizo. En la gracia,
+    «Memorizar hechizos» (huecos según la Mente) y «Repartir frascos» (rojos y azules).
+  - **18 objetos con historia** repartidos por Brezal, el Castillo Gris, las ruinas de los Primeros, la Torre de las Mil
+    Lentes, la catedral, la ciudadela y los palafitos (`magia.PICKUPS`); se recogen una vez y se guardan (`picked`).
+  - El hechicero empieza con el Bastón de aprendiz y la Saeta de estrella, y el clérigo con el Sello de la llama, Llama
+    sanadora y Lanza de luz; ambos con 1 de sus 3 frascos en azul.
+  - **Almas de jefe**: los jefes ya no sueltan su arma. Caen (tambaleo, rodillas y cenizas; Gaspar se va en una columna de
+    luz) y, al terminar, su alma vuela hacia quien peleaba y se le da directamente (`server_jefes.j_rewards`).
+  - **Mirla, la herbolaria**, en Brezal: menú con sus frases, tus almas y tres formas para cada una (arma con los ataques
+    del jefe, hechizo suyo o runas), con confirmación. Armas: **Hoces del Cosechador** (tajos del verdugo, la Siega, Salto
+    de la Cosecha) y **Martillo de luz del Heraldo** (martillazo retrasado, martillo de luz, dagas de luz).
+  - Las armas que no caben en las manos van a la **bolsa de armas** del inventario (clic para cambiarlas).
+  - Pruebas: `pruebas/t_magia.py` (nueva) y `t_h3` (ahora comprueba el alma en vez del arma soltada).
+  - El fuzz encontró dos fallos y están arreglados: `make_weapon` ya crea catalizadores, y las almas de jefe viajan al
+    cliente como `me['bsouls']` (`me['souls']` ya era el contador del Segador de Expedición).
 
 - **2026-12-07** — Mapa del mundo: los nombres ya no se pisan (pedido por el usuario). Los de los lugares prueban debajo,
   encima o a los lados de su marca; los de las regiones buscan el hueco libre más cercano a su centro que quede dentro de la

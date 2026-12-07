@@ -110,8 +110,8 @@ def clean_sc(d):
     if not isinstance(d, dict) or d.get('origin') not in ORIGINS:
         return None
     o = d['origin']
-    look = d.get('look') if isinstance(d.get('look'), dict) else {}
-    look = {str(k)[:12]: v for k, v in list(look.items())[:40] if isinstance(v, (int, float, str)) and len(str(v)) < 24}
+    import aspecto
+    look = aspecto.clean(d.get('look'))
     mem = d.get('memento') if d.get('memento') in MEMENTOS else 'nada'
     return {'origin': o, 'attrs': clean_attrs(d.get('attrs') or {}, o), 'look': look, 'memento': mem,
             'name': str(d.get('name', ''))[:16]}

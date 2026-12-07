@@ -20,6 +20,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   `personaje.py` (8 atributos, nivel = suma − 79, 7 orígenes, recuerdos, escalado de armas S–E), `heroe.py` (aspecto:
   16 opciones, retrato frontal y figura en el juego), `creador.py` (ranuras y creador), `armaduras.py` (12 conjuntos de
   facciones y pueblos, 4 piezas, peso → voltereta). Gracias con menú propio (subir atributos, viajar).
+- **Creador de personajes rehecho** (2026-12-07, pedido por el usuario: «los pelos se ven muy mal», caras y cuerpos muy
+  personalizables): `aspecto.py` (61 opciones con deslizadores, 32 peinados, 12 barbas, 7 bigotes), `retrato.py` (retrato
+  por capas con luces y sombras) y `creador.py` (9 pestañas en columna). A falta de que el usuario lo pruebe.
 - **Siguiente paso:** fase H3 (motor de jefes «de verdad»: Ulric y Sir Gaspar).
 
 ## Decisiones del usuario
@@ -180,6 +183,44 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-07** — Creador de personajes rehecho (el usuario: «los pelos se ven muy mal», quiere caras y cuerpos muy personalizables):
+  - **`aspecto.py`** (solo datos): 61 opciones en 7 pestañas, con deslizadores 0–100, listas y paletas.
+    - Cuerpo: complexión, musculatura, altura, hombros, cuello, 16 pieles y voz.
+    - Rostro: 7 formas de cara más anchura, largo, frente, pómulos, mandíbula, anchura y largo de barbilla; 4 tipos de orejas
+      y su tamaño; edad (arrugas), rubor, pecas y ojeras.
+    - Ojos: 7 formas, 15 colores, tamaño, separación, altura, inclinación, pestañas; 7 cejas con grosor, altura y ángulo.
+    - Nariz y boca: 7 narices con largo, anchura y punta; boca con anchura, labios de arriba y abajo, expresión, altura y
+      color de labios.
+    - Pelo: 32 peinados descritos por partes (casquete, línea del pelo, flequillo, largo por detrás, mechones, textura lisa,
+      ondulada, rizada, salvaje o rastas, recogidos), 20 colores, volumen, largo, raya y canas.
+    - Barba: 12 barbas y 7 bigotes, color (también de las cejas), densidad y largo.
+    - Marcas: 9 cicatrices y su lado, ojo ciego o parche, 9 pinturas y 7 tatuajes con su color.
+    - `random_look` sale con sentido (colores naturales casi siempre) y puede limitarse a una pestaña.
+    - Los aspectos del formato antiguo pasan al de por defecto.
+  - **`retrato.py`**: retrato de frente dibujado al doble de tamaño (o más en los pequeños) y suavizado al reducir, por capas
+    con máscaras.
+    - Pelo de detrás, cuello y ropa del origen (o de la armadura del torso), orejas, cara con sombras y luces suaves, ojos
+      con iris, brillo y pestañas, cejas pelo a pelo, nariz, labios, arrugas, pecas, cicatrices, pintura, tatuajes, barba,
+      sombra del pelo en la frente y pelo de delante con mechones, brillo y sombra en el borde.
+    - Las rastas se dibujan como cuerdas y los rizos como espirales.
+    - Se guarda en caché. Parpadea con los ojos guardados. Cuesta unos 60–90 ms al cambiar (mientras se arrastra un
+      deslizador va a menos resolución).
+  - **`heroe.py`**: el personaje en el juego usa el mismo aspecto.
+    - Los 32 peinados están dibujados de frente, de lado y de espaldas; hay barbas, bigotes, pintura, cicatriz, ojo ciego y
+      parche.
+    - Complexión y musculatura cambian el torso, los hombros y el grosor de los brazos (nuevos `shw` y `armw` en
+      `gfx34.draw_humanoid`); la altura cambia la escala.
+    - Reexporta las opciones de `aspecto` para el código que las usaba desde aquí.
+  - **`creador.py`**: 9 pestañas en columna (Origen, Cuerpo, Rostro, Ojos, Nariz y boca, Pelo, Barba, Marcas, Recuerdo) y
+    panel con desplazamiento.
+    - Controles: deslizadores que se arrastran (marca del valor por defecto), flechas y muestras de color.
+    - Clic derecho vuelve al valor por defecto; Ctrl+Z deshace; botones Todo al azar, Pestaña al azar y Reiniciar pestaña.
+    - Teclado: ↑↓ elegir, ←→ cambiar (Mayús: de 1 en 1).
+    - Retrato grande (320×384) y figura que gira (se arrastra o con la rueda).
+  - `personaje.clean_sc` valida el aspecto con `aspecto.clean`. El retrato del HUD muestra la ropa de la armadura del torso.
+  - Prueba nueva `pruebas/t_creador.py` (ratón, teclado, deshacer, azar por pestaña, nombre). Pasan t_h2, t_historia,
+    t_vista34_jug, t_menus y t_anim_cli; fuzz HISTORIA 41/40 y 77/40 sin errores.
 
 - **2026-12-07** — H2 (personaje del modo historia):
   - **Ranuras** (`historia_guardado.py`): 5 ranuras `historia_<n>.json` + `historia_mapa_<n>.json`, cada una un personaje con

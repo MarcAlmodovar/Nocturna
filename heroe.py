@@ -1,107 +1,48 @@
 # -*- coding: utf-8 -*-
-"""Modo historia (H2): aspecto del personaje propio.
+"""Modo historia (H2): el personaje propio en el juego y su retrato.
 
-- LOOK: las opciones del creador (cuerpo, cara, pelo, barba, marcas, voz).
-- draw_hero: el personaje en el juego (vista 3/4, usa gfx34.draw_humanoid con su pelo, piel y ropa del origen).
-- draw_portrait: retrato frontal grande para el creador y el inventario.
+- Las opciones de aspecto están en aspecto.py (aquí se reexportan para quien las usaba desde heroe).
+- draw_hero: el personaje en el juego (vista 3/4, gfx34.draw_humanoid con su cuerpo, pelo, barba y ropa).
+- draw_portrait: retrato grande de frente (retrato.py), con parpadeo.
+- armor_icon: icono de una pieza de armadura.
 Todo dibujado por código.
 """
 import math
-import random
 import pygame
 import gfx34
 from gfx import shade, mix
 import personaje as pj
 import armaduras
-
-# ------------------------------------------------------------------ opciones
-SKINS = [(255, 224, 196), (241, 204, 170), (232, 190, 150), (214, 168, 128), (198, 150, 110), (176, 128, 92), (150, 104, 72),
-         (124, 84, 58), (98, 66, 46), (76, 52, 38), (200, 205, 210), (170, 190, 160)]
-HAIR_COLS = [(28, 24, 22), (60, 40, 28), (96, 64, 40), (140, 100, 60), (214, 180, 110), (160, 70, 30), (190, 100, 50), (130, 128, 128),
-             (226, 224, 220), (60, 80, 160), (60, 130, 80), (110, 60, 150), (210, 110, 160), (90, 90, 96)]
-EYE_COLS = [(70, 46, 30), (110, 74, 40), (60, 110, 60), (60, 100, 160), (120, 150, 170), (90, 90, 96), (150, 110, 40), (160, 40, 40),
-            (140, 80, 200), (230, 200, 90)]
-PAINT_COLS = [(160, 30, 30), (30, 30, 34), (40, 90, 170), (230, 230, 230), (200, 150, 40), (50, 120, 70), (120, 50, 140), (210, 90, 30)]
-
-# peinados: nombre, casquete (0 nada, 1 fino, 2 normal, 3 volumen), flequillo, largo (0..4), extra
-HAIRS = [
-    ('Calvo', 0, '', 0, ''), ('Rapado', 1, '', 0, ''), ('Corto', 2, '', 0, ''), ('Despeinado', 2, 'spiky', 0, ''),
-    ('Raya al lado', 2, 'side', 0, ''), ('Flequillo', 2, 'full', 1, ''), ('Media melena', 2, 'side', 2, ''), ('Melena', 2, '', 3, ''),
-    ('Coleta', 2, '', 0, 'tail'), ('Moño', 2, '', 0, 'bun'), ('Trenza', 2, '', 0, 'braid'), ('Dos trenzas', 2, 'full', 0, 'braids2'),
-    ('Cresta', 0, '', 0, 'mohawk'), ('Rizos', 3, 'curly', 1, ''), ('Afro', 3, '', 0, 'afro'), ('Ondulado largo', 2, 'side', 4, 'wavy'),
-    ('Puntas', 2, 'spiky', 0, 'spikes'), ('Coleta alta', 2, '', 0, 'high_tail'), ('Lateral rapado', 2, 'side', 0, 'shaved'),
-    ('Tupé', 2, 'pomp', 0, ''), ('Cola de lobo', 2, 'spiky', 2, 'mullet'), ('Melena salvaje', 3, 'spiky', 3, 'wild'),
-]
-BEARDS = ['Sin barba', 'Sombra', 'Perilla', 'Bigote', 'Barba corta', 'Barba larga', 'Patillas', 'Barba trenzada', 'Chivo y bigote']
-FACES = ['Ovalada', 'Redonda', 'Cuadrada', 'Alargada', 'Afilada']
-BROWS = ['Finas', 'Normales', 'Pobladas', 'Arqueadas', 'Fruncidas']
-NOSES = ['Recta', 'Chata', 'Aguileña', 'Ancha', 'Respingona']
-MOUTHS = ['Normal', 'Fina', 'Gruesa', 'Seria', 'Media sonrisa']
-SCARS = ['Ninguna', 'Mejilla', 'Ojo', 'Cruz', 'Labio', 'Frente']
-PAINTS = ['Ninguna', 'Franjas de guerra', 'Antifaz', 'Runas', 'Lágrimas', 'Media cara']
-BUILDS = ['Delgada', 'Normal', 'Fornida']
-HEIGHTS = ['Muy baja', 'Baja', 'Media', 'Alta', 'Muy alta']
-VOICES = ['Grave', 'Media', 'Aguda', 'Ronca', 'Suave', 'Silenciosa']
-
-# (clave, etiqueta, opciones, pestaña); las opciones son nombres o una paleta de colores
-LOOK = [
-    ('build', 'Complexión', BUILDS, 'Cuerpo'), ('height', 'Altura', HEIGHTS, 'Cuerpo'), ('skin', 'Piel', SKINS, 'Cuerpo'),
-    ('voice', 'Voz', VOICES, 'Cuerpo'),
-    ('face', 'Forma de la cara', FACES, 'Cara'), ('eyes', 'Color de ojos', EYE_COLS, 'Cara'), ('brows', 'Cejas', BROWS, 'Cara'),
-    ('nose', 'Nariz', NOSES, 'Cara'), ('mouth', 'Boca', MOUTHS, 'Cara'),
-    ('hair', 'Peinado', [h[0] for h in HAIRS], 'Pelo'), ('hcol', 'Color del pelo', HAIR_COLS, 'Pelo'),
-    ('beard', 'Barba', BEARDS, 'Pelo'), ('bcol', 'Color de la barba', HAIR_COLS, 'Pelo'),
-    ('scar', 'Cicatriz', SCARS, 'Marcas'), ('paint', 'Pintura', PAINTS, 'Marcas'), ('pcol', 'Color de la pintura', PAINT_COLS, 'Marcas'),
-]
-LOOK_BY_KEY = {k: (lab, opts, tab) for k, lab, opts, tab in LOOK}
-DEFAULT_LOOK = dict(build=1, height=2, skin=2, voice=1, face=0, eyes=1, brows=1, nose=0, mouth=0, hair=4, hcol=1, beard=0, bcol=1,
-                    scar=0, paint=0, pcol=0)
+import aspecto as A
+import retrato
+from aspecto import (SKINS, HAIR_COLS, EYE_COLS, PAINT_COLS, HAIRS, BEARDS, MUSTS, VOICES, LOOK, LOOK_BY_KEY, LOOK_TABS,  # noqa: F401
+                     DEFAULT_LOOK, ORIGIN_STYLE, get, random_look, clean)
 
 
-def get(look, k):
-    """Valor válido de la opción k (índice)."""
-    n = len(LOOK_BY_KEY[k][1])
-    try:
-        return int(look.get(k, DEFAULT_LOOK[k])) % n
-    except (TypeError, ValueError):
-        return DEFAULT_LOOK[k]
+def _hair_col(look):
+    return mix(HAIR_COLS[get(look, 'hcol')], (206, 206, 206), A.f(look, 'hgray') * 0.65)
 
 
-def random_look(rnd=None):
-    rnd = rnd or random.Random()
-    lk = {k: rnd.randrange(len(opts)) for k, lab, opts, tab in LOOK}
-    lk['bcol'] = lk['hcol'] if rnd.random() < 0.8 else lk['bcol']
-    lk['scar'] = lk['scar'] if rnd.random() < 0.35 else 0
-    lk['paint'] = lk['paint'] if rnd.random() < 0.3 else 0
-    lk['beard'] = lk['beard'] if rnd.random() < 0.6 else 0
-    return lk
-
-
-# ------------------------------------------------------------------ ropa por origen
-ORIGIN_STYLE = {
-    'caballero': dict(cape=(40, 62, 120), pauldron=True, shield=True),
-    'mercenario': dict(cape=(90, 64, 40), fur=True),
-    'hechicero': dict(cape=(40, 40, 90), robe=True, sash=(200, 180, 240)),
-    'explorador': dict(cape=(50, 80, 46), quiver=True, scarf=(120, 90, 50)),
-    'clerigo': dict(cape=(220, 214, 190), robe=True, sash=(170, 120, 60)),
-    'ladron': dict(cape=None, scarf=(140, 40, 40)),
-    'desdichado': dict(cape=None),
-}
+def _beard_col(look):
+    return mix(HAIR_COLS[get(look, 'bcol')], (206, 206, 206), A.f(look, 'hgray') * 0.5)
 
 
 def _style(look, origin, arm=None):
     st = dict(ORIGIN_STYLE.get(origin, {}))
+    f = lambda k: A.f(look, k)
     st['skin'] = SKINS[get(look, 'skin')]
     st['eyes'] = EYE_COLS[get(look, 'eyes')]
-    st['head'] = HAIR_COLS[get(look, 'hcol')]
-    st['bw'] = (0.86, 1.0, 1.16)[get(look, 'build')]
+    st['head'] = _hair_col(look)
+    st['bw'] = 0.84 + 0.3 * f('build') + 0.1 * f('muscle')
+    st['shw'] = 0.9 + 0.3 * f('shoul') + 0.1 * f('muscle')
+    st['armw'] = 0.75 + 0.45 * f('muscle') + 0.15 * f('build')
     st['hair_fn'] = lambda *a: _hair_small(look, *a)
     st['cols'] = armaduras.style(arm, st) if arm else None
     return st
 
 
 def hero_scale(look):
-    return (0.9, 0.95, 1.0, 1.05, 1.1)[get(look, 'height')]
+    return 0.89 + 0.22 * A.f(look, 'height')
 
 
 def draw_hero(s, x, y, face, look, origin, t, scale=1.0, wpn=None, wang=None, moving=True, glowc=None, fl=False, alpha=255, arm=None):
@@ -114,383 +55,335 @@ def draw_hero(s, x, y, face, look, origin, t, scale=1.0, wpn=None, wang=None, mo
                         styles={'_heroe': st}, extra=lambda *a: _face_small(look, *a))
 
 
-# ------------------------------------------------------------------ pelo y cara en pequeño (en el juego)
+# ------------------------------------------------------------------ pelo en pequeño (en el juego)
 def _hair_small(look, s, x, hy, dx, dy, back, ex, hr, k, C):
-    name, cap, fringe, length, extra = HAIRS[get(look, 'hair')]
-    col = HAIR_COLS[get(look, 'hcol')]
-    dk = shade(col, 0.75)
-    side = -1 if dx > 0 else 1
-    # lo largo cuelga a los lados (de frente) o tapa la espalda (de espaldas)
-    if length:
-        ly = hy + hr * (0.3, 0.9, 1.7, 2.4)[length - 1]
-        if back:
-            pygame.draw.rect(s, C(dk), (x - hr * 0.95, hy - hr * 0.2, hr * 1.9, ly - hy + hr * 0.2), border_radius=int(3 * k))
-        else:
-            for sd in (-1, 1):
-                if abs(dx) > 0.7 and sd == (1 if dx > 0 else -1):
-                    continue
-                pygame.draw.rect(s, C(dk), (x + sd * hr * 0.8 - 2 * k, hy - hr * 0.3, 4 * k, ly - hy + hr * 0.3), border_radius=int(2 * k))
-    if extra == 'afro':
-        pygame.draw.circle(s, C(dk), (x, hy - 2 * k), hr * 1.45)
-        pygame.draw.circle(s, C(col), (x - 1 * k, hy - 3 * k), hr * 1.3)
+    h = A.hair(look)
+    col = _hair_col(look)
+    dk = shade(col, 0.72)
+    lt = shade(col, 1.35) if sum(col) > 90 else mix(col, (150, 150, 170), 0.4)
+    sk = SKINS[get(look, 'skin')]
+    adx = abs(dx)
+    side = adx > 0.7
+    sg = 1 if dx >= 0 else -1
+    hlen = A.f(look, 'hlen')
+    hvol = A.f(look, 'hvol')
+    v = ({0: 0, 1: 0, 2: 0.4, 3: 0.8, 4: 1.5}[h['cap']] + h['vol'] * 0.5) * (0.6 + 0.8 * hvol) * k
+    R = hr + v
+    tex = h['tex']
+    lw = max(1, int(k))
+    ex_ = h['ex']
+
+    def L_of(n):
+        return hr * [0, 0.45, 1.0, 1.7, 2.5, 3.2][n] * (0.75 + 0.5 * hlen)
+
+    # ---- lo que cuelga (de frente va a los lados de la cara; de espaldas tapa la espalda)
+    n = max(h['back'], h['side'] if not back else 0)
+    if 'afro' in ex_:
+        r = R * 1.45
+        pygame.draw.circle(s, C(dk), (x - dx * 1.5 * k, hy - 2.5 * k), r)
+        pygame.draw.circle(s, C(col), (x - dx * 1.5 * k - 0.8 * k, hy - 3.3 * k), r - 1.2 * k)
+        for i in range(10):
+            a = i / 10 * math.tau
+            pygame.draw.circle(s, C(lt if i % 3 == 0 else dk), (x - dx * 1.5 * k + math.cos(a) * r * 0.62, hy - 3 * k + math.sin(a) * r * 0.62),
+                               max(1, int(1.1 * k)), lw)
         if not back:
-            gfx_face_window(s, x, hy, dx, hr, k, C, look)
+            _face_window(s, x, hy, dx, hr, k, C, look)
         return
-    if extra in ('tail', 'high_tail', 'braid', 'mullet') and (back or abs(dx) > 0.3):
-        bx = x - dx * hr * 0.9
-        top = hy - (hr * 0.7 if extra == 'high_tail' else 0)
-        L = hr * (1.6 if extra != 'braid' else 2.2)
-        if extra == 'braid':
-            for i in range(5):
-                pygame.draw.circle(s, C(col if i % 2 else dk), (bx, top + i * L / 5), max(1, int(2.2 * k)))
-        else:
-            pygame.draw.polygon(s, C(dk), [(bx - 2 * k, top), (bx + 2 * k, top), (bx - dx * 3 * k + 1 * k, top + L), (bx - dx * 3 * k - 1 * k, top + L)])
-    if extra == 'braids2':
-        for sd in (-1, 1):
-            for i in range(4):
-                pygame.draw.circle(s, C(col if i % 2 else dk), (x + sd * hr * 0.85, hy + i * 3 * k), max(1, int(1.8 * k)))
-    if extra == 'bun':
-        pygame.draw.circle(s, C(dk), (x - dx * 3 * k, hy - hr * 0.95), hr * 0.45)
-    if cap:
+    if n:
+        L = L_of(n)
+        top = hy - hr * 0.35
         if back:
-            pygame.draw.circle(s, C(col), (x, hy - 0.5 * k), hr + (cap - 2) * 1 * k)
+            w = R * (1.0 + 0.05 * n)
+            pts = [(x - w, top), (x + w, top), (x + w * 1.05, hy + L * 0.6), (x + w * 0.8, hy + L), (x - w * 0.8, hy + L), (x - w * 1.05, hy + L * 0.6)]
+            pygame.draw.polygon(s, C(dk), pts)
+            pygame.draw.polygon(s, C(col), [(px * 0.86 + x * 0.14, py) for px, py in pts[:2]] + [(x + w * 0.5, hy + L * 0.9), (x - w * 0.5, hy + L * 0.9)])
+            for i in range(-2, 3):
+                pygame.draw.line(s, C(shade(col, 0.62)), (x + i * w * 0.3, top + 3 * k), (x + i * w * 0.36, hy + L * 0.9), lw)
         else:
-            h = hr * (0.8, 1.1, 1.25)[cap - 1]
-            pygame.draw.ellipse(s, C(col), (x - hr - (cap - 2) * k, hy - hr - 1 * k - (cap - 2) * k, hr * 2 + (cap - 2) * 2 * k, h))
-            if extra == 'shaved':
-                pygame.draw.ellipse(s, C(shade(col, 0.6)), (x + side * hr * 0.2 - hr * 0.5, hy - hr * 0.6, hr, hr * 0.5))
-            if fringe == 'full':
-                pygame.draw.rect(s, C(col), (ex - hr * 0.8, hy - hr * 0.75, hr * 1.6, hr * 0.5))
-            elif fringe == 'side':
-                pygame.draw.polygon(s, C(col), [(ex - hr * 0.8, hy - hr * 0.7), (ex + hr * 0.7, hy - hr * 0.8), (ex + side * hr * 0.6, hy - hr * 0.2)])
-            elif fringe == 'pomp':
-                pygame.draw.ellipse(s, C(col), (ex - hr * 0.6, hy - hr * 1.25, hr * 1.2, hr * 0.7))
-            elif fringe == 'curly':
+            sides = (-sg,) if side else (-1, 1)
+            for sd in sides:
+                bx = x + sd * hr * 0.82 if not side else x - dx * hr * 0.55
+                w = (hr * 0.42 + v * 0.6) if not side else hr * 0.75 + v
+                if tex == 'rastas':
+                    for j in range(3 if not side else 5):
+                        xx = bx + (j - (1 if not side else 2)) * 1.8 * k
+                        pygame.draw.line(s, C(dk if j % 2 else col), (xx, top), (xx + sd * 1 * k, hy + L), max(1, int(1.8 * k)))
+                    continue
+                wav = (lambda yy: math.sin(yy / k * 0.5) * 1.2 * k) if tex in ('ondulado', 'salvaje') else (lambda yy: 0)
+                pts_l, pts_r = [], []
+                for j in range(7):
+                    yy = top + (hy + L - top) * j / 6
+                    ww = w * (1 + 0.25 * j / 6) if tex != 'liso' else w
+                    pts_l.append((bx - ww / 2 + wav(yy), yy))
+                    pts_r.append((bx + ww / 2 + wav(yy), yy))
+                pts = pts_l + pts_r[::-1]
+                pygame.draw.polygon(s, C(dk), pts)
+                pygame.draw.polygon(s, C(col), [(px + (1 if px < bx else -1) * 0.6 * k, py) for px, py in pts[:6]] + [(bx + wav(hy), hy + L * 0.7)])
+                if tex == 'rizado':
+                    for j in range(5):
+                        yy = top + (hy + L - top) * (j + 0.5) / 5
+                        pygame.draw.circle(s, C(col if j % 2 else dk), (bx + (1 if j % 2 else -1) * w * 0.25, yy), max(1, int(w * 0.45)))
+    # ---- recogidos
+    tl = 0.6 + 0.8 * hlen
+    if ('coleta' in ex_ or 'coleta_alta' in ex_) and (back or adx > 0.25):
+        high = 'coleta_alta' in ex_
+        bx = x - dx * hr * 0.85
+        top = hy - (hr * 0.8 if high else hr * 0.1)
+        L = hr * 1.6 * tl
+        sw = math.sin(pygame.time.get_ticks() * 0.004) * 0.8 * k
+        pygame.draw.polygon(s, C(dk), [(bx - 2.2 * k, top), (bx + 2.2 * k, top), (bx - dx * 3 * k + 1 * k + sw, top + L), (bx - dx * 3 * k - 1 * k + sw, top + L)])
+        pygame.draw.circle(s, C((70, 46, 34)), (bx, top + 0.5 * k), max(1, int(1.6 * k)))
+    if 'coleta' in ex_ and not back and adx <= 0.25:
+        bx = x - sg * hr * 0.95
+        pygame.draw.polygon(s, C(dk), [(bx - 2 * k, hy - 1 * k), (bx + 2 * k, hy - 1 * k), (bx + 1 * k, hy + hr * 1.6 * tl), (bx - 1 * k, hy + hr * 1.6 * tl)])
+    if 'trenza' in ex_ or 'trenzas' in ex_:
+        sides = (-sg,) if 'trenza' in ex_ else (-1, 1)
+        for sd in sides:
+            bx = x + sd * hr * 0.88 if not side else x - dx * hr * 0.75
+            if back:
+                bx = x + sd * hr * 0.5 if 'trenzas' in ex_ else x
+            for i in range(int(4 + 3 * tl)):
+                pygame.draw.circle(s, C(col if i % 2 else dk), (bx + (0.6 * k if i % 2 else -0.6 * k), hy + i * 2.6 * k), max(1, int(1.9 * k)))
+    if 'coletas' in ex_:
+        for sd in (-1, 1):
+            bx = x + sd * hr * 1.05
+            pygame.draw.polygon(s, C(dk), [(bx, hy - hr * 0.6), (bx + sd * 3.5 * k, hy - hr * 0.3), (bx + sd * 3 * k, hy + hr * 1.3 * tl), (bx + sd * 0.5 * k, hy + hr * 1.2 * tl)])
+    # ---- casquete
+    cap = h['cap']
+    if cap == 1 or h['shave']:
+        buzz = mix(col, sk, 0.45)
+        if back:
+            pygame.draw.circle(s, C(buzz), (x, hy - 0.5 * k), hr - 0.5 * k)
+        else:
+            pygame.draw.ellipse(s, C(buzz), (x - hr + 0.3 * k - dx * 0.8 * k, hy - hr - 0.2 * k, hr * 2 - 0.6 * k, hr * 1.05))
+    if cap >= 2:
+        hl = {'normal': 0.42, 'entradas': 0.55, 'alta': 0.6}[h['hl']]
+        if back:
+            pygame.draw.circle(s, C(dk), (x, hy - 0.5 * k), R)
+            pygame.draw.circle(s, C(col), (x - 0.6 * k, hy - 1.2 * k), R - 1 * k)
+            if 'coronilla' in ex_:
+                pygame.draw.circle(s, C(shade(sk, 0.95)), (x, hy - hr * 0.35), hr * 0.5)
+        else:
+            pts = []
+            for i in range(17):
+                a = math.pi * (0.92 + 1.16 * i / 16)
+                pts.append((x - dx * 0.8 * k + math.cos(a) * R, hy - 0.6 * k + math.sin(a) * R * 1.02))
+            fx = ex + dx * 0.5 * k
+            fw = hr * (0.72 - 0.3 * adx)
+            # línea del pelo: sienes y frente
+            pts += [(x + hr * 0.92, hy - hr * 0.05), (fx + fw, hy - hr * hl), (fx, hy - hr * (hl + (0.12 if h['hl'] == 'entradas' else 0))),
+                    (fx - fw, hy - hr * hl), (x - hr * 0.92, hy - hr * 0.05)]
+            if side:
+                # de lado: la frente por delante y la nuca con pelo por detrás de la oreja
+                fxl = abs(fx - x)
+                inner = [(x + sg * (fxl + fw * 1.1), hy - hr * hl * 0.9), (x + sg * (fxl - fw), hy - hr * hl), (x - sg * hr * 0.05, hy - hr * 0.15),
+                         (x - sg * hr * 0.45, hy + hr * 0.55), (x - sg * R * 0.98, hy + hr * 0.35)]
+                pts = pts[:17] + (inner if sg > 0 else inner[::-1])
+            pygame.draw.polygon(s, C(dk), pts)
+            pygame.draw.polygon(s, C(col), [(px - 0.5 * k, py - 0.7 * k) for px, py in pts[1:16]] + [(x, hy - hr * hl - 0.5 * k)])
+            if h['shave']:
+                for sd in (-1, 1):
+                    if side and sd != -sg:
+                        continue
+                    pygame.draw.ellipse(s, C(mix(col, sk, 0.45)), (x + sd * hr * 0.62 - hr * 0.32 - dx * 0.8 * k, hy - hr * 0.75, hr * 0.64, hr * 0.8))
+            fr = h['fr']
+            if fr == 'flequillo':
+                yb = hy - hr * (0.18 - 0.15 * hlen)
+                pts = [(fx - fw - 0.5 * k, hy - hr * 0.7)]
+                for j in range(6):
+                    pts.append((fx - fw + 2 * fw * j / 5, yb - (1 * k if j % 2 else 0)))
+                pts.append((fx + fw + 0.5 * k, hy - hr * 0.7))
+                pygame.draw.polygon(s, C(col), pts)
+            elif fr == 'lado' or fr == 'mechon':
+                d = -1 if get(look, 'hpart') == 0 else 1
+                low = hy - hr * (0.15 if fr == 'lado' else -0.35)
+                pygame.draw.polygon(s, C(col), [(fx + d * fw * 0.6, hy - hr * 0.85), (fx + d * fw * 0.3, hy - hr * 0.45), (fx - d * fw * 0.6, low),
+                                                (fx - d * fw * 1.15, hy - hr * 0.35), (fx - d * fw * 0.6, hy - hr * 0.9)])
+                pygame.draw.line(s, C(lt), (fx + d * fw * 0.3, hy - hr * 0.7), (fx - d * fw * 0.6, low - 1 * k), lw)
+            elif fr == 'cortinas':
+                for sd in (-1, 1):
+                    pygame.draw.polygon(s, C(col), [(fx, hy - hr * 0.8), (fx + sd * fw * 1.05, hy - hr * 0.6), (fx + sd * fw * 1.05, hy - hr * 0.05),
+                                                    (fx + sd * fw * 0.35, hy - hr * 0.45)])
+            elif fr == 'tupe':
+                pygame.draw.ellipse(s, C(dk), (fx - hr * 0.62, hy - hr * 1.38 - v, hr * 1.24, hr * 0.8))
+                pygame.draw.ellipse(s, C(col), (fx - hr * 0.55, hy - hr * 1.42 - v, hr * 1.05, hr * 0.62))
+            elif fr in ('puntas', 'despeinado'):
+                nsp = 6 if fr == 'puntas' else 5
+                Lk = (1.5 if fr == 'puntas' else 0.9) * (0.7 + 0.6 * hvol)
+                for i in range(nsp):
+                    a = math.pi * (1.08 + 0.84 * i / (nsp - 1))
+                    bx_, by_ = x + math.cos(a) * R * 0.85, hy + math.sin(a) * R * 0.85 - 0.5 * k
+                    tx, ty = x + math.cos(a + 0.12) * R * (1 + 0.4 * Lk), hy + math.sin(a + 0.12) * R * (1 + 0.4 * Lk) - 1 * k
+                    pygame.draw.polygon(s, C(col), [(bx_ - 1.8 * k, by_), (bx_ + 1.8 * k, by_), (tx, ty)])
+                if fr == 'despeinado':
+                    for j in range(3):
+                        xx = fx - fw * 0.7 + fw * 0.7 * j
+                        pygame.draw.polygon(s, C(col), [(xx - 1.6 * k, hy - hr * 0.6), (xx + 1.6 * k, hy - hr * 0.6), (xx + 0.6 * k, hy - hr * 0.15)])
+            elif fr == 'rizos':
                 for i in range(-2, 3):
-                    pygame.draw.circle(s, C(col), (x + i * hr * 0.42, hy - hr * 0.75 + abs(i) * 1.2 * k), max(1, int(2.4 * k)))
-    if fringe == 'spiky' or extra in ('spikes', 'wild'):
-        n = 5 if extra != 'wild' else 7
-        for i in range(n):
-            a = math.pi * (1.1 + 0.8 * i / (n - 1))
-            bx_, by_ = x + math.cos(a) * hr * 0.9, hy + math.sin(a) * hr * 0.9 - 1 * k
-            tx, ty = x + math.cos(a) * hr * 1.45, hy + math.sin(a) * hr * 1.45 - 2 * k
-            pygame.draw.polygon(s, C(col), [(bx_ - 2 * k, by_), (bx_ + 2 * k, by_), (tx, ty)])
-    if extra == 'mohawk':
-        pygame.draw.polygon(s, C(col), [(x - 2 * k, hy - hr * 0.6), (x + 2 * k, hy - hr * 0.6), (x + 1.5 * k, hy - hr * 1.6), (x - 1.5 * k, hy - hr * 1.6)])
+                    pygame.draw.circle(s, C(col if i % 2 else shade(col, 0.88)), (fx + i * fw * 0.48, hy - hr * hl + abs(i) * 0.5 * k), max(1, int(2.2 * k)))
+                for i in range(7):
+                    a = math.pi * (1.0 + i / 6)
+                    pygame.draw.circle(s, C(col), (x + math.cos(a) * R * 0.9, hy + math.sin(a) * R * 0.9), max(1, int(2.0 * k)))
+            elif fr == 'raya':
+                pygame.draw.line(s, C(shade(col, 0.55)), (fx, hy - hr * hl - 0.5 * k), (x - dx * 1 * k, hy - R + 0.5 * k), lw)
+            # brillo
+            pygame.draw.arc(s, C(lt), (x - R * 0.75 - dx * k, hy - R * 0.95, R * 1.2, R * 1.1), math.pi * 0.5, math.pi * 0.85, lw)
+    # ---- arriba
+    if 'mono' in ex_ or 'samurai' in ex_:
+        r = hr * (0.5 if 'mono' in ex_ else 0.32) * (0.8 + 0.4 * hvol)
+        cx_ = x - dx * 2 * k
+        cy_ = hy - hr - r * 0.6
+        pygame.draw.circle(s, C(dk), (cx_, cy_), r)
+        pygame.draw.circle(s, C(col), (cx_ - 0.5 * k, cy_ - 0.5 * k), r * 0.8)
+        pygame.draw.line(s, C((70, 46, 34)), (cx_ - r * 0.8, cy_ + r * 0.75), (cx_ + r * 0.8, cy_ + r * 0.75), lw)
+    if 'cresta' in ex_:
+        hh = hr * (0.9 + 0.6 * hvol)
+        if side:
+            pts = [(x - dx * hr * 0.9, hy - hr * 0.5)]
+            for i in range(6):
+                t = i / 5
+                pts.append((x + dx * hr * (0.9 - 1.8 * t) * -1, hy - hr - hh * math.sin(math.pi * (0.2 + 0.6 * t)) - (1 * k if i % 2 else 0)))
+            pts.append((x + dx * hr * 0.9, hy - hr * 0.5))
+            pygame.draw.polygon(s, C(col), pts)
+        else:
+            pygame.draw.polygon(s, C(dk), [(x - 2.2 * k, hy - hr * 0.5), (x + 2.2 * k, hy - hr * 0.5), (x + 1.6 * k, hy - hr - hh), (x - 1.6 * k, hy - hr - hh)])
+            pygame.draw.polygon(s, C(col), [(x - 1.2 * k, hy - hr * 0.5), (x + 1.2 * k, hy - hr * 0.5), (x + 0.8 * k, hy - hr - hh), (x - 0.8 * k, hy - hr - hh)])
 
 
-def gfx_face_window(s, x, hy, dx, hr, k, C, look):
+def _face_window(s, x, hy, dx, hr, k, C, look):
+    """Vuelve a pintar la cara encima del afro."""
     sk = SKINS[get(look, 'skin')]
     ex = x + dx * 3.2 * k
-    pygame.draw.circle(s, C(sk), (ex, hy + 0.5 * k), hr * 0.78)
+    pygame.draw.ellipse(s, C(sk), (ex - hr * 0.72, hy - hr * 0.62, hr * 1.44, hr * 1.5))
     sp = 2.6 * k * (1 - 0.6 * abs(dx))
-    for sd in (-1, 1):
-        pygame.draw.circle(s, C((30, 22, 20)), (ex + sd * sp, hy), max(1, int(1.2 * k)))
+    ec = EYE_COLS[get(look, 'eyes')]
+    if abs(dx) < 0.75:
+        for sd in (-1, 1):
+            pygame.draw.circle(s, C(ec), (ex + sd * sp, hy), max(1, int(1.2 * k)))
+    else:
+        pygame.draw.circle(s, C(ec), (x + dx * 4.2 * k, hy), max(1, int(1.2 * k)))
 
 
+# ------------------------------------------------------------------ cara en pequeño: barba, bigote, marcas
 def _face_small(look, s, x, y, hy, shy, dx, dy, k, C):
-    """Barba y pintura (de frente o de lado) sobre la cabeza ya dibujada."""
     if dy < -0.25:
         return
     adx = abs(dx)
     ex = x + dx * 3.2 * k
     hr = 7 * k
-    b = get(look, 'beard')
-    bc = HAIR_COLS[get(look, 'bcol')]
-    if b in (4, 5, 7):
-        L = hr * (0.55 if b == 4 else 1.25)
-        pygame.draw.polygon(s, C(bc), [(ex - hr * 0.75 * (1 - 0.4 * adx), hy + hr * 0.15), (ex + hr * 0.75 * (1 - 0.4 * adx), hy + hr * 0.15),
-                                       (ex + hr * 0.35, hy + hr * 0.6 + L * 0.5), (ex, hy + hr * 0.6 + L), (ex - hr * 0.35, hy + hr * 0.6 + L * 0.5)])
-    elif b in (2, 8):
-        pygame.draw.polygon(s, C(bc), [(ex - 2 * k, hy + hr * 0.55), (ex + 2 * k, hy + hr * 0.55), (ex, hy + hr * 1.15)])
-    elif b == 1:
-        pygame.draw.arc(s, C(shade(bc, 1.2)), (ex - hr * 0.7, hy - hr * 0.3, hr * 1.4, hr * 1.1), math.pi * 1.15, math.pi * 1.85, max(1, int(1.5 * k)))
-    elif b == 6:
-        for sd in (-1, 1):
-            pygame.draw.line(s, C(bc), (ex + sd * hr * 0.75, hy - hr * 0.1), (ex + sd * hr * 0.65, hy + hr * 0.5), max(1, int(1.6 * k)))
-    if b in (3, 8):
-        pygame.draw.line(s, C(bc), (ex - 2.2 * k, hy + hr * 0.38), (ex + 2.2 * k, hy + hr * 0.38), max(1, int(1.4 * k)))
-    pt = get(look, 'paint')
-    if pt:
-        pc = PAINT_COLS[get(look, 'pcol')]
-        sp = 2.6 * k * (1 - 0.6 * adx)
-        if pt in (1, 5):
-            for sd in ((-1, 1) if pt == 1 else (-1,)):
-                pygame.draw.line(s, C(pc), (ex + sd * sp - 1.5 * k, hy + 1.5 * k), (ex + sd * sp + 1.5 * k, hy + 2.2 * k), max(1, int(1.2 * k)))
-        elif pt == 2:
-            pygame.draw.line(s, C(pc), (ex - sp - 2 * k, hy - 0.3 * k), (ex + sp + 2 * k, hy - 0.3 * k), max(1, int(1.4 * k)))
-
-
-# ------------------------------------------------------------------ retrato frontal grande
-def _face_poly(cx, cy, u, ftype, build):
-    a, b, n, chin = [(28, 37, 2.0, 0.25), (31, 34, 2.0, 0.1), (30, 36, 3.2, 0.15), (26, 41, 2.2, 0.25), (27, 38, 2.0, 0.5)][ftype]
-    a *= (0.95, 1.0, 1.06)[build]
-    pts = []
-    for i in range(48):
-        th = i / 48 * math.tau
-        c, s_ = math.cos(th), math.sin(th)
-        x = a * math.copysign(abs(c) ** (2 / n), c)
-        y = b * math.copysign(abs(s_) ** (2 / n), s_)
-        if s_ > 0:
-            x *= 1 - chin * s_ ** 3
-        pts.append((cx + x * u, cy + y * u))
-    return pts
-
-
-def draw_portrait(s, rect, look, origin='caballero', t=0.0, bg=True):
-    """Busto de frente con todo el detalle de la cara. rect: zona donde dibujar."""
-    rect = pygame.Rect(rect)
-    u = rect.w / 100
-    cx, cy = rect.centerx, rect.y + rect.h * 0.43
-    o = pj.ORIGINS.get(origin, pj.ORIGINS['caballero'])
+    sp = 2.6 * k * (1 - 0.6 * adx)
+    lw = max(1, int(k))
     sk = SKINS[get(look, 'skin')]
-    hc = HAIR_COLS[get(look, 'hcol')]
-    hdk = shade(hc, 0.7)
-    bc = HAIR_COLS[get(look, 'bcol')]
-    build = get(look, 'build')
-    name, cap, fringe, length, extra = HAIRS[get(look, 'hair')]
-    old_clip = s.get_clip()
-    s.set_clip(rect)
-    if bg:
-        for i in range(12):
-            c = mix((30, 24, 34), (70, 56, 60), i / 11)
-            pygame.draw.rect(s, c, (rect.x, rect.y + rect.h * i / 12, rect.w, rect.h / 12 + 1))
-        pygame.draw.circle(s, (90, 74, 70), (cx, cy - 4 * u), 46 * u, 0)
-        pygame.draw.circle(s, (60, 48, 52), (cx, cy - 4 * u), 46 * u, max(1, int(u)))
-    # pelo de detrás (largo, afro, trenzas)
-    if extra == 'afro':
-        pygame.draw.circle(s, hdk, (cx, cy - 10 * u), 50 * u)
-        pygame.draw.circle(s, hc, (cx - 2 * u, cy - 12 * u), 46 * u)
-    if length >= 2:
-        L = (0, 0, 30, 52, 70)[length]
-        w_ = 36 if extra != 'wild' else 44
-        pts = [(cx - w_ * u, cy - 14 * u), (cx + w_ * u, cy - 14 * u), (cx + (w_ + 4) * u, cy + L * u), (cx - (w_ + 4) * u, cy + L * u)]
-        if extra == 'wavy':
-            pts = [(cx - w_ * u, cy - 14 * u), (cx + w_ * u, cy - 14 * u)] + \
-                  [(cx + (w_ + 4 + 3 * math.sin(i)) * u, cy + (-10 + i * (L + 10) / 6) * u) for i in range(7)] + \
-                  [(cx - (w_ + 4 + 3 * math.sin(i)) * u, cy + (L - i * (L + 10) / 6) * u) for i in range(7)]
-        pygame.draw.polygon(s, hdk, pts)
-    # hombros y ropa del origen
-    sw = (38, 44, 52)[build]
-    pygame.draw.polygon(s, shade(o['col'], 0.8), [(cx - sw * u, rect.bottom), (cx - sw * u * 0.9, cy + 52 * u), (cx - 12 * u, cy + 40 * u),
-                                                  (cx + 12 * u, cy + 40 * u), (cx + sw * u * 0.9, cy + 52 * u), (cx + sw * u, rect.bottom)])
-    pygame.draw.polygon(s, o['col'], [(cx - sw * u * 0.8, rect.bottom), (cx - sw * u * 0.75, cy + 56 * u), (cx - 12 * u, cy + 44 * u),
-                                      (cx + 12 * u, cy + 44 * u), (cx + sw * u * 0.75, cy + 56 * u), (cx + sw * u * 0.8, rect.bottom)])
-    st = ORIGIN_STYLE.get(origin, {})
-    if st.get('pauldron'):
-        for sd in (-1, 1):
-            pygame.draw.ellipse(s, (160, 162, 176), (cx + sd * sw * 0.72 * u - 12 * u, cy + 46 * u, 24 * u, 14 * u))
-            pygame.draw.ellipse(s, (210, 212, 224), (cx + sd * sw * 0.72 * u - 6 * u, cy + 48 * u, 10 * u, 5 * u))
-    if st.get('fur'):
-        for i in range(-4, 5):
-            pygame.draw.circle(s, (150, 130, 100), (cx + i * 7 * u, cy + 46 * u + abs(i) * 1.2 * u), 6 * u)
-    if st.get('cape') and not st.get('robe'):
-        pygame.draw.line(s, st['cape'], (cx - 14 * u, cy + 44 * u), (cx + 14 * u, cy + 44 * u), max(2, int(3 * u)))
-    if st.get('robe'):
-        pygame.draw.polygon(s, o['col2'], [(cx - 6 * u, cy + 44 * u), (cx + 6 * u, cy + 44 * u), (cx, cy + 60 * u)])
-    if st.get('scarf'):
-        pygame.draw.ellipse(s, st['scarf'], (cx - 20 * u, cy + 34 * u, 40 * u, 14 * u))
-    # cuello
-    pygame.draw.rect(s, shade(sk, 0.82), (cx - 10 * u, cy + 20 * u, 20 * u, 24 * u))
-    # orejas
-    for sd in (-1, 1):
-        pygame.draw.ellipse(s, shade(sk, 0.9), (cx + sd * 28 * u - 5 * u, cy - 6 * u, 10 * u, 16 * u))
-    # cara
-    fpts = _face_poly(cx, cy, u, get(look, 'face'), build)
-    pygame.draw.polygon(s, shade(sk, 0.86), fpts)
-    hl = _face_poly(cx - 2 * u, cy - 2 * u, u * 0.92, get(look, 'face'), build)
-    pygame.draw.polygon(s, sk, hl)
-    pygame.draw.ellipse(s, shade(sk, 1.06), (cx - 22 * u, cy - 28 * u, 26 * u, 18 * u))
-    # mejillas
-    for sd in (-1, 1):
-        pygame.draw.ellipse(s, mix(sk, (220, 120, 110), 0.18), (cx + sd * 15 * u - 6 * u, cy + 8 * u, 12 * u, 7 * u))
-    # ojos
-    ec = EYE_COLS[get(look, 'eyes')]
-    blink = (t % 4.2) > 4.05
-    for sd in (-1, 1):
-        ex, ey = cx + sd * 11 * u, cy - 2 * u
-        if blink:
-            pygame.draw.line(s, shade(sk, 0.5), (ex - 5 * u, ey), (ex + 5 * u, ey), max(1, int(1.2 * u)))
-            continue
-        pygame.draw.ellipse(s, (238, 236, 230), (ex - 5.5 * u, ey - 2.6 * u, 11 * u, 5.2 * u))
-        pygame.draw.circle(s, ec, (ex + 0.3 * u, ey), 2.5 * u)
-        pygame.draw.circle(s, (16, 12, 12), (ex + 0.3 * u, ey), 1.2 * u)
-        pygame.draw.circle(s, (255, 255, 255), (ex - 0.5 * u, ey - 0.9 * u), max(1, int(0.6 * u)))
-        pygame.draw.arc(s, shade(sk, 0.45), (ex - 5.5 * u, ey - 3 * u, 11 * u, 6 * u), 0.2, math.pi - 0.2, max(1, int(1.1 * u)))
-    # cejas
-    bw = get(look, 'brows')
-    thick = (0.8, 1.4, 2.4, 1.3, 1.8)[bw]
-    for sd in (-1, 1):
-        ex, ey = cx + sd * 11 * u, cy - 8 * u
-        if bw == 3:
-            pygame.draw.arc(s, shade(hc, 0.85), (ex - 6 * u, ey - 2 * u, 12 * u, 6 * u), 0.3, math.pi - 0.3, max(1, int(thick * u)))
-        else:
-            tilt = 1.6 * u if bw == 4 else 0
-            pygame.draw.line(s, shade(hc, 0.85), (ex - sd * 5.5 * u, ey + (tilt if sd else 0)), (ex + sd * 5.5 * u, ey - tilt * 0.3), max(1, int(thick * u)))
-    # nariz
-    ns = get(look, 'nose')
-    nc = shade(sk, 0.7)
-    if ns == 0:
-        pygame.draw.line(s, nc, (cx + 1 * u, cy - 2 * u), (cx + 2 * u, cy + 9 * u), max(1, int(u)))
-        pygame.draw.arc(s, nc, (cx - 4 * u, cy + 7 * u, 8 * u, 4 * u), math.pi, math.tau, max(1, int(u)))
-    elif ns == 1:
-        pygame.draw.ellipse(s, shade(sk, 0.82), (cx - 4 * u, cy + 5 * u, 8 * u, 5 * u))
-    elif ns == 2:
-        pygame.draw.lines(s, nc, False, [(cx, cy - 3 * u), (cx + 3.5 * u, cy + 6 * u), (cx + 0.5 * u, cy + 10 * u)], max(1, int(1.2 * u)))
-    elif ns == 3:
-        pygame.draw.ellipse(s, shade(sk, 0.8), (cx - 6 * u, cy + 6 * u, 12 * u, 5 * u))
-        pygame.draw.line(s, nc, (cx, cy - 2 * u), (cx, cy + 6 * u), max(1, int(u)))
-    else:
-        pygame.draw.line(s, nc, (cx + 1 * u, cy - 2 * u), (cx + 1 * u, cy + 6 * u), max(1, int(u)))
-        pygame.draw.circle(s, shade(sk, 0.85), (cx + 1 * u, cy + 7 * u), 2.5 * u)
-    # boca
-    def draw_mouth():
-        ms = get(look, 'mouth')
-        lc = mix(sk, (150, 60, 60), 0.45)
-        my = cy + 16 * u
-        if ms == 0:
-            pygame.draw.arc(s, lc, (cx - 6 * u, my - 3 * u, 12 * u, 5 * u), math.pi + 0.3, math.tau - 0.3, max(1, int(1.6 * u)))
-        elif ms == 1:
-            pygame.draw.line(s, lc, (cx - 5 * u, my), (cx + 5 * u, my), max(1, int(u)))
-        elif ms == 2:
-            pygame.draw.ellipse(s, lc, (cx - 6 * u, my - 2 * u, 12 * u, 5 * u))
-            pygame.draw.line(s, shade(lc, 0.6), (cx - 6 * u, my), (cx + 6 * u, my), max(1, int(u)))
-        elif ms == 3:
-            pygame.draw.arc(s, lc, (cx - 6 * u, my, 12 * u, 5 * u), 0.3, math.pi - 0.3, max(1, int(1.4 * u)))
-        else:
-            pygame.draw.arc(s, lc, (cx - 6 * u, my - 4 * u, 12 * u, 6 * u), math.pi + 0.2, math.tau - 0.6, max(1, int(1.6 * u)))
-
-    draw_mouth()
+    b, mu = get(look, 'beard'), get(look, 'must')
+    bc = _beard_col(look)
+    bd = shade(bc, 0.75)
+    blen = 0.6 + 0.8 * A.f(look, 'blen')
+    nw = 1 - 0.4 * adx                     # estrechamiento de perfil
+    my = hy + hr * 0.5                     # boca
+    # ojo ciego o parche
+    est = get(look, 'eyest')
+    if est:
+        sd = -1 if get(look, 'scars') == 0 else 1
+        ox = ex + sd * sp if adx < 0.75 else x + dx * 4.2 * k
+        if adx < 0.75 or (sd > 0) == (dx > 0):
+            if est == 1:
+                pygame.draw.circle(s, C((220, 220, 226)), (ox, hy), max(1, int(1.2 * k)))
+            else:
+                pygame.draw.circle(s, C((30, 24, 22)), (ox, hy), max(1, int(1.9 * k)))
+                pygame.draw.line(s, C((30, 24, 22)), (x - hr, hy - hr * 0.45 - sd * 1 * k), (x + hr, hy - hr * 0.45 + sd * 1 * k), lw)
     # pintura
     pt = get(look, 'paint')
     if pt:
         pc = PAINT_COLS[get(look, 'pcol')]
-        lay = pygame.Surface(s.get_size(), pygame.SRCALPHA)
-        pa = pc + (170,)
         if pt == 1:
             for sd in (-1, 1):
-                for i in range(3):
-                    pygame.draw.line(lay, pa, (cx + sd * (8 + i * 4) * u, cy + 4 * u), (cx + sd * (12 + i * 4) * u, cy + 12 * u), max(1, int(1.8 * u)))
+                pygame.draw.line(s, C(pc), (ex + sd * sp * 1.3, hy + 1.5 * k), (ex + sd * sp * 1.5, hy + 3.6 * k), lw)
         elif pt == 2:
-            pygame.draw.rect(lay, pa, (cx - 24 * u, cy - 7 * u, 48 * u, 10 * u), border_radius=int(4 * u))
-        elif pt == 3:
-            for sd in (-1, 1):
-                X, Y = cx + sd * 18 * u, cy + 10 * u
-                pygame.draw.polygon(lay, pa, [(X, Y - 5 * u), (X + 3 * u, Y), (X, Y + 5 * u), (X - 3 * u, Y)], max(1, int(u)))
-            pygame.draw.line(lay, pa, (cx, cy - 26 * u), (cx, cy - 14 * u), max(1, int(1.5 * u)))
+            pygame.draw.line(s, C(pc), (ex - sp - 2 * k * nw, hy - 0.2 * k), (ex + sp + 2 * k * nw, hy - 0.2 * k), max(1, int(2 * k)))
+        elif pt == 5:
+            sd = -1 if get(look, 'scars') == 0 else 1
+            pygame.draw.ellipse(s, C(pc), (ex + (sd - 1) * hr * 0.35 * nw, hy - hr * 0.55, hr * 0.7 * nw, hr * 1.3))
         elif pt == 4:
             for sd in (-1, 1):
-                pygame.draw.line(lay, pa, (cx + sd * 11 * u, cy + 2 * u), (cx + sd * 12 * u, cy + 16 * u), max(1, int(1.6 * u)))
-        elif pt == 5:
-            pygame.draw.polygon(lay, pa, [p for p in fpts if p[0] <= cx] + [(cx, cy + 34 * u), (cx, cy - 36 * u)])
-        s.blit(lay, (0, 0))
-        if pt == 2:      # el antifaz no tapa los ojos
+                pygame.draw.line(s, C(pc), (ex + sd * sp, hy + 1.2 * k), (ex + sd * sp, hy + 4 * k), lw)
+        elif pt == 6:
             for sd in (-1, 1):
-                ex, ey = cx + sd * 11 * u, cy - 2 * u
-                pygame.draw.ellipse(s, (238, 236, 230), (ex - 5.5 * u, ey - 2.6 * u, 11 * u, 5.2 * u))
-                pygame.draw.circle(s, ec, (ex + 0.3 * u, ey), 2.5 * u)
-                pygame.draw.circle(s, (16, 12, 12), (ex + 0.3 * u, ey), 1.2 * u)
+                pygame.draw.circle(s, C(pc), (ex + sd * sp, hy), max(1, int(1.8 * k)), lw)
+        elif pt in (3, 7):
+            pygame.draw.circle(s, C(pc), (ex, hy - hr * 0.45), max(1, int(0.8 * k)))
+        elif pt == 8:
+            pygame.draw.ellipse(s, C(pc), (ex - 2 * k * nw, my + 0.8 * k, 4 * k * nw, 2.4 * k))
     # cicatriz
-    sc_ = get(look, 'scar')
-    if sc_:
-        scc = mix(sk, (150, 80, 80), 0.6)
-        lw = max(1, int(1.6 * u))
-        segs = {1: [((cx + 14 * u, cy + 2 * u), (cx + 22 * u, cy + 14 * u))],
-                2: [((cx - 13 * u, cy - 12 * u), (cx - 8 * u, cy + 8 * u))],
-                3: [((cx + 10 * u, cy + 4 * u), (cx + 20 * u, cy + 14 * u)), ((cx + 20 * u, cy + 4 * u), (cx + 10 * u, cy + 14 * u))],
-                4: [((cx + 2 * u, cy + 12 * u), (cx + 4 * u, cy + 21 * u))],
-                5: [((cx - 10 * u, cy - 24 * u), (cx + 6 * u, cy - 16 * u))]}[sc_]
-        for a_, b_ in segs:
-            pygame.draw.line(s, scc, a_, b_, lw)
-            for i in range(1, 4):
-                q = (a_[0] + (b_[0] - a_[0]) * i / 4, a_[1] + (b_[1] - a_[1]) * i / 4)
-                pygame.draw.line(s, scc, (q[0] - 1.5 * u, q[1] + 1.2 * u), (q[0] + 1.5 * u, q[1] - 1.2 * u), max(1, int(u)))
+    sc = get(look, 'scar')
+    if sc in (1, 3, 6):
+        sd = -1 if get(look, 'scars') == 0 else 1
+        c2 = mix(sk, (200, 110, 110), 0.5)
+        if sc == 3:
+            pygame.draw.line(s, C(c2), (ex + sd * sp, hy - 3 * k), (ex + sd * sp * 0.8, hy + 3 * k), lw)
+        else:
+            pygame.draw.line(s, C(c2), (ex + sd * sp * 1.3, hy + 1 * k), (ex + sd * sp * 1.9, hy + 4 * k), lw)
+    if not b and not mu:
+        return
     # barba
-    b = get(look, 'beard')
     if b == 1:
-        lay = pygame.Surface(s.get_size(), pygame.SRCALPHA)
-        pygame.draw.polygon(lay, bc + (70,), [p for p in fpts if p[1] > cy + 4 * u])
-        s.blit(lay, (0, 0))
-    elif b in (4, 5, 7):
-        L = (0, 0, 0, 0, 6, 18, 0, 22)[b]
-        jaw = [p for p in fpts if p[1] > cy + 11 * u]
-        jaw.sort(key=lambda p: p[0])
-        pts = [jaw[0]] + [(p[0], p[1] + L * u * max(0.0, 1 - abs(p[0] - cx) / (30 * u)) ** 1.2) for p in jaw] + [jaw[-1]]
-        pts += [(cx + 8 * u, cy + 12 * u), (cx - 8 * u, cy + 12 * u)]
-        pygame.draw.polygon(s, bc, pts)
-        pygame.draw.polygon(s, shade(bc, 1.15), [(cx - 7 * u, cy + 13 * u), (cx + 7 * u, cy + 13 * u), (cx, cy + 22 * u)])
-        pygame.draw.ellipse(s, mix(sk, (120, 50, 50), 0.4), (cx - 6 * u, cy + 13.5 * u, 12 * u, 5 * u))
-        if b == 7:
-            for i in range(4):
-                pygame.draw.circle(s, shade(bc, 0.75 if i % 2 else 1.1), (cx, cy + (34 + i * 6) * u), 3.4 * u)
-    elif b in (2, 8):
-        pygame.draw.polygon(s, bc, [(cx - 6 * u, cy + 21 * u), (cx + 6 * u, cy + 21 * u), (cx, cy + 33 * u)])
-    elif b == 6:
-        for sd in (-1, 1):
-            pygame.draw.polygon(s, bc, [(cx + sd * 26 * u, cy - 4 * u), (cx + sd * 22 * u, cy - 4 * u), (cx + sd * 18 * u, cy + 16 * u),
-                                        (cx + sd * 24 * u, cy + 12 * u)])
-    if b in (3, 8):
-        pygame.draw.polygon(s, bc, [(cx - 9 * u, cy + 14 * u), (cx, cy + 11.5 * u), (cx + 9 * u, cy + 14 * u), (cx + 6 * u, cy + 15.5 * u),
-                                    (cx, cy + 13.5 * u), (cx - 6 * u, cy + 15.5 * u)])
-    if b in (2, 3, 4, 5, 7, 8):
-        draw_mouth()
-    # pelo de delante
-    top = [p for p in _face_poly(cx, cy - 2 * u, u * 1.08, get(look, 'face'), build) if p[1] < cy - 6 * u]
-    top.sort(key=lambda p: p[0])
-    if extra == 'mohawk':
-        pygame.draw.polygon(s, hc, [(cx - 6 * u, cy - 30 * u), (cx + 6 * u, cy - 30 * u), (cx + 5 * u, cy - 52 * u), (cx - 5 * u, cy - 52 * u)])
-    if cap and top:
-        thick = (0, 4, 7, 11)[cap]
-        outer = [(p[0], p[1] - thick * u * max(0.0, 1 - ((p[0] - cx) / (34 * u)) ** 2)) for p in top]
-        x0_, x1_ = top[0][0], top[-1][0]
-        hw = (x1_ - x0_) / 2
-        inner = []
-        for i in range(13):
-            xx = x1_ - i / 12 * (x1_ - x0_)
-            f = (xx - cx) / max(1, hw)
-            inner.append((xx, cy - 20 * u + 14 * u * f ** 4))
-        pts = outer + inner
-        col_ = hc if cap > 1 else mix(hc, sk, 0.45)
-        pygame.draw.polygon(s, col_, pts)
-        if extra == 'shaved':
-            pygame.draw.polygon(s, mix(hc, sk, 0.5), [(cx + 14 * u, cy - 30 * u), (cx + 30 * u, cy - 20 * u), (cx + 30 * u, cy - 6 * u), (cx + 18 * u, cy - 16 * u)])
-        if fringe == 'full':
-            pygame.draw.polygon(s, hc, [(cx - 26 * u, cy - 26 * u), (cx + 26 * u, cy - 26 * u), (cx + 24 * u, cy - 12 * u),
-                                        (cx + 8 * u, cy - 14 * u), (cx - 8 * u, cy - 12 * u), (cx - 24 * u, cy - 14 * u)])
-        elif fringe == 'side':
-            pygame.draw.polygon(s, hc, [(cx - 28 * u, cy - 26 * u), (cx + 24 * u, cy - 32 * u), (cx - 20 * u, cy - 10 * u)])
-        elif fringe == 'pomp':
-            pygame.draw.ellipse(s, hc, (cx - 20 * u, cy - 50 * u, 40 * u, 22 * u))
-        elif fringe == 'curly':
-            for i in range(-4, 5):
-                pygame.draw.circle(s, hc, (cx + i * 6.5 * u, cy - 30 * u + abs(i) * 1.6 * u), 6 * u)
-                pygame.draw.circle(s, shade(hc, 1.2), (cx + i * 6.5 * u - 1.5 * u, cy - 32 * u + abs(i) * 1.6 * u), 2 * u)
-        # mechones a los lados de la cara para el pelo largo
-        if length >= 1:
-            L = (0, 4, 18, 30, 40)[length]
+        pygame.draw.ellipse(s, C(mix(sk, bc, 0.4)), (ex - hr * 0.72 * nw, hy + hr * 0.1, hr * 1.44 * nw, hr * 0.85))
+    elif b in (7, 8, 9, 10, 11):
+        L = hr * {7: 0.15, 8: 0.45, 9: 1.1, 10: 1.1, 11: 1.0}[b] * blen
+        w = hr * 0.78 * nw
+        pts = [(ex - w, hy + hr * 0.12), (ex + w, hy + hr * 0.12), (ex + w * 0.85, my), (ex + w * 0.45, hy + hr * 0.85 + L * 0.6),
+               (ex, hy + hr * 0.95 + L), (ex - w * 0.45, hy + hr * 0.85 + L * 0.6), (ex - w * 0.85, my)]
+        if b == 11:
+            pts[4] = (ex, hy + hr * 0.95 + L * 0.55)
+            pts[3:3] = [(ex + w * 0.3, hy + hr * 0.95 + L)]
+            pts[6:6] = [(ex - w * 0.3, hy + hr * 0.95 + L)]
+        pygame.draw.polygon(s, C(bd), pts)
+        pygame.draw.polygon(s, C(bc), [(px * 0.85 + ex * 0.15, py - 0.6 * k) for px, py in pts[2:]])
+        if b == 10:
+            for i in range(3):
+                pygame.draw.circle(s, C(bc if i % 2 else bd), (ex, hy + hr * 0.95 + L + (i + 0.5) * 2.2 * k), max(1, int(1.4 * k)))
+        # se ve la boca
+        pygame.draw.line(s, C(shade(sk, 0.6)), (ex - 1.6 * k * nw, my - 0.3 * k), (ex + 1.6 * k * nw, my - 0.3 * k), lw)
+    elif b in (2, 3, 4):
+        L = (hr * 0.5 if b != 4 else hr * 1.0) * blen
+        w = (2.2 if b != 4 else 1.4) * k * nw
+        pygame.draw.polygon(s, C(bc), [(ex - w, my + 0.8 * k), (ex + w, my + 0.8 * k), (ex, my + 0.8 * k + L)])
+        if b == 3:
             for sd in (-1, 1):
-                pygame.draw.polygon(s, hc, [(cx + sd * 30 * u, cy - 20 * u), (cx + sd * 24 * u, cy - 22 * u), (cx + sd * 25 * u, cy + L * u),
-                                            (cx + sd * 32 * u, cy + L * u)])
-    if fringe == 'spiky' or extra in ('spikes', 'wild'):
-        n = 7 if extra != 'wild' else 10
-        for i in range(n):
-            a = math.pi * (1.08 + 0.84 * i / (n - 1))
-            bx_, by_ = cx + math.cos(a) * 26 * u, cy - 6 * u + math.sin(a) * 30 * u
-            tx_, ty_ = cx + math.cos(a) * 40 * u, cy - 6 * u + math.sin(a) * 44 * u
-            pygame.draw.polygon(s, hc, [(bx_ - 5 * u, by_), (bx_ + 5 * u, by_), (tx_, ty_)])
-    if extra == 'bun':
-        pygame.draw.circle(s, hdk, (cx, cy - 44 * u), 10 * u)
-        pygame.draw.circle(s, hc, (cx - 1.5 * u, cy - 45.5 * u), 8 * u)
-    if extra == 'high_tail':
-        pygame.draw.circle(s, hc, (cx, cy - 42 * u), 6 * u)
-    if extra == 'braids2':
+                pygame.draw.line(s, C(bc), (ex + sd * 2.4 * k * nw, my - 0.8 * k), (ex + sd * 1.8 * k * nw, my + 2 * k), lw)
+    elif b == 5:
         for sd in (-1, 1):
-            for i in range(6):
-                pygame.draw.circle(s, shade(hc, 0.8 if i % 2 else 1.05), (cx + sd * 30 * u, cy + (-4 + i * 7) * u), 4 * u)
-    if extra in ('tail', 'braid', 'mullet'):
-        for sd in (-1, 1):
-            pygame.draw.polygon(s, hdk, [(cx + sd * 30 * u, cy - 10 * u), (cx + sd * 34 * u, cy - 10 * u), (cx + sd * 34 * u, cy + 4 * u)])
-    s.set_clip(old_clip)
+            pygame.draw.line(s, C(bc), (x + sd * hr * 0.82 * nw + dx * 1.5 * k, hy - hr * 0.2), (x + sd * hr * 0.7 * nw + dx * 1.5 * k, hy + hr * 0.5),
+                             max(1, int(1.8 * k)))
+    elif b == 6:
+        pygame.draw.arc(s, C(bc), (ex - hr * 0.8 * nw, hy - hr * 0.6, hr * 1.6 * nw, hr * 1.7), math.pi * 1.1, math.pi * 1.9, max(1, int(1.8 * k)))
+    # bigote
+    if mu:
+        th = {1: 0.9, 2: 1.6, 3: 1.2, 4: 2.2, 5: 1.4, 6: 0.7}[mu]
+        w = 2.4 * k * nw
+        pygame.draw.line(s, C(bc), (ex - w, my - 0.8 * k), (ex + w, my - 0.8 * k), max(1, int(th * k)))
+        if mu == 3:
+            for sd in (-1, 1):
+                pygame.draw.line(s, C(bc), (ex + sd * w, my - 0.8 * k), (ex + sd * (w + 1.4 * k), my - 2.2 * k), lw)
+        elif mu == 5:
+            for sd in (-1, 1):
+                pygame.draw.line(s, C(bc), (ex + sd * w, my - 0.8 * k), (ex + sd * w, my + 2.4 * k), lw)
+        elif mu == 4:
+            pygame.draw.line(s, C(bd), (ex - w, my), (ex + w, my), lw)
+
+
+# ------------------------------------------------------------------ retrato grande
+def portrait_style(origin, arm=None):
+    """Estilo de ropa y colores para el retrato: el del origen, cambiado por la armadura del torso si la lleva."""
+    st = dict(ORIGIN_STYLE.get(origin, {}))
+    cols = armaduras.style(arm, st) if arm else None
+    keep = ('cape', 'pauldron', 'pauldc', 'fur', 'robe', 'sash', 'scarf', 'quiver')
+    return {k: st[k] for k in keep if k in st}, cols
+
+
+def draw_portrait(s, rect, look, origin='caballero', t=0.0, bg=True, arm=None, fast=False):
+    st, cols = portrait_style(origin, arm)
+    retrato.draw(s, rect, look, origin, t, bg, cols, st, fast)
 
 
 # ------------------------------------------------------------------ iconos de armadura

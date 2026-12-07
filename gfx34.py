@@ -502,7 +502,7 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
 
     def draw_arm(hand, sgn):
         sx_ = x + sgn * (rpx * 0.55 if abs(rpx) > 2 * k else tw * 0.3 * (1 if dx < 0 else -1) * sgn * 0)
-        pygame.draw.line(s, C(shade(st.get('armc', body), 0.8)), (sx_, shy + 2 * k), hand, max(2, int(4 * k)))
+        pygame.draw.line(s, C(shade(st.get('armc', body), 0.8)), (sx_, shy + 2 * k), hand, max(2, int(4 * k * st.get('armw', 1.0))))
         pygame.draw.circle(s, C(st.get('handc') or (sec if not st.get('pauldron') else (170, 172, 185))), hand, max(2, int(3 * k)))
 
     def draw_weapon_hand():
@@ -557,6 +557,10 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
         rb = C(shade(body, 0.85))
         pygame.draw.polygon(s, rb, [(x - tw * 0.5, shy + 2 * k), (x + tw * 0.5, shy + 2 * k), (x + tw * 0.72, y - 1 * k), (x - tw * 0.72, y - 1 * k)])
         pygame.draw.line(s, C(shade(body, 0.65)), (x + dx * 3 * k, hipy), (x + dx * 3 * k, y - 2 * k), max(1, int(k)))
+    shw = st.get('shw')
+    if shw and shw > 1.0:
+        sw_ = tw * shw
+        pygame.draw.ellipse(s, C(shade(body, 0.75)), (x - sw_ / 2, shy - 1 * k, sw_, 7 * k))
     pygame.draw.rect(s, C(shade(body, 0.75)), (x - tw / 2, shy, tw, hipy - shy + 2 * k), border_radius=int(4 * k))
     pygame.draw.rect(s, C(body), (x - tw / 2 + (1.5 * k if not back else 0), shy, tw - 3 * k, hipy - shy - 1 * k), border_radius=int(4 * k))
     if not back:

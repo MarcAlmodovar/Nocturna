@@ -46,6 +46,7 @@ Fase H1 (mundo grande del modo historia):
 Fase H2 (personaje):
 
     .venv/bin/python pruebas/t_h2.py                # ranura, origen, gracias, subir nivel, viajar, armaduras, mancha, guardado (H2_*.png)
+    .venv/bin/python pruebas/t_creador.py           # creador: deslizadores, teclado, deshacer, azar por pestaña, nombre (H2_creador_tab*.png)
 
 En las pruebas `g.frame` ya hace avanzar el servidor local; no hace falta llamar a `srv.update`.
 

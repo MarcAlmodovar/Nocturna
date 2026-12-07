@@ -266,13 +266,13 @@ class StoryUI:
 
     def story_hud_portrait(self, lk):
         """Retrato redondo del personaje propio para el marco del HUD (se guarda hecho)."""
-        key = (lk[0], tuple(sorted(lk[1].items())))
+        key = (lk[0], tuple(sorted(lk[1].items())), tuple(sorted((lk[2] or {}).items())) if len(lk) > 2 else ())
         c = getattr(self, 'st_hudp', None)
         if c and c[0] == key:
             return c[1]
         import heroe
         big = pygame.Surface((160, 160), pygame.SRCALPHA)
-        heroe.draw_portrait(big, (0, -6, 160, 200), lk[1], lk[0], 0.0)
+        heroe.draw_portrait(big, (0, -6, 160, 200), lk[1], lk[0], 0.0, arm=lk[2] if len(lk) > 2 else None)
         img = pygame.transform.smoothscale(big, (76, 76))
         mask = pygame.Surface((76, 76), pygame.SRCALPHA)
         pygame.draw.circle(mask, (255, 255, 255, 255), (38, 38), 37)

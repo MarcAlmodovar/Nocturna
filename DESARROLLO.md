@@ -189,6 +189,9 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-07** — `pruebas/desbloquear_mapa.py <ranura>`: desbloquea todo el mapa, los lugares y las 28 gracias de una
+  ranura (pedido por el usuario para ver el mapa sin explorarlo). Aplicado a la ranura 1 (Pons).
+
 - **2026-12-07** — H3: motor de jefes «de verdad» y los dos primeros jefes de la historia:
   - **Arenas con muro de niebla** (`jefes.ARENAS`, planos `plaza_cosecha` y `patio_heraldo`, sitios en `mundo.DESIGNED_SITES`;
     `mundo.VERSION = 2`). Se entra con [E]; dentro no se sale; si caen todos, el jefe vuelve a su sitio entero. El cliente

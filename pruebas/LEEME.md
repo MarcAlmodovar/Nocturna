@@ -48,6 +48,10 @@ Fase H2 (personaje):
     .venv/bin/python pruebas/t_h2.py                # ranura, origen, gracias, subir nivel, viajar, armaduras, mancha, guardado (H2_*.png)
     .venv/bin/python pruebas/t_creador.py           # creador: deslizadores, teclado, deshacer, azar por pestaña, nombre (H2_creador_tab*.png)
 
+Ayuda para probar a mano (con el juego cerrado; deja copia .bak):
+
+    .venv/bin/python pruebas/desbloquear_mapa.py 1  # ranura 1: todo el mapa, todos los lugares y todas las gracias
+
 Fase H3 (jefes):
 
     .venv/bin/python pruebas/t_h3.py                # niebla, pelea, poses, fase 2, reinicio al morir, victoria, botín, guardado (H3_*.png)

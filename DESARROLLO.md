@@ -40,13 +40,13 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   rehecho más pausado (cuartel, lecciones, marcha, campamento del caballero sin blasón), transiciones, inventario por
   categorías con una sola arma, HUD propio (barras con la luna arriba, cruz abajo, runas en marco lunar), casas con
   tejado y presentación de los jefes.
-- **Pendiente (usuario, 2026-12-07):** la escena de la casa con Marta y Nela, «medio cinemática» (cámara, encuadre,
-  gestos), para más adelante. Los tejados, aprobados.
+- **Hecho (2026-12-07), falta que lo pruebe el usuario:** la escena de la casa con Marta y Nela, «medio cinemática»
+  (cámara, encuadre, gestos). Los tejados, aprobados.
 - **Plan acordado con el usuario (2026-12-07), en este orden:**
   1. ✔ (hecho, falta que lo pruebe el usuario) Cada pueblo con su plano, su historia y piezas propias (vallas, pozos, puestos, molino…), empezando por Brezal.
   2. ✔ (hecho, falta que lo pruebe el usuario) Dos ciudades grandes con NPCs amigables: el Puerto de Limhaven (nuevo, del Gremio de la Bolsa) y Arena Eterna.
   3. ✔ (hecho, falta que lo pruebe el usuario) La casa: pequeña en Brezal y grande en el Puerto, por módulos.
-  4. Pantalla de muerte con personalidad, música y sonido del prólogo, mando; la escena de Marta y Nela.
+  4. ✔ (hecho, falta que lo pruebe el usuario) Pantalla de muerte con personalidad, música y sonido del prólogo, mando; la escena de Marta y Nela.
   5. H4b (Brezal y la Bestia del Molino).
 
 ## Decisiones del usuario
@@ -207,6 +207,38 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-07** — **Paso 4 terminado**: pantalla de muerte, música del prólogo, mando y la escena de Marta y Nela.
+  - **Pantalla de muerte** (`muerte.py`, `client_muerte.py`, `story_death_screen` en `server_story.py`):
+    - el mundo se apaga con un borde rojo;
+    - la luna de Nocturna se tiñe de sangre y la tapa un eclipse;
+    - «HAS MUERTO» se escribe letra a letra;
+    - debajo va una frase según quién o qué te mató: los jefes dicen su frase de `kill`, 21 enemigos con historia
+      tienen la suya y, si no, habla la región (dos frases por cada una de las 9). La primera muerte y las 10, 25, 50
+      y 100 tienen frase propia;
+    - las cuentas: quién te mató, las runas que se quedan en el suelo y dónde, y en qué gracia o casa despiertas;
+    - el contador de muertes (`st_deaths`) se guarda en la partida.
+  - **Música de la historia** (`musica.py`; la elige `story_audio` en `client_story.py`):
+    - `cuartel`: marcha de caja con el motivo de la Guardia en una trompa;
+    - `espigal`: dron en tritono, latido, trémolo y la campana a rebato desafinada;
+    - `aldren`: guitarra sola junto a la hoguera;
+    - `pueblo`: arpa cálida para pueblos y ciudades;
+    - fuera de los pueblos, día o noche; en los jefes, su tema;
+    - ambientes: fuego en Espigal y con Aldren, el mar en el Puerto;
+    - al saltar al torrente, el golpe contra el agua.
+  - **Mando** (`mando.py`): mandos con el mapeo estándar de SDL, traducidos a las mismas teclas, así que los menús
+    funcionan sin tocarlos.
+    - Mapeo tipo Souls: RB/RT ataque y ataque fuerte, LB/LT Q/R, A interactuar, B voltereta, X frasco, Y arte; la
+      cruceta para hechizo, consumibles y frasco azul; Start pausa, Back inventario, L3 montar, R3 mapa.
+    - Stick izquierdo analógico y stick derecho para apuntar; si no se usa, apuntas hacia donde andas.
+    - En los menús: A, B, flechas con repetición.
+    - Los avisos dicen [A] en vez de [E]. El ratón devuelve el control al teclado.
+  - **Escena de Marta y Nela** (`client_prologo.py`, `pr_scene_*`): medio cinemática.
+    - Franjas negras, sin HUD, la casa sin tejado y la cámara que se acerca con zoom (`cam_zoom` en `client.py`).
+    - Gestos al ritmo de las tres frases: Marta se pone delante con los brazos abiertos, Nela se asoma, Marta se
+      arrodilla y le tapa los ojos.
+    - Al acabar, [E] Bajar el arma.
+  - **Pruebas nuevas:** `t_muerte.py` y `t_mando.py`; `t_prologo.py` comprueba la escena con capturas.
 
 - **2026-12-07** — **La casa del jugador** (paso 3 terminado). `casas.py` (datos y casillas), `server_casas.py`
   (comprar, construir, muebles y guardado) y `client_hogar.py` (menú de la constructora, avisos, libros y trofeos).

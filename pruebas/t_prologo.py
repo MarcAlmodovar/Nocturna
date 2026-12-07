@@ -129,6 +129,16 @@ goto(hx - 60, hy + 10, 30)
 assert w.pr['st'] == 'familia', w.pr['st']
 run(20)
 shot('P_familia')
+# la escena medio cinemática: Marta se pone delante, Nela se asoma, Marta le tapa los ojos
+sc = g.pr_scene
+assert sc and len(sc['beats']) == 3 and g.pr_blocking()
+for i, nm in enumerate(('P_familia_1', 'P_familia_2', 'P_familia_3')):
+    while g.pr_scene['t'] < sc['beats'][i] + 1.3:
+        run(1)
+    shot(nm)
+while g.pr_scene['t'] < sc['end'] + 1.0:
+    run(1)
+assert not (g.pr_scene['t'] < g.pr_scene['end'])
 g.pr_dlg = []
 w.interact(p); run(30)
 assert w.pr['st'] == 'traicion'

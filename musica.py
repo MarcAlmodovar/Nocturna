@@ -4,7 +4,7 @@
 `render(clave)` devuelve un array('h') mono a `sintesis.RATE`. Lo llama `sfx.py` en un proceso
 aparte la primera vez y lo guarda en caché; así el juego no se frena componiendo.
 
-Temas: menu, bastion, dia, noche, jefe, final.
+Temas: menu, bastion, dia, noche, jefe, final; de la historia: cuartel, espigal, aldren, pueblo.
 Ambientes: viento, bosque, cienaga, desierto, nieve, volcan, cristal, necro, mar, lluvia, tormenta,
 hoguera, cripta.
 """
@@ -190,6 +190,111 @@ def mus_final(seed=51):
     return _finish(buf, L, ((0.33, 0.3), (0.55, 0.2)))
 
 
+# ================================================================== temas de la historia (prólogo y pueblos)
+def _horn(f, dur, seed=0):
+    """Una trompa apagada: diente de sierra con vibrato, filtrada y con ataque lento."""
+    x = S.osc_vib(f, dur, S.SAW, 4.8, 0.004, seed)
+    x = S.lowpass(S.lowpass(x, 0.12), 0.18)
+    return S.env_adsr(x, 0.12, 0.2, 0.75, 0.35)
+
+
+def mus_cuartel(seed=61):
+    """El cuartel de la Guardia Gris (prólogo): marcha lenta de caja, bajo firme y una trompa que no sonríe.
+    Es el sitio donde te criaste y también el que te va a traicionar: suena ordenado, frío y un poco triste."""
+    r = random.Random(seed)
+    bpm = 84
+    beat = 60 / bpm
+    prog = ((50, 'm'), (46, 'M'), (48, 'M'), (45, 'M'))
+    clen = beat * 8
+    L = secs(clen * len(prog))
+    buf = [0.0] * (L + secs(4))
+    sn, sg = S.snare(0.2, 7), S.snare(0.12, 9)
+    k = S.kick(0.42, 110, 40)
+    # el motivo de la Guardia: cuatro notas que bajan, siempre las mismas (como una orden)
+    motif = [(0, 7, 1.5), (1.5, 5, 0.5), (2, 3, 1.0), (3, 2, 1.0), (4, 0, 3.0)]
+    for ci, (root, kind) in enumerate(prog):
+        t0 = ci * clen
+        S.mix_into(buf, S.pad([midi(root + i) for i in CH[kind]], clen + 1.4, S.WARM, 0.6, 1.4, 0.004, ci), secs(t0), 0.34)
+        for b in range(8):
+            S.mix_into(buf, S.bass(midi(root - 12), beat * 0.9, S.WARM, 3.5), secs(t0 + b * beat), 0.36 if b % 2 == 0 else 0.22)
+        for bar in range(2):
+            tb = t0 + bar * beat * 4
+            S.mix_into(buf, k, secs(tb), 0.42)
+            S.mix_into(buf, k, secs(tb + 2 * beat), 0.3)
+            # caja de marcha: tan, tan, ta-ra-ran
+            for tt, g in ((1, 0.34), (3, 0.34), (3.5, 0.18), (3.75, 0.22)):
+                S.mix_into(buf, sn if g > 0.3 else sg, secs(tb + tt * beat), g)
+        if ci % 2 == 0:
+            base = root + 12
+            for (tt, iv, d) in motif:
+                S.mix_into(buf, _horn(midi(base + iv), d * beat + 0.3, ci), secs(t0 + tt * beat), 0.3)
+        elif r.random() < 0.7:
+            S.mix_into(buf, S.bell(midi(root + 24 + CH[kind][2]), 2.4, 0.5, ci), secs(t0 + 4 * beat), 0.08)
+    return _finish(buf, L, ((0.29, 0.26), (0.43, 0.16)))
+
+
+def mus_espigal(seed=71):
+    """La noche de Espigal (prólogo: la orden, las casas, la traición, la plaza, la huida): un dron que no se resuelve,
+    un latido que se acelera, cuerdas en trémolo y la campana del pueblo tocando a rebato, desafinada."""
+    r = random.Random(seed)
+    bpm = 108
+    beat = 60 / bpm
+    prog = ((52, 'm'), (53, 'M'), (52, 'm'), (51, 'M'))
+    clen = beat * 8
+    L = secs(clen * len(prog))
+    buf = [0.0] * (L + secs(5))
+    S.mix_into(buf, S.choir([midi(40), midi(46)], clen * len(prog) + 3.0, 2.5, 2.5, seed), 0, 0.32)   # tritono
+    k1, k2 = S.kick(0.32, 100, 38), S.kick(0.28, 90, 36)
+    for ci, (root, kind) in enumerate(prog):
+        t0 = ci * clen
+        # trémolo: el acorde repetido en semicorcheas, cada vez más fuerte
+        st = S.lowpass(S.stab([midi(root + i) for i in CH[kind]], beat / 4 * 0.9, S.SAW), 0.25)
+        for e in range(32):
+            S.mix_into(buf, st, secs(t0 + e * beat / 4), 0.06 + 0.05 * (e / 32))
+        # latido
+        for b in range(0, 8, 2):
+            S.mix_into(buf, k1, secs(t0 + b * beat), 0.5)
+            S.mix_into(buf, k2, secs(t0 + b * beat + 0.24), 0.36)
+        S.mix_into(buf, S.tom(midi(root - 24), 1.0), secs(t0 + 7 * beat), 0.3)
+        # la campana a rebato: tres golpes, un semitono por debajo de donde debería
+        for j in range(3):
+            S.mix_into(buf, S.bell(midi(root + 23), 2.2, 0.8, ci * 3 + j), secs(t0 + beat * (1 + j * 0.75)), 0.1)
+        if r.random() < 0.6:
+            S.mix_into(buf, S.bell(midi(root + 30), 3.0, 0.5, ci + 40), secs(t0 + 5.5 * beat), 0.06)
+    return _finish(buf, L, ((0.37, 0.3), (0.61, 0.2)))
+
+
+def mus_aldren(seed=81):
+    """La hoguera del caballero sin blasón (prólogo, después del torrente): una guitarra sola, despacio, y un acorde
+    largo debajo. Es la primera vez en toda la noche que alguien no te quiere matar."""
+    r = random.Random(seed)
+    bpm = 62
+    beat = 60 / bpm
+    prog = ((50, 'm'), (53, 'M'), (46, 'M'), (45, 'sus'), (50, 'm'), (53, 'M'), (55, 'm'), (45, 'M'))
+    clen = beat * 4
+    L = secs(clen * len(prog))
+    buf = [0.0] * (L + secs(4))
+    pat = [0, 2, 4, 3, 5, 3, 4, 2]
+    cache = {}
+    for ci, (root, kind) in enumerate(prog):
+        t0 = ci * clen
+        S.mix_into(buf, S.pad([midi(root + i) for i in CH[kind]], clen + 1.8, S.SINE, 1.4, 1.8, 0.003, ci), secs(t0), 0.22)
+        S.mix_into(buf, S.bass(midi(root - 12), clen * 0.8, S.WARM, 1.0), secs(t0), 0.3)
+        tones = _tones(root, kind)
+        for j, pi in enumerate(pat):
+            n = tones[pi % len(tones)] + 12
+            if n not in cache:
+                cache[n] = S.pluck(midi(n), 2.2, 0.998, 0.45, n)
+            S.mix_into(buf, cache[n], secs(t0 + j * beat / 2 + r.uniform(-0.012, 0.012)), 0.3 - 0.04 * (j % 2))
+    return _finish(buf, L, ((0.41, 0.26), (0.67, 0.14)))
+
+
+def mus_pueblo():
+    """Los pueblos y ciudades de la historia (Brezal, el Puerto...): arpa y acordes cálidos, en mayor, más lenta que el
+    Bastión de la Expedición: aquí la gente vive, no solo se esconde."""
+    return mus_bastion(seed=17, bpm=74, prog=((55, 'M'), (52, 'm'), (48, 'M'), (50, 'M')))
+
+
 # ================================================================== ambientes
 AMB_LEN = 10.0
 
@@ -343,7 +448,8 @@ def amb_cripta(n, seed):
     return S.echo(x, ((0.19, 0.3),))
 
 
-MUSIC = {'menu': mus_menu, 'bastion': mus_bastion, 'dia': mus_dia, 'noche': mus_noche, 'jefe': mus_jefe, 'final': mus_final}
+MUSIC = {'menu': mus_menu, 'bastion': mus_bastion, 'dia': mus_dia, 'noche': mus_noche, 'jefe': mus_jefe, 'final': mus_final,
+         'cuartel': mus_cuartel, 'espigal': mus_espigal, 'aldren': mus_aldren, 'pueblo': mus_pueblo}
 AMBIENT = {'viento': amb_viento, 'bosque': amb_bosque, 'cienaga': amb_cienaga, 'desierto': amb_desierto, 'nieve': amb_nieve,
            'volcan': amb_volcan, 'cristal': amb_cristal, 'necro': amb_necro, 'mar': amb_mar, 'lluvia': amb_lluvia,
            'tormenta': amb_tormenta, 'hoguera': amb_hoguera, 'cripta': amb_cripta}
@@ -352,7 +458,8 @@ AMBIENT = {'viento': amb_viento, 'bosque': amb_bosque, 'cienaga': amb_cienaga, '
 def keys():
     """Orden de generación: primero lo que suena antes (menú, Bastión) y lo más corto."""
     return (['mus_menu', 'mus_bastion', 'amb_hoguera', 'amb_viento', 'mus_dia'] +
-            ['amb_' + k for k in AMBIENT if k not in ('hoguera', 'viento')] + ['mus_noche', 'mus_jefe', 'mus_final'])
+            ['amb_' + k for k in AMBIENT if k not in ('hoguera', 'viento')] + ['mus_noche', 'mus_jefe', 'mus_final'] +
+            ['mus_cuartel', 'mus_espigal', 'mus_aldren', 'mus_pueblo'])
 
 
 def render(key):

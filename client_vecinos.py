@@ -257,6 +257,9 @@ class VecinosUI:
                 txt = f"[1] Comprar {CA.PLOTS[opt[1]]['name']}  —  {opt[2]} runas   (tienes {self.me.get('ru', 0)})"
             else:
                 txt = '[1] Encargar cuartos para tu casa'
+            from mando import PAD
+            if PAD.used:
+                txt = txt.replace('[1]', '[Y]')
             self.F.blit(box, 'ui', txt, 18, bh - 34, (255, 214, 120))
         box.set_alpha(int(255 * max(0.0, a)))
         s.blit(box, (bx, by))

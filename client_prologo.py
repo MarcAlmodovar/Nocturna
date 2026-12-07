@@ -73,6 +73,7 @@ class PrologoUI:
         self.pr_fade = None         # fundido a negro con texto (la marcha): {'t', 'lines'}
         self.pr_fin = None          # aparecer desde negro con el nombre del lugar: {'t', 'title', 'sub'}
         self.pr_cam = None          # cinemática: la cámara va a un punto, con bandas negras: {'x', 'y', 't', 'dur'}
+        self.pr_scene = None        # la escena de Marta y Nela (medio cinemática): {'t', 'beats'}
         self.pr_okt = 0.0
         self.tr = None              # transición (viaje a una gracia, reaparición)
 
@@ -98,7 +99,7 @@ class PrologoUI:
                 text = text.format(n=self.pr_name())
                 self.pr_dlg.append([who, text, 2.6 + len(text) * 0.05])
         elif k == 'jump':
-            self.pr_fall = {'t': 0.0}
+            self.pr_fall = {'t': 0.0, 'splash': False}
             self.sfx.play('roll', 1.0)
         elif k == 'fade':
             self.pr_fade = {'t': 0.0, 'lines': PR.MARCH}
@@ -147,8 +148,12 @@ class PrologoUI:
         if st != self.pr_st:
             self.pr_st = st
             self.pr_st_t = 0.0
+            self.pr_scene = self.pr_scene_new() if st == 'familia' else None
             if st == 'intro' and self.pr_intro is None and not self.pr_sent_go:
                 self.pr_open_intro()
+        if self.pr_scene:
+            self.pr_scene['t'] += dt
+        self.cs_reveal = PR.P('house') if st == 'familia' else None
         if self.pr_intro:
             it = self.pr_intro
             it['t'] += dt
@@ -160,6 +165,11 @@ class PrologoUI:
                 self.pr_dlg.pop(0)
         if self.pr_fall:
             self.pr_fall['t'] += dt
+            if not self.pr_fall.get('splash') and self.pr_fall['t'] > 0.9:
+                # el torrente: el golpe contra el agua y, debajo, el ruido sordo
+                self.pr_fall['splash'] = True
+                self.sfx.play('splash', 1.0)
+                self.sfx.play('boom', 0.35)
             if self.pr_fall['t'] > 1.3 + 2.4 * len(PR.FALL):
                 self.pr_fall = None
                 self.pr_wake = {'t': 0.0}
@@ -235,12 +245,14 @@ class PrologoUI:
             self.lmb = False
 
     def pr_blocking(self):
-        return self.tr_blocking() or bool(self.pr_intro) or bool(self.pr_fall and self.pr_fall['t'] > 0.6) or bool(self.pr_fade) or \
+        return self.tr_blocking() or bool(self.pr_scene and self.pr_scene['t'] < self.pr_scene['end']) or bool(self.pr_intro) or bool(self.pr_fall and self.pr_fall['t'] > 0.6) or bool(self.pr_fade) or \
             bool(self.pr_fin and self.pr_fin['t'] < 1.5) or bool(self.pr_cam) or bool(getattr(self, 'jf_intro', None))
 
     def pr_camera(self):
         """Punto al que mira la cámara durante una cinemática (o None)."""
         c = self.pr_cam
+        if not c and self.pr_scene:
+            return self.pr_scene_camera()
         if not c:
             return self.jf_camera()
         return c['x'], c['y'] - 30
@@ -321,7 +333,11 @@ class PrologoUI:
             fam = PR.P('house')
         elif self.pr() and self.pr().get('f'):
             fam = self.pr()['f']
-        if fam and st in ('familia', 'traicion', 'camino', 'plaza', 'huida', 'salto'):
+        if fam and st == 'familia' and self.pr_scene:
+            fx, fy = fam
+            if vis(fx, fy):
+                self.pr_scene_draw(add, fx, fy)
+        elif fam and st in ('familia', 'traicion', 'camino', 'plaza', 'huida', 'salto'):
             fx, fy = fam
             if vis(fx, fy):
                 face = math.atan2(self.py - fy, self.px - fx)
@@ -441,10 +457,12 @@ class PrologoUI:
         if math.hypot(self.px - (x + self.ox), self.py - (y + self.oy)) < 140:
             self.F.blit(s, 'tiny', 'SE BUSCA: desertor de la Guardia Gris, por lo de Espigal. 500 runas.', x, y - 70, (240, 220, 180), 'tc')
 
-    def pr_person(self, s, who, x, y, face, wpn, scale=1.0, crouch=0, tint=0):
+    def pr_person(self, s, who, x, y, face, wpn, scale=1.0, crouch=0, tint=0, hands=None):
         st = STYLES[who]
-        if crouch or tint:
+        if crouch or tint or hands:
             st = dict(st)
+            if hands:
+                st['hands'] = hands
             if crouch:
                 st['crouch'] = crouch
             if tint:
@@ -457,6 +475,89 @@ class PrologoUI:
         d = math.hypot(self.px - (x + self.ox), self.py - (y + self.oy))
         if who in ('bertran', 'marta', 'nela') and d < 230 and who != 'nela':
             self.F.blit(s, 'tiny', PR.NAMES[who], x, y - 66 * scale, (230, 215, 190), 'tc')
+
+    # ================================================================ la escena de Marta y Nela (medio cinemática)
+    # Pedida por el usuario (2026-12-07): cámara, encuadre y gestos. Va al ritmo de las tres frases de PR.DLG['familia']:
+    #   1. Marta se levanta y se pone delante de Nela con los brazos abiertos («¡No! Por favor...»);
+    #   2. Nela se asoma por detrás de su madre a mirarte («Mamá, ¿es el Rey?»);
+    #   3. Marta se arrodilla, se vuelve hacia ella y le tapa los ojos («No mires, cariño. Cierra los ojos.»).
+    # Mientras, bandas negras, la cámara se va acercando a ellas, y fuera suena la campana. Al final, [E] Bajar el arma.
+    def pr_scene_new(self):
+        beats, t = [], 0.6
+        for who, text in PR.DLG.get('familia', []):
+            beats.append(t)
+            t += 2.6 + len(text) * 0.05
+        self.sfx.play('bell', 0.3)
+        return {'t': 0.0, 'beats': beats, 'end': t + 0.4}
+
+    def pr_scene_beat(self):
+        sc = self.pr_scene
+        n = 0
+        for i, b in enumerate(sc['beats']):
+            if sc['t'] >= b:
+                n = i + 1
+        return n, sc['t'] - (sc['beats'][n - 1] if n else 0)
+
+    def pr_scene_on(self):
+        return bool(self.pr_scene) and self.pr_scene['t'] < self.pr_scene['end'] + 0.6
+
+    def pr_zoom(self):
+        """Zoom de la cámara: en la escena de Marta y Nela se acerca poco a poco; si no, 1."""
+        sc = self.pr_scene
+        if not sc or sc['t'] > sc['end']:
+            return 1.0
+        return 1.0 + 0.8 * min(1.0, sc['t'] / 7.0)
+
+    def pr_scene_camera(self):
+        sc = self.pr_scene
+        hx, hy = PR.P('house')
+        # de ti hacia ellas: al principio a medio camino, luego casi encima, y al acabar vuelve a ti
+        k = min(1.0, sc['t'] / 6.0)
+        k = k * k * (3 - 2 * k)
+        f = 0.45 + 0.35 * k
+        if sc['t'] > sc['end']:
+            f *= max(0.0, 1 - (sc['t'] - sc['end']) / 1.2)
+        return self.px + (hx - self.px) * f, self.py + (hy - 10 - self.py) * f + 34 * f
+
+    def pr_scene_draw(self, add, fx, fy):
+        n, bt = self.pr_scene_beat()
+        toward = math.atan2(self.py - fy, self.px - fx)          # hacia ti
+        ease = lambda v: max(0.0, min(1.0, v)) ** 0.5
+        # Nela: escondida detrás (al otro lado que tú), se asoma en la frase 2, vuelve en la 3
+        bx, by = 16, 4                                             # detrás de su madre
+        sx, sy = 6, 20                                             # asomada, por delante y a un lado
+        if n == 2:
+            e = ease(bt / 0.7)
+            nx, ny = bx + (sx - bx) * e, by + (sy - by) * e
+        elif n >= 3:
+            e = ease(bt / 0.6)
+            nx, ny = sx + (bx - sx) * e, sy + (by - sy) * e
+        else:
+            nx, ny = bx, by
+        nface = toward if n == 2 else (math.pi if n >= 3 else toward)
+        # Marta
+        if n >= 3:
+            crouch = 8 * ease(bt / 0.5)
+            mface = math.atan2(ny - 0, nx - 0)
+            mhands = (lambda x, shy, k, face, nx=nx, ny=ny: ((x + (nx - 4) * k, shy + 1 * k), (x + (nx + 1) * k, shy + 3 * k), None, None))
+        elif n == 2:
+            crouch = 0
+            mface = math.atan2(ny, nx) * 0.6 + toward * 0.4      # mira a su hija y a ti
+            mhands = (lambda x, shy, k, face: ((x + 15 * k, shy + 8 * k), (x - 15 * k, shy + 8 * k), None, None))
+        else:
+            # brazos abiertos, delante de ella; se levanta en el primer medio segundo
+            crouch = 5 * (1 - ease(bt / 0.5)) if n == 1 else 5
+            mface = toward
+            sp = 17 if n == 1 else 6
+            mhands = (lambda x, shy, k, face, sp=sp: ((x + sp * k, shy + (3 if sp > 10 else 9) * k), (x - sp * k, shy + (3 if sp > 10 else 9) * k), None, None))
+        nhands = None
+        if n <= 1:      # agarrada a la falda de su madre
+            nhands = (lambda x, shy, k, face: ((x - 9 * k, shy + 9 * k), (x - 6 * k, shy + 11 * k), None, None))
+        ncr = 3 if n <= 1 else 0
+        add(fy, lambda s, ox_, oy_, li, gl: (li.append((fx + 8, fy - 30, 110, (255, 150, 70))),
+                                             self.pr_person(s, 'marta', fx - ox_, fy - oy_, mface, None, 1.0, crouch=crouch, hands=mhands)))
+        add(fy + ny, lambda s, ox_, oy_, li, gl: self.pr_person(s, 'nela', fx + nx - ox_, fy + ny - oy_, nface, None, 0.68,
+                                                                 crouch=ncr, hands=nhands))
 
     def pr_draw_well(self, s, x, y):
         """El pozo de Espigal (sus cuatro casillas son de agua honda): brocal de piedra, torno y cubo."""
@@ -543,7 +644,7 @@ class PrologoUI:
                 return '[E] Hablar con Mirla'
         if st == 'orden' and near('bertran'):
             return '[E] Hablar con el capitán Bertrán'
-        if st == 'familia' and near('house'):
+        if st == 'familia' and near('house') and not (self.pr_scene and self.pr_scene['t'] < self.pr_scene['end']):
             return '[E] Bajar el arma'
         if st == 'salto' and near('ledge'):
             return '[E] Saltar al torrente'
@@ -703,6 +804,13 @@ class PrologoUI:
         F = self.F
         self.jf_draw_intro(s)
         self.tr_draw(s)
+        if self.pr_scene and not self.pr_cam:
+            sc = self.pr_scene
+            a = min(1.0, sc['t'] / 0.7, max(0.0, (sc['end'] + 0.8 - sc['t']) / 0.8))
+            if a > 0:
+                bh = int(84 * a)
+                pygame.draw.rect(s, (0, 0, 0), (0, 0, W, bh))
+                pygame.draw.rect(s, (0, 0, 0), (0, H - bh, W, bh))
         if self.pr_cam:
             c = self.pr_cam
             a = min(1.0, c['t'] / 0.5, max(0.0, (c['dur'] - c['t']) / 0.5))

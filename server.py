@@ -67,6 +67,8 @@ class Player:
         self.arm_bag = []         # piezas de armadura guardadas
         self.st_roll = 'media'
         self.st_graces = set()    # gracias descubiertas (historia)
+        self.st_deaths = 0        # muertes en la partida de la historia (muerte.py)
+        self.last_hit = None      # (clase del último que te dio, ¿jefe?) para la pantalla de muerte
         # magia de la historia (server_magia.py): hechizos conocidos y memorizados, almas, frascos azules, bolsa de armas
         self.spells, self.att, self.souls, self.w_bag = [], [], [], []
         self.mats, self.ar_oath = {}, None
@@ -2412,6 +2414,10 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
                 p.pev.append(['msg', f'Tu caballo ha caído. Vuelve en {p.horse_cd:.0f} s'])
         if p.char == 'vanguardia':
             self.add_tf(p, dmg)
+        if src is not None and hasattr(src, 'kind'):
+            p.last_hit = (src.kind, bool(getattr(src, 'sb', False)))
+        elif elem:
+            p.last_hit = ('elem:' + elem, False)
         p.hp -= dmg
         p.ult = min(100.0, p.ult + dmg * 0.12)
         self.ev('dmg', p.x, p.y - 20, int(dmg + 0.5), 'p')
@@ -2498,6 +2504,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
         else:
             p.resp_t = 7.0
             lost = p.runes if self.story else p.runes // 2
+            if self.story:
+                self.story_death_screen(p, lost)
             if lost > 0:
                 for lid in [k for k, l in self.loot.items() if l['k'] == 's' and l['owner'] == p.id]:
                     del self.loot[lid]

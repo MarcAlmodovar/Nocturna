@@ -369,6 +369,37 @@ class StoryMixin:
         self.st_site_clear.clear()
         self.st_cleared.clear()
 
+    def story_death_screen(self, p, lost):
+        """Los datos de la pantalla de muerte (muerte.py): quién, dónde, cuántas runas y dónde despiertas."""
+        import muerte
+        p.st_deaths = int(getattr(p, 'st_deaths', 0) or 0) + 1
+        kind, boss = getattr(p, 'last_hit', None) or (None, False)
+        name, line = '', ''
+        if kind and kind.startswith('elem:'):
+            name = {'fuego': 'el fuego', 'veneno': 'el veneno', 'sangrado': 'la sangre perdida', 'hielo': 'el frío'}.get(kind[5:], '')
+            kind = None
+        elif boss and kind in jefes.DEFS:
+            name = jefes.DEFS[kind]['n']
+            kl = jefes.DEFS[kind].get('say', {}).get('kill') or []
+            line = kl[p.st_deaths % len(kl)] if kl else ''
+        elif kind in ENEMIES:
+            name = ENEMIES[kind]['n']
+        reg = mundo.REGIONS[self.gm.region_at(p.x, p.y)][0]
+        g = self.story_respawn_point(p)
+        wake = ''
+        P = mundo.plan()
+        g = tuple(g)
+        if g in P.graces:
+            wake = P.grace_names[P.graces.index(g)]
+        else:
+            for (fx, fy, d) in getattr(self, 'ca_furn', ()):
+                if (fx - g[0]) ** 2 + (fy - g[1]) ** 2 < 120 ** 2:
+                    wake = 'tu casa'
+                    break
+        ep = muerte.epitaph(kind, line, reg, p.st_deaths, int(p.x // 97 + p.y // 89))
+        p.pev.append(['sdeath', name, int(lost), self.gm.region_name(p.x, p.y), wake, p.st_deaths, ep])
+        p.last_hit = None
+
     def story_respawn_point(self, p):
         g = self.pr_respawn_point(p)
         if g is not None:

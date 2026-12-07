@@ -28,6 +28,8 @@ from client_hud import HudUI
 from client_casas import CasasUI
 from client_vecinos import VecinosUI  # noqa: E402
 from client_hogar import HogarUI  # noqa: E402
+from client_muerte import MuerteUI  # noqa: E402
+from mando import PAD  # noqa: E402
 import heroe
 from sfx import ELEM_SFX
 from contenido_d import tal_pair, TAL_FAMILIES
@@ -257,7 +259,7 @@ class View:
 
 # =================================================================== cliente
 class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI,
-                 VecinosUI, HogarUI):
+                 VecinosUI, HogarUI, MuerteUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -343,6 +345,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.pr_ui_init()
         self.vc_ui_init()
         self.ca_ui_init()
+        self.md_init()
+        PAD.ctx = self.pad_mode
         self.inv_reset()
         self._hero_lk = None
         self.pause = False
@@ -597,7 +601,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             elif k == pygame.K_e:
                 if not (self.ca_key_e() or self.vc_talk()):          # libros, trofeos y vecinos se atienden en el cliente
                     self.pending_ev.append('e')
-            elif k == pygame.K_1 and self.story and self.vc_dlg and self.vc_dlg.get('opt'):
+            elif k in (pygame.K_1, pygame.K_c) and self.story and self.vc_dlg and self.vc_dlg.get('opt') and \
+                    (k == pygame.K_1 or PAD.used):
                 self.ca_choose(self.vc_dlg['opt'])
             elif k in (pygame.K_1, pygame.K_2, pygame.K_3) and not self.story:
                 self.pending_ev.append('w' + str(k - pygame.K_0))
@@ -987,6 +992,13 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             bool(self.me.get('drop')) or bool(self.arsenal) or bool(self.shop) or bool(self.smith) or bool(self.obras_menu) or bool(self.npc_dlg) or bool(self.mg_mirla) or bool(self.ar_smith) or \
             bool(self.ca_menu) or (self.story and self.pr_blocking())
 
+    def pad_mode(self):
+        """Para el mando: 'menu' si hay un menú abierto (los botones hacen de flechas, Intro y Esc), si no 'game'."""
+        if self.pause or self.show_map or self.show_inv or self.grace_menu or self.ui_blocking() or \
+                (self.story and (self.pr_intro or self.ca_menu)):
+            return 'menu'
+        return 'game'
+
     def try_roll(self):
         me = self.me
         if not me or me.get('dead') or me.get('dn') or self.roll_t > 0 or self.dash_t > 0 or self.roll_cd > 0:
@@ -996,6 +1008,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         keys = pygame.key.get_pressed()
         mx = (keys[pygame.K_d] or keys[pygame.K_RIGHT]) - (keys[pygame.K_a] or keys[pygame.K_LEFT])
         my = (keys[pygame.K_s] or keys[pygame.K_DOWN]) - (keys[pygame.K_w] or keys[pygame.K_UP])
+        if mx == 0 and my == 0 and PAD.move != (0.0, 0.0):
+            mx, my = PAD.move
         if mx == 0 and my == 0:
             a = self.facing
             mx, my = math.cos(a), math.sin(a)
@@ -1018,13 +1032,22 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.jf_update(dt)
         self.pr_update(dt)
         self.vc_update(dt)
+        self.md_update(dt)
         self.mg_update(dt)
         self.roll_cd = max(0.0, self.roll_cd - dt)
         self.atk_slow = max(0.0, self.atk_slow - dt)
-        mx, my = pygame.mouse.get_pos()
-        sx, sy = self.world_to_screen(self.px, self.py)
-        self.facing = math.atan2(my - sy, mx - sx)
-        self.mouse_world = (mx - W / 2 + self.camx, my - H / 2 + self.camy)
+        if PAD.used:
+            # con mando: se apunta con el stick derecho o, si no, hacia donde andas
+            if PAD.aim is not None:
+                self.facing = PAD.aim
+            elif PAD.move != (0.0, 0.0):
+                self.facing = math.atan2(PAD.move[1], PAD.move[0])
+            self.mouse_world = (self.px + math.cos(self.facing) * 240, self.py + math.sin(self.facing) * 240)
+        else:
+            mx, my = pygame.mouse.get_pos()
+            sx, sy = self.world_to_screen(self.px, self.py)
+            self.facing = math.atan2(my - sy, mx - sx)
+            self.mouse_world = (mx - W / 2 + self.camx, my - H / 2 + self.camy)
         if self.land_t > 0:
             self.land_t -= dt
             if self.land_t <= 0:
@@ -1037,10 +1060,12 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         keys = pygame.key.get_pressed()
         ix = (keys[pygame.K_d] or keys[pygame.K_RIGHT]) - (keys[pygame.K_a] or keys[pygame.K_LEFT])
         iy = (keys[pygame.K_s] or keys[pygame.K_DOWN]) - (keys[pygame.K_w] or keys[pygame.K_UP])
+        if PAD.move != (0.0, 0.0) and not ix and not iy:
+            ix, iy = PAD.move
         if (self.ui_blocking() and not self.show_inv) or self.table_menu or self.arsenal or self.shop or self.smith or self.obras_menu or self.npc_dlg or self.meta_blocking() or self.cine_lock():
             ix = iy = 0
         l = math.hypot(ix, iy)
-        if l:
+        if l > 1:
             ix, iy = ix / l, iy / l
         spd = me.get('spd', 200) * self.gm.speed_at(self.px, self.py)
         if me.get('dn'):
@@ -1092,8 +1117,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         blk = self.ui_blocking() or self.srv_paused
         msg = {'t': 'in', 'x': round(self.px, 1), 'y': round(self.py, 1), 'a': round(self.facing, 3),
                'ax': round(self.mouse_world[0]), 'ay': round(self.mouse_world[1]),
-               'lmb': 1 if (self.lmb and not blk and not self.cine_lock()) else 0, 'rmb': 1 if (self.rmb and not blk and not self.cine_lock()) else 0,
-               'e': 1 if pygame.key.get_pressed()[pygame.K_e] and not blk else 0, 'ev': self.pending_ev, 'tq': self.tq}
+               'lmb': 1 if ((self.lmb or PAD.lmb) and not blk and not self.cine_lock()) else 0,
+               'rmb': 1 if ((self.rmb or PAD.rmb) and not blk and not self.cine_lock()) else 0,
+               'e': 1 if (pygame.key.get_pressed()[pygame.K_e] or 'a' in PAD.held) and not blk else 0, 'ev': self.pending_ev, 'tq': self.tq}
         self.pending_ev = []
         self.conn.send(msg)
         self.conn.flush()
@@ -1213,6 +1239,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.ar_open_smith()
         elif k == 'casa_use':
             self.ca_pev(pe)
+        elif k == 'sdeath':
+            self.md_pev(pe)
         elif k == 'grace':
             self.sfx.play('grace', 0.7)
             self.grace_menu = True
@@ -1876,6 +1904,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if pc:
             tx, ty = pc
             cam_k = 2.5
+        tz = self.pr_zoom() if self.story else 1.0
+        self.cam_zoom = getattr(self, 'cam_zoom', 1.0)
+        self.cam_zoom += (tz - self.cam_zoom) * min(1.0, dt * 1.6)
         self.camx += (tx - self.camx) * min(1.0, dt * cam_k)
         self.camy += (ty - self.camy) * min(1.0, dt * cam_k)
         self.shake = max(0.0, self.shake - dt * 18)
@@ -2123,6 +2154,12 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.draw_mark_world(s, ox, oy)
         self.draw_d_pings(s, ox, oy)
         self.draw_d_throws(s, ox, oy)
+        z = getattr(self, 'cam_zoom', 1.0)
+        if z > 1.01:
+            # zoom de cámara (escenas medio cinemáticas): se amplía el centro de la pantalla, solo el mundo
+            cw, ch = int(W / z), int(H / z)
+            sub = s.subsurface(((W - cw) // 2, (H - ch) // 2, cw, ch)).copy()
+            pygame.transform.scale(sub, (W, H), s)
         s.blit(self.vignette, (0, 0))
         self.draw_hud(s)
         self.draw_d_hud(s)
@@ -3657,8 +3694,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             s.blit(v, (0, 0))
         mychar = me.get('char') or (self.others[self.myid].d[6] if self.myid in self.others else 'vanguardia')
         c = CHARACTERS[mychar]
+        scene = self.story and self.pr_scene_on()       # escena medio cinemática: sin HUD
         if self.story:
-            if not (getattr(self, 'jf_intro', None) or (self.cine and self.cine['kind'] == 'boss')):
+            if not (getattr(self, 'jf_intro', None) or (self.cine and self.cine['kind'] == 'boss') or scene):
                 self.hud_story(s, me, c, mychar)
         else:
             self.draw_hud_top(s, me, c, mychar)
@@ -3690,7 +3728,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         # --- fase y tiempo
         self.draw_phase(s)
         # --- minimapa
-        if not self.d_blind():
+        if not self.d_blind() and not scene:
             self.draw_minimap(s)
         self.draw_d_runinfo(s)
         # --- avisos (debajo del panel de eventos del mundo)
@@ -3700,7 +3738,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             F.blit(s, 'small', text, W - 16, y, col, 'tr', alpha=a)
             y += 20
         # --- interacción
-        if not self.cine and not (self.story and self.pr_fall):
+        if not self.cine and not (self.story and self.pr_fall) and not scene:
             self.draw_prompt(s, me)
         if self.story and not self.cine:
             self.vc_draw_dlg(s)
@@ -3725,6 +3763,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if me.get('dn'):
             F.blit(s, 'big', 'HAS CAÍDO', W / 2, H / 2 - 120, (230, 70, 60), 'c')
             F.blit(s, 'ui', f"Un aliado puede reanimarte manteniendo E  ·  {me.get('dt', 0):.0f}s", W / 2, H / 2 - 84, (230, 220, 210), 'c')
+        elif me.get('dead') and self.story and self.md_draw(s):
+            pass
         elif me.get('dead'):
             F.blit(s, 'big', 'HAS MUERTO', W / 2, H / 2 - 120, (200, 60, 60), 'c')
             rt = me.get('rt', 0)
@@ -4387,6 +4427,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                         prompt = f'[Mantén E] Reanimar a {v.d[10]}'
                         break
         if prompt:
+            if PAD.used:
+                prompt = prompt.replace('[E]', '[A]').replace('[Mantén E]', '[Mantén A]')
             w_, h_ = self.F.f['ui'].size(prompt)
             py_ = H - 176 - (52 if getattr(self, '_bb', False) else 0)
             panel(s, (W / 2 - w_ / 2 - 14, py_, w_ + 28, 30), 200)

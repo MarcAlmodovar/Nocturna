@@ -569,10 +569,14 @@ class CasasUI:
         # ventanas con luz en la fachada de delante (entre el alero y el suelo)
         self.cs_windows(s, h, ox, oy, lights)
         inside = L - 4 <= self.px <= R + 4 and T - 4 <= self.py <= B + 6
+        rv = getattr(self, 'cs_reveal', None)       # una escena quiere ver lo que pasa dentro de esta casa
+        reveal = rv is not None and L - 4 <= rv[0] <= R + 4 and T - 4 <= rv[1] <= B + 6
         a = getattr(self, '_cs_alpha', {}).get(key, 255)
-        a += ((60 if inside else 255) - a) * 0.18
+        a += ((0 if reveal else 60 if inside else 255) - a) * 0.18
         self.__dict__.setdefault('_cs_alpha', {})[key] = a
-        if a < 250:
+        if a < 4:
+            pass
+        elif a < 250:
             surf.set_alpha(int(a))
             s.blit(surf, (x0, y0))
             surf.set_alpha(None)

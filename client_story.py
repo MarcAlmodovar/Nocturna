@@ -494,6 +494,46 @@ class StoryUI:
             out.append(gi)
         return sorted(out, key=lambda i: P.grace_names[i])
 
+    # ------------------------------------------------------------ música y ambiente de la historia
+    def story_where(self):
+        """El lugar (pueblo o ciudad) donde estás, o None."""
+        tx, ty = self.px / TILE, self.py / TILE
+        for (x0, y0, w, h, plan, k) in mundo.plan().structs:
+            if x0 - 3 <= tx <= x0 + w + 3 and y0 - 3 <= ty <= y0 + h + 3:
+                return k
+        return None
+
+    def story_audio(self):
+        """Qué suena en la historia: el prólogo tiene sus temas (cuartel, la noche de Espigal, la hoguera de Aldren); luego,
+        los jefes, los pueblos, y fuera, el día o la noche con el ambiente de cada tierra."""
+        import prologo as PR
+        sf = self.sfx
+        st = self.pr_stage()
+        amb = None
+        if st in PR.NIGHT:
+            mus, amb = 'espigal', ('hoguera', 0.5)
+        elif st == 'aldren':
+            mus, amb = 'aldren', ('hoguera', 0.8)
+        elif st in PR.CUARTEL:
+            mus = 'cuartel'
+        elif any(a[1] == 1 and a[2] for a in self.me.get('ja') or []):
+            mus = 'jefe'
+        else:
+            k = self.story_where()
+            dark = 1 - min(getattr(self, 'amb', (255, 255, 255))) / 255
+            if k:
+                mus = 'pueblo' if dark < 0.45 else 'noche'
+                if k == 'puerto':
+                    amb = ('mar', 0.6)
+            else:
+                mus = 'noche' if dark > 0.45 else 'dia'
+        vol = 0.45 if self.me.get('dead') else (0.85 if mus in ('dia', 'pueblo', 'aldren') else 1.0)
+        sf.music(mus, vol)
+        if amb is None:
+            b = self.gm.biome_at(self.px, self.py)
+            amb = (self.AMB_BIOME.get(b, 'viento'), 0.8)
+        sf.ambient(amb[0], None, amb[1], 0.9)
+
     def story_grace_here(self):
         P = mundo.plan()
         best = min(range(len(P.graces)), key=lambda i: (P.graces[i][0] - self.px) ** 2 + (P.graces[i][1] - self.py) ** 2)

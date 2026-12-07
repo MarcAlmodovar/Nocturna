@@ -21,6 +21,7 @@ from sfx import Sfx
 import gfx
 import ui
 import ajustes
+from mando import PAD
 from client_menus import draw_controls_panel, TIPS
 
 CFG = os.path.join(os.path.expanduser('~'), '.nocturna.json')
@@ -211,6 +212,7 @@ class App:
     def __init__(self):
         os.environ.setdefault('SDL_VIDEO_CENTERED', '1')
         pygame.init()
+        PAD.init()
         pygame.display.set_caption('Nocturna')
         flags = pygame.SCALED | pygame.RESIZABLE
         self.screen = pygame.display.set_mode((W, H), flags, vsync=1)
@@ -228,7 +230,7 @@ class App:
     def frame(self):
         dt = min(0.05, self.clock.tick(60) / 1000)
         self.sfx.update(dt)
-        evs = pygame.event.get()
+        evs = PAD.translate(pygame.event.get())
         for ev in evs:
             if ev.type == pygame.QUIT:
                 pygame.quit()
@@ -473,6 +475,7 @@ class App:
                     fails += 1
                     if fails > 90:
                         conn.close()
+                        PAD.ctx = None
                         return self.error('Error grave. Detalles en ' + ERRLOG)
                     continue
                 if isinstance(res, tuple) and res[0] == 'welcome':
@@ -481,6 +484,7 @@ class App:
                 pygame.display.flip()
                 if res == 'menu':
                     conn.close()
+                    PAD.ctx = None
                     pygame.mouse.set_visible(True)
                     return 'title'
 

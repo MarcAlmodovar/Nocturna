@@ -1676,6 +1676,9 @@ class DClient:
         if self._aud_t > 0:
             return
         self._aud_t = 0.5
+        if getattr(self, 'story', False):
+            self.story_audio()
+            return
         gm = self.gm
         ph = self.storm[9] if self.storm else 'explora'
         dg = gm.dungeons and gm.in_dungeon(self.px, self.py)

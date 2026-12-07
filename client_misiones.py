@@ -86,6 +86,8 @@ class MisionesUI:
             return self.mol_goal()
         if g == 'cg':
             return self.cg_goal()
+        if g == 'torre':
+            return self.cg_goal_torre()
         if g == 'pro':
             p = self.pr()
             t = PR.GOALS.get(p['s']) if p else None

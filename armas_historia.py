@@ -185,7 +185,7 @@ WEAPONS = {
               'capitán. Lo colgaron en el patio del Castillo Gris. La espada sigue allí, a sus pies.',
         look=dict(f='espada', L=32, w=3, blade=(206, 208, 216), guard='cruz', gcol=(90, 92, 100), grip=(70, 40, 36), pommel=(90, 92, 100),
                   deco='rota'),
-        at=('castillo_gris', 0, 1, 'A los pies de la horca del patio, donde colgaron a Aldric por negarse a la Cosecha.')),
+        at=('castillo_gris', 0, 12, 'A los pies de la horca del patio, donde colgaron a Aldric por negarse a la Cosecha.')),
 
     # --- el Gremio de la Bolsa (contrabando y deudas)
     'h_sable_contrabando': dict(
@@ -517,4 +517,4 @@ def req_of(cat):
     return UNIQUE_REQ.get(cat, {})
 
 
-UNIQUE_REQ = {'u_garras': dict(fue=14, des=10), 'u_hoces': dict(fue=12, des=16), 'u_martillo_heraldo': dict(fue=20, fe=14), 'u_daga_heraldo': dict(des=14, fe=10)}
+UNIQUE_REQ = {'u_garras': dict(fue=14, des=10), 'u_estoque': dict(des=16, fue=8), 'u_hoces': dict(fue=12, des=16), 'u_martillo_heraldo': dict(fue=20, fe=14), 'u_daga_heraldo': dict(des=14, fe=10)}

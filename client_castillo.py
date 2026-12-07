@@ -66,7 +66,7 @@ class CastilloUI:
         if ch == 'R':
             return None if 'rastrillo' in op else '[E] Mirar el rastrillo'
         if ch == 'K':
-            return '[E] Mirar la torre'
+            return None if 'torre' in op else '[E] Mirar la torre'
         if ch == 'W':
             return None if 'reja' in op else '[E] Mirar la reja'
         if ch == '@':
@@ -110,6 +110,13 @@ class CastilloUI:
             self.notify(f'Brezal te da lo que guardaba para el diezmo: {ev[2]} runas', (255, 220, 150))
 
     # ------------------------------------------------------------ objetivo
+    def cg_goal_torre(self):
+        """Lady Corvina: sube a la torre (el rombo, en el rastrillo de la torre y luego en la escalera del salón)."""
+        if self.cg_stage() != 'vuelta' or 'corvina' in (self.me.get('jd') or []):
+            return None
+        a = jefes.ARENAS['torre']
+        return 'Sube a la torre del Castillo Gris: Lady Corvina te espera', (a['x'], a['y'] + a['r'] + 40)
+
     def cg_goal(self):
         """(texto, punto del rombo o None) del objetivo del castillo, o None."""
         st = self.cg_stage()

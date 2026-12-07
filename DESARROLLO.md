@@ -48,8 +48,8 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   3. ✔ (hecho, falta que lo pruebe el usuario) La casa: pequeña en Brezal y grande en el Puerto, por módulos.
   4. ✔ (hecho, falta que lo pruebe el usuario) Pantalla de muerte con personalidad, música y sonido del prólogo, mando; la escena de Marta y Nela.
   5. ✔ (hecho, falta que lo pruebe el usuario) H4b (Brezal y la Bestia del Molino).
-- **Siguiente (acordado con el usuario 2026-12-07, «continua como tu dices»):** resto del Acto I (H4). Hecho el Castillo
-  Gris (H4c); faltan Lady Corvina en la torre (H4d), el Bosque Umbrío con el Ciervo de Musgo y Lisandro en la Perrera Real
+- **Siguiente (acordado con el usuario 2026-12-07, «continua como tu dices»):** resto del Acto I (H4). Hechos el Castillo
+  Gris (H4c), el Diario de misiones y Lady Corvina en la torre (H4d); faltan el Bosque Umbrío con el Ciervo de Musgo y Lisandro en la Perrera Real
   (primer Don divino), y los ecos, murales y libros.
 
 ## Decisiones del usuario
@@ -211,6 +211,28 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-08** — **H4d: Lady Corvina, la Castellana Cuervo**, en la torre del homenaje del Castillo Gris.
+  - **El castillo crece al norte**: `castillo._torre()` añade 22 filas encima del plano (ahora 64×72). El salón de los
+    cuervos es una casa de 38×22 con columnas, faroles y la estatua del Rey; una escalera de dos casillas lo une al
+    vestíbulo de la torre (detrás del rastrillo 'K'), atravesando la muralla. El sitio sube 11 px de `y` (`mundo` 5669,
+    `road=(0,81)`) para que la puerta y el camino sigan en la misma casilla; se movieron los objetos con desplazamiento
+    (sello y bendición de la capilla, espada de Aldric). `mundo.VERSION` 9.
+  - **Cuándo**: al volver a Brezal con los niños (`cg` 'vuelta') un cuervo trae una nota («Sube a mi torre y paga tú») y
+    el rastrillo de la torre aparece subido (`DOORS['torre']`). La arena `ARENAS['torre']` tiene `need='cg>=vuelta'`
+    (`j_open` entiende ahora condiciones `cg>=`).
+  - **La pelea** (`jefes.DEFS['corvina']`, `server_jefes.j_choose_corvina`): esgrima de 2 a 5 cortes alternos con el
+    último retrasado (`jm_fence`), estocadas que cruzan media sala (`jm_thrusts`), se deshace en cuervos, es invulnerable
+    y vuelve a tu espalda con una estocada (`jm_vanish`, poses 'vanish'/'gone'/'appear', evento `jcrows`), una bandada
+    que espera en el aire y se lanza cuervo a cuervo (`jm_murder`, con las dagas de Gaspar, proyectil 'cuervo') y, con
+    rabia, un remolino de plumas de tres vueltas (`jm_flurry`). Se burla («¿Eso es esgrima?»).
+  - **Dibujo** (`client_jefes`): KF/STYLE de 'corvina' (vestido negro, capa de plumas, mano libre a la espalda, pelo
+    recogido, ojos rojos), estoque con cazoleta y pluma, `jf_crow_swirl` (los cuervos al desaparecer) y `jf_draw_crow`.
+  - **Lo que deja**: el alma «Pluma de la Castellana» → **Estoque de la Castellana** (`u_estoque`: estocadas, picotazos,
+    estocada a fondo, arte «Paso del cuervo») o el hechizo **Bandada** (`pdaggers` con `pk='cuervo'`, cinco cuervos); el
+    trofeo «pluma» en el tintero de la casa.
+  - **Diario**: misión «La castellana de los cuervos» (con objetivo en la torre) y el rumor «El perro del Rey» (la
+    Perrera Real, en el Bosque Umbrío), que da paso a lo siguiente.
+  - Prueba: `pruebas/t_corvina.py` (capturas V_*, poses de Corvina).
 - **2026-12-08** — **El Diario (registro de misiones)**, pedido por el usuario («haz que haya un registro de misiones»).
   - `misiones.py` (datos) y `client_misiones.py` (pantalla, `MisionesUI`). Se abre con [J]; con mando, Y desde el
     mapa (`mando.MENU['y']`).

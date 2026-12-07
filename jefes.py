@@ -10,7 +10,8 @@ from data import TILE
 # poses que el servidor manda al cliente (el cliente sabe dibujar cada una)
 POSES = ['idle', 'walk', 'over_w', 'over_h', 'over_s', 'over_r', 'side_w', 'side_s', 'back_w', 'back_s', 'stab_w', 'stab_s',
          'thr_w', 'thr_s', 'jump_w', 'jump_a', 'jump_s', 'spin_w', 'spin_s', 'cross_w', 'cross_s', 'stagger', 'kneel', 'taunt',
-         'rise', 'summon', 'gold_w', 'gold_s', 'reap_w', 'reap_s', 'hook_w', 'hook_s']
+         'rise', 'summon', 'gold_w', 'gold_s', 'reap_w', 'reap_s', 'hook_w', 'hook_s',
+         'vanish', 'gone', 'appear', 'flurry_w', 'flurry_s', 'guard']
 POSE_ID = {n: i for i, n in enumerate(POSES)}
 
 # arenas: centro en casillas, radio en píxeles; el jefe espera en el centro y la niebla cierra el círculo
@@ -20,6 +21,9 @@ ARENAS = {
     'puerta_gris': dict(name='Patio del Heraldo', boss='gaspar', tx=3328, ty=5724, r=470,
                         story='Explanada ante la Puerta del Castillo Gris. Sir Gaspar la guarda desde que el Rey le encargó encontrarte.'),
     # H4b: no aparece hasta que la Bestia sale del molino (molino.py, etapa 'prado')
+    # H4d: el salón de la torre del homenaje del Castillo Gris (castillo.py); se abre cuando vuelves a Brezal con los niños
+    'torre': dict(name='Salón de los Cuervos', boss='corvina', tx=3328, ty=5644, r=290, need='cg>=vuelta',
+                  story='El salón de la torre del homenaje del Castillo Gris. Huele a pluma y a cera. Lady Corvina recibe aquí.'),
     'molino': dict(name='Prado del Molino', boss='bestia', tx=2858, ty=6744, r=410, need='prado',
                    story='El prado al norte del molino de Brezal, donde las ovejas ya no pastan. Ahí duerme lo que fue Ruperto.'),
 }
@@ -59,6 +63,19 @@ DEFS = {
              'weep': ['Benita... Benita, cierra la puerta...', 'No quiero... no quiero...', 'El pan... se me quema el pan...'],
              'kill': ['Perdón... perdón...', 'Otro plato... lamido...'],
              'die': ['Dile a Benita... que no deje que se le queme el pan...']}),
+    # H4d: Lady Corvina, la castellana del Castillo Gris. Cría los cuervos que llevan los mensajes del Rey y manda a los niños de
+    # la Cosecha a la Perrera Real, a dar de comer a Lisandro. Esgrima rápida; se deshace en cuervos y vuelve a tu espalda.
+    'corvina': dict(
+        n='Lady Corvina, la Castellana Cuervo', t='Señora del Castillo Gris', hp=1750, dmg=19, spd=150, r=18, scale=1.6, runes=2800,
+        p2=0.5, retreat=False,
+        col=(40, 36, 48), col2=(150, 30, 60),
+        say={'start': ['Has dejado sin cena al perro del Rey. Alguien tendrá que ocupar su plato.', 'Mis cuervos me lo cuentan todo. De ti, poco bueno.'],
+             'p2': ['¡Volad, hijos míos! ¡Picadle los ojos!', 'Basta de cortesía.'],
+             'heal': ['Bebe, bebe. Los cuervos prefieren la carne tierna.', 'Ese frasco... qué vulgar.'],
+             'taunt': ['¿Eso es esgrima? En la corte te echarían a los perros.', 'Me aburres, desertor.'],
+             'vanish': ['¿Dónde miras?', 'Aquí.', 'Detrás, querido.'],
+             'kill': ['Uno menos que contar.', 'Mis cuervos cenarán bien esta noche.'],
+             'die': ['Los cuervos... volverán a la torre... sin mí...']}),
 }
 
 DEATH_T = 3.2      # lo que dura la caída del jefe antes de darte su alma
@@ -84,6 +101,13 @@ LORE = {
                (None, 'Me la tragué con la harina. Desde entonces tengo hambre. ¡Vete antes de que me acuerde de que tengo hambre!')],
         lore='Ruperto molía el trigo de Brezal desde los doce años. El Resquicio del pozo de Espigal le llegó en un saco de la Cosecha.',
         epitaph='Al caer, la Bestia vuelve a ser Ruperto: pequeño, calvo, cubierto de harina. Benita lo enterrará junto al molino.'),
+    'corvina': dict(
+        intro=[(None, 'Así que tú eres el desertor. Mis cuervos te han seguido desde Espigal. Te imaginaba más alto.'),
+               (None, 'Esos dos niños iban a la Perrera Real. El perro del Rey tiene hambre, y el Rey no deja que pase hambre.'),
+               (None, '¿Sabes lo que es ese perro? Claro que no. Nadie sabe nada de lo que importa. Ven, te lo enseño a picotazos.')],
+        lore='Castellana del Castillo Gris. Cría los cuervos que llevan los mensajes del Rey y escoge qué niños de la Cosecha van a la Perrera Real.',
+        epitaph='Lady Corvina se deshace en plumas negras. Los cuervos del Castillo Gris vuelan hacia el este, al Bosque Umbrío: '
+                'alguien tendrá que decirle al perro del Rey que hoy no cena.'),
 }
 
 

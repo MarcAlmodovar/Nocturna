@@ -17,7 +17,7 @@ WORLD = 9216            # casillas de lado
 GCH = 64                # casillas por trozo de generación
 NGC = WORLD // GCH      # trozos por lado (144)
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 8
+VERSION = 9
 
 
 # =================================================================== ruido determinista
@@ -74,7 +74,7 @@ SOL_R0, SOL_R1 = 23 * C, 26 * C     # anillo de montañas que la rodea
 PLACES = [
     dict(k='brezal', name='Brezal', x=88 * C, y=212 * C, plan='brezal', grace=True),
     # H4c (castillo.py): la puerta da al sur, al Patio del Heraldo; los caminos llegan a la encrucijada de delante
-    dict(k='castillo_gris', name='Castillo Gris', x=104 * C, y=5680, plan='castillo_gris', grace=True, road=(0, 70)),
+    dict(k='castillo_gris', name='Castillo Gris', x=104 * C, y=5669, plan='castillo_gris', grace=True, road=(0, 81)),
     dict(k='aldea_desc', name='Aldea de los Descendientes', x=40 * C, y=108 * C, plan='descendientes', grace=True),
     dict(k='ruinas_primeros', name='Ruinas de los Primeros', x=66 * C, y=146 * C, plan='ruina', grace=False),
     dict(k='palafitos', name='Aldea de los Palafitos', x=78 * C, y=66 * C, plan='palafitos', grace=True),

@@ -24,6 +24,8 @@ class CastilloMixin:
         s = set(self.cg_open)
         if 'gaspar' in getattr(self, 'j_done', ()):
             s.add('rastrillo')            # cuando cae Sir Gaspar, la guarnición sube el rastrillo
+        if CG.IDX[self.cg] >= CG.IDX['vuelta']:
+            s.add('torre')                # Lady Corvina te invita a subir (la nota del cuervo)
         return s
 
     def cg_apply(self):
@@ -115,6 +117,8 @@ class CastilloMixin:
                 return False
             say('rastrillo')
         elif ch == 'K':
+            if 'torre' in op:
+                return False
             say('torre')
         elif ch == 'W':
             if 'reja' in op:

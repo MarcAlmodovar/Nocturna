@@ -68,7 +68,7 @@ def jkey():
 
 # --- sin prólogo: la Cosecha está cumplida; el molino y la casa son rumores
 st = estado()
-assert st == {'cosecha': 'done', 'molino': 'rumor', 'diezmo': None, 'raices': 'rumor'}, st
+assert {k: st[k] for k in ('cosecha', 'molino', 'diezmo', 'raices', 'castellana', 'perrera')} == {'cosecha': 'done', 'molino': 'rumor', 'diezmo': None, 'raices': 'rumor', 'castellana': None, 'perrera': None}, st
 jkey(); run(3)
 assert g.show_quest and g.ui_blocking() and g.pad_mode() == 'menu'
 shot('Q_rumores')

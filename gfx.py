@@ -1579,6 +1579,16 @@ def draw_unique_weapon(s, cat, x, y, a, k=1.0):
             pygame.draw.lines(s, (40, 32, 28), False, pts, W_(2))
             pygame.draw.line(s, (170, 40, 30), pts[-2], pts[-1], W_(1))
         return P(18, -5)
+    if cat == 'u_estoque':
+        # el estoque de Lady Corvina: hoja fina y larga, cazoleta de lazo negro y una pluma atada al pomo
+        pygame.draw.line(s, (30, 26, 34), P(-8), P(4), W_(3))
+        pygame.draw.circle(s, (60, 54, 70), P(-9), W_(2))
+        pygame.draw.arc(s, (40, 36, 48), pygame.Rect(P(1, -7)[0] - 6, P(1, -7)[1] - 2, 12, 16), 0.3, 3.0, W_(2))
+        pygame.draw.line(s, (200, 204, 214), P(4), P(44), W_(2))
+        pygame.draw.line(s, (240, 244, 250), P(6, -1), P(42, -1), 1)
+        pygame.draw.polygon(s, (36, 30, 44), [P(-9), P(-16, 4), P(-20, 9), P(-13, 6)])
+        pygame.draw.line(s, (150, 30, 60), P(-9), P(-18, 7), 1)
+        return P(44)
     if cat == 'u_martillo_heraldo':
         # el martillo de Gaspar: mango largo y cabeza dorada que todavía guarda la luz que robó
         pygame.draw.line(s, (90, 70, 50), P(-10), P(30), W_(4))

@@ -3341,6 +3341,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             if kind == 'daga_luz':
                 self.jf_draw_dagger(s, x, y, sx, sy, a, vx, vy, glows, lights)
                 continue
+            if kind == 'cuervo':
+                self.jf_draw_crow(s, x, y, sx, sy, a, vx, vy, glows, lights)
+                continue
             if self.story and self.mg_draw_proj(s, kind, x, y, sx, sy, a, vx, vy, glows, lights):
                 continue
             if self.draw_ext_proj(s, pid, kind, x, y, sx, sy, a, vx, vy, glows, lights):

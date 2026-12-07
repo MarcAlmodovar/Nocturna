@@ -29,7 +29,9 @@ Encrucijada del Heraldo, donde se juntan los caminos de Brezal, de las Ruinas y 
 - La cocina, las cuadras y el dormitorio de la tropa. Por las cuadras se llega al dormitorio y por él a los calabozos.
 - Los calabozos: tres celdas; en la de en medio, Nico y Liebre. El carcelero guarda las llaves. Una reja de hierro da al
   patio: se abre con la palanca de dentro (el atajo: ya no hay que volver a cruzar cuadras y dormitorio).
-- La torre del homenaje: su rastrillo está bajado. Arriba graznan los cuervos de Lady Corvina, la castellana (H4d).
+- La torre del homenaje: su rastrillo está bajado hasta que vuelves a Brezal con los niños; entonces un cuervo te trae
+  una nota de la castellana («Sube a mi torre y paga tú») y el rastrillo aparece subido. Detrás, el vestíbulo, y por la
+  escalera del muro, el salón de los cuervos: Lady Corvina (H4d, jefes 'corvina', arena 'torre').
 """
 from pueblos import Canvas
 
@@ -37,7 +39,7 @@ STAGES = ['antes', 'diezmo', 'castillo', 'libres', 'vuelta']
 IDX = {s: i for i, s in enumerate(STAGES)}
 
 # puertas que se abren (marca del plano de cada una)
-DOORS = {'rastrillo': 'R', 'reja': 'W', 'celda': 'D'}
+DOORS = {'rastrillo': 'R', 'reja': 'W', 'celda': 'D', 'torre': 'K'}
 
 # la guarnición: marca → clase de enemigo
 GARRISON = {'1': 'gris_soldado', '2': 'gris_ballestero', '3': 'gris_lancero', '4': 'gris_carcelero'}
@@ -156,7 +158,29 @@ def _plan():
     return c.rows()
 
 
-PLAN = _plan()
+def _torre():
+    """La torre del homenaje, que sobresale al norte de la muralla (64×22): el salón de los cuervos, donde Lady Corvina
+    recibe (la arena de jefes.ARENAS['torre']). Se sube desde el vestíbulo de la torre (el cuadrado de detrás del
+    rastrillo 'K') por la escalera del muro."""
+    c = Canvas(64, 22)
+    c.house(13, 0, 50, 21)
+    c.put(32, 3, 'S')                         # la estatua del Rey, detrás del sitio de la castellana
+    for (x, y) in ((18, 4), (45, 4), (18, 17), (45, 17), (24, 2), (39, 2)):
+        c.put(x, y, 'P')
+    for (x, y) in ((15, 2), (48, 2), (15, 19), (48, 19)):
+        c.put(x, y, 'l')
+    c.fill(31, 21, 32, 21, '.')               # la escalera baja al vestíbulo
+    return c.rows()
+
+
+# la torre va encima: el plano entero son las 22 filas de la torre y las 50 del castillo
+_rows = _torre() + _plan()
+for _y in (22, 23, 24, 25):                    # la escalera: entre muros, atraviesa la muralla y el muro del vestíbulo
+    r_ = _rows[_y]
+    if _y < 24:
+        r_ = r_[:13] + '#' * 38 + r_[51:]          # el pie de la torre, macizo, pegado a la muralla
+    _rows[_y] = r_[:31] + '..' + r_[33:]
+PLAN = _rows
 CENTER = (len(PLAN[0]) // 2, len(PLAN) // 2)
 
 
@@ -209,6 +233,8 @@ VUELTA = [
     ('remedios', 'El pueblo ha juntado lo que guardaba para pagar el diezmo. Ya no hace falta. Es tuyo.'),
     ('remedios', 'Pero la Guardia volverá, y esa castellana de los cuervos no olvida. Y lo de la Perrera Real... '
                  'Si el Rey tiene un perro que come niños, alguien tendría que ir a verlo.'),
+    ('voz', '(Un cuervo se posa en la valla de la plaza. Lleva una nota atada a la pata: «Has dejado sin cena al perro del '
+            'Rey. Sube a mi torre y paga tú. El rastrillo está abierto. — C.»)'),
 ]
 
 LOOK['cerrada'] = ('La celda', 'Nico y Liebre te miran desde el fondo, abrazados. Está cerrada con llave: las llaves las '

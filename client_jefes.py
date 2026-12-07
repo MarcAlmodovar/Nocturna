@@ -20,7 +20,8 @@ PY = gfx34.PROJ_Y
 # arma hacia arriba (+) o hacia abajo (-)); cuerpo = (inclinación, agacharse, salto, giro)
 _I = {'gaspar': ((0.9, 11, -2, 0.7, -0.35), (-0.9, 10, 0, -0.3, 0.0)),
       'ulric': ((1.0, 12, 0, 0.5, -0.2), (-1.0, 12, 0, -0.5, -0.2)),
-      'bestia': ((0.7, 14, -5, 0.5, -0.4), (-0.7, 14, -5, -0.5, -0.4))}     # encorvado, las zarpas colgando delante
+      'bestia': ((0.7, 14, -5, 0.5, -0.4), (-0.7, 14, -5, -0.5, -0.4)),     # encorvado, las zarpas colgando delante
+      'corvina': ((0.55, 14, 2, 0.25, -0.1), (-2.5, 6, 4, -2.2, 0.0))}      # en guardia de esgrima: la otra mano a la espalda
 KF = {
     'gaspar': {
         'over_w': ((0.25, 5, 24, 0.0, 1.0), (-0.9, 9, 2, -0.4, 0.0), (-3, 0, 0, 0)),
@@ -90,6 +91,25 @@ KF['bestia'] = {
     'kneel': ((0.4, 5, 26, 0.2, 0.9), (-0.4, 5, 26, -0.2, 0.9), (4, 15, 0, 0)),
     'stagger': ((1.3, 14, -6, 1.0, -0.8), (-1.3, 14, -6, -1.0, -0.8), (-6, 9, 0, 0)),
 }
+_CL = (-2.5, 6, 4, -2.2, 0.0)       # Corvina: la mano libre, a la espalda
+KF['corvina'] = {
+    'side_w': ((2.1, 12, 8, 2.5, 0.2), _CL, (-2, 1, 0, -0.4)),
+    'side_s': ((-1.3, 20, 3, -1.5, 0.0), _CL, (7, 2, 0, 0.5)),
+    'back_w': ((-1.4, 12, 6, -2.0, 0.1), _CL, (-1, 1, 0, 0.5)),
+    'back_s': ((1.5, 20, 3, 1.8, 0.0), _CL, (7, 2, 0, -0.5)),
+    'stab_w': ((0.35, 5, 4, 0.0, 0.0), (-2.0, 10, 10, -1.6, 0.3), (-5, 5, 0, -0.3)),
+    'stab_s': ((0.05, 28, 3, 0.0, 0.0), (-2.6, 12, 8, -2.4, 0.2), (13, 7, 0, 0.2)),
+    'over_r': ((0.5, 15, 0, 0.3, -0.2), _CL, (2, 1, 0, 0)),
+    'vanish': ((1.8, 14, 22, 2.0, 0.6), (-1.8, 14, 22, -2.0, 0.6), (-4, 6, 0, 0)),
+    'appear': ((0.3, 8, 2, 0.1, 0.0), (-1.9, 12, 8, -1.8, 0.2), (2, 12, 0, 0)),
+    'summon': ((0.6, 14, -6, 0.4, -0.6), (-0.3, 8, 34, -0.2, 1.0), (-3, 0, 0, 0)),
+    'taunt': ((0.15, 8, 16, 0.0, 1.0), _CL, (-2, 0, 0, 0)),             # el saludo de esgrima, la hoja delante de la cara
+    'flurry_w': ((1.2, 8, 4, 1.6, 0.0), (-1.2, 8, 4, -1.6, 0.0), (0, 9, 0, 0)),
+    'flurry_s': ((1.6, 22, 4, 1.6, 0.0), (-1.6, 18, 4, -1.6, 0.0), (0, 6, 0, 0)),
+    'stagger': ((1.2, 12, -6, 1.0, -0.8), (-1.2, 12, -6, -1.0, -0.8), (-5, 8, 0, 0)),
+    'kneel': ((0.6, 16, -10, 0.4, -0.9), (-0.6, 12, -4, -0.4, -0.5), (3, 13, 0, 0)),
+    'rise': ((0.55, 14, 2, 0.25, -0.1), _CL, (0, 4, 0, 0)),
+}
 BODY0 = (0, 0, 0, 0)
 
 # estilo del muñeco de cada jefe
@@ -99,6 +119,10 @@ STYLE = {
     # Ruperto: un oso de pie, enorme y encorvado, con los jirones del delantal de molinero todavía puestos
     'bestia': dict(helm='calvo', head=(88, 62, 42), skin=(88, 62, 42), eyes=(250, 210, 90), bw=1.75, shw=1.2, armw=2.4, armc=(96, 68, 46),
                    handc=(58, 42, 32), legc=(82, 58, 40), bootc=(52, 38, 28), cape=None, sash=(222, 214, 196)),
+    # Lady Corvina: vestido negro de corte, capa de plumas de cuervo, guantes, el pelo negro recogido y los ojos rojos
+    'corvina': dict(head=(226, 212, 204), skin=(226, 212, 204), eyes=(170, 30, 60), bw=0.92, shw=1.05, armw=0.95,
+                    armc=(38, 34, 46), handc=(26, 24, 30), legc=(34, 30, 42), bootc=(22, 20, 26), cape=(24, 20, 30),
+                    pauldron=True, pauldc=(30, 26, 36), robe=True, sash=(150, 30, 60)),
     'gaspar': dict(helm='yelmo', head=(150, 152, 165), bw=1.15, shw=1.3, armw=1.3, armc=(112, 116, 128), handc=(150, 152, 165),
                    legc=(80, 84, 96), bootc=(60, 62, 72), cape=(64, 68, 86), pauldron=True, pauldc=(160, 164, 178), robe=True,
                    sash=(196, 160, 70)),
@@ -167,7 +191,7 @@ class JefesUI:
             e = _ease_out(min(1.0, p * st['pdur'] / 0.3))
         target = self.jf_kf(kind, pose)
         st['cur'] = _lerp_kf(st['from'], target, e)
-        st['spin'] = p * math.tau * 2 if pose == 'reap_s' else 0.0
+        st['spin'] = p * math.tau * 2 if pose in ('reap_s', 'flurry_s') else 0.0
         return st, pose, p
 
     # ---------------------------------------------------------------- dibujo del jefe
@@ -193,7 +217,15 @@ class JefesUI:
         y -= jump * k
         col = data['col']
         col2 = data['col2']
+        if kind == 'corvina' and pose in ('gone', 'vanish', 'appear'):
+            self.jf_crow_swirl(s, sx, sy, k, pose, pp)
+            if pose == 'gone':
+                return                              # deshecha en cuervos: solo se ve la bandada
         sty = dict(STYLE.get(kind, {}))
+        if kind == 'corvina' and 'hair_fn' not in sty:
+            from client_prologo import _hair
+            STYLE['corvina']['hair_fn'] = _hair((26, 22, 30), braids=False)
+            sty = dict(STYLE['corvina'])
         sty['crouch'] = crouch + (5 if kind == 'bestia' else 0)       # la Bestia nunca se pone del todo derecha
         if kind == 'bestia':
             sty['extra'] = None
@@ -230,6 +262,37 @@ class JefesUI:
                             styles={'_jefe': sty}, extra=beast_extra)
         if kind == 'bestia':
             self.jf_beast_head(s, x, y - 35 * k + sty['crouch'] * k, face, k, p2, flash)
+
+    def jf_crow_swirl(self, s, sx, sy, k, pose, pp):
+        """Los cuervos de Corvina: al deshacerse se abren en espiral; deshecha, giran en un remolino; al volver, se cierran."""
+        n = 14
+        spread = {'vanish': pp, 'gone': 1.0, 'appear': 1.0 - pp}.get(pose, 0.0)
+        for i in range(n):
+            a = self.t * (3.0 + (i % 3) * 0.7) + i * math.tau / n
+            r = (8 + 30 * spread + (i % 4) * 5) * k / 1.6
+            x = sx + math.cos(a) * r
+            y = sy - 26 * k / 1.6 - 10 * spread * k + math.sin(a) * r * 0.55 - (i % 5) * 4
+            flap = math.sin(self.t * 22 + i) * 3
+            w = 5 + (i % 3)
+            pygame.draw.lines(s, (18, 16, 22), False, [(x - w, y - flap), (x, y + 1), (x + w, y - flap)], 2)
+
+    def jf_draw_crow(self, s, x, y, sx, sy, a, vx, vy, glows, lights):
+        """Un cuervo de la bandada: aletea quieto mientras espera y sale disparado con las alas pegadas."""
+        moving = abs(vx) + abs(vy) > 50
+        ca, sa = math.cos(a), math.sin(a)
+        if moving:
+            for i in range(1, 4):
+                pygame.draw.circle(s, (40, 34, 44), (int(sx - ca * 9 * i), int(sy - sa * 9 * i * PY)), max(1, 4 - i))
+            body = [(sx + ca * 10, sy + sa * 10 * PY), (sx - sa * 5 - ca * 6, sy + ca * 5 * PY - sa * 6),
+                    (sx - ca * 8, sy - sa * 8 * PY), (sx + sa * 5 - ca * 6, sy - ca * 5 * PY - sa * 6)]
+            pygame.draw.polygon(s, (20, 18, 24), body)
+        else:
+            flap = math.sin(self.t * 24 + x * 0.1) * 5
+            sy += math.sin(self.t * 6 + x) * 2
+            pygame.draw.polygon(s, (20, 18, 24), [(sx - 11, sy - 3 - flap), (sx, sy + 2), (sx + 11, sy - 3 - flap), (sx, sy - 3)])
+            pygame.draw.ellipse(s, (26, 22, 30), (sx - 4, sy - 4, 8, 8))
+        pygame.draw.circle(s, (220, 40, 60), (int(sx + ca * 6), int(sy + sa * 6 * PY - 1)), 1)
+        glows.append((x, y, 20, (120, 20, 40)))
 
     def jf_beast_extra(self, s, x, hy, shy, dx, dy, k, C, p2, v, glows):
         """La Bestia: el hocico (si mira hacia ti) y el Resquicio que le brilla en el pecho."""
@@ -333,6 +396,19 @@ class JefesUI:
 
     def jf_weapon(self, s, kind, side, hand, a, k, C, pose, p2, glows):
         hx, hy = hand
+        if kind == 'corvina':
+            if side != 'r':
+                return
+            # el estoque: hoja larga y fina, cazoleta de lazo y una pluma en el pomo
+            ca, sa = math.cos(a), math.sin(a)
+            tip = (hx + ca * 30 * k, hy + sa * 30 * k)
+            pygame.draw.line(s, C((200, 204, 214)), (hx + ca * 3 * k, hy + sa * 3 * k), tip, max(1, int(1.3 * k)))
+            pygame.draw.line(s, C((246, 248, 252)), (hx + ca * 5 * k, hy + sa * 5 * k), (hx + ca * 22 * k, hy + sa * 22 * k), 1)
+            pygame.draw.circle(s, C((40, 36, 48)), (int(hx + ca * 2 * k), int(hy + sa * 2 * k)), max(2, int(2.6 * k)), max(1, int(k)))
+            pygame.draw.line(s, C((30, 26, 36)), (hx, hy), (hx - ca * 7 * k + sa * 3 * k, hy - sa * 7 * k - ca * 3 * k), max(1, int(1.5 * k)))
+            if p2:
+                pygame.draw.line(s, (220, 40, 70), (hx + ca * 18 * k, hy + sa * 18 * k), tip, max(1, int(k)))
+            return
         if kind == 'bestia':
             # tres garras curvas por zarpa; con rabia, manchadas de rojo
             ca, sa = math.cos(a), math.sin(a)
@@ -476,11 +552,18 @@ class JefesUI:
             return True
         if k == 'jsw':
             x, y, ang, rng, half, kind, p2 = ev[1:8]
-            col = (255, 235, 200) if kind == 'gaspar' else (240, 200, 180) if kind == 'bestia' else (230, 220, 220)
+            col = (255, 235, 200) if kind == 'gaspar' else (240, 200, 180) if kind == 'bestia' else (220, 200, 230) if kind == 'corvina' else (230, 220, 220)
             if p2:
                 col = (255, 214, 110) if kind == 'gaspar' else (240, 90, 80)
             self.jf_fx.append(['arc', x, y, ang, rng, half, 0.0, 0.22, col])
             self.sfx.play('swing', 0.7)
+            return True
+        if k == 'jcrows':
+            # Lady Corvina: se deshace (0) o vuelve (1) en una bandada, o la llama (2)
+            x, y, mode = ev[1:4]
+            self.parts.burst(x, y - 30, 22 if mode < 2 else 14, (24, 20, 28), spd=200 if mode == 0 else 140, life=0.9, size=4)
+            self.parts.burst(x, y - 30, 6, (150, 30, 60), spd=120, life=0.6, size=2)
+            self.sfx.play('swing', 0.5)
             return True
         if k == 'jroar':
             # el rugido de la Bestia (1: el grande, que empuja)

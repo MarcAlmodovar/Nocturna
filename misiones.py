@@ -62,6 +62,21 @@ QUESTS = [
              ('cg>=vuelta', 'Los niños han llegado a Brezal antes que yo. El pueblo me ha dado lo que guardaba para '
                             'pagar el diezmo.'),
          ]),
+    dict(k='castellana', name='La castellana de los cuervos', kind='main', where='La torre del Castillo Gris',
+         who='Lady Corvina', start='cg>=vuelta', done='jd:corvina', goal='torre',
+         entries=[
+             ('cg>=vuelta', 'Un cuervo me ha traído una nota a la plaza de Brezal: «Has dejado sin cena al perro del Rey. '
+                            'Sube a mi torre y paga tú. El rastrillo está abierto. — C.»'),
+             ('jd:corvina', 'Lady Corvina se ha deshecho en plumas negras. Sus cuervos se han ido volando hacia el este, '
+                            'al Bosque Umbrío. Mandaba a los niños de la Cosecha a la Perrera Real, a dar de comer al '
+                            '«perro del Rey».'),
+         ]),
+    dict(k='perrera', name='El perro del Rey', kind='main', where='La Perrera Real, en el Bosque Umbrío', who='Nico y Liebre',
+         rumor='cg>=libres', start=None, done=None,
+         rumor_text='Nico dice que la señora de los cuervos los iba a mandar a la Perrera Real, «a ver al perro del Rey, que '
+                    'tiene hambre». Remedios dice que la Perrera está en el Bosque Umbrío, al este, y que nadie que haya '
+                    'entrado ha vuelto para contarlo.',
+         entries=[]),
     dict(k='raices', name='Echar raíces', kind='side', where='Brezal', who='Remedios, la alcaldesa',
          rumor='pro>=hecho', start='casa:brezal', done='casa:brezal',
          rumor_text='Remedios dice que el terreno del sureste de Brezal, el de la valla, está sin dueño desde que la '

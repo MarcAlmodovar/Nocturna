@@ -292,6 +292,15 @@ STORY_UNIQUE = {
                             A(t='multi', hits=3, iv=0.08, rng=74, arc=100, m=0.8, cd=0.5, n='Destrozar')],
                      heavy=A(t='leap', dist=220, aoe=110, m=2.0, cd=1.0, st=24, n='Aplastar'),
                      art=A(t='warcry', acd=14, st=0, n='Rugido del molino')),
+    # H4d: el estoque de Lady Corvina. Estocadas rápidas; el arte te deshace en plumas y te deja a un paso, con el golpe listo.
+    'u_estoque': dict(name='Estoque de la Castellana', kind='melee', dmg=15, cd=0.26, st=8, kb=70, crit=0.18, unique=True, story=True,
+                      look='espada', ucol=(150, 30, 60), elem='sangrado', upass='frenesi',
+                      udesc='El estoque con el que Lady Corvina enseñaba esgrima a los hijos de los nobles. Lo limpiaba con plumas.',
+                      combo=[A(t='thrust', rng=110, w=22, lunge=40, cd=0.26, n='Estocada'),
+                             A(t='thrust', rng=110, w=22, lunge=40, cd=0.26, n='Estocada'),
+                             A(t='multi', hits=3, iv=0.07, rng=104, arc=50, m=0.7, cd=0.45, n='Picotazos')],
+                      heavy=A(t='thrust', rng=150, w=26, m=1.9, lunge=120, cd=0.8, st=18, n='Estocada a fondo'),
+                      art=A(t='dash', dist=280, m=2.6, crit=1, acd=6, st=16, n='Paso del cuervo')),
 }
 WEAPON_CATS.update(STORY_UNIQUE)
 import magia as _magia     # catalizadores de la historia (bastones y sellos con potencia y requisitos)
@@ -793,6 +802,8 @@ BOSSES['bestia'] = dict(n='Ruperto, la Bestia del Molino', t='El molinero de Bre
                         col=(96, 68, 46), col2=(150, 40, 30), elem='', atks=[], runes=1500, story=True)
 BOSSES['gaspar'] = dict(n='Sir Gaspar, el Heraldo Cojo', t='Comandante de la Guardia Gris', hp=2050, dmg=24, spd=104, r=21, shape='jefe_h',
                         col=(112, 116, 128), col2=(230, 196, 90), elem='', atks=[], runes=2400, story=True)
+BOSSES['corvina'] = dict(n='Lady Corvina, la Castellana Cuervo', t='Señora del Castillo Gris', hp=1750, dmg=19, spd=150, r=18, shape='jefe_h',
+                         col=(40, 36, 48), col2=(150, 30, 60), elem='', atks=[], runes=2800, story=True)
 
 # ---------------------------------------------------------------- talismanes nuevos (fase D, familias)
 from contenido_d import TALISMAN_EXTRA, TAL_FAMILY, TAL_FAMILIES  # noqa: E402

@@ -115,6 +115,10 @@ SPELLS = {
                           col=(200, 70, 50), mv=A(t='mnova', r=150, kb=560, cd=1.0), boss='bestia',
                           desc='Un rugido que empuja a todo lo que tienes cerca y lo hace sangrar.',
                           story='Ruperto rugía para que nadie entrara en el molino. No era rabia: era miedo a lo que haría.'),
+    'bandada': dict(n='Bandada', school='h', fp=20, req={'int': 14}, sl=1, dmg=11, fam='lanza', elem='sangrado',
+                    col=(150, 30, 60), mv=A(t='pdaggers', cnt=5, cd=0.9, pk='cuervo'), boss='corvina',
+                    desc='Cinco cuervos esperan en el aire y se lanzan, uno detrás de otro, contra lo que tengas delante.',
+                    story='Lady Corvina criaba a sus cuervos con migas de pan y nombres de niños. Ellos nunca olvidan un nombre.'),
 }
 SCHOOL_NAME = {'h': 'Hechicería', 'm': 'Milagro'}
 SCHOOL_ATTR = {'h': 'int', 'm': 'fe'}
@@ -130,6 +134,9 @@ SOULS = {
     'bestia': dict(n='Resquicio del molino', runes=1800, col=(200, 60, 50),
                    story='La piedrecita roja que Ruperto se tragó con la harina. Aún está caliente. Late, despacio, como si comiera.',
                    opts=[('w', 'u_garras'), ('s', 'rugido_molino')]),
+    'corvina': dict(n='Pluma de la Castellana', runes=3000, col=(150, 30, 60),
+                    story='Una pluma negra, más larga que una mano, que sigue caliente. Si la miras mucho rato, la pluma te mira a ti.',
+                    opts=[('w', 'u_estoque'), ('s', 'bandada')]),
 }
 
 # ---------------------------------------------------------------- dónde se encuentra cada cosa (con su historia)
@@ -145,9 +152,9 @@ PICKUPS = [
          who='Un cuaderno de aprendiz con la primera lección de la Torre, mil veces repetida.'),
     dict(k='brezal_altar', at='brezal', dx='9', it=('s', 'curar'),
          who='En el altar de Brezal, entre velas, alguien dejó escrita la oración de la Llama sanadora.'),
-    dict(k='capilla_sello', at='castillo_gris', dx=-25, dy=-16, it=('w', 'm_sello_guardia'),
+    dict(k='capilla_sello', at='castillo_gris', dx=-25, dy=-5, it=('w', 'm_sello_guardia'),
          who='En la capilla de la Guardia Gris, sobre el reclinatorio del capellán.'),
-    dict(k='capilla_bendicion', at='castillo_gris', dx=-25, dy=-12, it=('s', 'bendicion'),
+    dict(k='capilla_bendicion', at='castillo_gris', dx=-25, dy=-1, it=('s', 'bendicion'),
          who='El misal del capellán, abierto por la bendición de las espadas.'),
     dict(k='primeros_baston', at='ruinas_primeros', dx=3, dy=-5, it=('w', 'm_baston_primeros'),
          who='Entre las piedras de las Ruinas de los Primeros, donde las paredes aún brillan de noche.'),

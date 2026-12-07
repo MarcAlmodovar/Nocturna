@@ -151,6 +151,9 @@ class JefesMixin:
         need = a.get('need')
         if not need:
             return True
+        if need.startswith('cg>='):                  # etapas del castillo (castillo.py)
+            import castillo as CG
+            return hasattr(self, 'cg') and CG.IDX[self.cg] >= CG.IDX[need[4:]]
         return self.mol_reached(need) if hasattr(self, 'mol_reached') else False
 
     def j_near_fog(self, x, y):
@@ -327,9 +330,13 @@ class JefesMixin:
             self.j_say(b, 'heal', 0.5)
             if b.kind == 'bestia':
                 return 'charge' if dist > 160 else 'claws'
+            if b.kind == 'corvina':
+                return 'vanish' if dist > 200 else 'thrusts'
             return 'lunge' if b.kind == 'ulric' else self.rnd.choice(['stab', 'daggers'])
         if b.kind == 'bestia':
             return self.j_choose_bestia(b, tgt, dist, behind)
+        if b.kind == 'corvina':
+            return self.j_choose_corvina(b, tgt, dist, behind)
         if dist > 360:
             if b.kind == 'ulric':
                 return 'harvest' if b.p2 and self.rnd.random() < 0.6 else 'lunge'
@@ -522,6 +529,116 @@ class JefesMixin:
             yield from self.jm_reap(b)
         else:
             yield self.j_pose_set(b, 'over_r', 1.0)
+
+    # ================================================================ Lady Corvina, la Castellana Cuervo (estoque y cuervos)
+    def j_choose_corvina(self, b, tgt, dist, behind):
+        if dist > 330:
+            opts = ['vanish', 'murder', 'thrusts'] + (['murder', 'vanish'] if b.p2 else [])
+        elif behind and self.rnd.random() < 0.6:
+            opts = ['vanish', 'fence']
+        else:
+            opts = ['fence', 'fence', 'thrusts', 'vanish'] + (['flurry', 'murder', 'vanish', 'thrusts'] if b.p2 else [])
+            if self.rnd.random() < 0.12 and b.last_mv != 'taunt':
+                return 'taunt'
+        opts = [o for o in opts if o != b.last_mv] or opts
+        return self.rnd.choice(opts)
+
+    def jm_fence(self, b):
+        """Esgrima: de dos a cuatro cortes rápidos y alternos (cinco con rabia); el último, retrasado."""
+        n = self.rnd.randint(2, 4) + (1 if b.p2 else 0)
+        for i in range(n):
+            last = i == n - 1
+            w, s_ = ('side_w', 'side_s') if i % 2 == 0 else ('back_w', 'back_s')
+            wu = 0.38 if i == 0 else 0.2
+            if last:
+                wu = self.j_delay(b, 0.36)
+            yield self.j_pose_set(b, w, wu, 4.0 if i == 0 else 3.0)
+            b.track = 0
+            self.j_pose_set(b, s_, 0.14)
+            self.j_lunge(b, 300, 0.1)
+            yield 0.05
+            self.j_arc(b, 86, 0.85, 0.75 if not last else 1.0, kb=220)
+            yield 0.1
+        yield self.j_pose_set(b, 'over_r', 0.55)
+
+    def jm_thrusts(self, b):
+        """Estocadas a fondo: cruza media sala con cada una. Dos o tres (cuatro con rabia)."""
+        n = self.rnd.randint(2, 3) + (1 if b.p2 else 0)
+        for i in range(n):
+            yield self.j_pose_set(b, 'stab_w', 0.42 if i == 0 else self.j_delay(b, 0.24), 5.0)
+            b.track = 0.4
+            self.j_pose_set(b, 'stab_s', 0.18)
+            self.j_lunge(b, 640, 0.18, hit=0.95)
+            yield 0.2
+            b.track = 0
+        yield self.j_pose_set(b, 'over_r', 0.6)
+
+    def j_crow_spot(self, b, tgt):
+        """Dónde vuelve a aparecer: a la espalda de quien persigue (del otro lado de donde estaba ella), dentro de la sala."""
+        a = math.atan2(tgt.y - b.y, tgt.x - b.x) + self.rnd.uniform(-0.5, 0.5)
+        x, y = tgt.x + math.cos(a) * 84, tgt.y + math.sin(a) * 84
+        ar = J.ARENAS.get(b.arena)
+        if ar:
+            dx, dy = x - ar['x'], y - ar['y']
+            d = math.hypot(dx, dy)
+            if d > ar['r'] - 40:
+                x, y = ar['x'] + dx / d * (ar['r'] - 40), ar['y'] + dy / d * (ar['r'] - 40)
+        return self.free_spot_near(x, y, b.r, 60)
+
+    def jm_vanish(self, b):
+        """Se deshace en cuervos, desaparece y vuelve a tu espalda con una estocada."""
+        tgt = self.players.get(b.target)
+        yield self.j_pose_set(b, 'vanish', 0.45, 2.0)
+        self.ev('jcrows', int(b.x), int(b.y), 0)
+        b.invuln = True
+        b.track = 0
+        self.j_pose_set(b, 'gone', 0.75)
+        yield 0.75 if not b.p2 else 0.5
+        tgt = self.players.get(b.target) or tgt
+        if tgt is not None and tgt.alive:
+            b.x, b.y = self.j_crow_spot(b, tgt)
+            b.face = math.atan2(tgt.y - b.y, tgt.x - b.x)
+        self.ev('jcrows', int(b.x), int(b.y), 1)
+        if self.rnd.random() < 0.4:
+            self.j_say(b, 'vanish')
+        yield self.j_pose_set(b, 'appear', 0.3 if not b.p2 else 0.22)
+        b.invuln = False
+        self.j_pose_set(b, 'stab_s', 0.18)
+        self.j_lunge(b, 420, 0.14, hit=1.1)
+        yield 0.2
+        if b.p2 and self.rnd.random() < 0.6:
+            yield from self.jm_fence(b)
+            return
+        yield self.j_pose_set(b, 'over_r', 0.5)
+
+    def jm_murder(self, b):
+        """Una bandada: los cuervos esperan en el aire a su alrededor y se lanzan, uno detrás de otro, a por ti."""
+        yield self.j_pose_set(b, 'summon', 0.55, 3.0)
+        b.track = 0
+        n = 3 + (2 if b.p2 else 0)
+        for i in range(n):
+            a = b.face + math.pi + (i - (n - 1) / 2) * 0.7
+            x, y = b.x + math.cos(a) * 60, b.y + math.sin(a) * 60
+            pr = dict(id=self.nid(), x=x, y=y, vx=math.cos(a) * 2, vy=math.sin(a) * 2, r=9, dmg=b.dmg * 0.5, team='e',
+                      owner=b.id, kind='cuervo', life=2.6, pierce=0, hit=set(), elem='sangrado', boom=0, homing=0, slow=False, ox=x, oy=y,
+                      frz=0.45 + 0.24 * i + self.rnd.uniform(0, 0.1))
+            self.projs.append(pr)
+            self.j_dag.append({'pr': pr, 't': pr['frz'], 'tgt': b.target, 'arena': b.arena})
+        self.ev('jcrows', int(b.x), int(b.y), 2)
+        yield 0.4
+        yield self.j_pose_set(b, 'over_r', 0.5)
+
+    def jm_flurry(self, b):
+        """(Rabia) Remolino de plumas: gira con el estoque y los cuervos alrededor; tres vueltas, cada una más ancha."""
+        yield self.j_pose_set(b, 'flurry_w', 0.5, 3.0)
+        b.track = 0
+        self.j_pose_set(b, 'flurry_s', 0.75)
+        for i in range(3):
+            r = 96 + i * 18
+            self.ev('jspin', int(b.x), int(b.y), r, b.kind)
+            self.j_slam_spin(b, r, 0.6)
+            yield 0.25
+        yield self.j_pose_set(b, 'stagger', 0.7)
 
     # ================================================================ Ruperto, la Bestia del Molino (garras)
     def j_choose_bestia(self, b, tgt, dist, behind):

@@ -79,6 +79,10 @@ class PrologoUI:
     def pr_event(self, ev):
         k = ev[1]
         if k == 'dlg':
+            # lo que quedaba de la conversación anterior se acorta: manda lo nuevo
+            if self.pr_dlg:
+                self.pr_dlg = self.pr_dlg[:1]
+                self.pr_dlg[0][2] = min(self.pr_dlg[0][2], 1.2)
             for who, text in PR.DLG.get(ev[2], []):
                 text = text.format(n=self.pr_name())
                 self.pr_dlg.append([who, text, 2.6 + len(text) * 0.05])
@@ -247,6 +251,9 @@ class PrologoUI:
         def add(y, fn):
             out.append((y, 4, fn))
 
+        for (tx, ty) in self.pr_wheat():
+            if vis(tx, ty, 40):
+                add(ty - 9000, (lambda s, ox_, oy_, li, gl, tx=tx, ty=ty: self.pr_draw_wheat(s, tx - ox_, ty - oy_, tx)))
         wx, wy = PR.P('well')
         if vis(wx, wy):
             add(wy + 40, lambda s, ox_, oy_, li, gl: self.pr_draw_well(s, wx - ox_, wy - oy_))
@@ -292,7 +299,8 @@ class PrologoUI:
         if st in ('huida', 'salto'):
             ax, ay = PR.P('aldren')
             if vis(ax, ay):
-                add(ay, lambda s, ox_, oy_, li, gl: self.pr_person(s, 'aldren', ax - ox_, ay - oy_, -math.pi / 2, None, 1.05))
+                add(ay, lambda s, ox_, oy_, li, gl: (li.append((ax, ay - 20, 120, (150, 170, 220))),
+                                                     self.pr_person(s, 'aldren', ax - ox_, ay - oy_, -math.pi / 2, None, 1.05)))
         # huellas que se alejan de la hoguera del Recodo
         if st in ('despertar', 'hecho'):
             kx, ky = PR.P('wake')
@@ -334,13 +342,13 @@ class PrologoUI:
     def pr_draw_fire(self, s, x0, y0, fw, ox, oy, lights, glows):
         """Una casa ardiendo: llamas por el tejado, humo y brasas."""
         rr = random.Random(int(x0 * 7 + y0))
-        n = max(2, fw // 2)
+        n = max(3, fw - 2)
         for i in range(n):
             fx = x0 + (i + 0.5) / n * fw * TILE + rr.uniform(-8, 8)
             fy = y0 + rr.uniform(-6, 10)
             sx, sy = fx - ox, fy - oy - 26
-            h = 26 + 12 * math.sin(self.t * 7 + i * 1.7 + x0) + rr.uniform(0, 10)
-            w_ = 11 + rr.uniform(0, 5)
+            h = 38 + 14 * math.sin(self.t * 7 + i * 1.7 + x0) + rr.uniform(0, 16)
+            w_ = 13 + rr.uniform(0, 6)
             sw = math.sin(self.t * 5 + i) * 3
             pygame.draw.polygon(s, (200, 60, 20), [(sx - w_, sy), (sx + w_, sy), (sx + sw, sy - h)])
             pygame.draw.polygon(s, (255, 150, 40), [(sx - w_ * 0.6, sy), (sx + w_ * 0.6, sy), (sx + sw * 1.3, sy - h * 0.7)])
@@ -354,6 +362,24 @@ class PrologoUI:
             if self.rng.random() < 0.08:
                 self.parts.add(fx, fy - 40, self.rng.uniform(-30, 30), -self.rng.uniform(40, 110), 1.0, 2, (255, 190, 80), 1)
         glows.append((x0 + fw * 16, y0 - 20, 60, (180, 70, 20)))
+
+    def pr_wheat(self):
+        if not hasattr(self, '_pr_wheat'):
+            import planos
+            st = PR.site('espigal')
+            self._pr_wheat = [((st['sx'] + x) * TILE + 16, (st['sy'] + y) * TILE + 16) for x, y in planos.find(st['plan'], 'y')]
+        return self._pr_wheat
+
+    def pr_draw_wheat(self, s, x, y, seed):
+        """Una casilla de trigo maduro: tallos dorados que se mecen."""
+        for i in range(5):
+            rx = ((seed * 7 + i * 13) % 26) - 13
+            ry = ((seed * 3 + i * 11) % 20) - 10
+            sw = math.sin(self.t * 1.6 + seed * 0.01 + i) * 2.5
+            bx, by = x + rx, y + ry + 8
+            tx, ty = bx + sw, by - 15
+            pygame.draw.line(s, (150, 124, 52), (bx, by), (tx, ty), 1)
+            pygame.draw.ellipse(s, (214, 178, 84), (tx - 2, ty - 5, 4, 7))
 
     def pr_draw_steps(self, s, x, y):
         """Huellas de botas que se alejan hacia el norte (quien te sacó del agua)."""
@@ -387,6 +413,9 @@ class PrologoUI:
         F = self.F
         st = p['s']
         goal = PR.GOALS.get(st)
+        fight = st == 'plaza' and any(k == 'cosecha' and state == 1 for k, state, _ in (self.me.get('ja') or []))
+        if fight:
+            goal = 'Derrota a Ulric, el Cosechador'
         if goal and not self.pr_fall:
             tw = F.f['ui'].size(goal)[0] + 46
             bg = pygame.Surface((tw, 30), pygame.SRCALPHA)
@@ -395,7 +424,7 @@ class PrologoUI:
             pygame.draw.polygon(s, GOLD, [(W / 2 - tw / 2 + 14, 25), (W / 2 - tw / 2 + 20, 19), (W / 2 - tw / 2 + 26, 25), (W / 2 - tw / 2 + 20, 31)])
             F.blit(s, 'ui', goal, W / 2 + 12, 25, (240, 230, 205), 'c')
         g = p.get('g')
-        if g and not self.pr_fall:
+        if g and not self.pr_fall and not fight:
             sx, sy = g[0] - ox, g[1] - oy - 70
             b = 4 * math.sin(self.t * 3)
             if 30 < sx < W - 30 and 60 < sy < H - 60:
@@ -427,7 +456,7 @@ class PrologoUI:
             who, text, _ = self.pr_dlg[0]
             lines = wrap(text, F.f['ui'], 700)
             h_ = 30 + 24 * len(lines) + (22 if PR.NAMES.get(who) else 0)
-            r = pygame.Rect(W / 2 - 380, H - 132 - h_, 760, h_)
+            r = pygame.Rect(W / 2 - 380, H - 200 - h_, 760, h_)
             bg = pygame.Surface(r.size, pygame.SRCALPHA)
             bg.fill((8, 6, 12, 205))
             s.blit(bg, r)

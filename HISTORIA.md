@@ -123,7 +123,12 @@ David cazó a los nueve hijos para que nadie pudiera heredar el alma de su padre
 
 La lista completa de jefes obligatorios por acto está en la sección 4.2.
 
-1. **Prólogo — La huida.** Solmeria de noche, la Cosecha, la huida; tutorial de combate; caída al mar.
+1. **Prólogo — La Cosecha de Espigal** (hecho, H4a). Espigal, la aldea que cultiva el trigo de Solmeria, de noche: el
+   Resquicio cayó en su pozo. El capitán Bertrán te manda registrar las casas; no matas a Marta ni a su hija Nela, la
+   Guardia se vuelve contra ti (tutorial), Ulric te cierra la plaza y saltas al torrente del Salto del Segador. El agua
+   te deja en el Recodo del Náufrago (orilla del río, Limhaven) junto a una hoguera que encendió otro (Aldren); Nela
+   promete acordarse de ti. Cambio sobre el plan: caes a un torrente que baja al río, no al mar (la costa queda muy lejos
+   de Brezal). Cada origen tiene su razón para estar esa noche (todos os criasteis en el orfanato de la Guardia Gris).
 2. **Acto I — El Caballero Olvidado** (Limhaven y Bosque Umbrío).
    - La aldea de **Brezal** te acoge: primeros NPCs amigos y la casa.
    - Sir Gaspar en el **Castillo Gris**.

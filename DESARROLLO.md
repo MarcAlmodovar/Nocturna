@@ -34,9 +34,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 - **Armas como en los Souls** (2026-12-07, pedido por el usuario), a falta de que las pruebe: `armas_historia.py` (38
   armas fijas con facción, historia y ataques), `server_armas.py`, `client_armas.py`, `gfx_armas.py`. Anselmo, el
   herrero de Brezal, las refuerza con esquirlas.
-- **H4a, prólogo «La Cosecha de Espigal»** (2026-12-07), a medias: jugable de principio a fin y probado (`pruebas/t_prologo.py`);
-  falta repasar las capturas de la plaza, la huida, la caída y el despertar, pasar todas las pruebas y los fuzz.
-- **Siguiente paso:** terminar de revisar H4a; luego H4b (Brezal y la Bestia del Molino).
+- **H4a, prólogo «La Cosecha de Espigal»** (2026-12-07), hecho a falta de que el usuario lo juegue (ranura nueva):
+  `prologo.py`, `server_prologo.py`, `client_prologo.py`; prueba `pruebas/t_prologo.py`.
+- **Siguiente paso:** H4b (Brezal y la Bestia del Molino).
 
 ## Decisiones del usuario
 
@@ -204,7 +204,11 @@ Tanda 3:
   plaza, Ulric, la huida, el salto al torrente y el despertar en la orilla del río (Limhaven) junto a una hoguera que
   encendió otro (Aldren). Termina al llegar a Brezal. Las partidas que ya existían no lo juegan. Cambio sobre
   HISTORIA.md: caes a un torrente que baja al río (no al mar), porque la costa queda lejísimos de Brezal. Las pruebas
-  antiguas usan `NOCTURNA_SIN_PROLOGO=1`. Pendiente: revisar capturas restantes, pasar todas las pruebas y fuzz.
+  antiguas usan `NOCTURNA_SIN_PROLOGO=1`.
+  - Retoques tras ver las capturas: trigales dorados (marca `y` del plano, los dibuja el cliente), llamas más grandes,
+    humo más suave, diálogo por encima del aviso de [E], las conversaciones viejas se acortan cuando empieza otra,
+    objetivo «Derrota a Ulric» durante la pelea, Aldren con algo de luz, Marta y Nela corren al Salto, quitado el trozo de
+    muro al norte de la plaza (cortaba el camino de Espigal) y la introducción del modo Expedición ya no sale en la historia.
 
 - **2026-12-07** — Armas de la historia como en los Souls (pedido por el usuario: «que cada arma tuviese una historia, por
   ejemplo espadas largas de la guardia de David… que la mayoría tengan movimientos especiales con sentido en la historia»;

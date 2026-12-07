@@ -380,7 +380,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.banner('BASTIÓN DEL CREPÚSCULO', 'Mesa Redonda: expedición · Héroes · Armería [B] · Custodio: mejoras · Gestas: logros')
         else:
             self.show_help = False
-            self.cine = dict(kind='intro', x=0, y=0, title='NOCTURNA', sub='', lvl=2, t=0.0, dur=5.5)
+            if not self.story:      # la historia tiene su propia introducción (prólogo)
+                self.cine = dict(kind='intro', x=0, y=0, title='NOCTURNA', sub='', lvl=2, t=0.0, dur=5.5)
 
     # ------------------------------------------------------------ recursos
     def make_vignette(self, col=(0, 0, 0), strength=150):
@@ -3725,7 +3726,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             F.blit(s, 'small', text, W - 16, y, col, 'tr', alpha=a)
             y += 20
         # --- interacción
-        if not self.cine:
+        if not self.cine and not (self.story and self.pr_fall):
             self.draw_prompt(s, me)
         if self.story:
             self.pr_draw_hud(s, self.ox, self.oy)

@@ -142,7 +142,7 @@ class PrologoMixin:
                 return False
         tx, ty = path[pr['fi'] + 1]
         d = math.hypot(tx - fx, ty - fy)
-        step = FAMILY_SPD * (1.35 if not escort else 1.0) * dt
+        step = FAMILY_SPD * (2.0 if not escort else 1.0) * dt
         if d <= step:
             pr['fam'] = [tx, ty]
             pr['fi'] += 1

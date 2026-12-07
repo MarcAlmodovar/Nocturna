@@ -236,8 +236,8 @@ def _arena(r, ground, rim, extra):
 
 
 # Plaza de la Cosecha (Solmeria): tierra pisada donde la Guardia Gris reúne a los elegidos. Casas de los segadores alrededor,
-# los huesos de los que se resistieron y la hoguera donde Ulric afila sus hoces.
-_cos = {(0, -16): '#', (1, -16): '#', (-1, -16): '#', (0, 16): ',', (0, 15): ',', (0, 17): ',', (1, 16): ',', (-1, 16): ','}
+# los huesos de los que se resistieron y la hoguera donde Ulric afila sus hoces. Al norte llega el camino de Espigal.
+_cos = {(0, 16): ',', (0, 15): ',', (0, 17): ',', (1, 16): ',', (-1, 16): ','}
 for (_x, _y) in [(-15, -6), (-16, -5), (-15, -5), (-16, -6), (15, -6), (16, -5), (15, -5), (16, -6), (-15, 7), (-16, 7), (15, 7), (16, 7)]:
     _cos[(_x, _y)] = '#'
 _cos.update({(-9, -9): 'b', (8, -10): 'b', (10, 8): 'b', (-7, 10): 'b', (0, -10): 'F', (-11, 0): 'r', (11, 1): 'r'})
@@ -261,7 +261,7 @@ PLANOS['patio_heraldo'] = _arena(14, '.', lambda x, y, d: 'r' if (x * 5 + y * 3)
 
 # ---------------------------------------------------------------- prólogo (H4a)
 # Marcas del guion (se pisan como terreno o suelo): A salida del jugador, K el capitán Bertrán, H escondite de Marta y Nela,
-# 1 2 3 patrullas de la Guardia, E escondite junto a la plaza, O pozo, L el Salto, N la familia al final, D Aldren, W despertar.
+# y trigal (lo dibuja el cliente), 1 2 3 patrullas de la Guardia, E escondite junto a la plaza, O pozo, L el Salto, N la familia al final, D Aldren, W despertar.
 
 # Espigal: aldea de segadores que cultiva el trigo de Solmeria. El Resquicio cayó en su pozo en primavera. Al norte, el
 # campamento de la Guardia Gris (tiendas y hoguera); al sur, el camino a la Plaza de la Cosecha. Trigales entre las casas.
@@ -270,9 +270,9 @@ PLANOS['espigal'] = """
 `  T    t     t    F    t     t        T       T       T  `
       T       t   K   A     t                             
   T              ,,,,,,,,                         T       
-      fffffffff     ,     ffffffffff   fffffffff          
-  T   fffffffff     ,     ffffffffff   fffffffff      T   
-      fffffffff     ,     ffffffffff   fffffffff          
+      yyyyyyyyy     ,     yyyyyyyyyy   yyyyyyyyy          
+  T   yyyyyyyyy     ,     yyyyyyyyyy   yyyyyyyyy      T   
+      yyyyyyyyy     ,     yyyyyyyyyy   yyyyyyyyy          
                     ,                                     
   #######   #########,########   #######     #######   T  
   #.....#   #.......#,#......#   #.....#     #.....#      
@@ -283,14 +283,14 @@ PLANOS['espigal'] = """
      ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,        
      ,         1     ,             OO   2    ,            
   #######            ,      r      OO        ,   ######   
-  #.....#    fffff   ,                fffff  ,   #....#   
-  #.....,,,,,fffff   ,         r      fffff  ,,,,.....#   
-  #.....#    fffff   ,      ######           ,   #....#   
+  #.....#    yyyyy   ,                yyyyy  ,   #....#   
+  #.....,,,,,yyyyy   ,         r      yyyyy  ,,,,.....#   
+  #.....#    yyyyy   ,      ######           ,   #....#   
   #######            ,      #....#    T      ,   ######   
      T               ,      #....#           ,         T  
-         ffffff      ,      ###.##   ffffff  ,            
-         ffffff      ,,,,,,,,,,,,,,,,,,,,,,,,,            
-   T     ffffff   E         3       ffffff        T       
+         yyyyyy      ,      ###.##   yyyyyy  ,            
+         yyyyyy      ,,,,,,,,,,,,,,,,,,,,,,,,,            
+   T     yyyyyy   E         3       yyyyyy        T       
                      ,                                    
      T         T     ,               T        T           
 """
@@ -342,7 +342,7 @@ CH_TILE = {'#': T_WALL, '.': T_FLOOR, ',': T_ROAD, '=': T_BRIDGE, '~': T_SHALLOW
            'P': T_FLOOR, 'S': T_FLOOR, 'G': T_FLOOR, 'F': None, 't': None, 'T': None, 'B': None, 'x': None, 'f': None, ' ': None,
            'C': None, 'M': None, 'b': None, 'r': None, 'm': None,
            'A': None, 'K': None, 'E': None, 'N': None, 'D': None, 'W': None, '1': None, '2': None, '3': None,
-           'H': T_FLOOR, 'L': T_FLOOR, 'O': T_DEEP}
+           'H': T_FLOOR, 'L': T_FLOOR, 'O': T_DEEP, 'y': None}
 CH_DECOR = {'P': D_PILLAR, 'S': D_STATUE, 'T': D_TREE, 't': D_TENT, 'F': D_CAMPFIRE, 'B': D_BOULDER, 'x': D_TOMB, 'f': D_FLOWERS,
             'b': D_BONES, 'r': D_RUBBLE, 'm': D_GLOWSHROOM}
 

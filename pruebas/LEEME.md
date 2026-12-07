@@ -44,6 +44,9 @@ Fase H1 (mundo grande del modo historia):
     HISTORIA=1 .venv/bin/python pruebas/fuzz.py 41 40   # fuzz en el modo historia (teletransportes por todo el mundo)
     .venv/bin/python pruebas/t_magia.py             # magia de la historia: hechizos, PM, gracia, Mirla y almas (M_*.png)
     .venv/bin/python pruebas/t_armas.py             # armas de la historia: botín, sitios, tiendas, Anselmo y ataques (A_*.png)
+    .venv/bin/python pruebas/t_prologo.py           # prólogo de la historia, de la introducción a Brezal (P_*.png; ORIGEN=clerigo...)
+
+Las pruebas de la historia que no son del prólogo ponen `NOCTURNA_SIN_PROLOGO=1` (la ranura nueva empieza ya en Brezal).
 
 Fase H2 (personaje):
 

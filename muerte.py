@@ -54,6 +54,11 @@ FOE = {
     'djinn': 'El djinn te ha concedido un deseo: descansar. No lo pediste.',
     'espectro': 'El espectro solo quería que alguien lo viera. Ya lo has visto.',
     'banshee': 'La banshee lloraba por alguien. Ahora sabes por quién.',
+    # la guarnición del Castillo Gris (castillo.py)
+    'gris_soldado': 'Te criaste con ellos en el orfanato. Ellos no te han reconocido. O sí, y les ha dado igual.',
+    'gris_ballestero': 'Desde las almenas del Castillo Gris se ve todo el camino. También se te veía venir a ti.',
+    'gris_lancero': 'Los lanceros escoltan el carro de la Cosecha. Hoy llevarán uno más.',
+    'gris_carcelero': 'Bodo tiene celdas de sobra. Ninguna con tu nombre: no hace falta.',
 }
 
 # la primera muerte de una partida

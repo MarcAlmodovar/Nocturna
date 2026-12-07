@@ -433,6 +433,13 @@ ENEMY_LORE.update({
     'gul': 'Nunca está lleno.',
     'banshee': 'Su lamento hiela la sangre y las piernas.',
 })
+# la guarnición del Castillo Gris (modo historia, castillo.py)
+ENEMY_LORE.update({
+    'gris_soldado': 'Se criaron en el orfanato de la Guardia, como tú. A ellos nadie les dijo que podían bajar el arma.',
+    'gris_ballestero': 'Desde las almenas del Castillo Gris se ve todo el camino de Brezal. Ellos lo miran todo el día.',
+    'gris_lancero': 'Escoltan los carros de la Cosecha hasta Solmeria. Nunca miran dentro.',
+    'gris_carcelero': 'Bodo guarda las llaves de los calabozos desde hace veinte Cosechas. Le gusta oír llorar a los niños: dice que así sabe que siguen vivos.',
+})
 ENEMY_TIPS.update({k: TRAIT_NAMES[v['trait']] for k, v in ENEMIES_D.items() if v.get('trait')})
 
 # --------------------------------------------------------------------------- personajes y encargos (D18)

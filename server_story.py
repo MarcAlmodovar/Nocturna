@@ -229,6 +229,8 @@ class StoryMixin:
         out.update(self.pr_snap_me(p))
         out.update(self.ca_snap_me(p))
         out.update(self.mol_snap_me(p))
+        if hasattr(self, 'cg'):
+            out.update(self.cg_snap_me(p))
         # arenas de jefe cercanas: [clave, estado (0 niebla, 1 pelea, 2 vencido), ¿estoy dentro?]
         out['ja'] = [[k, self.j_arena_state(k), 1 if p.id in self.j_fight.get(k, {}).get('ps', ()) else 0]
                      for k, a in jefes.ARENAS.items() if abs(a['x'] - p.x) < 3000 and abs(a['y'] - p.y) < 3000 and self.j_open(a)]
@@ -341,6 +343,8 @@ class StoryMixin:
         return True
 
     def story_enemy_died(self, e):
+        if hasattr(self, 'cg'):
+            self.cg_enemy_died(e)
         sid = getattr(e, 'st_site', None)
         if sid is not None and sid in self.st_site_live:
             live = self.st_site_live[sid]
@@ -369,6 +373,8 @@ class StoryMixin:
         # como en los Souls: al descansar vuelven los enemigos de los sitios despejados
         self.st_site_clear.clear()
         self.st_cleared.clear()
+        if hasattr(self, 'cg'):
+            self.cg_rest(p)
 
     def story_death_screen(self, p, lost):
         """Los datos de la pantalla de muerte (muerte.py): quién, dónde, cuántas runas y dónde despiertas."""

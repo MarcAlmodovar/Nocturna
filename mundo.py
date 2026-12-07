@@ -17,7 +17,7 @@ WORLD = 9216            # casillas de lado
 GCH = 64                # casillas por trozo de generación
 NGC = WORLD // GCH      # trozos por lado (144)
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 7
+VERSION = 8
 
 
 # =================================================================== ruido determinista
@@ -73,7 +73,8 @@ SOL_R0, SOL_R1 = 23 * C, 26 * C     # anillo de montañas que la rodea
 # lugares con nombre (casillas): ciudades, aldeas, castillos... y si tienen plano
 PLACES = [
     dict(k='brezal', name='Brezal', x=88 * C, y=212 * C, plan='brezal', grace=True),
-    dict(k='castillo_gris', name='Castillo Gris', x=104 * C, y=178 * C, plan='castillo', grace=True),
+    # H4c (castillo.py): la puerta da al sur, al Patio del Heraldo; los caminos llegan a la encrucijada de delante
+    dict(k='castillo_gris', name='Castillo Gris', x=104 * C, y=5680, plan='castillo_gris', grace=True, road=(0, 70)),
     dict(k='aldea_desc', name='Aldea de los Descendientes', x=40 * C, y=108 * C, plan='descendientes', grace=True),
     dict(k='ruinas_primeros', name='Ruinas de los Primeros', x=66 * C, y=146 * C, plan='ruina', grace=False),
     dict(k='palafitos', name='Aldea de los Palafitos', x=78 * C, y=66 * C, plan='palafitos', grace=True),
@@ -102,6 +103,13 @@ def place_pt(k, dx, dy=None):
     if isinstance(dx, str):
         dx, dy = planos.mark_off(pl['plan'], dx)
     return (pl['x'] + dx) * TILE + TILE // 2, (pl['y'] + dy) * TILE + TILE // 2
+
+# gracias que no son de un lugar ni de un camino: (x, y en casillas, nombre)
+EXTRA_GRACES = [
+    # H4c: la encrucijada ante el Patio del Heraldo, donde se juntan los caminos de Brezal, las Ruinas y Solmeria. Desde
+    # aquí se ve el rastrillo del Castillo Gris y, delante, al hombre que lo guarda.
+    (104 * C, 5752, 'Encrucijada del Heraldo'),
+]
 
 # caminos entre lugares (se trazan con curvas suaves)
 ROADS = [('brezal', 'castillo_gris'), ('castillo_gris', 'ruinas_primeros'), ('ruinas_primeros', 'aldea_desc'), ('aldea_desc', 'palafitos'),
@@ -221,8 +229,8 @@ class Plan:
         self.roads = []
         for a, b in ROADS:
             pa, pb = PLACE_BY_KEY[a], PLACE_BY_KEY[b]
-            ax, ay = pa['x'], pa['y']
-            bx, by = pb['x'], pb['y']
+            ax, ay = pa['x'] + pa.get('road', (0, 0))[0], pa['y'] + pa.get('road', (0, 0))[1]
+            bx, by = pb['x'] + pb.get('road', (0, 0))[0], pb['y'] + pb.get('road', (0, 0))[1]
             L = math.hypot(bx - ax, by - ay)
             n = max(2, int(L / 700))
             pts = [(ax, ay)]
@@ -260,6 +268,10 @@ class Plan:
             m = pts[len(pts) // 2]
             self.graces.append((int(m[0]) * TILE + 16 + 3 * TILE, int(m[1]) * TILE + 16))
             self.grace_names.append(f"Camino de {PLACE_BY_KEY[a]['name']} a {PLACE_BY_KEY[b]['name']}")
+        # gracias sueltas con su historia (van al final: las de antes no cambian de número en las partidas guardadas)
+        for (gx, gy, name) in EXTRA_GRACES:
+            self.graces.append((gx * TILE + 16, gy * TILE + 16))
+            self.grace_names.append(name)
         sp = PLACE_BY_KEY['brezal']
         self.spawn = (sp['x'] * TILE + 16, (sp['y'] + len(planos.PLANOS[sp['plan']]) // 2 + 5) * TILE + 16)
         # sitios pequeños repartidos por todo el mundo
@@ -746,11 +758,17 @@ class BigMap(GameMap):
     def rebuild_solid(self):
         pass
 
-    def set_over(self, cells):
-        """Cambia las casillas de la capa de la historia ({(x, y): (casilla, decor)}). Devuelve los trozos tocados, que
-        se vuelven a generar (y que el cliente tiene que volver a dibujar)."""
+    def set_over(self, cells, layer='casa'):
+        """Cambia las casillas de una capa de la historia ({(x, y): (casilla, decor)}): 'casa' (casas.py), 'castillo'
+        (las puertas abiertas del Castillo Gris)... Devuelve los trozos tocados, que se vuelven a generar (y que el cliente
+        tiene que volver a dibujar)."""
+        layers = self.__dict__.setdefault('over_layers', {})
+        layers[layer] = dict(cells)
+        merged = {}
+        for ly in sorted(layers):
+            merged.update(layers[ly])
         new = {}
-        for (x, y), (tv, dv) in cells.items():
+        for (x, y), (tv, dv) in merged.items():
             new.setdefault((x >> 6, y >> 6), []).append((x, y, tv, dv))
         touched = set(self.over) | set(new)
         changed = {k for k in touched if sorted(self.over.get(k, ())) != sorted(new.get(k, ()))}

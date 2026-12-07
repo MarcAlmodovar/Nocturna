@@ -48,6 +48,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   3. ✔ (hecho, falta que lo pruebe el usuario) La casa: pequeña en Brezal y grande en el Puerto, por módulos.
   4. ✔ (hecho, falta que lo pruebe el usuario) Pantalla de muerte con personalidad, música y sonido del prólogo, mando; la escena de Marta y Nela.
   5. ✔ (hecho, falta que lo pruebe el usuario) H4b (Brezal y la Bestia del Molino).
+- **Siguiente (acordado con el usuario 2026-12-07, «continua como tu dices»):** resto del Acto I (H4). Hecho el Castillo
+  Gris (H4c); faltan Lady Corvina en la torre (H4d), el Bosque Umbrío con el Ciervo de Musgo y Lisandro en la Perrera Real
+  (primer Don divino), y los ecos, murales y libros.
 
 ## Decisiones del usuario
 
@@ -208,6 +211,39 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-07** — **H4c: el Castillo Gris y el diezmo de Brezal.**
+  - **Historia** (`castillo.py`): la Guardia baja a Brezal la noche después de la Bestia y se lleva a Nico y a Liebre como
+    «diezmo» de la Cosecha (al orfanato de la Guardia, donde te criaste). Sir Gaspar deja dicho: «Que venga el desertor a
+    por ellos». Hay cinco etapas, que se guardan como `castillo` = {s, open}: `antes` → `diezmo` (al descansar después de
+    la Bestia) → `castillo` (al volver a Brezal te lo cuentan) → `libres` (abres la celda) → `vuelta` (en Brezal te dan
+    800 runas, lo que guardaban para el diezmo).
+  - **El castillo**: un plano propio de 64×50 (`castillo.PLAN`) en lugar del castillo genérico. Tiene:
+    - la puerta con su rastrillo, que se sube cuando cae Gaspar;
+    - el patio de armas, con la horca de Aldric (su espada a los pies), muñecos y la hoguera de la guardia;
+    - la capilla, con una gracia, el sello y el misal del capellán;
+    - el cementerio de la guarnición y la cocina;
+    - las cuadras, que llevan al dormitorio, y este al pasillo de los calabozos;
+    - los calabozos: tres celdas, y los niños en la de en medio;
+    - la reja al patio, que se abre con la palanca de dentro (es el atajo);
+    - la torre del homenaje, cerrada (Lady Corvina, H4d).
+  - **Guarnición** de 15, todos con historia (`data.py` `gris_*`, sus frases de muerte y su descripción):
+    - soldados, ballesteros y lanceros de la Guardia Gris;
+    - Bodo, el carcelero (élite), que lleva las llaves: la celda no se abre hasta que cae.
+
+    Vuelven al descansar, como en los Souls; las puertas abiertas se quedan abiertas.
+  - **Caminos**: los de Brezal, las Ruinas y la Puerta de Solmeria llegan a la **Encrucijada del Heraldo**, una gracia
+    nueva delante del Patio del Heraldo (`mundo.EXTRA_GRACES`, al final de la lista para no mover las otras). Los lugares
+    pueden tener `road` (dónde acaba su camino). `mundo.VERSION` 8.
+  - **Motor**:
+    - `planos.LOCAL`: marcas propias de un plano;
+    - `BigMap.set_over(cells, layer)`: capas, `casa` y `castillo`;
+    - piezas nuevas `D_PORTCULLIS`, `D_GALLOWS`, `D_LEVER`, `D_BARS` en `gfx_pueblo.py`;
+    - vecinos con `only` / `hide` según el momento de la historia (`vc_beat`, `vc_shown`);
+    - el objetivo de arriba sirve para todas las misiones (`mol_draw_hud` con `mol_goal` / `cg_goal`).
+  - **Brezal**: los vecinos dicen otras cosas durante el diezmo y a la vuelta. Nico y Liebre desaparecen del pueblo y
+    salen en la celda. Al liberarlos cuentan que la castellana de los cuervos los iba a mandar a la Perrera Real, «a ver
+    al perro del Rey»: así se anuncia a Lisandro.
+  - Prueba: `pruebas/t_castillo.py` (capturas G_*).
 - **2026-12-07** — **Paso 5 (H4b) terminado**: Brezal y la Bestia del Molino.
   - **Historia** (`molino.py`): Ruperto, el molinero, compró barato trigo de la Cosecha de Espigal y en un saco venía el
     Resquicio del pozo. Se lo tragó con la harina y se ha ido convirtiendo en oso. Hay cuatro etapas, que se guardan en la

@@ -16,6 +16,7 @@ from server_magia import MagiaMixin, MG_MOVES
 from server_armas import ArmasMixin, AR_MOVES
 from server_casas import CasasMixin
 from server_molino import MolinoMixin
+from server_castillo import CastilloMixin
 from server_prologo import PrologoMixin
 import jefes as _J
 J_POSE_STAG = _J.POSE_ID['stagger']
@@ -231,7 +232,7 @@ class Ent:
 
 
 # =================================================================== mundo
-class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin, MagiaMixin, ArmasMixin, PrologoMixin, CasasMixin, MolinoMixin):
+class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin, MagiaMixin, ArmasMixin, PrologoMixin, CasasMixin, MolinoMixin, CastilloMixin):
     def __init__(self, gm, mode, speed, players, hub=False):
         self.gm = gm
         self.mode = mode
@@ -932,6 +933,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
         if self.story:
             self.story_update(dt)
             self.j_tick(dt)
+            if hasattr(self, 'cg'):
+                self.cg_tick(dt)
             self.mg_tick(dt)
             self.ar_tick(dt)
             self.pr_tick(dt)
@@ -1409,7 +1412,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
 
     def interact(self, p):
         if self.story and (self.pr_interact(p) or self.j_interact(p) or self.mg_interact(p) or self.ar_interact(p) or
-                           self.ca_interact(p) or self.mol_interact(p)):
+                           self.ca_interact(p) or self.mol_interact(p) or self.cg_interact(p)):
             return
         if self.hub:
             for poi in self.gm.pois:
@@ -4770,6 +4773,7 @@ class Server:
         self.world.ar_init()
         self.world.ca_init(sv.get('casas'))
         self.world.mol_init(sv.get('molino'))
+        self.world.cg_init(sv.get('castillo'))
         import os
         new = 'hecho' if os.environ.get('NOCTURNA_SIN_PROLOGO') else 'intro'
         self.world.pr_init(sv.get('pro') or (new if not sv.get('players') else 'hecho'), sv.get('pro_ck'))

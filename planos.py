@@ -389,6 +389,10 @@ for _k in list(PLANOS):
 from pueblos import PUEBLOS, MARKS
 PLANOS.update(PUEBLOS)
 
+# el Castillo Gris (H4c, castillo.py), con sus marcas propias
+import castillo as _cg
+PLANOS['castillo_gris'] = _cg.PLAN
+
 CH_TILE = {'#': T_WALL, '.': T_FLOOR, ',': T_ROAD, '=': T_BRIDGE, '~': T_SHALLOW, 'w': T_DEEP, 'R': T_ROCK,
            'P': T_FLOOR, 'S': T_FLOOR, 'G': T_FLOOR, 'F': None, 't': None, 'T': None, 'B': None, 'x': None, 'f': None, ' ': None,
            'C': None, 'M': None, 'b': None, 'r': None, 'm': None,
@@ -406,6 +410,19 @@ CH_DECOR = {'P': D_PILLAR, 'S': D_STATUE, 'T': D_TREE, 't': D_TENT, 'F': D_CAMPF
             '-': D_FENCE_H, '|': D_FENCE_V, 'o': D_WELL, 'p': D_STALL, 'u': D_BARREL, 'k': D_CRATES, 'h': D_HAY, 'c': D_CART,
             'l': D_LAMP, 'n': D_BENCH, 's': D_SIGN, 'a': D_ANVIL, 'e': D_HERBS, 'g': D_CROPS, 'z': D_MILLBASE, 'i': D_COBBLE, 'q': D_FOUNTAIN, 'j': D_MILLBASE, 'd': D_MILLBASE,
             '*': D_PALM, '$': D_DUMMY, '&': D_RACK, ';': D_JARS}
+
+
+# Marcas que solo valen en un plano: {plano: {carácter: (casilla, decoración)}} (se miran antes que CH_TILE y CH_DECOR)
+LOCAL = {'castillo_gris': {
+    'R': (T_FLOOR, D_PORTCULLIS), 'K': (T_FLOOR, D_PORTCULLIS),          # rastrillos: el de la puerta y el de la torre
+    'Y': (T_FLOOR, D_GALLOWS), '@': (T_FLOOR, D_LEVER),                  # la horca de Aldric y la palanca de la reja
+    'V': (T_FLOOR, D_BARS), 'D': (T_FLOOR, D_BARS), 'W': (T_FLOOR, D_BARS),   # rejas: de las celdas, de la celda de los niños, al patio
+    'E': (T_FLOOR, D_BED), 't': (T_FLOOR, D_TABLE), 'H': (T_FLOOR, D_HEARTH),
+    'N': (T_FLOOR, 0), '1': (T_FLOOR, 0), '2': (T_FLOOR, 0), '3': (T_FLOOR, 0), '4': (T_FLOOR, 0),
+    'k': (T_FLOOR, D_CRATES), 'u': (T_FLOOR, D_BARREL), 'h': (T_FLOOR, D_HAY), 'c': (T_FLOOR, D_CART), 'l': (T_FLOOR, D_LAMP),
+    ';': (T_FLOOR, D_JARS), '&': (T_FLOOR, D_RACK), '$': (T_FLOOR, D_DUMMY), 'n': (T_FLOOR, D_BENCH), 'o': (T_FLOOR, D_WELL),
+    'F': (T_FLOOR, D_CAMPFIRE), 'b': (T_FLOOR, D_BONES),
+}}
 
 
 def find(key, ch):
@@ -431,6 +448,7 @@ def grace_pos(key):
 def stamp(key, sx, sy, X0, Y0, N, tiles, decor, biome):
     """Copia el plano `key` con su esquina en (sx, sy) dentro del trozo que empieza en (X0, Y0)."""
     bp = PLANOS[key]
+    loc = LOCAL.get(key, {})
     for j, row in enumerate(bp):
         y = sy + j
         if not (Y0 <= y < Y0 + N):
@@ -442,6 +460,9 @@ def stamp(key, sx, sy, X0, Y0, N, tiles, decor, biome):
             if not (X0 <= x < X0 + N):
                 continue
             ii = (y - Y0) * N + x - X0
+            if ch in loc:
+                tiles[ii], decor[ii] = loc[ch]
+                continue
             t = CH_TILE.get(ch)
             if t is None:
                 b = biome[ii]

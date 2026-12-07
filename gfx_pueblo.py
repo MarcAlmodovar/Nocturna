@@ -4,7 +4,7 @@ tablones, yunques, huertos de hierbas y bancales. Se dibujan como la decoración
 import pygame
 from data import (D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_BENCH, D_SIGN,
                   D_ANVIL, D_HERBS, D_CROPS, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS, D_BED, D_TABLE, D_HEARTH, D_SHELF,
-                  D_PEDESTAL, D_ALTAR)
+                  D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS)
 import math
 import random
 from gfx import shade
@@ -29,7 +29,8 @@ def prop(d, r, v):
     f = {D_FENCE_H: _fence_h, D_FENCE_V: _fence_v, D_WELL: _well, D_STALL: _stall, D_BARREL: _barrel, D_CRATES: _crates,
          D_HAY: _hay, D_CART: _cart, D_LAMP: _lamp, D_BENCH: _bench, D_SIGN: _sign, D_ANVIL: _anvil, D_HERBS: _herbs,
          D_CROPS: _crops, D_FOUNTAIN: _fountain, D_DUMMY: _dummy, D_RACK: _rack, D_JARS: _jars,
-         D_BED: _bed, D_TABLE: _table, D_HEARTH: _hearth, D_SHELF: _shelf, D_PEDESTAL: _pedestal, D_ALTAR: _altar}[d]
+         D_BED: _bed, D_TABLE: _table, D_HEARTH: _hearth, D_SHELF: _shelf, D_PEDESTAL: _pedestal, D_ALTAR: _altar,
+         D_PORTCULLIS: _portcullis, D_GALLOWS: _gallows, D_LEVER: _lever, D_BARS: _bars}[d]
     return f(r, v)
 
 
@@ -310,6 +311,80 @@ def _altar(r, v):
         pygame.draw.rect(s, (236, 226, 200), (x, ay - 28 - h, 4, h))
         pygame.draw.circle(s, (255, 214, 130), (x + 2, ay - 30 - h), 2)
     pygame.draw.circle(s, (120, 150, 170), (ax, ay - 34), 5)                      # una concha
+    return ([(s, False)], ax, ay)
+
+
+IRON = (62, 62, 68)
+
+
+def _portcullis(r, v):
+    """Un tramo de rastrillo (una casilla): rejilla de hierro con puntas abajo, entre los muros. Va de muro a muro."""
+    W_, H_ = 32, 60
+    ax, ay = 16, 52
+    s = _surf(W_, H_)
+    top = ay - 50
+    pygame.draw.rect(s, (40, 38, 40), (0, top, W_, 50))                          # la sombra del pasadizo, detrás
+    for x in (3, 11, 19, 27):
+        pygame.draw.rect(s, IRON, (x, top, 3, 52))
+        pygame.draw.line(s, shade(IRON, 1.5), (x, top), (x, top + 50), 1)
+        pygame.draw.polygon(s, shade(IRON, 1.2), [(x - 1, ay), (x + 4, ay), (x + 1.5, ay + 5)])
+    for y in (top + 8, top + 24, top + 40):
+        pygame.draw.rect(s, shade(IRON, 0.85), (0, y, W_, 3))
+        pygame.draw.line(s, shade(IRON, 1.4), (0, y), (W_, y), 1)
+    for x in (4, 12, 20, 28):                                                     # remaches
+        for y in (top + 9, top + 25, top + 41):
+            pygame.draw.circle(s, (120, 116, 110), (x, y), 1)
+    return ([(s, False)], ax, ay)
+
+
+def _bars(r, v):
+    """Reja de celda (una casilla): barrotes de hierro de suelo a techo, con un travesaño."""
+    W_, H_ = 32, 50
+    ax, ay = 16, 44
+    s = _surf(W_, H_)
+    top = ay - 40
+    pygame.draw.rect(s, shade(IRON, 0.8), (0, top, W_, 4))
+    pygame.draw.rect(s, shade(IRON, 0.8), (0, ay - 22, W_, 3))
+    for x in (2, 8, 14, 20, 26):
+        pygame.draw.rect(s, IRON, (x, top, 3, 41))
+        pygame.draw.line(s, shade(IRON, 1.6), (x, top), (x, ay), 1)
+    return ([(s, False)], ax, ay)
+
+
+def _lever(r, v):
+    """La palanca de la reja: una caja de hierro en la pared, con la barra hacia arriba (cerrada) o abajo (abierta)."""
+    W_, H_ = 30, 48
+    ax, ay = 15, 42
+    s = _surf(W_, H_)
+    _shadow(s, ax + 2, ay, 20, 6)
+    pygame.draw.rect(s, (90, 86, 80), (ax - 7, ay - 22, 14, 22))
+    pygame.draw.rect(s, (120, 116, 108), (ax - 7, ay - 22, 14, 3))
+    pygame.draw.line(s, IRON, (ax, ay - 16), (ax + 9, ay - 36), 4)
+    pygame.draw.circle(s, (150, 40, 34), (ax + 9, ay - 37), 4)
+    pygame.draw.circle(s, (200, 70, 60), (ax + 8, ay - 38), 1)
+    return ([(s, False)], ax, ay)
+
+
+def _gallows(r, v):
+    """La horca del patio del Castillo Gris, donde colgaron a Aldric: dos postes, el travesaño y la soga, que el viento
+    todavía mueve. Debajo, la tarima."""
+    W_, H_ = 80, 120
+    ax, ay = 40, 110
+    s = _surf(W_, H_)
+    _shadow(s, ax + 4, ay, 74, 14)
+    pygame.draw.rect(s, WOOD_D, (ax - 34, ay - 14, 68, 14))                     # tarima
+    pygame.draw.rect(s, shade(WOOD, 1.05), (ax - 34, ay - 16, 68, 4))
+    for i in range(6):
+        pygame.draw.line(s, WOOD_D, (ax - 34 + i * 12, ay - 12), (ax - 34 + i * 12, ay), 1)
+    for x in (ax - 26, ax + 22):                                                  # postes
+        pygame.draw.rect(s, WOOD, (x, ay - 104, 6, 92))
+        pygame.draw.line(s, shade(WOOD, 1.25), (x, ay - 104), (x, ay - 12), 1)
+    pygame.draw.rect(s, WOOD_D, (ax - 30, ay - 108, 60, 7))                       # travesaño
+    pygame.draw.rect(s, shade(WOOD, 1.2), (ax - 30, ay - 108, 60, 2))
+    pygame.draw.line(s, WOOD_D, (ax - 26, ay - 90), (ax - 12, ay - 104), 3)       # tornapuntas
+    pygame.draw.line(s, WOOD_D, (ax + 26, ay - 90), (ax + 12, ay - 104), 3)
+    pygame.draw.line(s, (170, 150, 110), (ax + 2, ay - 101), (ax + 4, ay - 66), 2)   # la soga, vacía
+    pygame.draw.ellipse(s, (170, 150, 110), (ax - 2, ay - 68, 12, 12), 2)
     return ([(s, False)], ax, ay)
 
 

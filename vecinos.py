@@ -327,3 +327,74 @@ VECINOS = {
 for _v in VECINOS['brezal']:
     if _v['k'] in BY_BREZAL:
         _v['by'] = BY_BREZAL[_v['k']]
+
+
+# H4c (castillo.py): el diezmo. Brezal sin Nico ni Liebre ('castillo') y con ellos de vuelta ('vuelta').
+_BY_CG = {
+    'remedios': {
+        'castillo': ['Los tienen en el Castillo Gris, por el camino del norte. El carro de la Cosecha sale cuando se llene.',
+                     'Delante de la puerta hay un caballero cojo con un martillo. Nos dejó dicho que te esperaba a ti.',
+                     'Siete años entre Cosecha y Cosecha, y ni eso nos han dejado. Por una bestia que ya estaba muerta.'],
+        'vuelta': ['Brezal no olvida, forastero. Ni lo malo ni lo bueno. Lo tuyo es de lo bueno.',
+                   'Esa castellana de los cuervos... Dicen que nunca baja de su torre. Que los cuervos le cuentan todo.',
+                   '¿La Perrera Real? Está en el Bosque Umbrío, al este. Nadie que haya entrado ha vuelto para contarlo.',
+                   'El terreno del sureste sigue en venta. Ahora más barato: aquí ya eres de los nuestros.'],
+    },
+    'fermina': {
+        'castillo': ['No he abierto la posada. ¿Para qué? Nadie tiene hambre esta mañana.',
+                     'Mi abuelo estuvo en ese castillo. Volvió sin una oreja. Tráelos con las dos, ¿eh?'],
+        'vuelta': ['¡Sopa para todos! Hoy no cobro a nadie, y a ti no te cobro nunca más.',
+                   'Liebre se ha comido tres tazones. Nico, cuatro. Ya están bien, ya.'],
+    },
+    'casilda': {
+        'castillo': ['Hace treinta años se llevaron a los niños igual. Julián salió con la horca detrás del carro. Ya sabes cómo acabó.',
+                     'Liebre me trae flores del brezal cada mañana. Esta mañana no ha venido.'],
+        'vuelta': ['Liebre me ha traído flores esta mañana. Como siempre. Como si nada.',
+                   'Julián estaría contento. No te conocía, pero estaría contento.',
+                   '...¿Tú de dónde dices que vienes? Tienes la cara de alguien. De uno de los que se llevaron hace treinta años.'],
+    },
+    'benita': {
+        'castillo': ['Primero Ruperto y ahora los niños. Esta casa da mala suerte a Brezal. Esta casa... el molino...',
+                     'Dicen que fue por mi Ruperto. Que un pueblo que esconde una bestia paga antes. Yo no lo escondía: lo cuidaba.'],
+        'vuelta': ['He molido mi primer saco. Me ha salido una harina gruesa, de pobre. Ruperto se habría reído.',
+                   'Nico ha venido a ayudarme con la muela. Dice que ahora el molino da menos miedo.'],
+    },
+    'ambrosio': {
+        'castillo': ['Las ovejas no han dormido. Han visto pasar las antorchas. Las ovejas saben cosas.',
+                     'Liebre me ayudaba a contar las ovejas. Sin ella siempre me sale una de más.'],
+        'vuelta': ['Ya me salen bien las cuentas de las ovejas. Liebre ha vuelto.',
+                   '♪ Por el brezal va la luna, por el brezal va... y los niños con ella. ♪'],
+    },
+    'tome': {
+        'castillo': ['Han pisoteado mis coles con los caballos. Eso es lo de menos. Eso es lo de menos...'],
+        'vuelta': ['Nico me ha pedido perdón por las coles que pisaron los caballos. ¡Como si hubiera sido él! Buen chico.'],
+    },
+    'nico': {
+        'vuelta': ['¡Tenías que ver a Liebre! Lloraba. ...Bueno, yo también, un poco. Pero menos.',
+                   'El carcelero tenía las llaves colgadas del cinto, y hacía ruido como un gato con cascabel. Ya no hace ruido.',
+                   'La señora de los cuervos no tenía cara de mala. Tenía cara de nada. Eso da más miedo.'],
+        'libres': ['¡Hemos llegado antes que tú! ¡Te lo dijo Liebre!'],
+    },
+    'liebre': {
+        'vuelta': ['¡He corrido todo el camino sin parar! Bueno, paré una vez. Dos.',
+                   'En la torre del castillo había una luz y muchos cuervos. Los cuervos nos miraban. Todos a la vez.',
+                   'Cuando sea mayor seré de la Guardia. ...No. Seré como tú.'],
+        'libres': ['¡Te gané! ¡Llegué antes!'],
+    },
+}
+for _v in VECINOS['brezal']:
+    for _beat, _lines in _BY_CG.get(_v['k'], {}).items():
+        _v.setdefault('by', {})[_beat] = _lines
+    if _v['k'] in ('nico', 'liebre'):
+        _v['hide'] = {'diezmo', 'castillo'}           # se los ha llevado la Guardia
+
+# los niños, en la celda del Castillo Gris (solo mientras están presos)
+_kid = {v['k']: v for v in VECINOS['brezal'] if v['k'] in ('nico', 'liebre')}
+VECINOS['castillo_gris'] = [
+    dict(_kid['liebre'], k='liebre_celda', route=[('N', 0, 0)], only={'castillo'}, loop=False, hide=set(), by=None,
+         lines=['¡Sácanos! ¡Las llaves las tiene el gordo!'],
+         amb=['¡Eh! ¡Aquí! ¡Estamos aquí!', '¡Que alguien abra!', 'Nico, no llores, que los de Brezal no lloran.']),
+    dict(_kid['nico'], k='nico_celda', route=[('N', 1, 1)], only={'castillo'}, loop=False, hide=set(), by=None,
+         lines=['No lloro. Es que hay mucho polvo.'],
+         amb=['No lloro. Es el polvo.', '¿Eres tú? ¿El de la espada?', 'Tengo hambre...']),
+]

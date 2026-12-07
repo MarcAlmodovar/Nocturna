@@ -30,6 +30,7 @@ from client_vecinos import VecinosUI  # noqa: E402
 from client_hogar import HogarUI  # noqa: E402
 from client_muerte import MuerteUI  # noqa: E402
 from client_molino import MolinoUI  # noqa: E402
+from client_castillo import CastilloUI  # noqa: E402
 from mando import PAD  # noqa: E402
 import heroe
 from sfx import ELEM_SFX
@@ -260,7 +261,7 @@ class View:
 
 # =================================================================== cliente
 class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI,
-                 VecinosUI, HogarUI, MuerteUI, MolinoUI):
+                 VecinosUI, HogarUI, MuerteUI, MolinoUI, CastilloUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -1033,6 +1034,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.jf_update(dt)
         self.pr_update(dt)
         self.vc_update(dt)
+        self.cg_sync()
         self.md_update(dt)
         self.mg_update(dt)
         self.roll_cd = max(0.0, self.roll_cd - dt)
@@ -1244,6 +1246,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.md_pev(pe)
         elif k == 'mol':
             self.mol_pev(pe)
+        elif k == 'cg':
+            self.cg_pev(pe)
         elif k == 'grace':
             self.sfx.play('grace', 0.7)
             self.grace_menu = True
@@ -1389,6 +1393,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             return
         if k == 'mol':
             self.mol_ev(ev)
+            return
+        if k == 'cg':
+            self.cg_ev(ev)
             return
         if k == 'mgfx':
             self.mg_event(ev)
@@ -4414,7 +4421,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                         break
             if not prompt and self.story:
                 prompt = self.pr_prompt(x, y) or self.jf_prompt(x, y) or self.mg_prompt(x, y) or self.ar_prompt(x, y) or \
-                    self.ca_prompt(x, y) or self.mol_prompt(x, y) or self.vc_prompt(x, y)
+                    self.ca_prompt(x, y) or self.mol_prompt(x, y) or self.cg_prompt(x, y) or self.vc_prompt(x, y)
             if not prompt:
                 prompt = self.d_smith_prompt(x, y)
             if not prompt:

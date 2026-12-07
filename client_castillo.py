@@ -1,0 +1,123 @@
+# -*- coding: utf-8 -*-
+"""Modo historia, H4c: el Castillo Gris y el diezmo de Brezal en el cliente (mixin de GameClient). Datos en castillo.py.
+
+- Las puertas abiertas (rastrillo, reja del atajo, celda) se aplican a la capa 'castillo' del mapa (me['cg']).
+- Los avisos de [E] del rastrillo, la torre, la reja, la palanca y las celdas.
+- Las escenas: lo que te cuentan en Brezal la mañana del diezmo, los niños en la celda y la vuelta a casa.
+- El objetivo de arriba (con el de molino.py, en mol_draw_hud).
+"""
+import castillo as CG
+import jefes
+import mundo
+from data import TILE
+
+
+class CastilloUI:
+    def cg_stage(self):
+        st = self.me.get('cg') if self.story else None
+        return st[0] if st else ('antes' if self.story else None)
+
+    def cg_opened(self):
+        st = self.me.get('cg') or ['antes']
+        return set(st[1:])
+
+    def over_refresh(self, changed):
+        """Vuelve a dibujar los trozos del mapa que ha cambiado una capa de la historia."""
+        for (gx, gy) in changed:
+            for ty in range(gy * 64, gy * 64 + 64, 8):
+                for tx in range(gx * 64, gx * 64 + 64, 8):
+                    self.terrain.invalidate(tx, ty)
+            if hasattr(self, 'story_decor_changed'):
+                self.story_decor_changed(gx * 64 + 32, gy * 64 + 32)
+
+    def cg_sync(self):
+        st = self.me.get('cg') if self.story else None
+        if st is None:
+            return
+        key = tuple(st)
+        if key == getattr(self, '_cg_key', None) and getattr(self, '_cg_gm', None) is self.gm:
+            return
+        self._cg_key, self._cg_gm = key, self.gm
+        self.over_refresh(self.gm.set_over(CG.cells(set(st[1:])), 'castillo'))
+
+    # ------------------------------------------------------------ [E]
+    def cg_pts(self):
+        if getattr(self, '_cg_pts', None) is None:
+            self._cg_pts = {ch: CG.px(ch) for ch in 'RKWD@'}
+        return self._cg_pts
+
+    def cg_near(self, x, y):
+        best, bd = None, 60 ** 2
+        for ch, pts in self.cg_pts().items():
+            r2 = 46 ** 2 if ch == '@' else 60 ** 2
+            for (qx, qy) in pts:
+                d2 = (qx - x) ** 2 + (qy - y) ** 2
+                if d2 < min(bd, r2):
+                    best, bd = ch, d2
+        return best
+
+    def cg_prompt(self, x, y):
+        if not self.story:
+            return None
+        ch = self.cg_near(x, y)
+        if ch is None:
+            return None
+        op = self.cg_opened()
+        if ch == 'R':
+            return None if 'rastrillo' in op else '[E] Mirar el rastrillo'
+        if ch == 'K':
+            return '[E] Mirar la torre'
+        if ch == 'W':
+            return None if 'reja' in op else '[E] Mirar la reja'
+        if ch == '@':
+            if y > self.cg_pts()['W'][0][1] - 16:
+                return None
+            return '[E] Mirar la palanca' if 'reja' in op else '[E] Tirar de la palanca'
+        if ch == 'D':
+            return '[E] Abrir la celda' if self.cg_stage() == 'castillo' and 'celda' not in op else '[E] Mirar la celda'
+        return None
+
+    # ------------------------------------------------------------ eventos
+    def cg_pev(self, pe):
+        if pe[1] == 'txt' and pe[2] in CG.LOOK:
+            self.ca_say(*CG.LOOK[pe[2]])
+        elif pe[1] == 'noche':
+            self.banner('ESA NOCHE', 'Lejos, hacia Brezal, se oyen cascos de caballo y se ven antorchas', 5.0)
+
+    def cg_ev(self, ev):
+        k = ev[1]
+        if k == 'diezmo':
+            self.vc_dlg = None
+            self.sfx.play('bell', 0.5)
+            for who, text in CG.DIEZMO:
+                self.pr_dlg.append([who, text, 2.6 + len(text) * 0.05])
+        elif k == 'reja':
+            self.sfx.play('crush', 0.6)
+            self.shake = max(self.shake, 6)
+            self.parts.burst(ev[2], ev[3] + 40, 18, (150, 140, 130), spd=110, life=0.8, size=3)
+            self.notify('La reja sube con un chirrido: el patio de armas queda a un paso', (220, 210, 190))
+        elif k == 'libres':
+            self.vc_dlg = None
+            self.sfx.play('crush', 0.5)
+            self.sfx.play('pickup', 0.8)
+            for who, text in CG.CELDA:
+                self.pr_dlg.append([who, text, 2.6 + len(text) * 0.05])
+        elif k == 'vuelta':
+            self.vc_dlg = None
+            self.sfx.play('grace', 0.6)
+            for who, text in CG.VUELTA:
+                self.pr_dlg.append([who, text, 2.6 + len(text) * 0.05])
+            self.notify(f'Brezal te da lo que guardaba para el diezmo: {ev[2]} runas', (255, 220, 150))
+
+    # ------------------------------------------------------------ objetivo
+    def cg_goal(self):
+        """(texto, punto del rombo o None) del objetivo del castillo, o None."""
+        st = self.cg_stage()
+        if st not in CG.GOALS:
+            return None
+        if st in ('diezmo', 'libres'):
+            return CG.GOALS[st], mundo.place_pt('brezal', 0, 0)
+        if 'rastrillo' not in self.cg_opened():
+            a = jefes.ARENAS['puerta_gris']
+            return CG.GOALS[st], (a['x'], a['y'] + a['r'] + 20)
+        return CG.GOALS[st], CG.px('D')[0]

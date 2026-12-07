@@ -38,7 +38,8 @@ GOALS = {
 
 NAMES = {'bertran': 'Capitán Bertrán', 'marta': 'Marta', 'nela': 'Nela', 'benita': 'Benita', 'soldado': 'Soldado de la Guardia', 'voz': '',
          'tobias': 'Tobías', 'brask': 'Sargento Brask', 'ulric': 'Ulric, el Cosechador', 'aldren': 'Caballero sin blasón',
-         'mirla': 'Mirla, la herbolaria'}
+         'mirla': 'Mirla, la herbolaria', 'casilda': 'Casilda', 'remedios': 'Remedios, la alcaldesa', 'nico': 'Nico',
+         'liebre': 'Liebre'}
 
 # lo que se dice en cada momento: (quién, texto); {n} es el nombre del personaje
 DLG = {

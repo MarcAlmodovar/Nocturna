@@ -25,18 +25,30 @@ class MolinoUI:
         return x, y + 26
 
     # ------------------------------------------------------------ vecinos
+    def vc_beat(self):
+        """El momento de la historia en Brezal: las etapas del castillo (castillo.py) y, antes, las del molino."""
+        cg = self.cg_stage()
+        return cg if cg and cg != 'antes' else self.mol_stage()
+
+    # si un vecino no tiene frases para el momento, prueba con estas (y si no, dice las de siempre)
+    BEAT_FALL = {'hecho': ['prado'], 'diezmo': ['castillo'], 'castillo': ['diezmo'], 'libres': ['vuelta', 'hecho', 'prado'],
+                 'vuelta': ['hecho', 'prado']}
+
+    def vc_shown(self, n):
+        b = self.vc_beat()
+        if n.get('only') is not None and b not in n['only']:
+            return False
+        return b not in n.get('hide', ())
+
     def mol_lines(self, n):
-        """Las frases de un vecino según la etapa (si tiene frases para ella)."""
+        """Las frases de un vecino según el momento de la historia (si tiene frases para él)."""
         by = n.get('by') or {}
-        st = self.mol_stage()
-        lines = by.get(st)
-        if lines is None and st == 'hecho':
-            lines = by.get('prado')
-        key = st if lines is not None else None
+        st = self.vc_beat()
+        key = st if st in by else next((f for f in self.BEAT_FALL.get(st, ()) if f in by), None)
         if n.get('_by') != key:
             n['_by'] = key
             n['talks'] = 0
-        return lines or n['lines']
+        return by[key] if key else n['lines']
 
     def mol_vc_option(self, n):
         if n.get('k') == 'benita' and self.mol_stage() == 'rumor':
@@ -77,12 +89,24 @@ class MolinoUI:
                 self.pr_dlg.append([who, text, 2.6 + len(text) * 0.05])
 
     # ------------------------------------------------------------ objetivo
-    def mol_draw_hud(self, s, ox, oy):
+    def mol_goal(self):
         st = self.mol_stage()
-        if st not in MO.GOALS or self.pr_cam or (self.pr() or {}).get('s', 'hecho') != 'hecho':
+        if st not in MO.GOALS:
+            return None
+        a = jefes.ARENAS['molino']
+        return MO.GOALS[st], (self.mol_door() if st == 'llave' else (a['x'], a['y'] + a['r'] - 20))
+
+    def mol_draw_hud(self, s, ox, oy):
+        """El objetivo de la historia después del prólogo (molino.py y castillo.py), con su rombo dorado."""
+        if not self.story or self.pr_cam or (self.pr() or {}).get('s', 'hecho') != 'hecho':
             return
-        fight = any(k == 'molino' and state == 1 for k, state, _ in (self.me.get('ja') or []))
-        goal = 'Derrota a la Bestia del Molino' if fight else MO.GOALS[st]
+        got = self.mol_goal() or self.cg_goal()
+        fight = next((k for k, state, _ in (self.me.get('ja') or []) if state == 1), None)
+        if fight:
+            got = ('Derrota a ' + jefes.DEFS[jefes.ARENAS[fight]['boss']]['n'], None)
+        if not got:
+            return
+        goal, tgt = got
         F = self.F
         tw = F.f['ui'].size(goal)[0] + 46
         bg = pygame.Surface((tw, 30), pygame.SRCALPHA)
@@ -90,10 +114,9 @@ class MolinoUI:
         s.blit(bg, (W / 2 - tw / 2, 10))
         pygame.draw.polygon(s, GOLD, [(W / 2 - tw / 2 + 14, 25), (W / 2 - tw / 2 + 20, 19), (W / 2 - tw / 2 + 26, 25), (W / 2 - tw / 2 + 20, 31)])
         F.blit(s, 'ui', goal, W / 2 + 12, 25, (240, 230, 205), 'c')
-        if fight:
+        if not tgt:
             return
-        a = jefes.ARENAS['molino']
-        gx, gy = self.mol_door() if st == 'llave' else (a['x'], a['y'] + a['r'] - 20)
+        gx, gy = tgt
         sx, sy = gx - ox, gy - oy - 70
         b = 4 * math.sin(self.t * 3)
         if 30 < sx < W - 30 and 60 < sy < H - 60:

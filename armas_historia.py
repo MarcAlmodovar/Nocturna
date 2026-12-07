@@ -185,7 +185,7 @@ WEAPONS = {
               'capitán. Lo colgaron en el patio del Castillo Gris. La espada sigue allí, a sus pies.',
         look=dict(f='espada', L=32, w=3, blade=(206, 208, 216), guard='cruz', gcol=(90, 92, 100), grip=(70, 40, 36), pommel=(90, 92, 100),
                   deco='rota'),
-        at=('castillo_gris', 6, -6, 'A los pies de la horca del patio, donde colgaron a Aldric por negarse a la Cosecha.')),
+        at=('castillo_gris', 0, 1, 'A los pies de la horca del patio, donde colgaron a Aldric por negarse a la Cosecha.')),
 
     # --- el Gremio de la Bolsa (contrabando y deudas)
     'h_sable_contrabando': dict(

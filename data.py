@@ -32,11 +32,12 @@ D_STUMP, D_RUBBLE = 25, 26
 # piezas de los pueblos (modo historia; las dibuja gfx_pueblo.py)
 (D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_BENCH, D_SIGN, D_ANVIL, D_HERBS,
  D_CROPS) = range(27, 41)
-VILLAGE_DECOR = set(range(27, 41)) | set(range(43, 53))
+VILLAGE_DECOR = set(range(27, 41)) | set(range(43, 57))
 D_MILLBASE = 41        # el pie de una torre (molino, faro) o de un barco en la grada: macizo e invisible (client_casas.py)
 D_COBBLE, D_FOUNTAIN = 42, 43       # empedrado de las calles de ciudad (suelo) y fuente de plaza
 D_DUMMY, D_RACK, D_JARS = 44, 45, 46  # muñeco de entrenamiento, armero y tinajas (Arena Eterna)
 D_BED, D_TABLE, D_HEARTH, D_SHELF, D_PEDESTAL, D_ALTAR = 47, 48, 49, 50, 51, 52   # muebles de la casa (casas.py)
+D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS = 53, 54, 55, 56     # el Castillo Gris (castillo.py): rastrillo, horca, palanca, reja
 # vida de los elementos destructibles y en qué se convierten al romperse
 DECOR_HP = {D_TREE: 60, D_BIGTREE: 170, D_PINE: 55, D_SNOWPINE: 55, D_DEADTREE: 25, D_PALM: 45, D_CACTUS: 30, D_BOULDER: 110,
             D_CRYSTAL: 80, D_TOMB: 60, D_ICESPIKE: 45, D_OBSIDIAN: 130, D_TENT: 35, D_PILLAR: 200, D_STATUE: 200, D_BUSH: 4,
@@ -50,7 +51,7 @@ DECOR_MAT = {D_TREE: 'madera', D_BIGTREE: 'madera', D_PINE: 'madera', D_SNOWPINE
 SOLID_DECOR = {D_TREE, D_PINE, D_DEADTREE, D_PALM, D_CACTUS, D_BOULDER, D_CRYSTAL, D_TOMB, D_ICESPIKE,
                D_OBSIDIAN, D_TENT, D_PILLAR, D_STATUE, D_BIGTREE, D_SNOWPINE,
                D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_SIGN, D_ANVIL, D_MILLBASE, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS,
-               D_BED, D_TABLE, D_HEARTH, D_SHELF, D_PEDESTAL, D_ALTAR}
+               D_BED, D_TABLE, D_HEARTH, D_SHELF, D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS}
 
 # ---------------------------------------------------------------- biomas
 (B_OCEAN, B_BEACH, B_PLAINS, B_FOREST, B_SWAMP, B_DESERT, B_SNOW, B_VOLCANO, B_CRYSTAL, B_CURSED,
@@ -806,3 +807,20 @@ for _k, _d in ENEMIES_D.items():
     ENEMIES[_k] = {kk: vv for kk, vv in _d.items() if kk != 'bio'}
     for _b, _w in _d.get('bio', {}).items():
         BIOMES[_b]['enemies'][_k] = _w
+
+
+# ---------------------------------------------------------------- la guarnición del Castillo Gris (historia, castillo.py)
+# Gris de la Guardia: tabardo gris claro sobre la cota. Solo salen en el castillo (no están en ningún bioma).
+def _gris(base, **kw):
+    d = dict(ENEMIES[base], **kw)
+    d.pop('elem', None)
+    d.pop('bio', None)
+    return d
+
+
+ENEMIES['gris_soldado'] = _gris('guardia_norte', n='Soldado de la Guardia Gris', col=(112, 114, 124), col2=(200, 202, 212),
+                                hp=120, dmg=15, runes=48)
+ENEMIES['gris_ballestero'] = _gris('ballestero', n='Ballestero de la Guardia Gris', col=(104, 106, 116), col2=(190, 190, 198), runes=40)
+ENEMIES['gris_lancero'] = _gris('lancero', n='Lancero de la Guardia Gris', col=(118, 120, 130), col2=(70, 72, 82), runes=44)
+ENEMIES['gris_carcelero'] = _gris('capitan', n='Bodo, el carcelero', col=(86, 82, 78), col2=(54, 50, 48), hp=300, dmg=24,
+                                  runes=160, elite=True)

@@ -66,7 +66,9 @@ class VecinosUI:
     def vc_all(self):
         if self.vc is None:
             self.vc = build()
-        return self.vc
+        if not self.story:
+            return self.vc
+        return [n for n in self.vc if self.vc_shown(n)]     # algunos solo están en ciertos momentos de la historia
 
     def vc_update(self, dt):
         if not self.story:

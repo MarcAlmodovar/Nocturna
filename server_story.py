@@ -261,6 +261,9 @@ class StoryMixin:
     # ------------------------------------------------------------ bucle
     def story_update(self, dt):
         for p in self.plist():
+            if p.slot or p.weapons[1] or p.weapons[2]:
+                self.mg_one_hand(p)
+        for p in self.plist():
             if mundo.prefetch(p.x // TILE, p.y // TILE):
                 break
         self.st_save_t = getattr(self, 'st_save_t', 30.0) - dt

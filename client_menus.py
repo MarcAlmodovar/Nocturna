@@ -32,6 +32,16 @@ CONTROLS = [
                (['H'], 'Esta ayuda'), (['Esc'], 'Pausa'), (['F11'], 'Pantalla completa')]),
 ]
 
+# en la historia: una sola arma (se cambia en el inventario), X cambia de hechizo y B es el frasco azul
+CONTROLS_STORY = [
+    CONTROLS[0],
+    ('Combate', [(['Clic izq.'], 'Ataque ligero · lanzar hechizo con catalizador'), (['Clic der.'], 'Ataque fuerte'), (['C'], 'Arte del arma'),
+                 (['X'], 'Cambiar de hechizo'), (['Q'], 'Habilidad'), (['R'], 'Definitiva'),
+                 (['4'], 'Usar objeto'), (['5'], 'Cambiar de objeto')]),
+    ('Mundo', [(['E'], 'Interactuar · recoger · descansar'), (['F'], 'Frasco rojo (vida)'), (['B'], 'Frasco azul (PM)'), (['M'], 'Mapa'),
+               (['Tab'], 'Inventario: entra en «Arma» para cambiarla'), (['H'], 'Esta ayuda'), (['Esc'], 'Pausa')]),
+]
+
 TIPS = ['Rodar te hace invulnerable un instante: úsalo para atravesar los ataques de los jefes.',
         'Sube de nivel en los Lugares de Gracia; las iglesias te dan un frasco más.',
         'Cuando la lluvia nocturna se cierre, entra en la zona segura: al caer la noche aparecerá un jefe.',
@@ -41,14 +51,14 @@ TIPS = ['Rodar te hace invulnerable un instante: úsalo para atravesar los ataqu
         'Si mueres, recuperas la mitad de tus runas volviendo a donde caíste.']
 
 
-def draw_controls_panel(s, F, t=1.0, clock=0.0):
+def draw_controls_panel(s, F, t=1.0, clock=0.0, story=False):
     """Panel de controles (también lo usa la pantalla de título)."""
     w, h = 900, 470
     x0, y0 = W_ / 2 - w / 2, H_ / 2 - h / 2
 
     def content(surf):
         ui.panel(surf, (x0, y0, w, h), 245, title='Controles', F=F)
-        for ci, (grp, rows) in enumerate(CONTROLS):
+        for ci, (grp, rows) in enumerate(CONTROLS_STORY if story else CONTROLS):
             cx = x0 + 30 + ci * 290
             F.blit(surf, 'uib', grp, cx, y0 + 76, (255, 215, 140))
             ui._hline(surf, cx, cx + 260, y0 + 100, ui._shade(ui.GOLD, 0.7), fade=False)
@@ -228,7 +238,7 @@ class MenusUI:
 
     # ------------------------------------------------------------------ controles
     def draw_controls(self, s, t=1.0):
-        draw_controls_panel(s, self.F, t, self.t)
+        draw_controls_panel(s, self.F, t, self.t, story=self.story)
 
     # ------------------------------------------------------------------ pantalla final
     def draw_end(self, s):
@@ -329,6 +339,8 @@ class MenusUI:
                 return [pygame.Rect(r) for r, a in self.obras_rects]
             if self.npc_dlg:
                 return [pygame.Rect(r) for r, a in self.npc_rects]
+            if self.story and self.show_inv:
+                return [pygame.Rect(r) for r, a in getattr(self, 'st_inv_hit', [])]
         except (TypeError, ValueError):
             return None
         return None

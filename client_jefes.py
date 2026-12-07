@@ -99,6 +99,8 @@ class JefesUI:
     def jf_init(self):
         self.jf = {}            # id de jefe -> estado de la animación
         self.jf_sub = None      # [nombre, frase, tiempo]
+        self.jf_intro = None    # presentación del jefe (la primera vez que cruzas su niebla)
+        self.jf_epi = None      # su epitafio cuando cae: [texto, tiempo]
         self.jf_fx = []
         self.jf_fog = None
         self.jf_dead = []       # jefes cayendo (animación de muerte)
@@ -408,6 +410,16 @@ class JefesUI:
             self.jf_fx.append(['spin', x, y, 0.0, r, 0.0, 0.0, 0.3, (230, 200, 200)])
             self.sfx.play('swing', 0.6)
             return True
+        if k == 'jintro':
+            kind = J.ARENAS[ev[1]]['boss']
+            lines = list(J.LORE[kind]['intro']) if ev[3] else []
+            self.jf_intro = {'kind': kind, 'bid': ev[2], 't': 0.0, 'lines': lines,
+                             'lt': sum(J.line_time(t) for _, t in lines), 'dur': J.intro_time(kind, bool(ev[3])), 'card': False}
+            self.jf_sub = None
+            return True
+        if k == 'jepi':
+            self.jf_epi = [J.LORE[ev[1]]['epitaph'], 0.0]
+            return True
         if k == 'jfight':
             on = ev[3]
             if on:
@@ -430,8 +442,39 @@ class JefesUI:
             return True
         return False
 
+    def jf_boss_pos(self, bid):
+        for v in self.ents.values():
+            if v.d[0] == bid:
+                return v.x, v.y
+        return None
+
+    def jf_camera(self):
+        ji = getattr(self, 'jf_intro', None)
+        if ji and ji['t'] < ji['lt']:
+            p = self.jf_boss_pos(ji['bid'])
+            if p:
+                return p[0], p[1] - 40
+        return None
+
     def jf_update(self, dt):
         self.jf_dt = dt
+        ji = getattr(self, 'jf_intro', None)
+        if ji:
+            ji['t'] += dt
+            if ji['t'] >= ji['lt'] and not ji['card']:
+                # su nombre, con la cámara en él (la cinemática de jefe de siempre, con una línea de su historia)
+                ji['card'] = True
+                p = self.jf_boss_pos(ji['bid']) or (self.px, self.py)
+                D = J.DEFS[ji['kind']]
+                self.cine = dict(kind='boss', x=p[0], y=p[1], title=D['n'], sub=D['t'], lore=J.LORE[ji['kind']]['lore'], lvl=2, t=0.0, dur=4.4)
+                self.sfx.play('bell', 0.9)
+            if ji['t'] >= ji['dur']:
+                self.jf_intro = None
+        epi = getattr(self, 'jf_epi', None)
+        if epi:
+            epi[1] += dt
+            if epi[1] > 8.0:
+                self.jf_epi = None
         if self.jf_sub:
             self.jf_sub[2] -= dt
             if self.jf_sub[2] <= 0:
@@ -496,6 +539,35 @@ class JefesUI:
                     b.fill(c, (x, y, 1, 2))
             self._jf_beam = b
         return b
+
+    def jf_draw_intro(self, s):
+        """Presentación del jefe (bandas negras y sus frases) y su epitafio cuando cae."""
+        F = self.F
+        ji = getattr(self, 'jf_intro', None)
+        if ji and ji['t'] < ji['lt']:
+            t = ji['t']
+            a = min(1.0, t / 0.5, max(0.0, (ji['lt'] - t) / 0.4))
+            bh = int(78 * a)
+            pygame.draw.rect(s, (0, 0, 0), (0, 0, W, bh))
+            pygame.draw.rect(s, (0, 0, 0), (0, H - bh, W, bh))
+            t0 = 0.0
+            for who, text in ji['lines']:
+                d = J.line_time(text)
+                if t0 <= t < t0 + d:
+                    la = min(1.0, (t - t0) / 0.35, (t0 + d - t) / 0.35)
+                    name = J.DEFS[ji['kind']]['n'].split(',')[0] if who is None else who
+                    F.blit(s, 'small', name, W / 2, H - 150, (230, 196, 120), 'tc', alpha=255 * la)
+                    F.blit(s, 'sub', f'«{text}»', W / 2, H - 128, (240, 236, 226), 'tc', alpha=255 * la)
+                    break
+                t0 += d
+        epi = getattr(self, 'jf_epi', None)
+        if epi and not (self.show_inv or self.show_map):
+            t = epi[1]
+            a = min(1.0, max(0.0, (t - 1.2) / 0.8), max(0.0, (8.0 - t) / 1.0))
+            if a > 0:
+                from client import wrap
+                for i, ln in enumerate(wrap(epi[0], F.f['reg'], 760)):
+                    F.blit(s, 'reg', ln, W / 2, H * 0.3 + 84 + i * 26, (214, 204, 186), 'tc', alpha=255 * a)
 
     def jf_draw_sub(self, s):
         if not self.jf_sub:

@@ -49,6 +49,33 @@ DEFS = {
 
 DEATH_T = 3.2      # lo que dura la caída del jefe antes de darte su alma
 
+# Presentación (la primera vez que cruzas su niebla): unas frases con la cámara en el jefe y luego su nombre con una línea
+# de su historia. Al caer, su epitafio. (quién habla: None = el jefe)
+LORE = {
+    'ulric': dict(
+        intro=[(None, 'Cuarenta cosechas llevo. Cuarenta otoños bajando a las aldeas con mis hoces y mi carro.'),
+               (None, 'Antes segaba trigo, ¿sabes? En Espigal, como estos. Luego el Rey me enseñó que la gente también se siega.'),
+               (None, 'Ponte donde pueda verte bien. A los Grises los siego despacio.')],
+        lore='Fue segador en Espigal antes de que el Rey le diera las hoces. Desde entonces baja cada otoño a la Cosecha.',
+        epitaph='Ulric segó cuarenta cosechas. En Espigal nadie recuerda ya su apellido, solo el ruido de su carro.'),
+    'gaspar': dict(
+        intro=[(None, 'Te he buscado por media isla, y resulta que vienes tú a mi puerta. El Rey estará contento.'),
+               (None, 'Me llaman el Heraldo Cojo. Esta pierna me la rompió un caballero como tú... el día que ardió Valdris.'),
+               (None, 'No sabes quién eres, ¿verdad? Yo sí. Por eso no puedo dejarte pasar.')],
+        lore='Comandante de la Guardia Gris. Sabe la verdad que la tropa ignora, y por qué el Rey quiere tu cabeza.',
+        epitaph='Sir Gaspar se retira herido, envuelto en la luz que el Rey le prestó. No ha muerto: te esperará en Solmeria.'),
+}
+
+
+def line_time(text):
+    return 2.4 + len(text) * 0.045
+
+
+def intro_time(kind, lines=True):
+    """Lo que dura la presentación: las frases (si se dicen) y el nombre (4,4 s)."""
+    L = LORE.get(kind, {})
+    return (sum(line_time(t) for _, t in L.get('intro', ())) if lines else 0.0) + 4.4
+
 def arena_of(boss):
     for k, a in ARENAS.items():
         if a['boss'] == boss:

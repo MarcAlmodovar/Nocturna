@@ -1221,7 +1221,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
                 self.heal(p, p.mhp * p.stats['flask'])
                 self.ev('heal', p.x, p.y)
                 self.ext_on_flask(p)
-        elif a in ('w1', 'w2', 'w3'):
+        elif a in ('w1', 'w2', 'w3') and not self.story:
             i = int(a[1]) - 1
             if p.weapons[i]:
                 p.slot = i
@@ -4753,7 +4753,7 @@ class Server:
         self.world = World(self.gm, 'coop', 1.0, self.players)
         self.world.st_save = sv
         self.world.opened = set(int(c) for c in sv.get('opened', []) if isinstance(c, int))
-        self.world.j_init(sv.get('bosses', []))
+        self.world.j_init(sv.get('bosses', []), sv.get('jseen', []))
         self.world.mg_init(sv.get('picked', []))
         self.world.ar_init()
         import os

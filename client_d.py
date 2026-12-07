@@ -416,7 +416,7 @@ class DClient:
     def draw_d_quick(self, s):
         me = self.me
         cs = me.get('cs') if me else None
-        if not cs or self.hub or self.over:
+        if not cs or self.hub or self.over or self.story:
             return
         sel = me.get('csel')
         cur = next((c for c in cs if c[0] == sel), cs[0])

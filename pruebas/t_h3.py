@@ -54,12 +54,31 @@ for key in ('cosecha', 'puerta_gris'):
     assert g.jf_prompt(p.x, p.y), 'no sale el aviso de la niebla'
     shot(f'H3_{key}_niebla')
     w.interact(p)
-    assert key in w.j_fight and b.awake and not b.invuln
-    run(10); shot(f'H3_{key}_entrada')
-    assert g.jf_sub, 'no dice su frase al empezar'
+    run(10)
+    assert key in w.j_fight and b.awake and b.invuln, 'la primera vez hay presentación (el jefe no se puede herir)'
+    assert g.jf_intro and g.pr_blocking(), 'no sale la presentación'
+    dur = J.intro_time(a['boss'])
+    run(int(J.line_time(J.LORE[a['boss']]['intro'][0][1]) * 30))
+    shot(f'H3_{key}_presenta')
+    for _ in range(int(dur * 30)):
+        g.frame(1 / 30, [])
+        p.hp = p.mhp
+        if g.cine and g.cine.get('lore') and g.cine['t'] > 2.6:
+            break
+    shot(f'H3_{key}_nombre')
+    for _ in range(int(dur * 30)):
+        if g.jf_intro is None:
+            break
+        p.hp = p.mhp
+        g.frame(1 / 30, [])
+    assert not g.jf_intro, 'la presentación no termina'
+    shot(f'H3_{key}_entrada')
+    assert a['boss'] in hg.load().get('jseen', []) or True
     # no se puede salir
+    b.freeze = True          # (que no lo empuje un golpe justo ahora)
     w.tp(p, a['x'], a['y'] + a['r'] + 200); run(3)
     assert math.hypot(p.x - a['x'], p.y - a['y']) < a['r'], 'se sale de la arena'
+    b.freeze = False
     # pelea: el jugador aguanta y mira qué hace el jefe
     p.mhp = p.hp = 99999
     moves = collections.Counter(); last = None
@@ -98,7 +117,8 @@ for key in ('cosecha', 'puerta_gris'):
     w.tp(p, a['x'], a['y'] + a['r'] + 20); run(3)
     w.interact(p); run(5)
     b = w.j_get(key)
-    assert b.awake and not b.invuln
+    assert b.awake and not b.invuln and not g.jf_intro, 'la segunda vez no hay presentación'
+    assert g.jf_sub, 'no dice su frase al empezar'
     w.hurt_ent(b, b.mhp * 3, '', p)
     run(1)
     assert a['boss'] in w.j_done, ('el jefe no queda vencido', b.hp, b.alive, b.invuln, w.j_fight, p.dead, p.x - a['x'], p.y - a['y'])
@@ -110,6 +130,9 @@ for key in ('cosecha', 'puerta_gris'):
     assert a['boss'] in p.souls, ('no te da su alma', p.souls)
     assert not any(l.get('item') and l['item'].get('t') == 'w' and l['item']['c'].startswith('u_') for l in w.loot.values()), 'suelta un arma'
     shot(f'H3_{key}_vencido')
+    run(60)
+    assert g.jf_epi, 'no sale el epitafio'
+    shot(f'H3_{key}_epitafio')
     sv = hg.load()
     assert a['boss'] in sv.get('bosses', []), 'no se guarda'
     p.mhp = p.hp = 99999

@@ -418,3 +418,54 @@ def stamp(key, sx, sy, X0, Y0, N, tiles, decor, biome):
             else:
                 tiles[ii] = t
             decor[ii] = CH_DECOR.get(ch, 0)
+
+
+# ---------------------------------------------------------------- casas con tejado
+# Qué sitios tienen casas habitadas (con tejado) y de qué: paja en las aldeas de segadores, pizarra en el cuartel.
+# Las ruinas, el castillo, los cementerios… se quedan sin tejado: están rotos o nunca lo tuvieron.
+ROOFS = {'aldea': 'paja', 'espigal': 'paja', 'plaza_cosecha': 'paja', 'cuartel': 'pizarra', 'mercader': 'paja', 'campamento': 'paja'}
+_HOUSES = {}
+
+
+def houses(key):
+    """Casas del plano: [(x0, y0, x1, y1)] en casillas (con los muros incluidos). Una casa es un cuarto de suelo cerrado por
+    muros en casi todo su contorno (las puertas son huecos); los patios grandes no cuentan."""
+    if key in _HOUSES:
+        return _HOUSES[key]
+    rows = PLANOS[key]
+    hh = len(rows)
+
+    def ch(x, y):
+        return rows[y][x] if 0 <= y < hh and 0 <= x < len(rows[y]) else ' '
+
+    floor = {c for c, t in CH_TILE.items() if t == T_FLOOR}
+    seen, out = set(), []
+    for y in range(hh):
+        for x in range(len(rows[y])):
+            if (x, y) in seen or ch(x, y) not in floor:
+                continue
+            comp, stack = [], [(x, y)]
+            seen.add((x, y))
+            while stack:
+                cx, cy = stack.pop()
+                comp.append((cx, cy))
+                for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                    if (nx, ny) not in seen and ch(nx, ny) in floor:
+                        seen.add((nx, ny))
+                        stack.append((nx, ny))
+            walls = {(cx + dx, cy + dy) for cx, cy in comp for dx in (-1, 0, 1) for dy in (-1, 0, 1) if ch(cx + dx, cy + dy) == '#'}
+            if len(walls) < 8:
+                continue
+            x0, x1 = min(p[0] for p in walls), max(p[0] for p in walls)
+            y0, y1 = min(p[1] for p in walls), max(p[1] for p in walls)
+            w, h = x1 - x0 + 1, y1 - y0 + 1
+            if not (4 <= w <= 22 and 4 <= h <= 12):
+                continue
+            per = [(i, y0) for i in range(x0, x1 + 1)] + [(i, y1) for i in range(x0, x1 + 1)] + \
+                  [(x0, j) for j in range(y0 + 1, y1)] + [(x1, j) for j in range(y0 + 1, y1)]
+            if sum(1 for p in per if ch(*p) == '#') < 0.6 * len(per):
+                continue
+            if (x0, y0, x1, y1) not in out:
+                out.append((x0, y0, x1, y1))
+    _HOUSES[key] = out
+    return out

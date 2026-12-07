@@ -36,8 +36,10 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   herrero de Brezal, las refuerza con esquirlas.
 - **H4a, prólogo «La Cosecha de Espigal»** (2026-12-07), hecho a falta de que el usuario lo juegue (ranura nueva):
   `prologo.py`, `server_prologo.py`, `client_prologo.py`; prueba `pruebas/t_prologo.py`.
-- **En curso** (pedido del usuario): inventario por categorías tipo Dark Souls con una sola arma, HUD nuevo (barras
-  arriba con la luna, cruz abajo), casas bonitas con tejado, presentación de los jefes.
+- **Mejoras pedidas por el usuario tras probar el prólogo** (2026-12-07), hechas y a falta de que las pruebe: prólogo
+  rehecho más pausado (cuartel, lecciones, marcha, campamento del caballero sin blasón), transiciones, inventario por
+  categorías con una sola arma, HUD propio (barras con la luna arriba, cruz abajo, runas en marco lunar), casas con
+  tejado y presentación de los jefes.
 - **Siguiente paso:** H4b (Brezal y la Bestia del Molino).
 
 ## Decisiones del usuario
@@ -198,6 +200,24 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-07** — Resto de las mejoras pedidas tras probar el prólogo:
+  - **Una sola arma en la mano** (decisión del usuario): las armas nuevas van a la bolsa; ya no se cambia con 1-2-3. Las
+    partidas viejas con tres armas se arreglan solas (`mg_one_hand`).
+  - **Inventario por categorías** como en los Souls (`client_hud.py`): a la izquierda, casillas de Arma, Armadura (4),
+    Objeto rápido, Hechizos y Almas y materiales; entras en una y en el centro eliges entre lo que tienes; a la derecha,
+    la ficha de lo que señalas o tu personaje. Ratón, rueda, flechas/WASD + Intro; Esc cierra primero la categoría.
+  - **HUD propio** (elegido por el usuario: barras arriba, cruz abajo): medallón con tu retrato y una luna que se apaga
+    con la vida; barras de vida, PM y aguante que crecen con los máximos; cruz con hechizo [X], arte del arma [C], arma y
+    objeto [4]; frascos rojo y azul; Q, R y caballo pequeños; runas abajo a la derecha en un marco lunar. Ayuda [H] con
+    los controles de la historia.
+  - **Casas con tejado** (`client_casas.py`): las casas de los pueblos y sitios habitados (planos.ROOFS: paja en las
+    aldeas, pizarra en el cuartel) tienen tejado a dos aguas con musgo, remiendos, chimeneas con humo y ventanas con
+    luz; tapa lo que hay detrás y se vuelve transparente al entrar. Las ruinas siguen sin tejado. En Espigal las llamas
+    arden encima del tejado.
+  - **Presentación de los jefes** (`jefes.LORE`): la primera vez que cruzas su niebla, el jefe habla con la cámara encima
+    y bandas negras, luego sale su nombre con una línea de su historia; al caer, su epitafio bajo «Gran enemigo
+    abatido». Se guarda qué jefes ya se han presentado ('jseen'). En el prólogo Ulric ya habla antes de la niebla.
 
 - **2026-12-07** — Prólogo rehecho tras probarlo el usuario («apareces de repente… que pasen las cosas con calma, que los
   NPCs te expliquen… nada más tirarte al río tienes que recorrer mucha distancia en un mundo vacío… que haya

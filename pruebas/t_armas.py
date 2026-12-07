@@ -70,7 +70,7 @@ AH.DROP_CHANCE = 0.05
 run(6)
 shot('A_suelta')
 w.pickup(p, [i for i, l in w.loot.items() if l is new[0]][0]); run(4)
-assert any(x and x['c'] == 'h_espada_gris' for x in p.weapons[1:]), p.weapons
+assert p.weapons[1] is None and any(x['c'] == 'h_espada_gris' for x in p.w_bag), (p.weapons, p.w_bag)   # una sola arma en la mano: la nueva va a la bolsa
 shot('A_ficha')
 # --- Brezal: la horca colocada y Anselmo
 b = mundo.PLACE_BY_KEY['brezal']

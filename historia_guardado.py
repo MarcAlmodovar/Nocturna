@@ -108,6 +108,7 @@ def save(world):
                    'place': world.gm.region_name(host.x, host.y), 'time': t})
     out = {'v': SAVE_VERSION, 'pj': pj, 'mods': [[x, y, v] for (x, y), v in world.gm.mods.items()], 'players': players,
            'opened': sorted(world.opened), 'time': t, 'bosses': sorted(getattr(world, 'j_done', ())),
+           'jseen': sorted(getattr(world, 'j_seen', ())),
            'picked': sorted(getattr(world, 'mg_picked', ()))}
     out.update(world.pr_save() if hasattr(world, 'pr_save') else {})
     _write(PATH, out)

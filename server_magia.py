@@ -120,6 +120,9 @@ class MagiaMixin:
         if k == 'soul' and len(a) == 3:
             self.mg_transmute(p, a[1], a[2])
             return True
+        if k == 'csel' and len(a) == 2 and a[1] in (getattr(p, 'cons', None) or {}):
+            p.csel = a[1]
+            return True
         if k == 'wbag' and len(a) == 2 and isinstance(a[1], int):
             if 0 <= a[1] < len(p.w_bag) and not p.dead:
                 new = p.w_bag.pop(a[1])
@@ -373,14 +376,25 @@ class MagiaMixin:
         return False
 
     def mg_store_weapon(self, p, it):
-        """Historia: un arma nueva va a un hueco libre o a la bolsa (no se tira la que llevas)."""
-        if None in p.weapons:
-            i = p.weapons.index(None)
-            p.weapons[i] = it
-            p.slot = i
+        """Historia: se lleva un arma en la mano; las demás van a la bolsa (se cambian en el inventario)."""
+        if p.weapons[0] is None:
+            p.weapons[0] = it
+            p.slot = 0
         else:
             p.w_bag.append(it)
         p.combo_i = 0
+
+    def mg_one_hand(self, p):
+        """Historia: una sola arma en la mano (partidas viejas o armas que llegan por otro camino)."""
+        if p.slot != 0 and p.weapons[p.slot]:
+            p.weapons[0], p.weapons[p.slot] = p.weapons[p.slot], p.weapons[0]
+        p.slot = 0
+        for i in (1, 2):
+            if p.weapons[i]:
+                p.w_bag.append(p.weapons[i])
+                p.weapons[i] = None
+        if p.weapons[0] is None and p.w_bag:
+            p.weapons[0] = p.w_bag.pop(0)
 
     # ================================================================ almas y Mirla
     def mg_give_soul(self, p, boss):

@@ -22,8 +22,9 @@ def _adiff(a, b):
 
 
 class JefesMixin:
-    def j_init(self, done=()):
+    def j_init(self, done=(), seen=()):
         self.j_done = set(k for k in done if k in J.DEFS)     # jefes vencidos (se guarda)
+        self.j_seen = set(k for k in seen if k in J.DEFS) | self.j_done     # jefes ya presentados (se guarda)
         self.j_boss = {}       # arena -> id del jefe puesto
         self.j_fight = {}      # arena -> {'ps': ids de jugadores dentro, 't': tiempo}
         self.j_dag = []        # dagas de luz que esperan para lanzarse
@@ -166,8 +167,17 @@ class JefesMixin:
             b.invuln = False
             b.target = p.id
             self.ev('jfight', k, b.id, 1)
-            self.j_say(b, 'start')
-            b.gen = self.jm_intro(b)
+            if b.kind not in self.j_seen and b.kind in J.LORE:
+                # la primera vez: presentación (en el prólogo, Ulric ya ha hablado antes de la niebla)
+                self.j_seen.add(b.kind)
+                lines = not (b.kind == 'ulric' and self.pr_on())
+                dur = J.intro_time(b.kind, lines)
+                self.ev('jintro', k, b.id, 1 if lines else 0)
+                p.iframe = max(p.iframe, dur)
+                b.gen = self.jm_cine(b, dur)
+            else:
+                self.j_say(b, 'start')
+                b.gen = self.jm_intro(b)
             b.wait = 0.0
         else:
             F['ps'].append(p.id)
@@ -376,6 +386,16 @@ class JefesMixin:
         self.j_dag = keep
 
     # ================================================================ ataques comunes
+    def jm_cine(self, b, dur):
+        """Presentación: quieto mientras habla; al salir su nombre, se burla y se levanta."""
+        b.interrupt = False
+        b.invuln = True
+        yield self.j_pose_set(b, 'idle', max(0.5, dur - 2.7))
+        yield self.j_pose_set(b, 'taunt', 2.2, 1.0)
+        b.invuln = False
+        yield self.j_pose_set(b, 'rise', 0.5)
+        b.interrupt = True
+
     def jm_intro(self, b):
         b.interrupt = False
         yield self.j_pose_set(b, 'taunt', 2.2, 1.0)
@@ -636,6 +656,8 @@ class JefesMixin:
                 continue
             D = J.DEFS[kind]
             self.banner('GRAN ENEMIGO ABATIDO', D['n'])
+            if kind in J.LORE:
+                self.ev('jepi', kind)
             for i in ids:
                 q = self.players.get(i)
                 if q is None:

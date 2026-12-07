@@ -226,6 +226,10 @@ También habrá **puerto**, **caminos con posadas**, **puentes**, **evergaols** 
   - Subes de nivel con runas en los Lugares de Gracia; las armas escalan con atributos.
   - Hay un objeto raro para redistribuir puntos.
 - **Equipo:** casco, peto, guanteletes y grebas que **se ven en el personaje**; el peso cambia la voltereta.
+  - **Una sola arma en la mano** (usuario, 2026-12-07): se cambia en el inventario, que va **por categorías** como en los
+    Souls (Arma, Armadura, Objeto rápido, Hechizos, Almas y materiales).
+  - **HUD propio:** barras de vida, PM y aguante arriba junto a un medallón con la luna (crecen al subir de nivel); abajo
+    a la izquierda la cruz (hechizo, arte del arma, arma, objeto) con los frascos; las runas en un marco lunar.
 - **Dones divinos:** cada gran Resquicio te da un poder de dios (por ejemplo, Llama del Padre, Paso del Alba, Juicio).
   Se equipan dos.
 - **Recogida estilo DS3:** brillo blanco en el suelo; al recogerlo aparece una tarjeta con el objeto y su descripción.
@@ -274,6 +278,9 @@ También habrá **puerto**, **caminos con posadas**, **puentes**, **evergaols** 
     Cuánto se ve la cara en el juego depende de la vista elegida (sección 7).
 
 ### 4.1 Jefes «de verdad» (tipo Margit / Gael)
+
+- La primera vez que cruzas su niebla, cada jefe **se presenta**: habla con la cámara encima (unas frases sobre quién
+  es) y sale su nombre con una línea de su historia. Al caer, su **epitafio** (usuario, 2026-12-07).
 
 - **Combos cuerpo a cuerpo** con **retrasos** (el golpe tarda en caer para castigar a quien rueda pronto),
   **cadenas variables** y **ventanas de castigo** claras.

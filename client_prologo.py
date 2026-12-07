@@ -236,13 +236,13 @@ class PrologoUI:
 
     def pr_blocking(self):
         return self.tr_blocking() or bool(self.pr_intro) or bool(self.pr_fall and self.pr_fall['t'] > 0.6) or bool(self.pr_fade) or \
-            bool(self.pr_fin and self.pr_fin['t'] < 1.5) or bool(self.pr_cam)
+            bool(self.pr_fin and self.pr_fin['t'] < 1.5) or bool(self.pr_cam) or bool(getattr(self, 'jf_intro', None))
 
     def pr_camera(self):
         """Punto al que mira la cámara durante una cinemática (o None)."""
         c = self.pr_cam
         if not c:
-            return None
+            return self.jf_camera()
         return c['x'], c['y'] - 30
 
     def pr_draw_intro(self, s):
@@ -305,7 +305,8 @@ class PrologoUI:
             for (fx, fy, fw) in PR.FIRES:
                 x0, y0 = (sx0['sx'] + fx) * TILE, (sx0['sy'] + fy) * TILE
                 if vis(x0 + fw * 16, y0):
-                    add(y0 + 34, (lambda s, ox_, oy_, li, gl, x0=x0, y0=y0, fw=fw: self.pr_draw_fire(s, x0, y0, fw, ox_, oy_, li, gl)))
+                    hs = self.cs_at(x0 + TILE, y0 + TILE)        # arde el tejado: las llamas van encima
+                    add(hs[0][3] + 3 if hs else y0 + 34, (lambda s, ox_, oy_, li, gl, x0=x0, y0=y0, fw=fw: self.pr_draw_fire(s, x0, y0, fw, ox_, oy_, li, gl)))
         if st in ('orden', 'casas', 'familia') or st in PR.CUARTEL:
             bx, by = PR.P('bertran') if st not in PR.CUARTEL else PR.P('gate')
             if vis(bx, by):
@@ -700,6 +701,7 @@ class PrologoUI:
     # ================================================================ caída y despertar
     def pr_draw_cine(self, s):
         F = self.F
+        self.jf_draw_intro(s)
         self.tr_draw(s)
         if self.pr_cam:
             c = self.pr_cam

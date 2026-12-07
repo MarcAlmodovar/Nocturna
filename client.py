@@ -24,6 +24,8 @@ from client_jefes import JefesUI
 from client_magia import MagiaUI
 from client_armas import ArmasUI
 from client_prologo import PrologoUI
+from client_hud import HudUI
+from client_casas import CasasUI
 import heroe
 from sfx import ELEM_SFX
 from contenido_d import tal_pair, TAL_FAMILIES
@@ -252,7 +254,7 @@ class View:
 
 
 # =================================================================== cliente
-class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI):
+class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -336,6 +338,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.mg_ui_init()
         self.ar_ui_init()
         self.pr_ui_init()
+        self.inv_reset()
         self._hero_lk = None
         self.pause = False
         self.over = None
@@ -499,6 +502,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             return
         if self.story:
             self.pr_key(ev)
+            if self.show_inv and self.inv_key(ev):
+                return
         if self.pause and not self.over:
             self.pause_event(ev)
             return
@@ -583,7 +588,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 self.pending_ev.append('f')
             elif k == pygame.K_e:
                 self.pending_ev.append('e')
-            elif k in (pygame.K_1, pygame.K_2, pygame.K_3):
+            elif k in (pygame.K_1, pygame.K_2, pygame.K_3) and not self.story:
                 self.pending_ev.append('w' + str(k - pygame.K_0))
             elif k == pygame.K_c:
                 self.pending_ev.append('art')
@@ -604,6 +609,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 self.show_inv = False
             elif k == pygame.K_TAB:
                 self.show_inv = not self.show_inv
+                self.inv_cat = None
                 self.show_map = False
             elif k == pygame.K_h:
                 self.show_help = not self.show_help
@@ -612,7 +618,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             if ev.button == 1:
                 self.lmb = True
                 if self.show_inv and self.story:
-                    self.story_inv_click(ev.pos)
+                    self.inv_click(ev.pos)
                 if self.grace_menu:
                     if self.story:
                         self.story_grace_click(ev.pos)
@@ -622,6 +628,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 self.rmb = True
             elif ev.button == 2:
                 self.pending_ev.append('art')
+            elif ev.button in (4, 5) and self.show_inv and self.story:
+                self.inv_wheel(1 if ev.button == 4 else -1)
             elif ev.button in (4, 5) and self.grace_menu and self.story:
                 self.story_grace_wheel(1 if ev.button == 4 else -1)
             elif ev.button in (4, 5) and self.me:
@@ -2768,6 +2776,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             items.extend(self.mg_npc_items(ox, oy))
             items.extend(self.ar_npc_items(ox, oy))
             items.extend(self.pr_items(ox, oy))
+            items.extend(self.cs_items(ox, oy))
             items.extend(self.jf_dead_items(ox, oy))
         items.sort(key=lambda q: q[0])
         fade = (self.px - ox, self.py - oy - 20)
@@ -3627,6 +3636,127 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             s.blit(v, (0, 0))
         mychar = me.get('char') or (self.others[self.myid].d[6] if self.myid in self.others else 'vanguardia')
         c = CHARACTERS[mychar]
+        if self.story:
+            if not (getattr(self, 'jf_intro', None) or (self.cine and self.cine['kind'] == 'boss')):
+                self.hud_story(s, me, c, mychar)
+        else:
+            self.draw_hud_top(s, me, c, mychar)
+        self.draw_ext_hud(s, me)
+        # --- aliados
+        y0 = 152
+        for v in sorted(self.others.values(), key=lambda q: q.d[0]):
+            d = v.d
+            if d[0] == self.myid:
+                continue
+            panel(s, (12, y0, 200, 40), 170, (120, 110, 90))
+            s.blit(pygame.transform.smoothscale(self.portraits[d[6]], (34, 34)), (16, y0 + 3))
+            F.blit(s, 'tiny', f"{d[10]}  Nv{d[11]}", 54, y0 + 4, (220, 220, 230))
+            hpf = d[4] / max(1, d[5])
+            pygame.draw.rect(s, (30, 10, 12), (54, y0 + 22, 150, 8))
+            colb = (80, 200, 100) if self.mode == 'coop' else (210, 70, 60)
+            if d[7] & 1:
+                colb = (220, 60, 60)
+                F.blit(s, 'tiny', 'CAÍDO', 204, y0 + 4, (255, 90, 90), 'tr')
+            if d[7] & 2:
+                F.blit(s, 'tiny', 'MUERTO', 204, y0 + 4, (160, 160, 160), 'tr')
+            pygame.draw.rect(s, colb, (54, y0 + 22, int(150 * max(0, hpf)), 8))
+            y0 += 46
+        # --- jefe
+        if not (self.cine and self.cine['kind'] in ('boss', 'trans')) and not getattr(self, 'jf_intro', None):
+            self.draw_boss_bar(s)
+        if self.story:
+            self.jf_draw_sub(s)
+        # --- fase y tiempo
+        self.draw_phase(s)
+        # --- minimapa
+        if not self.d_blind():
+            self.draw_minimap(s)
+        self.draw_d_runinfo(s)
+        # --- avisos (debajo del panel de eventos del mundo)
+        y = 262 + (44 * len(self.wevs) + 4 if self.wevs and not self.over else 0) + (self.d_quests_hud_h() if not self.over else 0)
+        for text, col, tl in self.notes:
+            a = 255 if tl > 1 else int(255 * tl)
+            F.blit(s, 'small', text, W - 16, y, col, 'tr', alpha=a)
+            y += 20
+        # --- interacción
+        if not self.cine and not (self.story and self.pr_fall):
+            self.draw_prompt(s, me)
+        if self.story:
+            self.pr_draw_hud(s, self.ox, self.oy)
+        # --- banners
+        cine_on = bool(self.cine) and self.cine['kind'] != 'intro'
+        if self.banners and not (self.show_help or self.show_inv or self.show_map or cine_on):
+            title, sub, tl, tt = self.banners[0]
+            p = 1 - tl / tt
+            a = min(1.0, p * 4, tl * 1.5)
+            bar = pygame.Surface((W, 120), pygame.SRCALPHA)
+            bar.fill((0, 0, 0, int(140 * a)))
+            s.blit(bar, (0, H * 0.3 - 60))
+            pygame.draw.line(s, shade(GOLD, a), (W / 2 - 300 * a, H * 0.3 + 32), (W / 2 + 300 * a, H * 0.3 + 32), 1)
+            F.blit(s, 'banner', title, W / 2, H * 0.3 - 10, (240, 220, 170), 'c', alpha=255 * a)
+            if sub:
+                F.blit(s, 'sub', sub, W / 2, H * 0.3 + 46, (220, 210, 200), 'c', alpha=255 * a)
+        # --- muerte / caído
+        if me.get('dn'):
+            F.blit(s, 'big', 'HAS CAÍDO', W / 2, H / 2 - 120, (230, 70, 60), 'c')
+            F.blit(s, 'ui', f"Un aliado puede reanimarte manteniendo E  ·  {me.get('dt', 0):.0f}s", W / 2, H / 2 - 84, (230, 220, 210), 'c')
+        elif me.get('dead'):
+            F.blit(s, 'big', 'HAS MUERTO', W / 2, H / 2 - 120, (200, 60, 60), 'c')
+            rt = me.get('rt', 0)
+            msg = f"Reapareces en {rt:.0f}s (pierdes la mitad de tus runas: recupéralas donde caíste)" if rt >= 0 else \
+                'Espera a que tus aliados derroten a la pesadilla nocturna...'
+            F.blit(s, 'ui', msg, W / 2, H / 2 - 84, (230, 220, 210), 'c')
+        # --- superposiciones
+        self.menus_overlay_dim(s)
+        self.draw_overlay(s, 'table', self.table_menu, self.draw_table)
+        self.draw_overlay(s, 'metashop', self.metashop, self.draw_metashop)
+        self.draw_overlay(s, 'journal', self.journal, self.draw_journal)
+        self.draw_overlay(s, 'vestidor', self.vestidor, self.draw_vestidor)
+        self.draw_overlay(s, 'caliz', self.caliz, self.draw_caliz)
+        self.draw_overlay(s, 'arsenal', self.arsenal, lambda surf: self.draw_arsenal(surf, me))
+        self.draw_overlay(s, 'shop', self.shop, lambda surf: self.draw_shop(surf, me))
+        self.draw_overlay(s, 'smith', self.smith, lambda surf: self.draw_smith(surf, me))
+        self.draw_overlay(s, 'obras', self.obras_menu, self.draw_obras)
+        self.draw_overlay(s, 'npc', self.npc_dlg, self.draw_npc_dlg)
+        if me.get('drop'):
+            self.draw_drop(s, me)
+        self.draw_overlay(s, 'grace', self.grace_menu, lambda surf: (self.story_draw_grace if self.story else self.draw_grace)(surf, me))
+        self.draw_overlay(s, 'map', self.show_map, self.draw_bigmap)
+        self.draw_overlay(s, 'inv', self.show_inv, lambda surf: (self.inv_draw(surf, me) if self.story else self.draw_inventory(surf, me, c)))
+        if self.story:
+            self.draw_overlay(s, 'mirla', bool(self.mg_mirla), lambda surf: self.mg_draw_mirla(surf, me))
+            self.draw_overlay(s, 'anselmo', bool(self.ar_smith), lambda surf: self.ar_draw_smith(surf, me))
+        if self.story and not (self.show_inv or self.shop or self.show_map or self.grace_menu or self.pause or self.mg_mirla or self.ar_smith):
+            self.story_draw_cards(s)
+        self.draw_kbnav(s)
+        if self.show_help:
+            self.draw_controls(s, self.t - self.menu_t.get('help', -9))
+        if self.pause:
+            self.draw_pause(s)
+        elif self.srv_paused and not self.over:
+            self.draw_remote_pause(s)
+        if self.over:
+            self.draw_end(s)
+        else:
+            self.end_t = None
+        if self.cine:
+            self.draw_cine(s)
+        if self.story:
+            self.pr_draw_cine(s)
+            if self.pr_intro:
+                self.pr_draw_intro(s)
+        # cursor
+        if not self.over:
+            mx, my = pygame.mouse.get_pos()
+            pygame.draw.circle(s, (0, 0, 0), (mx, my), 9, 3)
+            pygame.draw.circle(s, (240, 220, 170), (mx, my), 8, 1)
+            pygame.draw.circle(s, (255, 255, 255), (mx, my), 2)
+
+    def draw_hud_top(self, s, me, c, mychar):
+        """Modo normal: retrato, barras, despertar, estados y la barra de habilidades de abajo."""
+        F = self.F
+        mhp = max(1, me['mhp'])
+        f = me['hp'] / mhp
         # --- marco superior izquierdo
         panel(s, (12, 12, 372, 96))
         pygame.draw.circle(s, (20, 18, 26), (56, 60), 38)
@@ -3694,116 +3824,6 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             F.blit(s, 'tiny', 'Invisible', ix, 130, (190, 150, 255))
         # --- barra inferior
         self.draw_slots(s, me, c)
-        self.draw_ext_hud(s, me)
-        # --- aliados
-        y0 = 152
-        for v in sorted(self.others.values(), key=lambda q: q.d[0]):
-            d = v.d
-            if d[0] == self.myid:
-                continue
-            panel(s, (12, y0, 200, 40), 170, (120, 110, 90))
-            s.blit(pygame.transform.smoothscale(self.portraits[d[6]], (34, 34)), (16, y0 + 3))
-            F.blit(s, 'tiny', f"{d[10]}  Nv{d[11]}", 54, y0 + 4, (220, 220, 230))
-            hpf = d[4] / max(1, d[5])
-            pygame.draw.rect(s, (30, 10, 12), (54, y0 + 22, 150, 8))
-            colb = (80, 200, 100) if self.mode == 'coop' else (210, 70, 60)
-            if d[7] & 1:
-                colb = (220, 60, 60)
-                F.blit(s, 'tiny', 'CAÍDO', 204, y0 + 4, (255, 90, 90), 'tr')
-            if d[7] & 2:
-                F.blit(s, 'tiny', 'MUERTO', 204, y0 + 4, (160, 160, 160), 'tr')
-            pygame.draw.rect(s, colb, (54, y0 + 22, int(150 * max(0, hpf)), 8))
-            y0 += 46
-        # --- jefe
-        if not (self.cine and self.cine['kind'] in ('boss', 'trans')):
-            self.draw_boss_bar(s)
-        if self.story:
-            self.jf_draw_sub(s)
-        # --- fase y tiempo
-        self.draw_phase(s)
-        # --- minimapa
-        if not self.d_blind():
-            self.draw_minimap(s)
-        self.draw_d_runinfo(s)
-        # --- avisos (debajo del panel de eventos del mundo)
-        y = 262 + (44 * len(self.wevs) + 4 if self.wevs and not self.over else 0) + (self.d_quests_hud_h() if not self.over else 0)
-        for text, col, tl in self.notes:
-            a = 255 if tl > 1 else int(255 * tl)
-            F.blit(s, 'small', text, W - 16, y, col, 'tr', alpha=a)
-            y += 20
-        # --- interacción
-        if not self.cine and not (self.story and self.pr_fall):
-            self.draw_prompt(s, me)
-        if self.story:
-            self.pr_draw_hud(s, self.ox, self.oy)
-        # --- banners
-        cine_on = bool(self.cine) and self.cine['kind'] != 'intro'
-        if self.banners and not (self.show_help or self.show_inv or self.show_map or cine_on):
-            title, sub, tl, tt = self.banners[0]
-            p = 1 - tl / tt
-            a = min(1.0, p * 4, tl * 1.5)
-            bar = pygame.Surface((W, 120), pygame.SRCALPHA)
-            bar.fill((0, 0, 0, int(140 * a)))
-            s.blit(bar, (0, H * 0.3 - 60))
-            pygame.draw.line(s, shade(GOLD, a), (W / 2 - 300 * a, H * 0.3 + 32), (W / 2 + 300 * a, H * 0.3 + 32), 1)
-            F.blit(s, 'banner', title, W / 2, H * 0.3 - 10, (240, 220, 170), 'c', alpha=255 * a)
-            if sub:
-                F.blit(s, 'sub', sub, W / 2, H * 0.3 + 46, (220, 210, 200), 'c', alpha=255 * a)
-        # --- muerte / caído
-        if me.get('dn'):
-            F.blit(s, 'big', 'HAS CAÍDO', W / 2, H / 2 - 120, (230, 70, 60), 'c')
-            F.blit(s, 'ui', f"Un aliado puede reanimarte manteniendo E  ·  {me.get('dt', 0):.0f}s", W / 2, H / 2 - 84, (230, 220, 210), 'c')
-        elif me.get('dead'):
-            F.blit(s, 'big', 'HAS MUERTO', W / 2, H / 2 - 120, (200, 60, 60), 'c')
-            rt = me.get('rt', 0)
-            msg = f"Reapareces en {rt:.0f}s (pierdes la mitad de tus runas: recupéralas donde caíste)" if rt >= 0 else \
-                'Espera a que tus aliados derroten a la pesadilla nocturna...'
-            F.blit(s, 'ui', msg, W / 2, H / 2 - 84, (230, 220, 210), 'c')
-        # --- superposiciones
-        self.menus_overlay_dim(s)
-        self.draw_overlay(s, 'table', self.table_menu, self.draw_table)
-        self.draw_overlay(s, 'metashop', self.metashop, self.draw_metashop)
-        self.draw_overlay(s, 'journal', self.journal, self.draw_journal)
-        self.draw_overlay(s, 'vestidor', self.vestidor, self.draw_vestidor)
-        self.draw_overlay(s, 'caliz', self.caliz, self.draw_caliz)
-        self.draw_overlay(s, 'arsenal', self.arsenal, lambda surf: self.draw_arsenal(surf, me))
-        self.draw_overlay(s, 'shop', self.shop, lambda surf: self.draw_shop(surf, me))
-        self.draw_overlay(s, 'smith', self.smith, lambda surf: self.draw_smith(surf, me))
-        self.draw_overlay(s, 'obras', self.obras_menu, self.draw_obras)
-        self.draw_overlay(s, 'npc', self.npc_dlg, self.draw_npc_dlg)
-        if me.get('drop'):
-            self.draw_drop(s, me)
-        self.draw_overlay(s, 'grace', self.grace_menu, lambda surf: (self.story_draw_grace if self.story else self.draw_grace)(surf, me))
-        self.draw_overlay(s, 'map', self.show_map, self.draw_bigmap)
-        self.draw_overlay(s, 'inv', self.show_inv, lambda surf: (self.story_draw_inventory(surf, me) if self.story else self.draw_inventory(surf, me, c)))
-        if self.story:
-            self.draw_overlay(s, 'mirla', bool(self.mg_mirla), lambda surf: self.mg_draw_mirla(surf, me))
-            self.draw_overlay(s, 'anselmo', bool(self.ar_smith), lambda surf: self.ar_draw_smith(surf, me))
-        if self.story and not (self.show_inv or self.shop or self.show_map or self.grace_menu or self.pause or self.mg_mirla or self.ar_smith):
-            self.story_draw_cards(s)
-        self.draw_kbnav(s)
-        if self.show_help:
-            self.draw_controls(s, self.t - self.menu_t.get('help', -9))
-        if self.pause:
-            self.draw_pause(s)
-        elif self.srv_paused and not self.over:
-            self.draw_remote_pause(s)
-        if self.over:
-            self.draw_end(s)
-        else:
-            self.end_t = None
-        if self.cine:
-            self.draw_cine(s)
-        if self.story:
-            self.pr_draw_cine(s)
-            if self.pr_intro:
-                self.pr_draw_intro(s)
-        # cursor
-        if not self.over:
-            mx, my = pygame.mouse.get_pos()
-            pygame.draw.circle(s, (0, 0, 0), (mx, my), 9, 3)
-            pygame.draw.circle(s, (240, 220, 170), (mx, my), 8, 1)
-            pygame.draw.circle(s, (255, 255, 255), (mx, my), 2)
 
     def draw_cine(self, s):
         C = self.cine
@@ -3855,6 +3875,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             pygame.draw.line(s, shade(GOLD, a), (W / 2 - ln, yy + 40), (W / 2 + ln, yy + 40), 1)
             if reveal >= 1:
                 F.blit(s, 'sub', C['sub'], W / 2, yy + 64, (225, 215, 205), 'c', alpha=255 * a)
+                if C.get('lore'):
+                    F.blit(s, 'small', C['lore'], W / 2, yy + 96, (196, 188, 176), 'c', alpha=255 * a * max(0.0, min(1.0, (t - t_title - 0.8) / 0.6)))
             if kind == 'tf':
                 F.blit(s, 'uib', '¡DESPERTAR!', W / 2, yy - 52, (255, 240, 200), 'c', alpha=255 * a)
 

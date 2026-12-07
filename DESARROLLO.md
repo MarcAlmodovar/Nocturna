@@ -40,6 +40,8 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   rehecho más pausado (cuartel, lecciones, marcha, campamento del caballero sin blasón), transiciones, inventario por
   categorías con una sola arma, HUD propio (barras con la luna arriba, cruz abajo, runas en marco lunar), casas con
   tejado y presentación de los jefes.
+- **Pendiente (usuario, 2026-12-07):** la escena de la casa con Marta y Nela, «medio cinemática» (cámara, encuadre,
+  gestos), para más adelante. Los tejados, aprobados.
 - **Siguiente paso:** H4b (Brezal y la Bestia del Molino).
 
 ## Decisiones del usuario

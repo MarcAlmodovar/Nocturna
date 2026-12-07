@@ -204,6 +204,17 @@ También habrá **puerto**, **caminos con posadas**, **puentes**, **evergaols** 
 
 ### 3.2 Ciudades con NPCs amistosos
 
+- **Decisión del usuario (2026-12-07):** cada pueblo distinto, con su plano y su historia (nada de un plano de aldea
+  repetido), y **dos ciudades grandes de verdad** (no pueblos con nombre de ciudad):
+  - **El Puerto de Limhaven** (nuevo): ciudad portuaria libre del **Gremio de la Bolsa**, cerca del principio. La Guardia
+    Gris no entra porque el Gremio paga al Rey para que la dejen en paz: por eso un desertor puede vivir allí. Muelles,
+    mercado, posada, barrios. Aquí va la **casa grande**.
+  - **Arena Eterna** (desierto): la ciudad del coliseo, a mitad de la historia.
+- **Los pueblos (hechos el 2026-12-07, `pueblos.py`):** Brezal (plaza de la horca, alcaldesa Remedios, posada de la
+  Oveja Negra, Mirla, la fragua de Anselmo, el molino cerrado, el terreno en venta); Aldea de los Descendientes (corro
+  alrededor del Árbol de los Nombres, monolitos y estatuas de los Primeros); Palafitos (casas sobre el agua y pasarelas);
+  Fragua de los Juramentos (fraguas abiertas y canal de lava); Bastión del Norte (muralla, torres y cuartel).
+
 - Habitantes con **rutina de día y noche**: trabajan, comen en la posada, duermen.
 - Tiendas, herrería, posada, tablón de encargos, guardias y niños.
 - Lo que dicen cambia con la historia; algunas ciudades se pueden **salvar o perder** según tus decisiones.
@@ -211,7 +222,8 @@ También habrá **puerto**, **caminos con posadas**, **puentes**, **evergaols** 
 
 ### 3.3 La casa (como Tears of the Kingdom)
 
-- En **Brezal** (y más adelante en Arena Eterna o Bastión del Norte) compras un **terreno** a la alcaldesa.
+- **Decisión del usuario (2026-12-07):** casa en **Brezal** (pequeña, pronto) y en el **Puerto de Limhaven** (la grande).
+- En **Brezal** compras un **terreno** a la alcaldesa.
 - La **constructora** te ofrece **módulos**: salón, dormitorio, armería (expones armas), forja, jardín, establo,
   biblioteca (libros de historia), sala de trofeos (de cada jefe), capilla y torre de vigía.
 - Los colocas en una **cuadrícula** (3×3 por planta, dos plantas) y luego decoras con **muebles** que encuentras o compras.

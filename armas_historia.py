@@ -175,7 +175,7 @@ WEAPONS = {
         story='La primera vez que la Guardia vino a por los niños de Brezal, el pueblo salió con horcas. Murieron todos. '
               'Esta la clavaron en la plaza, en recuerdo, y nadie se ha atrevido a sacarla.',
         look=dict(f='lanza', head='horca', hcol=(150, 140, 126), shaft=(124, 92, 58), band=(90, 70, 50)),
-        at=('brezal', -3, -7, 'Clavada en la plaza de Brezal, en recuerdo de los que se levantaron contra la primera Cosecha.')),
+        at=('brezal', '8', None, 'Clavada en la plaza de Brezal, en recuerdo de los que se levantaron contra la primera Cosecha.')),
     'h_espada_aldric': dict(
         name='Espada de Aldric el Desertor', base='espada', fac='Guardia Gris', r=3, dmg=17, req=dict(fue=12, des=12, fe=10),
         sc=dict(fue='C', des='C', fe='D'),
@@ -435,7 +435,7 @@ SHARD_J_DROP = {'caballero_ceniza': 0.2, 'fundidor': 0.25, 'cultista': 0.08, 'go
 SHARD_SHOP = {'brezal': [('esquirla', 400)], 'castillo_gris': [('esquirla', 350)], 'fragua': [('esquirla', 300), ('esquirla_j', 900)],
               'forja': [('esquirla_j', 1000)], 'bastion_norte': [('esquirla', 350)]}
 
-ANSELMO_AT = ('brezal', -7, 4)       # el herrero de Brezal
+ANSELMO_AT = ('brezal', '5')       # el herrero de Brezal (marca 5 de su plano; ver mundo.place_pt)
 
 
 def drops_by_enemy():

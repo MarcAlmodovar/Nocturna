@@ -240,7 +240,7 @@ class Terrain:
                     if d in gfx34.TALL_DECOR:
                         if 0 <= i < N and 0 <= j < N:
                             r = self.tile_rand(tx, ty, 7)
-                            ddx, ddy = r.randint(-5, 5), r.randint(-5, 5)
+                            ddx, ddy = (r.randint(-5, 5), r.randint(-5, 5)) if d not in VILLAGE_DECOR else (0, 0)
                             talls.append((cx * S + x0 + ddx, cy * S + y0 + ddy, gfx34.decor_variant(r, d, gm.biome[ty * gm.w + tx])))
                             if d in (D_TREE, D_BIGTREE, D_PINE, D_SNOWPINE, D_BOULDER, D_PILLAR, D_STATUE):
                                 shadow(surf, x0 + ddx + 4, y0 + ddy + 2, 15 if d != D_BIGTREE else 26, 7 if d != D_BIGTREE else 11, 80)
@@ -251,6 +251,8 @@ class Terrain:
                             lights.append((tx * TILE + 16, ty * TILE + 16, 90, (160, 90, 255)))
                         elif d == D_GLOWSHROOM:
                             lights.append((tx * TILE + 16, ty * TILE + 16, 70, (60, 220, 200)))
+                        elif d == D_LAMP:
+                            lights.append((tx * TILE + 22, ty * TILE - 30, 110, (255, 190, 110)))
                         elif d == D_CAMPFIRE:
                             fires.append((tx * TILE + 16, ty * TILE + 16))
         self._live = None

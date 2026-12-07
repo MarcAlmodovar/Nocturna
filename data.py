@@ -29,6 +29,10 @@ TILE_COLORS = {
  D_MUSHROOM, D_BUSH, D_FLOWERS, D_TUFT, D_BONES, D_REEDS, D_ICESPIKE, D_OBSIDIAN, D_TENT,
  D_CAMPFIRE, D_PILLAR, D_STATUE, D_BIGTREE, D_SNOWPINE, D_GLOWSHROOM) = range(25)
 D_STUMP, D_RUBBLE = 25, 26
+# piezas de los pueblos (modo historia; las dibuja gfx_pueblo.py)
+(D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_BENCH, D_SIGN, D_ANVIL, D_HERBS,
+ D_CROPS) = range(27, 41)
+VILLAGE_DECOR = set(range(27, 41))
 # vida de los elementos destructibles y en qué se convierten al romperse
 DECOR_HP = {D_TREE: 60, D_BIGTREE: 170, D_PINE: 55, D_SNOWPINE: 55, D_DEADTREE: 25, D_PALM: 45, D_CACTUS: 30, D_BOULDER: 110,
             D_CRYSTAL: 80, D_TOMB: 60, D_ICESPIKE: 45, D_OBSIDIAN: 130, D_TENT: 35, D_PILLAR: 200, D_STATUE: 200, D_BUSH: 4,
@@ -40,7 +44,8 @@ DECOR_MAT = {D_TREE: 'madera', D_BIGTREE: 'madera', D_PINE: 'madera', D_SNOWPINE
              D_TENT: 'tela', D_CACTUS: 'planta', D_BUSH: 'planta', D_MUSHROOM: 'planta', D_GLOWSHROOM: 'planta', D_REEDS: 'planta',
              D_CRYSTAL: 'cristal', D_ICESPIKE: 'hielo'}
 SOLID_DECOR = {D_TREE, D_PINE, D_DEADTREE, D_PALM, D_CACTUS, D_BOULDER, D_CRYSTAL, D_TOMB, D_ICESPIKE,
-               D_OBSIDIAN, D_TENT, D_PILLAR, D_STATUE, D_BIGTREE, D_SNOWPINE}
+               D_OBSIDIAN, D_TENT, D_PILLAR, D_STATUE, D_BIGTREE, D_SNOWPINE,
+               D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_SIGN, D_ANVIL}
 
 # ---------------------------------------------------------------- biomas
 (B_OCEAN, B_BEACH, B_PLAINS, B_FOREST, B_SWAMP, B_DESERT, B_SNOW, B_VOLCANO, B_CRYSTAL, B_CURSED,

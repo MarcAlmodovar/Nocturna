@@ -146,11 +146,10 @@ class ArmasMixin:
     def ar_pick_pos(self, pk, at):
         if pk in self.ar_pos:
             return self.ar_pos[pk]
-        pl = mundo.PLACE_BY_KEY.get(at[0])
-        if pl is None:
+        pt = mundo.place_pt(at[0], at[1], at[2])
+        if pt is None:
             return None
-        x = (pl['x'] + at[1]) * TILE + TILE // 2
-        y = (pl['y'] + at[2]) * TILE + TILE // 2
+        x, y = pt
         mundo.prefetch(int(x // TILE), int(y // TILE), 1)
         pos = self.free_spot_near(x, y, 12, 90)
         self.ar_pos[pk] = pos
@@ -187,9 +186,7 @@ class ArmasMixin:
 
     # ================================================================ Anselmo, el herrero
     def ar_place_anselmo(self):
-        pl = mundo.PLACE_BY_KEY[AH.ANSELMO_AT[0]]
-        x = (pl['x'] + AH.ANSELMO_AT[1]) * TILE + TILE // 2
-        y = (pl['y'] + AH.ANSELMO_AT[2]) * TILE + TILE // 2
+        x, y = mundo.place_pt(*AH.ANSELMO_AT)
         mundo.prefetch(int(x // TILE), int(y // TILE), 1)
         self.anselmo = self.free_spot_near(x, y, 14, 90)
 

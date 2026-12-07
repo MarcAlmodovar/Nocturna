@@ -17,7 +17,7 @@ WORLD = 9216            # casillas de lado
 GCH = 64                # casillas por trozo de generación
 NGC = WORLD // GCH      # trozos por lado (144)
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 2
+VERSION = 3
 
 
 # =================================================================== ruido determinista
@@ -72,24 +72,35 @@ SOL_R0, SOL_R1 = 23 * C, 26 * C     # anillo de montañas que la rodea
 
 # lugares con nombre (casillas): ciudades, aldeas, castillos... y si tienen plano
 PLACES = [
-    dict(k='brezal', name='Brezal', x=88 * C, y=212 * C, plan='aldea', grace=True),
+    dict(k='brezal', name='Brezal', x=88 * C, y=212 * C, plan='brezal', grace=True),
     dict(k='castillo_gris', name='Castillo Gris', x=104 * C, y=178 * C, plan='castillo', grace=True),
-    dict(k='aldea_desc', name='Aldea de los Descendientes', x=40 * C, y=108 * C, plan='aldea', grace=True),
+    dict(k='aldea_desc', name='Aldea de los Descendientes', x=40 * C, y=108 * C, plan='descendientes', grace=True),
     dict(k='ruinas_primeros', name='Ruinas de los Primeros', x=66 * C, y=146 * C, plan='ruina', grace=False),
-    dict(k='palafitos', name='Aldea de los Palafitos', x=78 * C, y=66 * C, plan='aldea', grace=True),
+    dict(k='palafitos', name='Aldea de los Palafitos', x=78 * C, y=66 * C, plan='palafitos', grace=True),
     dict(k='ciudad_hundida', name='Ciudad hundida', x=106 * C, y=40 * C, plan='ruina', grace=False),
     dict(k='catedral', name='Catedral de la Llama Velada', x=168 * C, y=36 * C, plan='castillo', grace=True),
     dict(k='arena_eterna', name='Arena Eterna', x=150 * C, y=236 * C, plan='aldea', grace=True),
     dict(k='coliseo', name='Gran Coliseo', x=164 * C, y=250 * C, plan='coliseo', grace=False),
-    dict(k='fragua', name='Fragua de los Juramentos', x=218 * C, y=228 * C, plan='aldea', grace=True),
+    dict(k='fragua', name='Fragua de los Juramentos', x=218 * C, y=228 * C, plan='fragua', grace=True),
     dict(k='forja', name='Forja de los Juramentos', x=236 * C, y=208 * C, plan='castillo', grace=False),
-    dict(k='bastion_norte', name='Bastión del Norte', x=220 * C, y=74 * C, plan='aldea', grace=True),
+    dict(k='bastion_norte', name='Bastión del Norte', x=220 * C, y=74 * C, plan='bastion', grace=True),
     dict(k='ciudadela', name='Ciudadela del Invierno', x=244 * C, y=48 * C, plan='castillo', grace=False),
     dict(k='torre_lentes', name='Torre de las Mil Lentes', x=248 * C, y=146 * C, plan='ruina', grace=True),
     dict(k='solmeria', name='Solmeria', x=144 * C, y=136 * C, plan='castillo', grace=True),
     dict(k='puerta_sol', name='Puerta de Solmeria', x=144 * C, y=164 * C, plan='puerta', grace=True),
 ]
 PLACE_BY_KEY = {p['k']: p for p in PLACES}
+
+
+def place_pt(k, dx, dy=None):
+    """Píxel (centro de casilla) en el lugar `k`: a (dx, dy) casillas de su centro o, si dx es un carácter, en esa marca de
+    su plano (p. ej. '4' = Mirla en Brezal). None si el lugar no existe."""
+    pl = PLACE_BY_KEY.get(k)
+    if pl is None:
+        return None
+    if isinstance(dx, str):
+        dx, dy = planos.mark_off(pl['plan'], dx)
+    return (pl['x'] + dx) * TILE + TILE // 2, (pl['y'] + dy) * TILE + TILE // 2
 
 # caminos entre lugares (se trazan con curvas suaves)
 ROADS = [('brezal', 'castillo_gris'), ('castillo_gris', 'ruinas_primeros'), ('ruinas_primeros', 'aldea_desc'), ('aldea_desc', 'palafitos'),
@@ -245,7 +256,7 @@ class Plan:
             self.graces.append((int(m[0]) * TILE + 16 + 3 * TILE, int(m[1]) * TILE + 16))
             self.grace_names.append(f"Camino de {PLACE_BY_KEY[a]['name']} a {PLACE_BY_KEY[b]['name']}")
         sp = PLACE_BY_KEY['brezal']
-        self.spawn = (sp['x'] * TILE + 16, (sp['y'] + len(planos.PLANOS['aldea']) // 2 + 5) * TILE + 16)
+        self.spawn = (sp['x'] * TILE + 16, (sp['y'] + len(planos.PLANOS[sp['plan']]) // 2 + 5) * TILE + 16)
         # sitios pequeños repartidos por todo el mundo
         self.sites = []
         self._place_sites()
@@ -271,6 +282,10 @@ class Plan:
             for (mx, my) in planos.find(st['plan'], 'M'):
                 self.merchants.append(((st['sx'] + mx) * TILE + 16, (st['sy'] + my) * TILE + 16, st['tier']))
         for p in PLACES:
+            bp = planos.PLANOS[p['plan']]
+            for (mx, my) in planos.find(p['plan'], 'M'):       # pueblos con su mercader puesto en el plano
+                self.merchants.append(((p['x'] - len(bp[0]) // 2 + mx) * TILE + 16, (p['y'] - len(bp) // 2 + my) * TILE + 16,
+                                       BIOMES[REGIONS[self.region(p['x'], p['y'])[0]][2]]['tier']))
             if p['plan'] == 'aldea':
                 bp = planos.PLANOS['aldea']
                 gx, gy = planos.grace_pos('aldea')

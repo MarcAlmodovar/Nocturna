@@ -15,7 +15,7 @@ import mundo
 
 TAU = math.tau
 MG_MOVES = ('mheal', 'mnova', 'mbuff', 'pdaggers', 'tithe', 'focus', 'delayed', 'goldslam', 'harvest')
-MIRLA_AT = ('brezal', 6, 3)       # lugar y desplazamiento (casillas) donde está Mirla
+MIRLA_AT = ('brezal', '4')       # Mirla, en su casa de Brezal (marca 4 del plano; ver mundo.place_pt)
 
 
 def make_catalyst(cat):
@@ -338,20 +338,17 @@ class MagiaMixin:
     def mg_pick_pos(self, pk):
         if pk['k'] in self.mg_pos:
             return self.mg_pos[pk['k']]
-        pl = mundo.PLACE_BY_KEY.get(pk['at'])
-        if pl is None:
+        pt = mundo.place_pt(pk['at'], pk['dx'], pk.get('dy'))
+        if pt is None:
             return None
-        x = (pl['x'] + pk['dx']) * TILE + TILE // 2
-        y = (pl['y'] + pk['dy']) * TILE + TILE // 2
+        x, y = pt
         mundo.prefetch(int(x // TILE), int(y // TILE), 1)
         pos = self.free_spot_near(x, y, 12, 90)
         self.mg_pos[pk['k']] = pos
         return pos
 
     def mg_place_mirla(self):
-        pl = mundo.PLACE_BY_KEY[MIRLA_AT[0]]
-        x = (pl['x'] + MIRLA_AT[1]) * TILE + TILE // 2
-        y = (pl['y'] + MIRLA_AT[2]) * TILE + TILE // 2
+        x, y = mundo.place_pt(*MIRLA_AT)
         mundo.prefetch(int(x // TILE), int(y // TILE), 1)
         self.mirla = self.free_spot_near(x, y, 14, 90)
 

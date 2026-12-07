@@ -42,7 +42,12 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   tejado y presentación de los jefes.
 - **Pendiente (usuario, 2026-12-07):** la escena de la casa con Marta y Nela, «medio cinemática» (cámara, encuadre,
   gestos), para más adelante. Los tejados, aprobados.
-- **Siguiente paso:** H4b (Brezal y la Bestia del Molino).
+- **Plan acordado con el usuario (2026-12-07), en este orden:**
+  1. ✔ (hecho, falta que lo pruebe el usuario) Cada pueblo con su plano, su historia y piezas propias (vallas, pozos, puestos, molino…), empezando por Brezal.
+  2. Dos ciudades grandes con NPCs amigables: el Puerto de Limhaven (nuevo, del Gremio de la Bolsa) y Arena Eterna.
+  3. La casa: pequeña en Brezal y grande en el Puerto, por módulos.
+  4. Pantalla de muerte con personalidad, música y sonido del prólogo, mando; la escena de Marta y Nela.
+  5. H4b (Brezal y la Bestia del Molino).
 
 ## Decisiones del usuario
 
@@ -202,6 +207,22 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-07** — Cada pueblo con su plano y su historia (paso 1 del plan acordado). `pueblos.py` construye los planos
+  por código (casas con puertas, vallas, caminos, plazas) y se suman a `planos.PLANOS`; `gfx_pueblo.py` dibuja 14 piezas
+  nuevas de decoración con colisión (vallas, pozo, puesto, barril, cajas, almiar, carro, farola con luz, banco, tablón,
+  yunque, bancal de hierbas, bancal de huerta). `mundo.place_pt(lugar, marca)` sitúa NPCs y objetos por marcas del plano
+  (Mirla '4', Anselmo '5', la horca '8', el altar '9' en Brezal). mundo.VERSION = 3.
+  - **Brezal:** plaza con gracia, pozo, tablón, horca, altar y mercader; casa de la alcaldesa Remedios, posada de la
+    Oveja Negra, casa y bancales de Mirla, fragua abierta de Anselmo, el molino vallado con las aspas paradas y rotas,
+    huertas, granero, casas de vecinos y el terreno en venta.
+  - **Aldea de los Descendientes:** casas en corro alrededor del Árbol de los Nombres, círculo de monolitos con la gracia,
+    estatuas rotas de los gigantes, muros caídos de los Primeros, huertos de hierbas y setas que brillan.
+  - **Aldea de los Palafitos:** casas sobre el agua con pasarelas, la lonja en la plataforma central, embarcadero, techos
+    de junco.
+  - **Fragua de los Juramentos:** fraguas abiertas a la calle con yunques, canal de lava con puentes, plaza del Yunque.
+  - **Bastión del Norte:** muralla con puerta al sur y torres, cuartel, plaza y casas de pizarra en la nieve.
+  - Arena Eterna sigue con el plano viejo de aldea: será ciudad grande en el paso 2. Prueba nueva: `t_pueblos.py`.
 
 - **2026-12-07** — Resto de las mejoras pedidas tras probar el prólogo:
   - **Una sola arma en la mano** (decisión del usuario): las armas nuevas van a la bolsa; ya no se cambia con 1-2-3. Las

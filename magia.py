@@ -136,7 +136,7 @@ PICKUPS = [
          who='Los huesos de un ermitaño entre los brezales. Huyó de la Torre de las Mil Lentes hace mucho.'),
     dict(k='ermitano_saeta', at='brezal', dx=-42, dy=-24, it=('s', 'saeta'),
          who='Un cuaderno de aprendiz con la primera lección de la Torre, mil veces repetida.'),
-    dict(k='brezal_altar', at='brezal', dx=7, dy=-7, it=('s', 'curar'),
+    dict(k='brezal_altar', at='brezal', dx='9', it=('s', 'curar'),
          who='En el altar de Brezal, entre velas, alguien dejó escrita la oración de la Llama sanadora.'),
     dict(k='capilla_sello', at='castillo_gris', dx=-9, dy=9, it=('w', 'm_sello_guardia'),
          who='En la capilla de la Guardia Gris, sobre el reclinatorio del capellán.'),

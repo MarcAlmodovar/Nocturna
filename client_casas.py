@@ -16,6 +16,7 @@ from gfx34 import WALL_H
 
 PAJA = [(178, 140, 74), (168, 128, 66), (186, 150, 86), (160, 124, 70)]
 PIZARRA = [(80, 86, 102), (74, 78, 96), (88, 92, 108)]
+JUNCO = [(124, 116, 72), (112, 106, 66), (132, 122, 80)]        # techos de junco de la ciénaga
 
 
 def _shade(c, k):
@@ -30,6 +31,8 @@ def roof_surface(w, h, style, seed):
     ridge = int(RH * 0.34)
     if style == 'pizarra':
         base = r.choice(PIZARRA)
+    elif style == 'junco':
+        base = r.choice(JUNCO)
     else:
         base = r.choice(PAJA)
     back, front = _shade(base, 0.72), base
@@ -107,7 +110,10 @@ class CasasUI:
                 sites = [dict(k=k, plan=pl, sx=sx, sy=sy) for (sx, sy, w_, h_, pl, k) in P.structs] + list(P.sites)
             except Exception:
                 sites = []
+            self._cs_mills = []
             for st in sites:
+                for (mx, my) in planos.find(st['plan'], 'X'):
+                    self._cs_mills.append([(st['sx'] + mx) * TILE + TILE // 2, (st['sy'] + my) * TILE + TILE // 2, st['k']])
                 style = planos.ROOFS.get(st.get('plan'))
                 if not style:
                     continue
@@ -148,7 +154,47 @@ class CasasUI:
             if not self.cs_ok(h):
                 continue
             out.append((B + 2, 4, (lambda s, ox_, oy_, li, gl, h=h: self.cs_draw(s, h, ox_, oy_, li, gl))))
+        for m in self._cs_mills:
+            if abs(m[0] - ox - 640) > 900 or abs(m[1] - oy - 360) > 700:
+                continue
+            h = self.cs_at(m[0], m[1] + 2 * TILE)
+            if h is None:
+                continue
+            out.append((h[0][3] + 4, 4, (lambda s, ox_, oy_, li, gl, m=m, h=h: self.cs_draw_mill(s, m, h, ox_, oy_))))
         return out
+
+    def cs_draw_mill(self, s, m, h, ox, oy):
+        """Aspas del molino sobre el tejado. Las de Brezal están paradas y rotas (el molinero «enfermó»)."""
+        L, T, R, B = h[0]
+        a_ = getattr(self, '_cs_alpha', {}).get(id(h), 255)
+        cx = (L + R) / 2 - ox
+        cy = (T + B) / 2 - WALL_H - 18 - oy
+        broken = m[2] == 'brezal'
+        ang = 0.42 + (0.0 if broken else self.t * 0.6) + math.sin(self.t * 0.7) * (0.015 if broken else 0)
+        layer = pygame.Surface((200, 200), pygame.SRCALPHA)
+        c0 = 100
+        for i in range(4):
+            a = ang + i * math.pi / 2
+            ca, sa = math.cos(a), math.sin(a)
+            ln = 84 if not (broken and i == 2) else 52
+            ex, ey = c0 + ca * ln, c0 + sa * ln
+            pygame.draw.line(layer, (86, 60, 38), (c0, c0), (ex, ey), 4)
+            # la tela de cada aspa (rota en las de Brezal)
+            px_, py_ = -sa, ca
+            for j in range(6 if not broken else (3 if i % 2 else 5)):
+                t0 = 0.3 + j * 0.115
+                bx, by = c0 + ca * ln * t0, c0 + sa * ln * t0
+                w = 14
+                col = (214, 200, 168) if not (broken and j % 3 == 1) else (150, 136, 110)
+                pygame.draw.polygon(layer, col, [(bx, by), (bx + ca * 9, by + sa * 9), (bx + ca * 9 + px_ * w, by + sa * 9 + py_ * w),
+                                                 (bx + px_ * w, by + py_ * w)])
+                pygame.draw.lines(layer, (96, 70, 46), True, [(bx, by), (bx + ca * 9, by + sa * 9), (bx + ca * 9 + px_ * w, by + sa * 9 + py_ * w),
+                                                              (bx + px_ * w, by + py_ * w)], 1)
+        pygame.draw.circle(layer, (70, 50, 34), (c0, c0), 8)
+        pygame.draw.circle(layer, (120, 96, 70), (c0, c0), 4)
+        if a_ < 250:
+            layer.set_alpha(int(a_))
+        s.blit(layer, (cx - c0, cy - c0))
 
     def cs_draw(self, s, h, ox, oy, lights, glows):
         L, T, R, B = h[0]

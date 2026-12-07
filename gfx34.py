@@ -11,7 +11,7 @@ from gfx import shade, mix, shadow, TAU, WHITE
 
 WALL_H = 26          # altura visible de un muro (px)
 TALL_DECOR = {D_TREE, D_BIGTREE, D_PINE, D_SNOWPINE, D_DEADTREE, D_PALM, D_CACTUS, D_BOULDER, D_CRYSTAL, D_TOMB,
-              D_ICESPIKE, D_OBSIDIAN, D_TENT, D_PILLAR, D_STATUE}
+              D_ICESPIKE, D_OBSIDIAN, D_TENT, D_PILLAR, D_STATUE} | VILLAGE_DECOR
 
 _spr = {}
 
@@ -79,6 +79,9 @@ def decor_sprite(key):
         s = _pillar(r, base, v)
     elif d == D_STATUE:
         s = _statue(r, v)
+    elif d in VILLAGE_DECOR:
+        import gfx_pueblo
+        s = gfx_pueblo.prop(d, r, v)
     _spr[key] = s
     return s
 

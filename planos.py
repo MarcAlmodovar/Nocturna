@@ -370,19 +370,36 @@ def _parse(txt):
 for _k in list(PLANOS):
     PLANOS[_k] = _parse(PLANOS[_k])
 
+# los pueblos y ciudades, hechos por código (pueblos.py)
+from pueblos import PUEBLOS, MARKS
+PLANOS.update(PUEBLOS)
+
 CH_TILE = {'#': T_WALL, '.': T_FLOOR, ',': T_ROAD, '=': T_BRIDGE, '~': T_SHALLOW, 'w': T_DEEP, 'R': T_ROCK,
            'P': T_FLOOR, 'S': T_FLOOR, 'G': T_FLOOR, 'F': None, 't': None, 'T': None, 'B': None, 'x': None, 'f': None, ' ': None,
            'C': None, 'M': None, 'b': None, 'r': None, 'm': None,
            'A': None, 'K': None, 'E': None, 'N': None, 'D': None, 'W': None, '1': None, '2': None, '3': None,
            'H': T_FLOOR, 'L': T_FLOOR, 'O': T_DEEP, 'y': None,
-           'I': T_FLOOR, 'Z': T_FLOOR, 'U': T_FLOOR, 'J': T_ROAD, 'Y': T_ROAD, 'Q': T_ROAD, 'V': T_ROAD, '!': None}
+           'I': T_FLOOR, 'Z': T_FLOOR, 'U': T_FLOOR, 'J': T_ROAD, 'Y': T_ROAD, 'Q': T_ROAD, 'V': T_ROAD, '!': None,
+           # pueblos (pueblos.py)
+           '-': None, '|': None, 'h': None, 'c': None, 'e': None, 'g': None, 'X': None, 'u': None, 'k': None, 'a': None, '+': None,
+           'o': T_ROAD, 'p': T_ROAD, 's': T_ROAD, 'l': T_ROAD, 'n': T_ROAD,
+           '4': T_FLOOR, '6': T_FLOOR, '7': T_FLOOR, '5': T_ROAD, '8': T_ROAD, '9': T_ROAD, '^': T_LAVA}
 CH_DECOR = {'P': D_PILLAR, 'S': D_STATUE, 'T': D_TREE, 't': D_TENT, 'F': D_CAMPFIRE, 'B': D_BOULDER, 'x': D_TOMB, 'f': D_FLOWERS,
-            'b': D_BONES, 'r': D_RUBBLE, 'm': D_GLOWSHROOM}
+            'b': D_BONES, 'r': D_RUBBLE, 'm': D_GLOWSHROOM,
+            '-': D_FENCE_H, '|': D_FENCE_V, 'o': D_WELL, 'p': D_STALL, 'u': D_BARREL, 'k': D_CRATES, 'h': D_HAY, 'c': D_CART,
+            'l': D_LAMP, 'n': D_BENCH, 's': D_SIGN, 'a': D_ANVIL, 'e': D_HERBS, 'g': D_CROPS}
 
 
 def find(key, ch):
     """Posiciones (x, y) del carácter ch dentro del plano."""
     return [(x, y) for y, row in enumerate(PLANOS[key]) for x, c in enumerate(row) if c == ch]
+
+
+def mark_off(key, ch, i=0):
+    """Casilla de la marca `ch` del plano `key`, contada desde el centro del plano (como se colocan los lugares)."""
+    rows = PLANOS[key]
+    x, y = find(key, ch)[i]
+    return x - len(rows[0]) // 2, y - len(rows) // 2
 
 
 def grace_pos(key):
@@ -423,7 +440,7 @@ def stamp(key, sx, sy, X0, Y0, N, tiles, decor, biome):
 # ---------------------------------------------------------------- casas con tejado
 # Qué sitios tienen casas habitadas (con tejado) y de qué: paja en las aldeas de segadores, pizarra en el cuartel.
 # Las ruinas, el castillo, los cementerios… se quedan sin tejado: están rotos o nunca lo tuvieron.
-ROOFS = {'aldea': 'paja', 'espigal': 'paja', 'plaza_cosecha': 'paja', 'cuartel': 'pizarra', 'mercader': 'paja', 'campamento': 'paja'}
+ROOFS = {'brezal': 'paja', 'descendientes': 'paja', 'palafitos': 'junco', 'fragua': 'pizarra', 'bastion': 'pizarra', 'aldea': 'paja', 'espigal': 'paja', 'plaza_cosecha': 'paja', 'cuartel': 'pizarra', 'mercader': 'paja', 'campamento': 'paja'}
 _HOUSES = {}
 
 

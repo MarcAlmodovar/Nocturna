@@ -1,0 +1,267 @@
+# -*- coding: utf-8 -*-
+"""Piezas de los pueblos (vista 3/4): vallas, pozos, puestos, barriles, cajas, almiares, carros, farolas, bancos,
+tablones, yunques, huertos de hierbas y bancales. Se dibujan como la decoración alta: la base en (ax, ay)."""
+import pygame
+from data import (D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_BENCH, D_SIGN,
+                  D_ANVIL, D_HERBS, D_CROPS)
+from gfx import shade
+
+WOOD = (118, 84, 52)
+WOOD_D = (84, 58, 36)
+STONE = (134, 128, 120)
+AWN = [((176, 52, 44), (236, 222, 196)), ((52, 92, 150), (230, 224, 206)), ((70, 120, 60), (232, 220, 170)),
+       ((196, 150, 40), (120, 60, 30)), ((120, 60, 120), (226, 214, 226)), ((180, 90, 40), (240, 220, 180))]
+
+
+def _surf(w, h):
+    return pygame.Surface((int(w), int(h)), pygame.SRCALPHA)
+
+
+def _shadow(s, x, y, w, h, a=70):
+    pygame.draw.ellipse(s, (0, 0, 0, a), (x - w / 2, y - h / 2, w, h))
+
+
+def prop(d, r, v):
+    """(capas, ax, ay) de una pieza de pueblo."""
+    f = {D_FENCE_H: _fence_h, D_FENCE_V: _fence_v, D_WELL: _well, D_STALL: _stall, D_BARREL: _barrel, D_CRATES: _crates,
+         D_HAY: _hay, D_CART: _cart, D_LAMP: _lamp, D_BENCH: _bench, D_SIGN: _sign, D_ANVIL: _anvil, D_HERBS: _herbs,
+         D_CROPS: _crops}[d]
+    return f(r, v)
+
+
+def _fence_h(r, v):
+    W_, H_ = 34, 30
+    ax, ay = 17, 24
+    s = _surf(W_, H_)
+    for x in (1, 31):
+        pygame.draw.rect(s, WOOD_D, (x, ay - 20, 4, 22))
+        pygame.draw.rect(s, shade(WOOD, 1.15), (x, ay - 21, 4, 3))
+    for yy in (ay - 16, ay - 8):
+        pygame.draw.rect(s, WOOD, (0, yy, W_, 4))
+        pygame.draw.line(s, shade(WOOD, 1.25), (0, yy), (W_, yy), 1)
+    return ([(s, False)], ax, ay)
+
+
+def _fence_v(r, v):
+    W_, H_ = 12, 62
+    ax, ay = 6, 56
+    s = _surf(W_, H_)
+    # vista 3/4: los travesaños suben hacia el norte, un poste en cada punta
+    for yy in (ay - 32, ay):
+        pygame.draw.rect(s, WOOD_D, (ax - 2, yy - 20, 4, 22))
+        pygame.draw.rect(s, shade(WOOD, 1.15), (ax - 2, yy - 21, 4, 3))
+    for off in (16, 8):
+        pygame.draw.line(s, WOOD, (ax, ay - 32 - off), (ax, ay - off), 3)
+    return ([(s, False)], ax, ay)
+
+
+def _well(r, v):
+    W_, H_ = 52, 70
+    ax, ay = 26, 62
+    s = _surf(W_, H_)
+    _shadow(s, ax + 3, ay, 46, 14)
+    pygame.draw.ellipse(s, shade(STONE, 0.7), (ax - 20, ay - 20, 40, 22))
+    pygame.draw.rect(s, STONE, (ax - 20, ay - 22, 40, 14))
+    pygame.draw.ellipse(s, shade(STONE, 1.15), (ax - 20, ay - 30, 40, 18))
+    pygame.draw.ellipse(s, (24, 34, 48), (ax - 14, ay - 27, 28, 12))
+    for i in range(5):
+        pygame.draw.line(s, shade(STONE, 0.75), (ax - 18 + i * 9, ay - 20), (ax - 18 + i * 9, ay - 9), 1)
+    # tejadillo
+    for sd in (-1, 1):
+        pygame.draw.rect(s, WOOD_D, (ax + sd * 18 - 2, ay - 52, 4, 30))
+    pygame.draw.polygon(s, (120, 64, 44), [(ax - 24, ay - 50), (ax, ay - 64), (ax + 24, ay - 50), (ax + 22, ay - 46), (ax - 22, ay - 46)])
+    pygame.draw.line(s, (150, 84, 58), (ax - 24, ay - 50), (ax, ay - 64), 2)
+    pygame.draw.line(s, WOOD, (ax - 16, ay - 42), (ax + 16, ay - 42), 3)
+    pygame.draw.line(s, (60, 50, 40), (ax + 4, ay - 42), (ax + 4, ay - 32), 1)
+    pygame.draw.rect(s, (96, 70, 46), (ax + 1, ay - 33, 7, 6))
+    return ([(s, False)], ax, ay)
+
+
+def _stall(r, v):
+    W_, H_ = 66, 64
+    ax, ay = 33, 56
+    s = _surf(W_, H_)
+    c1, c2 = AWN[v % len(AWN)]
+    _shadow(s, ax + 3, ay, 62, 12)
+    # mostrador
+    pygame.draw.rect(s, WOOD_D, (ax - 28, ay - 18, 56, 18))
+    pygame.draw.rect(s, WOOD, (ax - 30, ay - 24, 60, 8))
+    pygame.draw.line(s, shade(WOOD, 1.3), (ax - 30, ay - 24), (ax + 30, ay - 24), 1)
+    # género encima: frutas, panes o telas según el puesto
+    for i in range(7):
+        x = ax - 24 + i * 8
+        if v % 3 == 0:
+            pygame.draw.circle(s, [(200, 60, 40), (230, 170, 40), (120, 170, 60)][i % 3], (x, ay - 27), 4)
+        elif v % 3 == 1:
+            pygame.draw.ellipse(s, (196, 146, 80), (x - 4, ay - 31, 9, 6))
+        else:
+            pygame.draw.rect(s, [(150, 50, 60), (60, 90, 150), (200, 180, 120)][i % 3], (x - 3, ay - 33, 7, 8))
+    for sd in (-1, 1):
+        pygame.draw.rect(s, WOOD_D, (ax + sd * 28 - 2, ay - 52, 4, 30))
+    # toldo a rayas
+    for i in range(8):
+        pygame.draw.polygon(s, c1 if i % 2 == 0 else c2, [(ax - 32 + i * 8, ay - 56), (ax - 24 + i * 8, ay - 56),
+                                                            (ax - 23 + i * 8, ay - 44), (ax - 31 + i * 8, ay - 44)])
+    for i in range(8):
+        pygame.draw.circle(s, c1 if i % 2 == 0 else c2, (ax - 27 + i * 8, ay - 44), 4, draw_top_right=False, draw_top_left=False,
+                           draw_bottom_left=True, draw_bottom_right=True)
+    pygame.draw.line(s, shade(c1, 0.6), (ax - 32, ay - 56), (ax + 32, ay - 56), 2)
+    return ([(s, False)], ax, ay)
+
+
+def _barrel(r, v):
+    W_, H_ = 24, 32
+    ax, ay = 12, 28
+    s = _surf(W_, H_)
+    _shadow(s, ax + 2, ay, 20, 7)
+    pygame.draw.rect(s, (104, 70, 42), (ax - 8, ay - 22, 16, 22), border_radius=4)
+    pygame.draw.rect(s, (130, 90, 56), (ax - 8, ay - 22, 7, 22), border_radius=4)
+    for yy in (ay - 18, ay - 6):
+        pygame.draw.line(s, (60, 56, 56), (ax - 8, yy), (ax + 7, yy), 2)
+    pygame.draw.ellipse(s, (150, 108, 68), (ax - 8, ay - 26, 16, 7))
+    pygame.draw.ellipse(s, (84, 58, 36), (ax - 8, ay - 26, 16, 7), 1)
+    return ([(s, False)], ax, ay)
+
+
+def _crates(r, v):
+    W_, H_ = 40, 44
+    ax, ay = 20, 38
+    s = _surf(W_, H_)
+    _shadow(s, ax + 2, ay, 36, 8)
+
+    def box(x, y, w, h):
+        pygame.draw.rect(s, (150, 112, 70), (x, y, w, h))
+        pygame.draw.rect(s, (176, 134, 86), (x, y, w, 5))
+        pygame.draw.rect(s, (96, 68, 40), (x, y, w, h), 1)
+        pygame.draw.line(s, (110, 80, 50), (x + 2, y + 6), (x + w - 3, y + h - 2), 2)
+    box(ax - 17, ay - 16, 18, 16)
+    box(ax + 1, ay - 14, 16, 14)
+    if v % 2 == 0:
+        box(ax - 10, ay - 31, 17, 15)
+    return ([(s, False)], ax, ay)
+
+
+def _hay(r, v):
+    W_, H_ = 44, 36
+    ax, ay = 22, 30
+    s = _surf(W_, H_)
+    _shadow(s, ax + 2, ay, 40, 10)
+    pygame.draw.ellipse(s, (170, 140, 64), (ax - 19, ay - 26, 38, 30))
+    pygame.draw.ellipse(s, (206, 176, 90), (ax - 17, ay - 28, 30, 22))
+    for _ in range(22):
+        x, y = ax + r.uniform(-15, 15), ay - r.uniform(4, 24)
+        pygame.draw.line(s, (226, 200, 116) if r.random() < 0.5 else (150, 120, 54), (x, y), (x + r.uniform(-3, 3), y + 4), 1)
+    return ([(s, False)], ax, ay)
+
+
+def _cart(r, v):
+    W_, H_ = 62, 44
+    ax, ay = 30, 36
+    s = _surf(W_, H_)
+    _shadow(s, ax + 3, ay, 56, 10)
+    pygame.draw.rect(s, WOOD_D, (ax - 22, ay - 22, 40, 12))
+    pygame.draw.rect(s, WOOD, (ax - 22, ay - 26, 40, 5))
+    if v % 2 == 0:
+        pygame.draw.ellipse(s, (206, 176, 90), (ax - 20, ay - 36, 36, 16))
+    else:
+        for i in range(3):
+            pygame.draw.rect(s, (150, 112, 70), (ax - 18 + i * 12, ay - 34, 10, 9))
+    pygame.draw.line(s, WOOD, (ax + 18, ay - 16), (ax + 30, ay - 10), 3)
+    for x in (ax - 14, ax + 10):
+        pygame.draw.circle(s, (70, 50, 34), (x, ay - 6), 8)
+        pygame.draw.circle(s, (120, 90, 60), (x, ay - 6), 8, 2)
+        pygame.draw.circle(s, (60, 44, 30), (x, ay - 6), 2)
+    return ([(s, False)], ax, ay)
+
+
+def _lamp(r, v):
+    W_, H_ = 22, 72
+    ax, ay = 11, 66
+    s = _surf(W_, H_)
+    _shadow(s, ax + 2, ay, 14, 5)
+    pygame.draw.rect(s, (48, 44, 46), (ax - 2, ay - 50, 4, 50))
+    pygame.draw.rect(s, (60, 56, 58), (ax - 4, ay - 4, 8, 4))
+    pygame.draw.line(s, (48, 44, 46), (ax, ay - 50), (ax + 6, ay - 54), 2)
+    pygame.draw.rect(s, (40, 36, 40), (ax + 1, ay - 60, 10, 12))
+    pygame.draw.rect(s, (255, 206, 120), (ax + 3, ay - 58, 6, 8))
+    pygame.draw.polygon(s, (40, 36, 40), [(ax, ay - 60), (ax + 12, ay - 60), (ax + 6, ay - 65)])
+    return ([(s, False)], ax, ay)
+
+
+def _bench(r, v):
+    W_, H_ = 38, 24
+    ax, ay = 19, 18
+    s = _surf(W_, H_)
+    _shadow(s, ax + 2, ay, 34, 6, 50)
+    for x in (ax - 13, ax + 11):
+        pygame.draw.rect(s, WOOD_D, (x, ay - 8, 3, 9))
+    pygame.draw.rect(s, WOOD, (ax - 16, ay - 12, 32, 6))
+    pygame.draw.line(s, shade(WOOD, 1.3), (ax - 16, ay - 12), (ax + 15, ay - 12), 1)
+    return ([(s, False)], ax, ay)
+
+
+def _sign(r, v):
+    W_, H_ = 40, 52
+    ax, ay = 20, 46
+    s = _surf(W_, H_)
+    _shadow(s, ax + 2, ay, 30, 7)
+    for x in (ax - 14, ax + 12):
+        pygame.draw.rect(s, WOOD_D, (x, ay - 38, 3, 38))
+    pygame.draw.rect(s, (110, 80, 52), (ax - 17, ay - 40, 34, 22))
+    pygame.draw.rect(s, (78, 56, 36), (ax - 17, ay - 40, 34, 22), 1)
+    pygame.draw.polygon(s, (90, 64, 42), [(ax - 19, ay - 40), (ax, ay - 46), (ax + 19, ay - 40)])
+    for i in range(3 if v % 2 == 0 else 2):
+        x = ax - 13 + i * 10
+        pygame.draw.rect(s, (226, 212, 176), (x, ay - 37 + (i % 2) * 2, 8, 11))
+        pygame.draw.line(s, (120, 100, 80), (x + 1, ay - 33 + (i % 2) * 2), (x + 6, ay - 33 + (i % 2) * 2), 1)
+    return ([(s, False)], ax, ay)
+
+
+def _anvil(r, v):
+    W_, H_ = 36, 30
+    ax, ay = 18, 26
+    s = _surf(W_, H_)
+    _shadow(s, ax + 2, ay, 30, 8)
+    pygame.draw.ellipse(s, (96, 68, 44), (ax - 10, ay - 8, 20, 9))
+    pygame.draw.rect(s, (110, 78, 50), (ax - 9, ay - 14, 18, 10))
+    pygame.draw.rect(s, (60, 60, 66), (ax - 4, ay - 20, 8, 7))
+    pygame.draw.polygon(s, (78, 78, 86), [(ax - 14, ay - 24), (ax + 9, ay - 24), (ax + 16, ay - 21), (ax + 9, ay - 19), (ax - 12, ay - 19)])
+    pygame.draw.line(s, (150, 150, 160), (ax - 13, ay - 24), (ax + 9, ay - 24), 1)
+    return ([(s, False)], ax, ay)
+
+
+def _herbs(r, v):
+    """Bancal de hierbas de Mirla: tierra oscura y matas de colores (brezo, salvia, caléndula)."""
+    W_, H_ = 34, 26
+    ax, ay = 17, 20
+    s = _surf(W_, H_)
+    pygame.draw.rect(s, (70, 50, 36), (ax - 15, ay - 14, 30, 14), border_radius=3)
+    pygame.draw.rect(s, (96, 70, 46), (ax - 15, ay - 14, 30, 14), 2, border_radius=3)
+    cols = [(150, 90, 170), (120, 160, 110), (230, 160, 50), (180, 120, 200)]
+    for i in range(6):
+        x, y = ax - 11 + (i % 3) * 11, ay - 10 + (i // 3) * 6
+        c = cols[(v + i) % len(cols)]
+        for _ in range(4):
+            pygame.draw.line(s, (70, 120, 60), (x, y + 2), (x + r.uniform(-3, 3), y - 4), 1)
+        pygame.draw.circle(s, c, (x, y - 4), 3)
+    return ([(s, False)], ax, ay)
+
+
+def _crops(r, v):
+    """Bancal de huerta: surcos con coles, puerros o trigo joven."""
+    W_, H_ = 34, 26
+    ax, ay = 17, 20
+    s = _surf(W_, H_)
+    pygame.draw.rect(s, (92, 66, 44), (ax - 16, ay - 14, 32, 14))
+    for i in range(3):
+        y = ay - 11 + i * 5
+        pygame.draw.line(s, (70, 50, 34), (ax - 15, y + 2), (ax + 15, y + 2), 1)
+        for j in range(5):
+            x = ax - 13 + j * 6
+            if v % 3 == 0:
+                pygame.draw.circle(s, (110, 160, 80), (x, y), 3)
+            elif v % 3 == 1:
+                pygame.draw.line(s, (130, 180, 100), (x, y + 1), (x, y - 5), 2)
+            else:
+                pygame.draw.line(s, (180, 170, 80), (x, y + 1), (x + 1, y - 6), 1)
+    return ([(s, False)], ax, ay)

@@ -225,6 +225,18 @@ También habrá **puerto**, **caminos con posadas**, **puentes**, **evergaols** 
   - **Hechizos que se encuentran:** cada uno está en un sitio con su porqué (el altar de Brezal, la Torre de las Mil Lentes,
     la catedral...). Se memorizan en una gracia; los huecos salen de la Mente.
   - **PM y frascos azules:** los PM salen de la Mente; los frascos se reparten entre rojos (vida) y azules (PM) en la gracia.
+- **Armas como en los Souls** (hecho el 2026-12-07, `armas_historia.py`; decisiones del usuario: armas fijas que se
+  mejoran en el herrero, se consiguen de enemigos, sitios y mercaderes, ~35 por ahora, ataque [C] fijo de cada arma):
+  - Cada arma es única y fija (sin rarezas ni extras al azar), de una facción o un lugar, con requisitos, escalado,
+    descripción e historia. Muchas tienen ataques propios con sentido: la espada de Aldric «rompe el juramento» (golpes
+    críticos), el látigo del penitente te azota para pegar más, el estoque del cobrador marca la deuda (doble de runas),
+    los cuchillos del Alba Rota tiran humo, el mandoble de capitán golpea tarde como enseñó Gaspar...
+  - Se consiguen de su enemigo (un espadachín de la Guardia suelta su espada), colocadas en un sitio con su historia
+    (la horca de la plaza de Brezal, la espada de Aldric a los pies de su horca...) o en mercaderes concretos.
+  - **Anselmo, el herrero de Brezal** (antiguo armero de la Guardia Gris que se negó a forjar grilletes para la Cosecha)
+    las refuerza de +1 a +10: hasta +5 con esquirlas de hierro gris; de +6 a +10 con esquirlas de juramento (del volcán).
+  - Sin los requisitos, el arma pega mucho menos y no escala. Las armas al azar no existen en la historia: lo que las
+    daría (cofres, eventos) da esquirlas.
 - **Almas de jefe:** el jefe no suelta nada al caer: cae poco a poco (animación) y **te da su alma** directamente. Mirla la
   convierte en un **arma con los ataques del jefe** (como el espadón de Gael), en **un hechizo suyo** o en runas.
   - Ulric → Hoces del Cosechador (tajos del verdugo, la Siega, salto de la Cosecha) o Diezmo de la Cosecha.

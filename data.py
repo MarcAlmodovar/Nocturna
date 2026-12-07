@@ -277,6 +277,8 @@ STORY_UNIQUE = {
 WEAPON_CATS.update(STORY_UNIQUE)
 import magia as _magia     # catalizadores de la historia (bastones y sellos con potencia y requisitos)
 WEAPON_CATS.update(_magia.catalyst_cats())
+import armas_historia as _ah     # armas de la historia: fijas, cada una con su facción, su historia y sus ataques
+WEAPON_CATS.update(_ah.weapon_cats())
 MELEE_CATS = [k for k, v in WEAPON_CATS.items() if v['kind'] == 'melee' and not v.get('unique')]
 
 WEAPON_NAMES = {
@@ -590,9 +592,9 @@ def roll_rarity(rnd, tier=1, bonus=0.0):
 def make_weapon(rnd, rarity, cat=None, power=1.0):
     cat = cat or rnd.choice(RANDOM_CATS + EXTRA_DROP)
     c = WEAPON_CATS[cat]
-    if c.get('cat'):
-        # catalizador de la historia: no tiene versiones al azar (su fuerza está en la potencia y los requisitos)
-        return {'t': 'w', 'c': cat, 'n': c['name'], 'r': 3 if _magia.CATALYSTS[cat]['pot'] >= 110 else 2, 'd': 10.0, 'e': '', 'a': []}
+    if c.get('cat') or c.get('hw'):
+        # armas de la historia (y catalizadores): fijas, sin versiones al azar
+        return _ah.make(cat)
     dmg = round(c['dmg'] * RARITY_MULT[rarity] * rnd.uniform(0.92, 1.08) * power, 1)
     elem = c.get('elem', '')
     if not elem and rnd.random() < [0.08, 0.22, 0.4, 0.6, 0.85][rarity]:
@@ -706,6 +708,12 @@ def item_lines(it):
         if c.get('innate'):
             for k, v in c['innate'].items():
                 lines.append(f"Innato: +{v}{STAT_NAMES[k]}")
+        if c.get('hw') or c.get('cat') or it.get('fx'):
+            import personaje as _pj
+            req = _ah.req_of(it['c'])
+            if req:
+                lines.append('Requisitos: ' + '  '.join(f"{_pj.ATTR_NAMES[a_]} {v}" for a_, v in req.items()))
+            lines.append('Escalado: ' + '  '.join(f"{_pj.ATTR_NAMES[a_]} {g}" for a_, g in _pj.scaling(it['c']).items()))
         if it.get('u'):
             lines.append(f"ÚNICA: {it.get('ud', '')}")
             if c.get('udesc'):
@@ -718,6 +726,9 @@ def item_lines(it):
         import armaduras
         lines.append(f"Armadura  ·  {armaduras.SLOT_NAMES[it['sl']]}  ·  Defensa {it['d'] * 100:.1f}%  ·  Peso {it['w']:.1f}")
         lines.append(armaduras.SETS[it['set']]['who'])
+    elif it['t'] == 'm':
+        lines.append(f"Material de mejora  ·  x{it.get('q', 1)}  ·  lo usa Anselmo, el herrero de Brezal")
+        lines.append(_ah.MATS[it['k']]['story'])
     elif it['t'] == 'c':
         from contenido_d import CONSUMABLES
         c = CONSUMABLES[it['k']]

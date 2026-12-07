@@ -43,6 +43,7 @@ Fase H1 (mundo grande del modo historia):
     .venv/bin/python pruebas/t_historia.py          # lugares y regiones (H_*.png), cabalgar midiendo ms, mapa, guardar y restaurar
     HISTORIA=1 .venv/bin/python pruebas/fuzz.py 41 40   # fuzz en el modo historia (teletransportes por todo el mundo)
     .venv/bin/python pruebas/t_magia.py             # magia de la historia: hechizos, PM, gracia, Mirla y almas (M_*.png)
+    .venv/bin/python pruebas/t_armas.py             # armas de la historia: botín, sitios, tiendas, Anselmo y ataques (A_*.png)
 
 Fase H2 (personaje):
 

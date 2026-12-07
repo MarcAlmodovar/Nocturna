@@ -31,6 +31,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 - **Magia como en los Souls y almas de jefe** (2026-12-07, pedido por el usuario), a falta de que la pruebe: `magia.py`
   (catalizadores, 14 hechizos, almas, objetos repartidos), `server_magia.py` y `client_magia.py`. Los jefes caen con
   animación y te dan su alma; Mirla, en Brezal, la transforma. Teclas: [X] cambiar hechizo, [B] frasco azul.
+- **Armas como en los Souls** (2026-12-07, pedido por el usuario), a falta de que las pruebe: `armas_historia.py` (38
+  armas fijas con facción, historia y ataques), `server_armas.py`, `client_armas.py`, `gfx_armas.py`. Anselmo, el
+  herrero de Brezal, las refuerza con esquirlas.
 - **Siguiente paso:** fase H4 (prólogo y Acto I).
 
 ## Decisiones del usuario
@@ -191,6 +194,29 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-07** — Armas de la historia como en los Souls (pedido por el usuario: «que cada arma tuviese una historia, por
+  ejemplo espadas largas de la guardia de David… que la mayoría tengan movimientos especiales con sentido en la historia»;
+  eligió armas fijas que se mejoran en el herrero, conseguidas de enemigos, sitios y mercaderes, unas 35 y [C] fijo):
+  - `armas_historia.py`: **38 armas** de la Guardia Gris, la Guardia de la Aurora (la del Rey David), el Alba Rota, el
+    Gremio de la Bolsa, los Descendientes y los Primeros, los palafitos y la ciudad hundida, la Llama Velada, la Necrópolis,
+    la Arena Eterna y el Gran Coliseo, la Forja y la Fragua de los Juramentos, el Bastión del Norte y la Torre de las Mil
+    Lentes, más las de los orígenes. Cada una: daño, requisitos, escalado, combo, fuerte y [C] (los de su familia o propios),
+    descripción e historia. Los movimientos de familia que eran magia (ondas de acero, lanzas de tierra) se cambian por
+    acero (estocada a fondo, desvío, lanzada...).
+  - Movimientos nuevos (`server_armas.AR_MOVES`): encender el arma (fuego, sangrado), penitencia, cobrar la deuda (marca
+    con moneda; si muere marcado, doble de runas), bomba de humo (salto atrás e invisible), juramento roto (los golpes
+    siguientes son críticos) y hierbas (cura poco a poco). Además usan los que ya había (golpe retrasado, arponazo, red...).
+  - Se consiguen: 17 las suelta su enemigo (5 %, élite 35 %), 9 están colocadas con su historia y 5 se venden en su
+    pueblo. Los orígenes empiezan con la suya (el caballero desertor, con la espada de la Guardia Gris).
+  - **Anselmo, el herrero de Brezal**: menú para reforzar de +1 a +10 (+10 % de daño cada nivel) con esquirlas de hierro
+    gris (hasta +5) y de juramento (+6 a +10) y runas. Las esquirlas las sueltan las patrullas de la Guardia y los del
+    volcán, y las venden algunos pueblos. Los mercaderes ya no afilan.
+  - Sin los requisitos, el arma hace un 60 % y no escala. En la historia no hay armas al azar: cofres y eventos dan
+    esquirlas. Las armas al azar de partidas antiguas se convierten en la de su familia (probado con la de Pons).
+  - Cada arma tiene su dibujo (`gfx_armas.py`: hojas, guardas, astas, cabezas, adornos) y su ficha con la historia en el
+    inventario (al pasar el ratón) y en el herrero.
+  - Pruebas: `pruebas/t_armas.py` (nueva); `t_h2` y `t_magia` actualizadas.
 
 - **2026-12-07** — Magia como en los Souls, almas de jefe y muerte de los jefes (pedido por el usuario: «que al matar jefes
   te den su alma y la puedas intercambiar por cosas», «varitas con estadísticas y que encuentres hechizos», «que los jefes no

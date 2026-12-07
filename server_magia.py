@@ -66,7 +66,8 @@ class MagiaMixin:
         p.spells, p.att, p.souls, p.w_bag, p.spi = [], [], [], [], 0
         p.fl_blue = 0
         if om:
-            p.weapons[0] = make_catalyst(om['cat'])
+            import armas_historia as AH
+            p.weapons[0] = AH.make(om['cat'], 1 if p.sc.get('memento') == 'afilar' else 0)
             p.spells = list(om['spells'])
             p.att = list(om['spells'])
             p.fl_blue = om['blue']
@@ -416,7 +417,8 @@ class MagiaMixin:
             return
         p.souls.pop(si)
         if kind == 'w':
-            it = make_unique(self.rnd, what, 0.55)
+            import armas_historia as AH
+            it = AH.make(what)
             it['who'] = WEAPON_CATS[what]['udesc']
             self.mg_store_weapon(p, it)
         else:

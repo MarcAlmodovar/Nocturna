@@ -620,7 +620,7 @@ class StoryUI:
     # ------------------------------------------------------------ objetos (H2): fichas al coger y armadura
     def story_item_icon(self, it, size):
         import heroe
-        ic = self.mg_item_icon(it, size)
+        ic = self.mg_item_icon(it, size) or self.ar_item_icon(it, size)
         if ic is not None:
             return ic
         if it['t'] == 'w':
@@ -653,7 +653,7 @@ class StoryUI:
             pygame.draw.line(surf, RARITY_COLORS[it['r']] + (255,), (0, 0), (0, h_), 3)
             surf.blit(self.story_item_icon(it, 46), (8, 6))
             F.blit(surf, 'uib', it['n'], 64, 8, RARITY_COLORS[it['r']])
-            sub = self.mg_card_text(it) or ('Objeto obtenido' if it['t'] != 'a' else 'Armadura guardada  ·  [Tab] para ponértela')
+            sub = self.mg_card_text(it) or self.ar_card_text(it) or ('Objeto obtenido' if it['t'] != 'a' else 'Armadura guardada  ·  [Tab] para ponértela')
             F.blit(surf, 'tiny', sub, 64, 32, (190, 185, 175))
             surf.set_alpha(int(255 * max(0.0, a)))
             s.blit(surf, (x0 - (1 - min(1.0, age / 0.25)) * 30, y0))
@@ -702,9 +702,11 @@ class StoryUI:
         rows = [('Vida', f"{int(me['hp'])}/{int(me['mhp'])}"), ('Aguante', int(me['mst'])), ('Daño', f"x{st.get('dmg', 1):.2f}"),
                 ('Reducción de daño', f"{st.get('dr', 0) * 100:.0f}%"), ('Crítico', f"{st.get('crit', 0) * 100:.0f}%"),
                 ('Velocidad', int(st.get('spd', 0))), ('Frascos', f"{me['fl']}/{me['mfl'] - me.get('fbl', 0)}  ·  {me.get('bfl', 0)}/{me.get('fbl', 0)}"), ('Runas', me['ru'])]
+        mats = me.get('mats') or {}
+        rows.append(('Esquirlas (gris · juram.)', f"{mats.get('esquirla', 0)}  ·  {mats.get('esquirla_j', 0)}"))
         for i, (k_, v_) in enumerate(rows):
-            F.blit(s, 'small', k_, cx, y0 + 46 + i * 20, (200, 195, 185))
-            F.blit(s, 'small', str(v_), cx + 200, y0 + 46 + i * 20, (245, 238, 220), 'tr')
+            F.blit(s, 'small', k_, cx, y0 + 46 + i * 18, (200, 195, 185))
+            F.blit(s, 'small', str(v_), cx + 200, y0 + 46 + i * 18, (245, 238, 220), 'tr')
         # carga y voltereta
         eq = me.get('eq') or [0, 1]
         roll = ar.ROLLS.get(me.get('roll', 'media'), ar.ROLLS['media'])
@@ -724,8 +726,11 @@ class StoryUI:
         # armas
         yy = y0 + 320
         F.blit(s, 'uib', 'Armas  (1-3 cambiar)', cx, yy, (255, 215, 140))
+        wtip = None
         for i, w__ in enumerate(me['ws']):
             r = pygame.Rect(cx, yy + 26 + i * 56, 48, 48)
+            if w__ and pygame.Rect(cx, r.y, 290, 48).collidepoint(mpos):
+                wtip = w__
             pygame.draw.rect(s, (24, 22, 30), r)
             if w__:
                 s.blit(gfx.weapon_icon(w__['c'], 44, w__['r'], w__['e']), (r.x + 2, r.y + 2))
@@ -747,7 +752,7 @@ class StoryUI:
             pygame.draw.rect(s, RARITY_COLORS[w__['r']], r, 1 + hov)
             hit.append((r, ('wbag', i)))
             if hov:
-                F.blit(s, 'small', w__['n'], cx, yb - 18, RARITY_COLORS[w__['r']])
+                wtip = w__
         # armadura puesta
         ax = x0 + 560
         F.blit(s, 'uib', 'Armadura puesta  (clic para quitar)', ax, y0 + 20, (255, 215, 140))
@@ -785,6 +790,12 @@ class StoryUI:
                 tip = it
         if not bag:
             F.blit(s, 'small', 'Vacía. Las armaduras se compran a los mercaderes de cada pueblo.', ax, by + 34, (150, 145, 138))
+        if wtip:
+            # ficha del arma (tapa la armadura mientras tanto)
+            pygame.draw.rect(s, (14, 12, 18), (ax - 12, y0 + 12, 500, h_ - 44), border_radius=6)
+            pygame.draw.rect(s, RARITY_COLORS[wtip['r']], (ax - 12, y0 + 12, 500, h_ - 44), 1, border_radius=6)
+            self.ar_weapon_tip(s, wtip, ax, y0 + 24, 470, pc['a'])
+            tip = None
         if tip:
             ty = by + 150
             F.blit(s, 'uib', tip['n'], ax, ty, RARITY_COLORS[tip['r']])

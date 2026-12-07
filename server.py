@@ -13,6 +13,7 @@ from server_d import DMixin
 from server_story import StoryMixin
 from server_jefes import JefesMixin
 from server_magia import MagiaMixin, MG_MOVES
+from server_armas import ArmasMixin, AR_MOVES
 import jefes as _J
 J_POSE_STAG = _J.POSE_ID['stagger']
 import personaje
@@ -66,6 +67,7 @@ class Player:
         self.st_graces = set()    # gracias descubiertas (historia)
         # magia de la historia (server_magia.py): hechizos conocidos y memorizados, almas, frascos azules, bolsa de armas
         self.spells, self.att, self.souls, self.w_bag = [], [], [], []
+        self.mats, self.ar_oath = {}, None
         self.spi = self.fl_blue = self.bflasks = 0
         self.fp = self.mfp = 50.0
         self.x = self.y = 0.0
@@ -224,7 +226,7 @@ class Ent:
 
 
 # =================================================================== mundo
-class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin, MagiaMixin):
+class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin, MagiaMixin, ArmasMixin):
     def __init__(self, gm, mode, speed, players, hub=False):
         self.gm = gm
         self.mode = mode
@@ -411,6 +413,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
 
     def add_loot(self, x, y, item, kind='i', owner=None, amount=0):
         lid = self.nid()
+        if self.story and kind == 'i':
+            item = self.ar_loot_item(item)
         self.loot[lid] = {'x': x, 'y': y, 'item': item, 'k': kind, 'owner': owner, 'amount': amount}
         return lid
 
@@ -507,7 +511,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
     def send_shop(self, p, m):
         w = p.weapons[p.slot]
         svc = {'refill': 150, 'flask': None if p.id in m['flask'] else 1000,
-               'sharpen': (self.sharpen_cost(w) if w and w.get('up', 0) < 5 else None),
+               'sharpen': (self.sharpen_cost(w) if w and w.get('up', 0) < 5 and not self.story else None),
                'sell': [(self.price(x['r']) // 4 if x else 0) for x in p.weapons]}
         p.pev.append(['shop', m['id'], [[s['it'], int(s['price'] * self.d_price_mult()), s['sold']] for s in m['stock']], svc])
 
@@ -843,6 +847,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
             s['dr'] += WEAPON_CATS[w['c']]['innate'].get('dr', 0) / 100
         if 'grito' in p.buffs:
             s['dmg'] *= 1.25
+        if 'penitencia' in p.buffs:
+            s['dmg'] *= 1.4
         if p.char == 'vanguardia':
             s['dr'] += 0.22
         if 'furia' in p.buffs:
@@ -922,6 +928,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
             self.story_update(dt)
             self.j_tick(dt)
             self.mg_tick(dt)
+            self.ar_tick(dt)
         self.d_update(dt)
         self.check_wipe()
         for k in [k for k, e in self.ents.items() if not e.alive]:
@@ -1176,7 +1183,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
             self.ev('dmg', p.x, p.y - 20, int(p.hp - before), 'h')
 
     def do_action(self, p, a):
-        if self.story and self.mg_action(p, a):
+        if self.story and (self.mg_action(p, a) or self.ar_action(p, a)):
             return
         if a == 'roll':
             if p.st > 0:
@@ -1389,7 +1396,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
             p.pev.append(['msg', 'Talismanes retirados'])
 
     def interact(self, p):
-        if self.story and (self.j_interact(p) or self.mg_interact(p)):
+        if self.story and (self.j_interact(p) or self.mg_interact(p) or self.ar_interact(p)):
             return
         if self.hub:
             for poi in self.gm.pois:
@@ -1485,7 +1492,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
         if not inf:
             del self.loot[lid]
         it = dict(l['item']) if inf else l['item']
-        if self.story and self.mg_pickup(p, l, it):
+        if self.story and (self.mg_pickup(p, l, it) or self.ar_pickup(p, l, it)):
             return
         if it['t'] == 'a':
             p.arm_bag.append(it)
@@ -1654,6 +1661,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
         t = mv['t']
         if t in MG_MOVES:
             return self.mg_move(p, w, c, mv, cd)
+        if t in AR_MOVES:
+            return self.ar_move(p, w, c, mv, cd)
         a = p.aim
         ca, sa = math.cos(a), math.sin(a)
         base = w['d'] * mv.get('m', 1.0)
@@ -2652,10 +2661,10 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
                 self.p_aoe(p, e.x, e.y, 90, self.skill_base(p) * 1.2, 'fuego', kb=200)
         tier = max(1, min(3, (e.lvl + 1) // 2))
         chance = 0.45 if e.elite else 0.055
-        if self.rnd.random() < chance:
+        if self.story:
+            self.ar_enemy_drop(e, p)        # su arma (a veces), esquirlas y otras cosas; nunca armas al azar
+        elif self.rnd.random() < chance:
             it = make_loot(self.rnd, tier, 0.6 if e.elite else 0, 1 + 0.1 * (self.day - 1))
-            while self.story and it['t'] == 'w' and it['c'] in ('baston', 'sello', 'tomo', 'vara', 'orbes'):
-                it = make_loot(self.rnd, tier, 0.6 if e.elite else 0, 1)      # la magia de la historia se encuentra, no cae al azar
             self.add_loot(e.x, e.y, it)
         if d['ai'] == 'splitter':
             for i in range(d.get('nsplit', 2)):
@@ -4737,6 +4746,7 @@ class Server:
         self.world.opened = set(int(c) for c in sv.get('opened', []) if isinstance(c, int))
         self.world.j_init(sv.get('bosses', []))
         self.world.mg_init(sv.get('picked', []))
+        self.world.ar_init()
         self.sync_meta()
         for pid, c in self.conns.items():
             c.send(self.welcome(pid))

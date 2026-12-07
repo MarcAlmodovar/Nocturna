@@ -52,7 +52,25 @@ assert p.weapons[0]['c'] == 'm_baston_aprendiz', p.weapons[0]
 assert p.spells == ['saeta'] and p.att == ['saeta'] and p.fl_blue == 1 and p.bflasks == 1
 assert g.me['mfp'] == M.max_fp(pj.ORIGINS['hechicero']['attrs']['men'])
 # --- lanzar: gasta PM, sale la saeta
+from data import TILE
+x0_, y0_ = p.x, p.y
+run(20)
+ok_ = False
+for rr in range(0, 1600, 64):          # un sitio despejado a la derecha (que la saeta no choque con un árbol o una pared)
+    for dx0, dy0 in ((0, rr), (0, -rr), (rr, 0), (-rr, 0), (rr, rr), (-rr, -rr), (rr, -rr), (-rr, rr)):
+        if not any(w.gm.is_solid(int((x0_ + dx0 + dx) // TILE), int((y0_ + dy0 + oy) // TILE)) for dx in range(-40, 260, 8) for oy in (-20, 0, 20)):
+            w.tp(p, x0_ + dx0, y0_ + dy0)
+            ok_ = True
+            break
+    if ok_:
+        break
+assert ok_
+run(4)
 e = w.spawn_enemy(list(ENEMIES)[0], p.x + 160, p.y, 1); e.hp = e.mhp = 5000; e.spd = 0; e.cd = 9999; e.active = True; p.mhp = p.hp = 99999
+run(2)
+for q in list(w.ents.values()):
+    if q is not e and q.team == 'e':
+        q.alive = False          # que no se cruce nadie entre la saeta y el blanco
 run(2)
 e.x, e.y = p.x + 160, p.y
 fp0 = p.fp

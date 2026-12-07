@@ -618,6 +618,9 @@ def draw_weapon(s, cat, x, y, a, k=1.0, glowc=None, alpha=False):
         return draw_unique_weapon(s, cat, x, y, a, k)
     if cat.startswith('m_'):
         return draw_catalyst(s, cat, x, y, a, k)
+    if cat.startswith('h_'):
+        import gfx_armas
+        return gfx_armas.draw(s, cat, x, y, a, k)
     wc_ = WEAPON_CATS.get(cat, {})
     if wc_.get('ext'):
         import gfx_ext

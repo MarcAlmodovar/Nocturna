@@ -32,6 +32,7 @@ class StoryMixin:
         self.st_site_clear = set()  # sitios despejados (vuelven a poblarse al descansar en una gracia)
         self.j_init()
         self.mg_init()
+        self.ar_init()
         P = mundo.plan()
         self.merchants = []
         for i, (x, y, tier) in enumerate(P.merchants):
@@ -40,9 +41,8 @@ class StoryMixin:
             # cada mercader vende la ropa de su pueblo
             pl = min(mundo.PLACES, key=lambda q: (q['x'] * TILE - x) ** 2 + (q['y'] * TILE - y) ** 2)
             sk = ar.VILLAGE_SET.get(pl['k'])
-            if sk:
-                arm = [ar.make_piece(sk, sl) for sl in ar.SLOTS]
-                m['stock'] = [{'it': it, 'price': ar.piece_price(it), 'sold': False} for it in arm] + m['stock'][:2]
+            arm = [ar.make_piece(sk, sl) for sl in ar.SLOTS] if sk else []
+            m['stock'] = self.ar_merchant_stock(pl['k'], arm)
             self.merchants.append(m)
 
     # ------------------------------------------------------------ zonas seguras
@@ -130,15 +130,12 @@ class StoryMixin:
             p.runes += 600
         elif mem == 'amuleto':
             p.tals[0] = make_talisman(self.rnd, 0)
-        elif mem == 'afilar':
-            w['d'] = round(w['d'] * 1.12, 1)
-            w['n'] += ' +1'
-            w['up'] = 1
         p.flasks = p.mflasks
         sk = ar.ORIGIN_SET[p.sc['origin']]
         p.armor = {sl: (ar.make_piece(sk, sl) if sl in ar.ORIGIN_SLOTS.get(p.sc['origin'], ar.SLOTS) else None) for sl in ar.SLOTS}
         p.arm_bag = []
         self.st_lkv = getattr(self, 'st_lkv', 0) + 1
+        self.ar_new_char(p)
         self.mg_new_char(p)
 
     def story_roll(self, p):
@@ -225,6 +222,7 @@ class StoryMixin:
         if p.sc is not None:
             out['eq'] = [round(ar.load(p.armor), 1), round(ar.capacity(p.sc['attrs']['agu']), 1)]
         out.update(self.mg_snap_me(p))
+        out.update(self.ar_snap_me(p))
         # arenas de jefe cercanas: [clave, estado (0 niebla, 1 pelea, 2 vencido), ¿estoy dentro?]
         out['ja'] = [[k, self.j_arena_state(k), 1 if p.id in self.j_fight.get(k, {}).get('ps', ()) else 0]
                      for k, a in jefes.ARENAS.items() if abs(a['x'] - p.x) < 3000 and abs(a['y'] - p.y) < 3000]
@@ -235,6 +233,7 @@ class StoryMixin:
         import historia_guardado as hg
         pos = hg.restore_player(self, p)
         if pos:
+            self.ar_player(p)
             if p.sc is not None:
                 p.char = pj.ORIGINS[p.sc['origin']]['base']
                 p.lvl = pj.level_of(p.sc['attrs'])

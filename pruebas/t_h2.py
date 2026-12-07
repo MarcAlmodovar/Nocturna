@@ -43,7 +43,7 @@ assert p.name == 'Brunilda' and p.char == 'berserker', (p.name, p.char)
 assert p.lvl == pj.level_of(pj.ORIGINS['mercenario']['attrs']) == 8, p.lvl
 wp = p.weapons[0]
 print('arma inicial', wp['n'], wp['c'], wp.get('up'))
-assert wp['c'] == 'hacha' and wp.get('up') == 1
+assert wp['c'] == 'h_hacha_sinbandera' and wp.get('up') == 1
 assert g.st_looks.get(p.id), 'el cliente no recibe el aspecto'
 mhp0 = p.mhp
 run(2); pygame.image.save(screen, f'{OUT}/H2_juego.png')

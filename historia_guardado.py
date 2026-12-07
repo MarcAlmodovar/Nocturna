@@ -43,7 +43,7 @@ def new_slot(n, sc):
     _write(slot_paths(n)[0], {'v': SAVE_VERSION, 'pj': {'name': sc.get('name', ''), 'origin': sc['origin'], 'lvl': 0,
                                                       'place': '', 'time': 0, 'sc': sc}, 'players': {}})
 P_KEYS = ('char', 'lvl', 'runes', 'weapons', 'slot', 'tals', 'mflasks', 'armor', 'arm_bag', 'spells', 'att', 'spi', 'souls', 'fl_blue',
-          'bflasks', 'w_bag', 'fp')
+          'bflasks', 'w_bag', 'fp', 'mats')
 
 
 def _read(path):

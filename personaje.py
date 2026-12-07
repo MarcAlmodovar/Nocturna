@@ -67,6 +67,8 @@ SCALING = {
 DEFAULT_SCALING = dict(fue='C', des='C')
 import magia as _magia
 SCALING.update(_magia.CAT_SCALING)
+import armas_historia as _ah
+SCALING.update(_ah.scaling())
 
 
 def scaling(cat):
@@ -144,7 +146,11 @@ def apply_stats(p, s):
     s['crit'] += 0.0025 * max(0, at['arc'] - 10)
     s['runes'] *= 1 + 0.008 * max(0, at['arc'] - 10)
     w = p.weapons[p.slot]
-    s['dmg'] *= weapon_bonus(at, w['c'] if w else 'punos')
+    cat = w['c'] if w else 'punos'
+    if _ah.meets(at, _ah.req_of(cat)):
+        s['dmg'] *= 0.6        # sin los requisitos el arma pega poco y no escala (como en los Souls)
+    else:
+        s['dmg'] *= weapon_bonus(at, cat)
     import armaduras
     s['dr'] += armaduras.defense(p.armor)
     p.st_roll = armaduras.roll_class(p.armor, at['agu'])

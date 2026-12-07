@@ -22,6 +22,7 @@ from client_d import DClient, D_EVENTS, cons_icon
 from client_story import StoryUI
 from client_jefes import JefesUI
 from client_magia import MagiaUI
+from client_armas import ArmasUI
 import heroe
 from sfx import ELEM_SFX
 from contenido_d import tal_pair, TAL_FAMILIES
@@ -250,7 +251,7 @@ class View:
 
 
 # =================================================================== cliente
-class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI):
+class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -332,6 +333,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.st_looks = {}
         self.jf_init()
         self.mg_ui_init()
+        self.ar_ui_init()
         self._hero_lk = None
         self.pause = False
         self.over = None
@@ -531,6 +533,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             return
         if self.mg_mirla:
             self.mg_mirla_event(ev)
+            return
+        if self.ar_smith:
+            self.ar_smith_event(ev)
             return
         if self.hub and ev.type == pygame.KEYDOWN and ev.key == pygame.K_b and not self.over:
             self.open_arsenal('armas')
@@ -886,7 +891,10 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             hov = pygame.Rect(r).collidepoint(mpos)
             pygame.draw.rect(s, (30, 26, 34) if not hov else (44, 38, 46), r)
             pygame.draw.rect(s, RARITY_COLORS[it['r']] if not sold else (60, 56, 60), r, 1)
-            ic = gfx.weapon_icon(it['c'], 46, it['r'], it['e']) if it['t'] == 'w' else heroe.armor_icon(it, 46) if it['t'] == 'a' else gfx.talisman_icon(it['k'], 46, it['r'])
+            if self.story:
+                ic = self.story_item_icon(it, 46)
+            else:
+                ic = gfx.weapon_icon(it['c'], 46, it['r'], it['e']) if it['t'] == 'w' else heroe.armor_icon(it, 46) if it['t'] == 'a' else gfx.talisman_icon(it['k'], 46, it['r'])
             s.blit(ic, (r[0] + 5, r[1] + 5))
             F.blit(s, 'ui', it['n'], r[0] + 60, r[1] + 6, RARITY_COLORS[it['r']] if not sold else (110, 100, 95))
             F.blit(s, 'tiny', item_lines(it)[0] if it['t'] in ('w', 'a') else item_lines(it)[1], r[0] + 60, r[1] + 32, (190, 185, 175))
@@ -904,6 +912,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         rows = [('Rellenar frascos', 'refill', svc.get('refill'), me['fl'] < me['mfl']),
                 ('Frasco adicional (+1 máximo)', 'flask', svc.get('flask'), svc.get('flask') is not None),
                 ('Afilar arma equipada (+12% daño)', 'sharpen', svc.get('sharpen'), svc.get('sharpen') is not None)]
+        if self.story:
+            rows = rows[:2] + [('Reforzar armas: Anselmo, en Brezal', 'sharpen', None, False)]
         for name, key, price, ok in rows:
             F.blit(s, 'small', name, sx0, y + 8, (220, 215, 205))
             if price is None:
@@ -947,7 +957,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
 
     def ui_blocking(self):
         return self.show_map or self.grace_menu or self.pause or self.show_inv or bool(self.over) or self.table_menu or self.meta_blocking() or \
-            bool(self.me.get('drop')) or bool(self.arsenal) or bool(self.shop) or bool(self.smith) or bool(self.obras_menu) or bool(self.npc_dlg) or bool(self.mg_mirla)
+            bool(self.me.get('drop')) or bool(self.arsenal) or bool(self.shop) or bool(self.smith) or bool(self.obras_menu) or bool(self.npc_dlg) or bool(self.mg_mirla) or bool(self.ar_smith)
 
     def try_roll(self):
         me = self.me
@@ -1165,6 +1175,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.roll_t = 0
         elif k == 'mirla':
             self.mg_open_mirla()
+        elif k == 'anselmo':
+            self.ar_open_smith()
         elif k == 'grace':
             self.sfx.play('grace', 0.7)
             self.grace_menu = True
@@ -1307,6 +1319,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             return
         if k == 'mgfx':
             self.mg_event(ev)
+            return
+        if k == 'arfx':
+            self.ar_event(ev)
             return
         R = self.rng
         if k == 'dmg':
@@ -2006,6 +2021,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.jf_draw_fog(s, ox, oy, True)
             self.jf_draw_fx(s, ox, oy)
             self.mg_draw_fx(s, ox, oy)
+            self.ar_draw_marks(s, ox, oy)
         self.draw_projectiles(s, ox, oy, lights, glows)
         self.parts.draw(s, ox, oy)
         self.draw_fx(s, ox, oy, glows)
@@ -2728,6 +2744,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                         items.append((st_[0], 3, st_))
         if self.story:
             items.extend(self.mg_npc_items(ox, oy))
+            items.extend(self.ar_npc_items(ox, oy))
             items.extend(self.jf_dead_items(ox, oy))
         items.sort(key=lambda q: q[0])
         fade = (self.px - ox, self.py - oy - 20)
@@ -3736,7 +3753,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.draw_overlay(s, 'inv', self.show_inv, lambda surf: (self.story_draw_inventory(surf, me) if self.story else self.draw_inventory(surf, me, c)))
         if self.story:
             self.draw_overlay(s, 'mirla', bool(self.mg_mirla), lambda surf: self.mg_draw_mirla(surf, me))
-        if self.story and not (self.show_inv or self.shop or self.show_map or self.grace_menu or self.pause or self.mg_mirla):
+            self.draw_overlay(s, 'anselmo', bool(self.ar_smith), lambda surf: self.ar_draw_smith(surf, me))
+        if self.story and not (self.show_inv or self.shop or self.show_map or self.grace_menu or self.pause or self.mg_mirla or self.ar_smith):
             self.story_draw_cards(s)
         self.draw_kbnav(s)
         if self.show_help:
@@ -4271,7 +4289,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                         prompt = '[E] Comerciar con el mercader'
                         break
             if not prompt and self.story:
-                prompt = self.jf_prompt(x, y) or self.mg_prompt(x, y)
+                prompt = self.jf_prompt(x, y) or self.mg_prompt(x, y) or self.ar_prompt(x, y)
             if not prompt:
                 prompt = self.d_smith_prompt(x, y)
             if not prompt:

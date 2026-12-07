@@ -208,6 +208,16 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-07** — **Vecinos**: gente amigable que pasea por los pueblos y ciudades y habla con [E] (`vecinos.py` con
+  los datos, `client_vecinos.py` en el cliente; todo en el cliente, sin servidor). Cada uno tiene su ruta por marcas del
+  plano, su aspecto, lo que dice al hablarle (en orden; un cuadro abajo con su nombre, letra a letra) y frases sueltas
+  en bocadillo cuando pasas cerca. Se para y te mira mientras habláis. 33 vecinos: en Brezal la alcaldesa Remedios, la
+  posadera Fermina, los niños Nico y Liebre, la viuda Casilda junto a la horca, el hortelano Tomé, Benita la del
+  molinero (pistas de la Bestia del Molino) y el pastor Ambrosio; en el Puerto el Contador Mayor, Rufina la Desdentada,
+  sor Anís de las Redes, el carpintero de ribera, guardias del Gremio, el pregonero, niños, un desertor de la Guardia
+  en un banco, pescadores, estibadores con cajas, un escribiente, una dama del Barrio Alto y un marinero borracho; y uno
+  o dos en cada otro pueblo. Prueba `t_vecinos.py` (las rutas no cruzan muros, agua ni muebles).
+
 - **2026-12-07** — **El Puerto de Limhaven** (paso 2, primera ciudad grande): lugar nuevo en la desembocadura del río,
   a la costa de verdad (plano de 140×110 en `pueblos._puerto`, encajado con la costa en diagonal y el río), con camino
   desde Brezal. Muralla por tierra y la Puerta del Gremio; Plaza de la Balanza con la fuente de la balanza, mercado y

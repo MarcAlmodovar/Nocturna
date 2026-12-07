@@ -47,6 +47,7 @@ Fase H1 (mundo grande del modo historia):
     .venv/bin/python pruebas/t_prologo.py           # prólogo de la historia, de la introducción a Brezal (P_*.png; ORIGEN=clerigo...)
     .venv/bin/python pruebas/t_inventario.py        # HUD e inventario por categorías de la historia, una sola arma (I_*.png)
     .venv/bin/python pruebas/t_pueblos.py           # cada pueblo con su plano, gracia, mercader y tejados (V_*.png)
+    .venv/bin/python pruebas/t_vecinos.py           # vecinos: rutas andables, pasean, frases sueltas, [E] (N_*.png)
 
 Las pruebas de la historia que no son del prólogo ponen `NOCTURNA_SIN_PROLOGO=1` (la ranura nueva empieza ya en Brezal).
 

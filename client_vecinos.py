@@ -1,0 +1,252 @@
+# -*- coding: utf-8 -*-
+"""Modo historia: los vecinos de los pueblos y ciudades en el cliente (mixin de GameClient). Los datos están en vecinos.py.
+
+Cada vecino recorre su ruta con su propio reloj (se para mientras hablas con él), se dibuja como una persona más (en el
+mismo orden que las criaturas), dice frases sueltas en un bocadillo cuando pasas cerca y con [E] te habla: un cuadro
+abajo con su nombre y lo que dice, letra a letra. Es todo del cliente: no hace falta el servidor para pasear y charlar.
+"""
+import math
+import random
+import pygame
+import gfx34
+import mundo
+import planos
+import vecinos as VC
+from data import TILE, SOLID_TILES
+from client_prologo import _hair
+from ui import panel
+
+W, H = 1280, 720
+
+
+def _resolve(pl, pt):
+    """Punto de la ruta → píxel del mundo. pt: (x, y) del plano, 'marca' o (marca, dx, dy)."""
+    rows = planos.PLANOS[pl['plan']]
+    sx, sy = pl['x'] - len(rows[0]) // 2, pl['y'] - len(rows) // 2
+    if isinstance(pt, str):
+        x, y = planos.find(pl['plan'], pt)[0]
+    elif isinstance(pt[0], str):
+        x, y = planos.find(pl['plan'], pt[0])[0]
+        x, y = x + pt[1], y + pt[2]
+    else:
+        x, y = pt
+    return (sx + x) * TILE + TILE // 2, (sy + y) * TILE + TILE // 2
+
+
+def build():
+    """Lista de vecinos con su ruta ya en píxeles del mundo."""
+    out = []
+    for place, lst in VC.VECINOS.items():
+        pl = mundo.PLACE_BY_KEY.get(place)
+        if pl is None:
+            continue
+        for d in lst:
+            pts = [_resolve(pl, p) for p in d['route']]
+            r = random.Random(hash(d['k']) & 0xffff)
+            n = dict(d, place=place, pts=pts, i=0, dirn=1, seg_t=0.0, wait_t=r.uniform(0, 3), x=pts[0][0], y=pts[0][1],
+                     face=math.pi / 2, moving=False, hold=0.0, talks=0, bub=None, bub_t=r.uniform(3, 12), r=r)
+            st = dict(d['look'])
+            hair = st.pop('hair', None)
+            if hair is not None and not st.get('helm'):
+                st['hair_fn'] = _hair(hair, kerchief=st.get('kerchief'), braids=st.get('braids', False))
+            n['style'] = st
+            out.append(n)
+    return out
+
+
+def line_time(text):
+    return 2.6 + len(text) * 0.05
+
+
+class VecinosUI:
+    def vc_ui_init(self):
+        self.vc = None              # se construye la primera vez que hace falta
+        self.vc_dlg = None          # {'n', 'text', 't', 'dur'}
+
+    def vc_all(self):
+        if self.vc is None:
+            self.vc = build()
+        return self.vc
+
+    def vc_update(self, dt):
+        if not self.story:
+            return
+        px, py = self.px, self.py
+        for n in self.vc_all():
+            # los lejanos no se mueven (no se ven); así no cuesta nada tener muchos
+            if abs(n['x'] - px) > 2200 or abs(n['y'] - py) > 1600:
+                continue
+            if n['hold'] > 0:
+                n['hold'] -= dt
+                n['moving'] = False
+                n['face'] = math.atan2(py - n['y'], px - n['x'])
+                continue
+            pts = n['pts']
+            if len(pts) < 2:
+                n['moving'] = False
+                d2 = (px - n['x']) ** 2 + (py - n['y']) ** 2
+                if d2 < 200 ** 2:
+                    n['face'] = math.atan2(py - n['y'], px - n['x'])
+                continue
+            if n['wait_t'] > 0:
+                n['wait_t'] -= dt
+                n['moving'] = False
+                continue
+            j = n['i'] + n['dirn']
+            if n.get('loop'):
+                j %= len(pts)
+            elif not 0 <= j < len(pts):
+                n['dirn'] = -n['dirn']
+                j = n['i'] + n['dirn']
+            tx, ty = pts[j]
+            dx, dy = tx - n['x'], ty - n['y']
+            dist = math.hypot(dx, dy)
+            step = n.get('speed', 52) * dt
+            if dist <= step:
+                n['x'], n['y'] = tx, ty
+                n['i'] = j
+                w0, w1 = n.get('wait', (1, 3))
+                n['wait_t'] = n['r'].uniform(w0, w1)
+            else:
+                n['x'] += dx / dist * step
+                n['y'] += dy / dist * step
+                n['face'] = math.atan2(dy, dx)
+                n['moving'] = True
+            # frases sueltas al pasar cerca
+        for n in self.vc_all():
+            if not n.get('amb'):
+                continue
+            if n['bub'] is not None:
+                n['bub'][1] -= dt
+                if n['bub'][1] <= 0:
+                    n['bub'] = None
+                continue
+            if (n['x'] - px) ** 2 + (n['y'] - py) ** 2 > 260 ** 2:
+                continue
+            n['bub_t'] -= dt
+            if n['bub_t'] <= 0:
+                n['bub_t'] = n['r'].uniform(9, 18)
+                txt = n['r'].choice(n['amb'])
+                n['bub'] = [txt, line_time(txt)]
+        # el diálogo se cierra solo o si te alejas
+        if self.vc_dlg:
+            d = self.vc_dlg
+            d['t'] += dt
+            n = d['n']
+            if d['t'] > d['dur'] or (n['x'] - px) ** 2 + (n['y'] - py) ** 2 > 190 ** 2:
+                self.vc_dlg = None
+
+    def vc_near(self, x, y, rad=70):
+        best, bd = None, rad * rad
+        for n in self.vc_all():
+            d2 = (n['x'] - x) ** 2 + (n['y'] - y) ** 2
+            if d2 < bd:
+                best, bd = n, d2
+        return best
+
+    def vc_prompt(self, x, y):
+        if not self.story:
+            return None
+        n = self.vc_near(x, y)
+        if n is None:
+            return None
+        if self.vc_dlg and self.vc_dlg['n'] is n:
+            return '[E] Seguir hablando' if n['talks'] < len(n['lines']) else None
+        return f"[E] Hablar con {n['name']}"
+
+    def vc_talk(self):
+        """[E] cerca de un vecino: dice la siguiente frase. Devuelve True si había alguien con quien hablar."""
+        if not self.story:
+            return False
+        n = self.vc_near(self.px, self.py)
+        if n is None:
+            return False
+        lines = n['lines']
+        i = n['talks'] if n['talks'] < len(lines) else 1 + (n['talks'] - 1) % max(1, len(lines) - 1) if len(lines) > 1 else 0
+        n['talks'] += 1
+        text = lines[i]
+        n['hold'] = line_time(text) + 2.0
+        n['bub'] = None
+        self.vc_dlg = {'n': n, 'text': text, 't': 0.0, 'dur': line_time(text) + 1.5}
+        self.sfx.play('ui', 0.4)
+        return True
+
+    # ------------------------------------------------------------------ dibujo
+    def vc_items(self, ox, oy):
+        out = []
+        if not self.story:
+            return out
+        for n in self.vc_all():
+            if -60 < n['x'] - ox < W + 60 and -30 < n['y'] - oy < H + 120:
+                out.append((n['y'], 4, (lambda s, ox_, oy_, li, gl, n=n: self.vc_draw(s, n, ox_, oy_))))
+        return out
+
+    def vc_draw(self, s, n, ox, oy):
+        x, y = n['x'] - ox, n['y'] - oy
+        st = n['style']
+        sc = st.get('scale', 1.0)
+        col = st.get('armc', (120, 110, 100))
+        gfx34.draw_humanoid(s, x, y, n['face'], col, st.get('legc'), '_v_' + n['k'], self.t + (hash(n['k']) % 7), sc, None, None,
+                            False, n['moving'], None, styles={'_v_' + n['k']: st})
+        if st.get('carry'):              # los estibadores llevan una caja al hombro
+            bx, by = x - 2, y - 52 * sc + (abs(math.sin(self.t * 10)) * 1.2 if n['moving'] else 0)
+            pygame.draw.rect(s, (120, 88, 54), (bx - 11, by - 10, 22, 16))
+            pygame.draw.rect(s, (84, 60, 36), (bx - 11, by - 10, 22, 16), 2)
+            pygame.draw.line(s, (84, 60, 36), (bx - 11, by - 2), (bx + 11, by - 2), 1)
+        d2 = (n['x'] - self.px) ** 2 + (n['y'] - self.py) ** 2
+        if d2 < 150 ** 2 and not (self.vc_dlg and self.vc_dlg['n'] is n):
+            self.F.blit(s, 'tiny', n['name'], x, y - 64 * sc, (236, 224, 196), 'tc')
+        if n['bub'] is not None:
+            self.vc_bubble(s, n['bub'][0], x, y - 66 * sc - (12 if d2 < 150 ** 2 else 0), min(1.0, n['bub'][1] * 2))
+
+    def vc_bubble(self, s, text, x, y, a=1.0):
+        f = self.F.f['tiny']
+        w_ = min(260, f.size(text)[0] + 14)
+        words, rows, cur = text.split(), [], ''
+        for wd in words:
+            t = (cur + ' ' + wd).strip()
+            if f.size(t)[0] > 246 and cur:
+                rows.append(cur)
+                cur = wd
+            else:
+                cur = t
+        rows.append(cur)
+        h_ = 6 + 15 * len(rows)
+        b = pygame.Surface((w_, h_ + 8), pygame.SRCALPHA)
+        pygame.draw.rect(b, (246, 238, 218, 230), (0, 0, w_, h_), border_radius=7)
+        pygame.draw.rect(b, (60, 50, 40, 230), (0, 0, w_, h_), 1, border_radius=7)
+        pygame.draw.polygon(b, (246, 238, 218, 230), [(w_ / 2 - 6, h_ - 1), (w_ / 2 + 6, h_ - 1), (w_ / 2, h_ + 7)])
+        for i, row in enumerate(rows):
+            self.F.blit(b, 'tiny', row, w_ / 2, 3 + i * 15, (40, 32, 26), 'tc')
+        if a < 1:
+            b.set_alpha(int(255 * a))
+        s.blit(b, (x - w_ / 2, y - h_ - 8))
+
+    def vc_draw_dlg(self, s):
+        """Cuadro de diálogo abajo: nombre del vecino y su frase, letra a letra."""
+        d = self.vc_dlg
+        if not d:
+            return
+        n = d['n']
+        text = d['text']
+        shown = text[:int(d['t'] * 55)]
+        f = self.F.f['ui']
+        rows, cur = [], ''
+        for wd in shown.split(' '):
+            t = (cur + ' ' + wd) if cur else wd
+            if f.size(t)[0] > 820 and cur:
+                rows.append(cur)
+                cur = wd
+            else:
+                cur = t
+        rows.append(cur)
+        bw, bh = 880, 44 + 24 * max(2, len(rows))
+        bx, by = W / 2 - bw / 2, H - 236 - bh
+        a = min(1.0, d['t'] * 5, (d['dur'] - d['t']) * 2.5)
+        box = pygame.Surface((bw, bh), pygame.SRCALPHA)
+        panel(box, (0, 0, bw, bh), 215)
+        self.F.blit(box, 'small', n['name'], 18, 10, (240, 210, 140))
+        for i, row in enumerate(rows):
+            self.F.blit(box, 'ui', row, 18, 34 + i * 24, (236, 228, 210))
+        box.set_alpha(int(255 * max(0.0, a)))
+        s.blit(box, (bx, by))

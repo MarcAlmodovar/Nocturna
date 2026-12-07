@@ -26,6 +26,7 @@ from client_armas import ArmasUI
 from client_prologo import PrologoUI
 from client_hud import HudUI
 from client_casas import CasasUI
+from client_vecinos import VecinosUI  # noqa: E402
 import heroe
 from sfx import ELEM_SFX
 from contenido_d import tal_pair, TAL_FAMILIES
@@ -254,7 +255,8 @@ class View:
 
 
 # =================================================================== cliente
-class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI):
+class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI,
+                 VecinosUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -338,6 +340,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.mg_ui_init()
         self.ar_ui_init()
         self.pr_ui_init()
+        self.vc_ui_init()
         self.inv_reset()
         self._hero_lk = None
         self.pause = False
@@ -587,7 +590,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             elif k == pygame.K_f:
                 self.pending_ev.append('f')
             elif k == pygame.K_e:
-                self.pending_ev.append('e')
+                if not self.vc_talk():          # los vecinos se atienden en el cliente
+                    self.pending_ev.append('e')
             elif k in (pygame.K_1, pygame.K_2, pygame.K_3) and not self.story:
                 self.pending_ev.append('w' + str(k - pygame.K_0))
             elif k == pygame.K_c:
@@ -1006,6 +1010,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         me = self.me
         self.jf_update(dt)
         self.pr_update(dt)
+        self.vc_update(dt)
         self.mg_update(dt)
         self.roll_cd = max(0.0, self.roll_cd - dt)
         self.atk_slow = max(0.0, self.atk_slow - dt)
@@ -2777,6 +2782,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             items.extend(self.ar_npc_items(ox, oy))
             items.extend(self.pr_items(ox, oy))
             items.extend(self.cs_items(ox, oy))
+            items.extend(self.vc_items(ox, oy))
             items.extend(self.jf_dead_items(ox, oy))
         items.sort(key=lambda q: q[0])
         fade = (self.px - ox, self.py - oy - 20)
@@ -3681,6 +3687,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         # --- interacción
         if not self.cine and not (self.story and self.pr_fall):
             self.draw_prompt(s, me)
+        if self.story and not self.cine:
+            self.vc_draw_dlg(s)
         if self.story:
             self.pr_draw_hud(s, self.ox, self.oy)
         # --- banners
@@ -4340,7 +4348,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                         prompt = '[E] Comerciar con el mercader'
                         break
             if not prompt and self.story:
-                prompt = self.pr_prompt(x, y) or self.jf_prompt(x, y) or self.mg_prompt(x, y) or self.ar_prompt(x, y)
+                prompt = self.pr_prompt(x, y) or self.jf_prompt(x, y) or self.mg_prompt(x, y) or self.ar_prompt(x, y) or \
+                    self.vc_prompt(x, y)
             if not prompt:
                 prompt = self.d_smith_prompt(x, y)
             if not prompt:

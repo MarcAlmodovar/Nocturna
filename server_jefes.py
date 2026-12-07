@@ -190,6 +190,9 @@ class JefesMixin:
     # ================================================================ frases
     def j_say(self, b, what, chance=1.0):
         lines = J.DEFS[b.kind]['say'].get(what)
+        if b.kind == 'ulric' and what == 'start' and self.pr_night():
+            import prologo
+            lines = prologo.ULRIC_START
         if not lines or self.rnd.random() > chance:
             return
         if self.time - b.said.get('_', -99) < 4.0 and what not in ('start', 'p2', 'die'):

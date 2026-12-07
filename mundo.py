@@ -115,6 +115,13 @@ DESIGNED_SITES = [
          story='Donde la Guardia Gris reúne cada año a los elegidos para la Cosecha. Ulric, el verdugo, los espera.'),
     dict(k='arena_heraldo', x=3328, y=5724, name='Patio del Heraldo',
          story='Explanada ante la Puerta del Castillo Gris. Sir Gaspar la guarda desde que el Rey le encargó encontrarte.'),
+    # H4a: el prólogo (prologo.py)
+    dict(k='espigal', x=4288, y=4700, name='Espigal',
+         story='Aldea de segadores que cultiva el trigo de Solmeria. En primavera cayó un Resquicio en su pozo; en otoño llegó la Cosecha.'),
+    dict(k='salto', x=4288, y=4761, name='Salto del Segador',
+         story='Cornisa sobre el torrente donde Ulric tiraba a los que no servían para la Cosecha. El agua baja hasta el río.'),
+    dict(k='recodo', x=3772, y=6915, name='Recodo del Náufrago',
+         story='Playa de grava donde el río deja lo que se lleva de Solmeria. Los de Brezal vienen a ver qué trae la corriente.'),
 ]
 
 # Tipos de sitio (plantillas): nombre por defecto, plano, peso, preferencia por bioma, enemigos (mín, máx), grupo, élite, +nivel de cofre
@@ -133,6 +140,9 @@ SITES = {
     'guarida': dict(name='Guarida', plan='guarida', w=2, pack=(1, 1), group='bestia', elite=1.0, tier=1),
     'arena_cosecha': dict(name='Plaza de la Cosecha', plan='plaza_cosecha', w=0, pack=(0, 0)),
     'arena_heraldo': dict(name='Patio del Heraldo', plan='patio_heraldo', w=0, pack=(0, 0)),
+    'espigal': dict(name='Espigal', plan='espigal', w=0, pack=(0, 0)),
+    'salto': dict(name='Salto del Segador', plan='salto', w=0, pack=(0, 0)),
+    'recodo': dict(name='Recodo del Náufrago', plan='recodo', w=0, pack=(0, 0)),
 }
 # grupos de enemigos por bioma para los sitios
 SITE_GROUPS = {

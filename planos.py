@@ -259,6 +259,72 @@ for _i in range(18):
 PLANOS['patio_heraldo'] = _arena(14, '.', lambda x, y, d: 'r' if (x * 5 + y * 3) % 23 == 0 else ' ', _her)
 
 
+# ---------------------------------------------------------------- prólogo (H4a)
+# Marcas del guion (se pisan como terreno o suelo): A salida del jugador, K el capitán Bertrán, H escondite de Marta y Nela,
+# 1 2 3 patrullas de la Guardia, E escondite junto a la plaza, O pozo, L el Salto, N la familia al final, D Aldren, W despertar.
+
+# Espigal: aldea de segadores que cultiva el trigo de Solmeria. El Resquicio cayó en su pozo en primavera. Al norte, el
+# campamento de la Guardia Gris (tiendas y hoguera); al sur, el camino a la Plaza de la Cosecha. Trigales entre las casas.
+PLANOS['espigal'] = """
+````T   T    T   T    T    T    T    T   T    T   T    T````
+`  T    t     t    F    t     t        T       T       T  `
+      T       t   K   A     t                             
+  T              ,,,,,,,,                         T       
+      fffffffff     ,     ffffffffff   fffffffff          
+  T   fffffffff     ,     ffffffffff   fffffffff      T   
+      fffffffff     ,     ffffffffff   fffffffff          
+                    ,                                     
+  #######   #########,########   #######     #######   T  
+  #.....#   #.......#,#......#   #.....#     #.....#      
+  #.....#   #........,.......#   #......,,,,,....H.#      
+  #.....,,,,,.......#,#......#   #.....#     #.....#      
+  ###.###   #########,########   ###.###     #######      
+     ,               ,              ,                     
+     ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,        
+     ,         1     ,             OO   2    ,            
+  #######            ,      r      OO        ,   ######   
+  #.....#    fffff   ,                fffff  ,   #....#   
+  #.....,,,,,fffff   ,         r      fffff  ,,,,.....#   
+  #.....#    fffff   ,      ######           ,   #....#   
+  #######            ,      #....#    T      ,   ######   
+     T               ,      #....#           ,         T  
+         ffffff      ,      ###.##   ffffff  ,            
+         ffffff      ,,,,,,,,,,,,,,,,,,,,,,,,,            
+   T     ffffff   E         3       ffffff        T       
+                     ,                                    
+     T         T     ,               T        T           
+"""
+
+# El Salto del Segador: la cornisa al sur de la plaza donde Ulric tiraba a los que no servían para la Cosecha. Abajo corre el
+# torrente que baja al río; al otro lado, una repisa entre las rocas.
+PLANOS['salto'] = """
+`                           ,                          `
+          T          r      ,    N          T           
+     T                      ,                    T      
+  RRRRRRRRRRRRRRRRRRRRRRRR..L..RRRRRRRRRRRRRRRRRRRRRRRR 
+  RRRRRRRRRRRRRRRRRRRRRRRRR...RRRRRRRRRRRRRRRRRRRRRRRRR 
+  RRwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwRR 
+  RRwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwRR 
+  RRwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwRR 
+  RRwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwRR 
+  RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR   RRRRRRRRRRRRRRR 
+  RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR  D  RRRRRRRRRRRRRR 
+  RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR 
+"""
+
+# Recodo del Náufrago (Limhaven): una playa de grava en la orilla del río donde la corriente deja lo que se lleva de
+# Solmeria. Alguien encendió una hoguera junto a ti.
+PLANOS['recodo'] = """
+`   T     r   `
+  r       T   
+     F        
+  b   W       
+      ,,,     
+   r     ,,   
+`    T     ` `
+"""
+
+
 def _parse(txt):
     rows = [r for r in txt.split('\n')]
     while rows and not rows[0].strip('\n'):
@@ -274,7 +340,9 @@ for _k in list(PLANOS):
 
 CH_TILE = {'#': T_WALL, '.': T_FLOOR, ',': T_ROAD, '=': T_BRIDGE, '~': T_SHALLOW, 'w': T_DEEP, 'R': T_ROCK,
            'P': T_FLOOR, 'S': T_FLOOR, 'G': T_FLOOR, 'F': None, 't': None, 'T': None, 'B': None, 'x': None, 'f': None, ' ': None,
-           'C': None, 'M': None, 'b': None, 'r': None, 'm': None}
+           'C': None, 'M': None, 'b': None, 'r': None, 'm': None,
+           'A': None, 'K': None, 'E': None, 'N': None, 'D': None, 'W': None, '1': None, '2': None, '3': None,
+           'H': T_FLOOR, 'L': T_FLOOR, 'O': T_DEEP}
 CH_DECOR = {'P': D_PILLAR, 'S': D_STATUE, 'T': D_TREE, 't': D_TENT, 'F': D_CAMPFIRE, 'B': D_BOULDER, 'x': D_TOMB, 'f': D_FLOWERS,
             'b': D_BONES, 'r': D_RUBBLE, 'm': D_GLOWSHROOM}
 

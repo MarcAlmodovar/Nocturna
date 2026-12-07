@@ -34,7 +34,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 - **Armas como en los Souls** (2026-12-07, pedido por el usuario), a falta de que las pruebe: `armas_historia.py` (38
   armas fijas con facción, historia y ataques), `server_armas.py`, `client_armas.py`, `gfx_armas.py`. Anselmo, el
   herrero de Brezal, las refuerza con esquirlas.
-- **Siguiente paso:** fase H4 (prólogo y Acto I).
+- **H4a, prólogo «La Cosecha de Espigal»** (2026-12-07), a medias: jugable de principio a fin y probado (`pruebas/t_prologo.py`);
+  falta repasar las capturas de la plaza, la huida, la caída y el despertar, pasar todas las pruebas y los fuzz.
+- **Siguiente paso:** terminar de revisar H4a; luego H4b (Brezal y la Bestia del Molino).
 
 ## Decisiones del usuario
 
@@ -194,6 +196,15 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-07** — H4a, el prólogo (pedido: «comienza» con H4). `prologo.py` (datos), `server_prologo.py`, `client_prologo.py`;
+  sitios nuevos Espigal, Salto del Segador y Recodo del Náufrago (`planos.py`, `mundo.DESIGNED_SITES`). Partida nueva:
+  introducción (Noche Roja, Resquicios, la Cosecha y por qué estás ahí según tu origen), noche en Espigal con casas
+  ardiendo, el capitán Bertrán, Marta y Nela, la traición de la Guardia (tutorial con pistas de teclas), escolta hasta la
+  plaza, Ulric, la huida, el salto al torrente y el despertar en la orilla del río (Limhaven) junto a una hoguera que
+  encendió otro (Aldren). Termina al llegar a Brezal. Las partidas que ya existían no lo juegan. Cambio sobre
+  HISTORIA.md: caes a un torrente que baja al río (no al mar), porque la costa queda lejísimos de Brezal. Las pruebas
+  antiguas usan `NOCTURNA_SIN_PROLOGO=1`. Pendiente: revisar capturas restantes, pasar todas las pruebas y fuzz.
 
 - **2026-12-07** — Armas de la historia como en los Souls (pedido por el usuario: «que cada arma tuviese una historia, por
   ejemplo espadas largas de la guardia de David… que la mayoría tengan movimientos especiales con sentido en la historia»;

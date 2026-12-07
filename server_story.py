@@ -33,6 +33,7 @@ class StoryMixin:
         self.j_init()
         self.mg_init()
         self.ar_init()
+        self.pr_init('hecho')
         P = mundo.plan()
         self.merchants = []
         for i, (x, y, tier) in enumerate(P.merchants):
@@ -223,6 +224,7 @@ class StoryMixin:
             out['eq'] = [round(ar.load(p.armor), 1), round(ar.capacity(p.sc['attrs']['agu']), 1)]
         out.update(self.mg_snap_me(p))
         out.update(self.ar_snap_me(p))
+        out.update(self.pr_snap_me(p))
         # arenas de jefe cercanas: [clave, estado (0 niebla, 1 pelea, 2 vencido), ¿estoy dentro?]
         out['ja'] = [[k, self.j_arena_state(k), 1 if p.id in self.j_fight.get(k, {}).get('ps', ()) else 0]
                      for k, a in jefes.ARENAS.items() if abs(a['x'] - p.x) < 3000 and abs(a['y'] - p.y) < 3000]
@@ -242,10 +244,13 @@ class StoryMixin:
             x, y = self.free_spot_near(pos[0], pos[1], 16, 60)
             self.tp(p, x, y)
             self.mg_player(p)
+            if self.pr_night() and self.pr['st'] == 'intro':
+                self.pr_place(p)
         elif p.sc is not None:
             self.story_new_char(p)
             p.stats = self.calc_stats(p)
             p.hp, p.st = p.mhp, p.mst = p.stats['mhp'], p.stats['mst']
+            self.pr_place(p)
 
     def story_save(self):
         import historia_guardado as hg
@@ -285,6 +290,8 @@ class StoryMixin:
             if sid is not None:
                 self.st_site_live.pop(sid, None)
             del self.ents[k]
+        if self.pr_night():
+            return               # en el prólogo solo hay las patrullas del guion
         self.story_sites(pl)
         # poblar alrededor de cada jugador
         for p in pl:
@@ -357,6 +364,9 @@ class StoryMixin:
         self.st_cleared.clear()
 
     def story_respawn_point(self, p):
+        g = self.pr_respawn_point(p)
+        if g is not None:
+            return g
         g = getattr(p, 'st_grace', None)
         if g is None:
             best, bd = None, 1e18

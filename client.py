@@ -23,6 +23,7 @@ from client_story import StoryUI
 from client_jefes import JefesUI
 from client_magia import MagiaUI
 from client_armas import ArmasUI
+from client_prologo import PrologoUI
 import heroe
 from sfx import ELEM_SFX
 from contenido_d import tal_pair, TAL_FAMILIES
@@ -251,7 +252,7 @@ class View:
 
 
 # =================================================================== cliente
-class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI):
+class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -334,6 +335,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.jf_init()
         self.mg_ui_init()
         self.ar_ui_init()
+        self.pr_ui_init()
         self._hero_lk = None
         self.pause = False
         self.over = None
@@ -491,6 +493,11 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         pygame.event.pump()
 
     def handle_event(self, ev):
+        if self.story and self.pr_intro:
+            self.pr_intro_event(ev)
+            return
+        if self.story:
+            self.pr_key(ev)
         if self.pause and not self.over:
             self.pause_event(ev)
             return
@@ -957,7 +964,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
 
     def ui_blocking(self):
         return self.show_map or self.grace_menu or self.pause or self.show_inv or bool(self.over) or self.table_menu or self.meta_blocking() or \
-            bool(self.me.get('drop')) or bool(self.arsenal) or bool(self.shop) or bool(self.smith) or bool(self.obras_menu) or bool(self.npc_dlg) or bool(self.mg_mirla) or bool(self.ar_smith)
+            bool(self.me.get('drop')) or bool(self.arsenal) or bool(self.shop) or bool(self.smith) or bool(self.obras_menu) or bool(self.npc_dlg) or bool(self.mg_mirla) or bool(self.ar_smith) or \
+            (self.story and self.pr_blocking())
 
     def try_roll(self):
         me = self.me
@@ -988,6 +996,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
     def update_local(self, dt):
         me = self.me
         self.jf_update(dt)
+        self.pr_update(dt)
         self.mg_update(dt)
         self.roll_cd = max(0.0, self.roll_cd - dt)
         self.atk_slow = max(0.0, self.atk_slow - dt)
@@ -1322,6 +1331,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             return
         if k == 'arfx':
             self.ar_event(ev)
+            return
+        if k == 'pro':
+            self.pr_event(ev)
             return
         R = self.rng
         if k == 'dmg':
@@ -1845,6 +1857,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.hp_trail = f
 
     def ambient_target(self):
+        pa = self.pr_ambient()
+        if pa:
+            return pa
         ph = self.storm[9]
         r = self.storm[2]
         if ph == 'hub':
@@ -2745,6 +2760,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if self.story:
             items.extend(self.mg_npc_items(ox, oy))
             items.extend(self.ar_npc_items(ox, oy))
+            items.extend(self.pr_items(ox, oy))
             items.extend(self.jf_dead_items(ox, oy))
         items.sort(key=lambda q: q[0])
         fade = (self.px - ox, self.py - oy - 20)
@@ -3711,6 +3727,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         # --- interacción
         if not self.cine:
             self.draw_prompt(s, me)
+        if self.story:
+            self.pr_draw_hud(s, self.ox, self.oy)
         # --- banners
         cine_on = bool(self.cine) and self.cine['kind'] != 'intro'
         if self.banners and not (self.show_help or self.show_inv or self.show_map or cine_on):
@@ -3769,6 +3787,10 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.end_t = None
         if self.cine:
             self.draw_cine(s)
+        if self.story:
+            self.pr_draw_cine(s)
+            if self.pr_intro:
+                self.pr_draw_intro(s)
         # cursor
         if not self.over:
             mx, my = pygame.mouse.get_pos()
@@ -4289,7 +4311,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                         prompt = '[E] Comerciar con el mercader'
                         break
             if not prompt and self.story:
-                prompt = self.jf_prompt(x, y) or self.mg_prompt(x, y) or self.ar_prompt(x, y)
+                prompt = self.pr_prompt(x, y) or self.jf_prompt(x, y) or self.mg_prompt(x, y) or self.ar_prompt(x, y)
             if not prompt:
                 prompt = self.d_smith_prompt(x, y)
             if not prompt:

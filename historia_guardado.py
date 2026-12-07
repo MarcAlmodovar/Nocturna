@@ -106,7 +106,7 @@ def save(world):
         pj.update({'name': host.sc.get('name') or host.name, 'origin': host.sc['origin'], 'lvl': host.lvl, 'sc': host.sc,
                    'place': world.gm.region_name(host.x, host.y), 'time': t})
     out = {'v': SAVE_VERSION, 'pj': pj, 'mods': [[x, y, v] for (x, y), v in world.gm.mods.items()], 'players': players,
-           'opened': sorted(world.opened), 'time': t}
+           'opened': sorted(world.opened), 'time': t, 'bosses': sorted(getattr(world, 'j_done', ()))}
     _write(PATH, out)
     sv['players'] = players
 

@@ -456,9 +456,10 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
     body = col
     sec = col2 or shade(col, 1.2)
     robe = st.get('robe')
-    hipy = y - 11 * k - bob
-    shy = y - 27 * k - bob            # hombros
-    hy = y - 35 * k - bob             # centro de la cabeza
+    cr = st.get('crouch', 0.0) * k   # agacharse (jefes)
+    hipy = y - 11 * k - bob + cr * 0.6
+    shy = y - 27 * k - bob + cr       # hombros
+    hy = y - 35 * k - bob + cr        # centro de la cabeza
     tw = (15 - 4 * adx) * k * st.get('bw', 1.0)   # ancho del torso
     back = dy < -0.25                 # de espaldas
     # vectores en pantalla
@@ -470,6 +471,10 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
     swing_arm = wpn is not None
     rh = (chx + rpx + fwx * (0.8 if swing_arm else 0.15), chy + rpy + fwy * (0.8 if swing_arm else 0.15) + (0 if swing_arm else 5 * k))
     lh = (chx - rpx + fwx * 0.3, chy - rpy + fwy * 0.3 + 4 * k)
+    rwa = lwa = None
+    if st.get('hands'):
+        # manos y ángulos de las armas puestos desde fuera (poses de los jefes)
+        rh, lh, rwa, lwa = st['hands'](x, shy, k, face)
     r_depth = dy * 0.8 + dx
     l_depth = dy * 0.3 - dx * 1.0
     shield = st.get('shield') or wpn == 'rodela'
@@ -507,9 +512,13 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
 
     def draw_weapon_hand():
         hand = rh
+        if st.get('wdraw'):
+            draw_arm(hand, 1)
+            st['wdraw'](s, 'r', hand, rwa, k, C)
+            return
         if wpn:
             wa = face if wang is None else wang
-            sa = screen_ang(wa)
+            sa = screen_ang(wa) if rwa is None else rwa
             if glowc:
                 add_glow(s, hand[0] + math.cos(sa) * 18 * k, hand[1] + math.sin(sa) * 18 * k, int(16 * k), glowc)
             draw_weapon(s, wpn, hand[0], hand[1], sa, k * 0.9)
@@ -518,6 +527,9 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
     def draw_shield_hand():
         hand = lh
         draw_arm(hand, -1)
+        if st.get('wdraw'):
+            st['wdraw'](s, 'l', hand, lwa, k, C)
+            return
         if shield:
             sx_, sy_ = hand[0] - dx * 2 * k, hand[1] - 2 * k
             w_ = (9 - 5 * adx) * k

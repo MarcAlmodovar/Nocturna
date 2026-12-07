@@ -48,6 +48,10 @@ Fase H2 (personaje):
     .venv/bin/python pruebas/t_h2.py                # ranura, origen, gracias, subir nivel, viajar, armaduras, mancha, guardado (H2_*.png)
     .venv/bin/python pruebas/t_creador.py           # creador: deslizadores, teclado, deshacer, azar por pestaña, nombre (H2_creador_tab*.png)
 
+Fase H3 (jefes):
+
+    .venv/bin/python pruebas/t_h3.py                # niebla, pelea, poses, fase 2, reinicio al morir, victoria, botín, guardado (H3_*.png)
+
 En las pruebas `g.frame` ya hace avanzar el servidor local; no hace falta llamar a `srv.update`.
 
 Usan `HOME` en una carpeta temporal (`/tmp/nocturna_pruebas/home`) para no tocar el guardado real,

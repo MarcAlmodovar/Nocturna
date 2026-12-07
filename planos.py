@@ -213,6 +213,52 @@ PLANOS['guarida'] = """
 """
 
 
+
+def _arena(r, ground, rim, extra):
+    """Plano redondo de una arena de jefe: suelo `ground` hasta el radio r, anillo `rim` justo fuera y lo que diga `extra`
+    ({(dx, dy): carácter} desde el centro)."""
+    n = r + 5
+    rows = []
+    for y in range(-n, n + 1):
+        row = ''
+        for x in range(-n, n + 1):
+            d = (x * x + y * y) ** 0.5
+            c = '`'
+            if d <= r + 0.4:
+                c = ground
+            elif d <= r + 2.4:
+                c = ' '
+            elif d <= r + 4.4:
+                c = rim(x, y, d)
+            row += extra.get((x, y), c)
+        rows.append(row)
+    return '\n'.join(rows)
+
+
+# Plaza de la Cosecha (Solmeria): tierra pisada donde la Guardia Gris reúne a los elegidos. Casas de los segadores alrededor,
+# los huesos de los que se resistieron y la hoguera donde Ulric afila sus hoces.
+_cos = {(0, -16): '#', (1, -16): '#', (-1, -16): '#', (0, 16): ',', (0, 15): ',', (0, 17): ',', (1, 16): ',', (-1, 16): ','}
+for (_x, _y) in [(-15, -6), (-16, -5), (-15, -5), (-16, -6), (15, -6), (16, -5), (15, -5), (16, -6), (-15, 7), (-16, 7), (15, 7), (16, 7)]:
+    _cos[(_x, _y)] = '#'
+_cos.update({(-9, -9): 'b', (8, -10): 'b', (10, 8): 'b', (-7, 10): 'b', (0, -10): 'F', (-11, 0): 'r', (11, 1): 'r'})
+PLANOS['plaza_cosecha'] = _arena(13, ',', lambda x, y, d: 'T' if (x * 7 + y * 3) % 11 == 0 else ('f' if (x + y) % 5 == 0 else ' '), _cos)
+
+# Patio del Heraldo: losas ante la Puerta del Castillo Gris (al norte), columnas rotas en el borde, dos estatuas del Rey
+# a los lados de la entrada y los escombros del asedio que nadie ha retirado.
+_her = {(-3, -18): 'S', (3, -18): 'S', (0, 18): ',', (0, 17): ',', (0, 16): ',', (-1, 17): ',', (1, 17): ','}
+for _i in range(-2, 3):
+    for _j in range(15, 19):
+        _her[(_i, -_j)] = '.'
+_her.update({(-8, 6): 'r', (9, -5): 'r', (-6, -9): 'r', (5, 10): 'r'})
+import math as _m
+for _i in range(18):
+    _a = _i / 18 * _m.tau
+    if abs(_m.sin(_a) + 1) < 0.08:      # hueco de la puerta (norte)
+        continue
+    _her.setdefault((round(_m.cos(_a) * 17), round(_m.sin(_a) * 17)), 'P' if _i % 3 else 'r')
+PLANOS['patio_heraldo'] = _arena(14, '.', lambda x, y, d: 'r' if (x * 5 + y * 3) % 23 == 0 else ' ', _her)
+
+
 def _parse(txt):
     rows = [r for r in txt.split('\n')]
     while rows and not rows[0].strip('\n'):

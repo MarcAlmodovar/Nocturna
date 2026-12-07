@@ -20,6 +20,7 @@ from client_anim import AnimFX
 from client_menus import MenusUI
 from client_d import DClient, D_EVENTS, cons_icon
 from client_story import StoryUI
+from client_jefes import JefesUI
 import heroe
 from sfx import ELEM_SFX
 from contenido_d import tal_pair, TAL_FAMILIES
@@ -247,7 +248,7 @@ class View:
 
 
 # =================================================================== cliente
-class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI):
+class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -327,6 +328,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.help_t = 0.0
         self.grace_menu = False
         self.st_looks = {}
+        self.jf_init()
         self._hero_lk = None
         self.pause = False
         self.over = None
@@ -967,6 +969,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
     # ------------------------------------------------------------ movimiento local
     def update_local(self, dt):
         me = self.me
+        self.jf_update(dt)
         self.roll_cd = max(0.0, self.roll_cd - dt)
         self.atk_slow = max(0.0, self.atk_slow - dt)
         mx, my = pygame.mouse.get_pos()
@@ -1018,6 +1021,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             want = math.atan2(vy, vx)
             self.move_ang += adiff(want, self.move_ang) * min(1.0, dt * 10)
         self.px, self.py, _ = move_circle(self.gm, self.px, self.py, vx * dt, vy * dt, 12)
+        if self.story:
+            self.px, self.py = self.jf_clamp(self.px, self.py)
         if self.moving and l and self.rng.random() < 0.12:
             t = self.gm.tile_at(self.px, self.py)
             col = {T_SNOW: (240, 245, 255), T_SAND: (210, 190, 140), T_DESERT: (220, 180, 120), T_SHALLOW: (150, 200, 240),
@@ -1286,6 +1291,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             return
         if k in D_EVENTS:
             self.on_d_ev(ev)
+            return
+        if k[:1] == 'j' and self.jf_event(ev):
             return
         R = self.rng
         if k == 'dmg':
@@ -1974,7 +1981,12 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.draw_timestops(self.alpha, ox, oy)
         s.blit(self.alpha, (0, 0))
         self.draw_loot(s, ox, oy, lights, glows)
+        if self.story:
+            self.jf_draw_fog(s, ox, oy, False)
         self.draw_entities(s, ox, oy, lights, glows)
+        if self.story:
+            self.jf_draw_fog(s, ox, oy, True)
+            self.jf_draw_fx(s, ox, oy)
         self.draw_projectiles(s, ox, oy, lights, glows)
         self.parts.draw(s, ox, oy)
         self.draw_fx(s, ox, oy, glows)
@@ -2827,6 +2839,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             if done:
                 tl.put(s, sx, sy, r, 0.55)
                 return
+        if shape == 'jefe_h':
+            self.jf_draw(s, v, sx, sy, data, flash, lights, glows)
+            return
         if shape == 'dummy':
             gfx.draw_dummy(s, sx, sy, self.t, flash, 1.0 if flash else 0.0)
             if hp < mhp:
@@ -3164,6 +3179,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             col = self.proj_col(kind, mine)
             ca, sa = math.cos(a), math.sin(a)
             if self.draw_dg_proj(s, pid, kind, x, y, sx, sy, a, vx, vy, glows, lights):
+                continue
+            if kind == 'daga_luz':
+                self.jf_draw_dagger(s, x, y, sx, sy, a, vx, vy, glows, lights)
                 continue
             if self.draw_ext_proj(s, pid, kind, x, y, sx, sy, a, vx, vy, glows, lights):
                 continue
@@ -3630,6 +3648,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         # --- jefe
         if not (self.cine and self.cine['kind'] in ('boss', 'trans')):
             self.draw_boss_bar(s)
+        if self.story:
+            self.jf_draw_sub(s)
         # --- fase y tiempo
         self.draw_phase(s)
         # --- minimapa
@@ -3910,7 +3930,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         x = W / 2 - bw / 2
         y = H - 128
         name, title = b['n'], b['t']
-        if d[8] & 4096:
+        if b.get('story'):
+            pass
+        elif d[8] & 4096:
             title = 'Forma verdadera'
             if d[1] == 'nocturnus':
                 name = 'Nocturnus, Sol Negro'
@@ -4215,6 +4237,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                     if (mx - x) ** 2 + (my - y) ** 2 < 80 ** 2:
                         prompt = '[E] Comerciar con el mercader'
                         break
+            if not prompt and self.story:
+                prompt = self.jf_prompt(x, y)
             if not prompt:
                 prompt = self.d_smith_prompt(x, y)
             if not prompt:

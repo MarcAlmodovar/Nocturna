@@ -17,7 +17,7 @@ WORLD = 9216            # casillas de lado
 GCH = 64                # casillas por trozo de generación
 NGC = WORLD // GCH      # trozos por lado (144)
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 1
+VERSION = 2
 
 
 # =================================================================== ruido determinista
@@ -109,7 +109,13 @@ LAKES = [((120, 108), 7), ((196, 150), 6), ((62, 88), 5), ((210, 40), 6)]
 # Sitios pequeños. Decisión del usuario (2026-12-07): nada genérico; cada sitio se diseña a mano con su historia y su razón de
 # estar ahí, región por región (H4, H6–H8), y se añade a DESIGNED_SITES como
 #   dict(k='campamento', x=..., y=..., name='Campamento de los desertores de Ulric', story='...')
-DESIGNED_SITES = []
+DESIGNED_SITES = [
+    # H3: arenas de los primeros jefes (jefes.ARENAS tiene su centro; aquí se estampa el plano)
+    dict(k='arena_cosecha', x=4288, y=4736, name='Plaza de la Cosecha',
+         story='Donde la Guardia Gris reúne cada año a los elegidos para la Cosecha. Ulric, el verdugo, los espera.'),
+    dict(k='arena_heraldo', x=3328, y=5724, name='Patio del Heraldo',
+         story='Explanada ante la Puerta del Castillo Gris. Sir Gaspar la guarda desde que el Rey le encargó encontrarte.'),
+]
 
 # Tipos de sitio (plantillas): nombre por defecto, plano, peso, preferencia por bioma, enemigos (mín, máx), grupo, élite, +nivel de cofre
 SITES = {
@@ -125,6 +131,8 @@ SITES = {
                  pref={B_SNOW: 1.8, B_VOLCANO: 1.8, B_DESERT: 1.5, B_FOREST: 0.4, B_SWAMP: 0.2}),
     'mercader': dict(name='Mercader ambulante', plan='mercader', w=1.2, pack=(0, 0)),
     'guarida': dict(name='Guarida', plan='guarida', w=2, pack=(1, 1), group='bestia', elite=1.0, tier=1),
+    'arena_cosecha': dict(name='Plaza de la Cosecha', plan='plaza_cosecha', w=0, pack=(0, 0)),
+    'arena_heraldo': dict(name='Patio del Heraldo', plan='patio_heraldo', w=0, pack=(0, 0)),
 }
 # grupos de enemigos por bioma para los sitios
 SITE_GROUPS = {

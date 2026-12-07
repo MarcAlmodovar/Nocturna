@@ -11,6 +11,9 @@ from server_ext import ExtMixin
 from server_dungeon import DungeonMixin
 from server_d import DMixin
 from server_story import StoryMixin
+from server_jefes import JefesMixin
+import jefes as _J
+J_POSE_STAG = _J.POSE_ID['stagger']
 import personaje
 from contenido_d import PACTS, NOCHE_MAX, daily_today, daily_seed, daily_pacts
 
@@ -216,7 +219,7 @@ class Ent:
 
 
 # =================================================================== mundo
-class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin):
+class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin):
     def __init__(self, gm, mode, speed, players, hub=False):
         self.gm = gm
         self.mode = mode
@@ -912,6 +915,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin):
         self.update_phase(dt)
         if self.story:
             self.story_update(dt)
+            self.j_tick(dt)
         self.d_update(dt)
         self.check_wipe()
         for k in [k for k, e in self.ents.items() if not e.alive]:
@@ -1377,6 +1381,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin):
             p.pev.append(['msg', 'Talismanes retirados'])
 
     def interact(self, p):
+        if self.story and self.j_interact(p):
+            return
         if self.hub:
             for poi in self.gm.pois:
                 d2 = (poi['x'] - p.x) ** 2 + (poi['y'] - p.y) ** 2
@@ -2441,6 +2447,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin):
             self.kill_player(p)
 
     def kill_player(self, p):
+        if self.story:
+            self.j_on_player_dead(p)
         p.downed = False
         p.dead = True
         p.hp = 0
@@ -2640,6 +2648,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin):
             self.ents[e.parent].scd = max(self.ents[e.parent].scd, 2.0)
 
     def boss_death(self, e, p):
+        if getattr(e, 'sb', False):
+            return self.j_death(e, p)
         d = e.d
         cred = self.plist() if self.coop() else ([p] if p else [])
         for q in cred:
@@ -3773,6 +3783,9 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin):
         return t
 
     def update_boss(self, b, dt):
+        if getattr(b, 'sb', False):
+            self.j_update(b, dt)
+            return
         if b.dormant:
             self.update_dormant(b, dt)
             return
@@ -4517,7 +4530,12 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin):
                  (16 if 'burn' in e.status else 0) | (32 if 'poison' in e.status else 0) | (64 if 'mark' in e.status else 0) | \
                  (128 if e.team == 'p' else 0) | (256 if e.flash > 0 else 0) | (512 if 'stun' in e.status else 0) | (1024 if e.p2 else 0) | \
                  (2048 if (e.boss and e.awake) else 0) | (4096 if e.p3 else 0) | (8192 if e.guard > 0 else 0) | (16384 if 'rally' in e.status else 0) | (32768 if e.dormant else 0)
-            en.append([e.id, e.kind, round(e.x, 1), round(e.y, 1), int(e.hp), int(e.mhp), round(e.face, 2), st, fl, round(max(0, e.anim), 2), e.lvl] + self.d_snap_ent(e))
+            row = [e.id, e.kind, round(e.x, 1), round(e.y, 1), int(e.hp), int(e.mhp), round(e.face, 2), st, fl, round(max(0, e.anim), 2), e.lvl] + self.d_snap_ent(e)
+            if getattr(e, 'sb', False):
+                # jefe de la historia: pose, avance de la pose (0..1) y su duración
+                pose = J_POSE_STAG if 'stun' in e.status else e.pose
+                row += [pose, round(min(1.0, (self.time - e.pt) / e.pdur), 2), round(e.pdur, 2)]
+            en.append(row)
         pr = []
         for q in self.projs:
             if abs(q['x'] - px_) < R and abs(q['y'] - py_) < R:
@@ -4697,6 +4715,7 @@ class Server:
         self.world = World(self.gm, 'coop', 1.0, self.players)
         self.world.st_save = sv
         self.world.opened = set(int(c) for c in sv.get('opened', []) if isinstance(c, int))
+        self.world.j_init(sv.get('bosses', []))
         self.sync_meta()
         for pid, c in self.conns.items():
             c.send(self.welcome(pid))

@@ -1,0 +1,113 @@
+"""H3 (jefes): arena con niebla, Ulric y Sir Gaspar con poses, cadenas, fases, frases, reinicio al morir, victoria,
+botín y guardado. Guarda H3_*.png en capturas."""
+import os, sys, math, collections
+os.environ['SDL_VIDEODRIVER'] = 'dummy'; os.environ['SDL_AUDIODRIVER'] = 'dummy'; os.environ['NOCTURNA_SIN_MUSICA'] = '1'
+os.environ['HOME'] = os.path.join(__import__('tempfile').gettempdir(), 'nocturna_pruebas', 'home')
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import pygame; pygame.init()
+from client import GameClient, Fonts, W, H
+from sfx import Sfx
+from server import Server
+import heroe, personaje as pj, jefes as J
+import historia_guardado as hg
+OUT = os.path.join(__import__('tempfile').gettempdir(), 'nocturna_pruebas', 'capturas'); os.makedirs(OUT, exist_ok=True)
+screen = pygame.display.set_mode((W, H)); F = Fonts(); sfx = Sfx()
+SLOT = 3
+hg.delete(SLOT)
+SC = pj.clean_sc({'origin': 'caballero', 'name': 'Odile', 'look': heroe.random_look(__import__('random').Random(3)), 'memento': 'afilar'})
+hg.new_slot(SLOT, SC)
+
+
+def conectar():
+    srv = Server('t', lan=False, story=SLOT); conn = srv.add_local()
+    conn.send({'t': 'hello', 'name': 'T', 'char': 'vanguardia', 'sc': SC})
+    for _ in range(10): srv.update(0.02)
+    msgs = conn.recv(); wi = [i for i, m in enumerate(msgs) if m.get('t') == 'welcome'][-1]
+    return srv, GameClient(screen, conn, msgs[wi], srv, sfx, F, 'T', msgs[wi + 1:])
+
+
+srv, g = conectar()
+w = srv.world; p = list(w.players.values())[0]
+
+
+def run(n):
+    for _ in range(n):
+        g.frame(1 / 30, [])
+
+
+def shot(name):
+    run(1); pygame.image.save(screen, f'{OUT}/{name}.png')
+
+
+run(30); g.cine = None; g.banners = []
+for key in ('cosecha', 'puerta_gris'):
+    a = J.ARENAS[key]
+    D = J.DEFS[a['boss']]
+    w.tp(p, a['x'], a['y'] + a['r'] + 40); run(40)
+    b = w.j_get(key)
+    assert b is not None and b.kind == a['boss'], 'el jefe no aparece al acercarse'
+    assert b.invuln and not b.awake
+    # la niebla no deja pasar andando
+    w.tp(p, a['x'], a['y'] + a['r'] - 40); run(3)
+    assert math.hypot(p.x - a['x'], p.y - a['y']) > a['r'], 'se cuela por la niebla'
+    w.tp(p, a['x'], a['y'] + a['r'] + 20); run(3)
+    assert g.jf_prompt(p.x, p.y), 'no sale el aviso de la niebla'
+    shot(f'H3_{key}_niebla')
+    w.interact(p)
+    assert key in w.j_fight and b.awake and not b.invuln
+    run(10); shot(f'H3_{key}_entrada')
+    assert g.jf_sub, 'no dice su frase al empezar'
+    # no se puede salir
+    w.tp(p, a['x'], a['y'] + a['r'] + 200); run(3)
+    assert math.hypot(p.x - a['x'], p.y - a['y']) < a['r'], 'se sale de la arena'
+    # pelea: el jugador aguanta y mira qué hace el jefe
+    p.mhp = p.hp = 99999
+    moves = collections.Counter(); last = None
+    for i in range(30 * 25):
+        g.frame(1 / 30, [])
+        p.hp = p.mhp
+        if b.last_mv != last:
+            moves[b.last_mv] += 1; last = b.last_mv
+        if i in (90, 200, 330):
+            shot(f'H3_{key}_pelea{i}')
+    print(key, 'ataques', dict(moves))
+    assert len([m for m in moves if m]) >= 3, moves
+    # poses una a una (para mirarlas)
+    b.gen = None; b.freeze = True
+    for pose in ('over_w', 'over_s', 'side_w', 'side_s', 'back_s', 'stab_s', 'cross_w', 'reap_s', 'jump_a', 'gold_w', 'kneel', 'taunt'):
+        if pose not in J.POSES:
+            continue
+        b.pose, b.pt, b.pdur = J.POSE_ID[pose], w.time - 2, 0.3
+        b.face = math.pi / 2; b.x, b.y = p.x, p.y - 110
+        run(8)
+        pygame.image.save(screen, f'{OUT}/H3_{key}_pose_{pose}.png')
+    b.freeze = False; b.idle_t = 0.5
+    # fase 2
+    w.hurt_ent(b, b.mhp * (1 - D['p2']) + 5, '', p)
+    b.status.pop('stun', None)
+    run(80)
+    assert b.p2, ('no cambia de fase', b.hp, b.mhp, b.interrupt, b.invuln, b.status, w.j_fight)
+    shot(f'H3_{key}_fase2')
+    # muere el jugador: el jefe vuelve a estar entero
+    p.hp = 1; p.mhp = 200
+    w.kill_player(p)
+    run(5)
+    assert key not in w.j_fight and b.hp == b.mhp and not b.p2, 'el jefe no se reinicia'
+    p.dead = False; p.downed = False; p.hp = p.mhp
+    # otra vez dentro y a por él
+    w.tp(p, a['x'], a['y'] + a['r'] + 20); run(3)
+    w.interact(p); run(5)
+    b = w.j_get(key)
+    assert b.awake and not b.invuln
+    w.hurt_ent(b, b.mhp * 3, '', p)
+    run(30)
+    assert a['boss'] in w.j_done, ('el jefe no queda vencido', b.hp, b.alive, b.invuln, w.j_fight, p.dead, p.x - a['x'], p.y - a['y'])
+    assert any(l['item'] and l['item'].get('c') == D['drop'] for l in w.loot.values() if l.get('item')), 'no deja su arma'
+    shot(f'H3_{key}_vencido')
+    sv = hg.load()
+    assert a['boss'] in sv.get('bosses', []), 'no se guarda'
+    p.mhp = p.hp = 99999
+# al volver a cargar, los jefes vencidos no vuelven
+srv2, g2 = conectar()
+assert srv2.world.j_done == {'ulric', 'gaspar'}, srv2.world.j_done
+print('t_h3 OK')

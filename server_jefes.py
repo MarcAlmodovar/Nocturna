@@ -1,0 +1,626 @@
+# -*- coding: utf-8 -*-
+"""Modo historia (H3): jefes «de verdad» en el servidor (mixin de World).
+
+- Arenas con muro de niebla: se entra con [E]; dentro no se puede salir hasta ganar o morir. Si caen todos, el jefe vuelve
+  a su sitio con la vida entera.
+- Ataques como poses con duración: preparación (el jefe sigue al jugador), espera variable (golpes retrasados), golpe
+  (instantáneo, sin aviso en el suelo) y recuperación (la ventana para castigarle).
+- Cadenas que cambian cada vez, lectura del jugador (si bebes te castiga, si te alejas cierra distancia, si ruedas mucho
+  retrasa más los golpes, si te pones detrás gira con un tajo), fases con frases y postura (la de la fase D).
+"""
+import math
+import random
+
+from data import *
+import jefes as J
+
+TAU = math.tau
+
+
+def _adiff(a, b):
+    return (a - b + math.pi) % TAU - math.pi
+
+
+class JefesMixin:
+    def j_init(self, done=()):
+        self.j_done = set(k for k in done if k in J.DEFS)     # jefes vencidos (se guarda)
+        self.j_boss = {}       # arena -> id del jefe puesto
+        self.j_fight = {}      # arena -> {'ps': ids de jugadores dentro, 't': tiempo}
+        self.j_dag = []        # dagas de luz que esperan para lanzarse
+
+    # ================================================================ arenas
+    def j_arena_state(self, k):
+        a = J.ARENAS[k]
+        if a['boss'] in self.j_done:
+            return 2
+        return 1 if k in self.j_fight else 0
+
+    def j_spawn(self, k):
+        a = J.ARENAS[k]
+        D = J.DEFS[a['boss']]
+        import sys
+        Ent = sys.modules[type(self).__module__].Ent
+        b = Ent(self.nid(), a['boss'], a['x'], a['y'] - 60, 1, BOSSES[a['boss']], 'e', boss=True)
+        b.sb = True
+        b.arena = k
+        b.base_hp, b.base_dmg = D['hp'], D['dmg']
+        hs, ds = self.j_scale()
+        b.mhp = b.hp = b.base_hp * hs
+        b.dmg = b.base_dmg * ds
+        b.face = math.pi / 2
+        b.active = True
+        self.j_reset_boss(b)
+        self.ents[b.id] = b
+        self.j_boss[k] = b.id
+        return b
+
+    def j_scale(self):
+        n = max(1, self.nplayers())
+        return 1 + 0.6 * (n - 1), 1 + 0.08 * (n - 1)
+
+    def j_reset_boss(self, b):
+        a = J.ARENAS[b.arena]
+        b.x, b.y = a['x'], a['y'] - 60
+        b.hp = b.mhp
+        b.p2 = False
+        b.gen = None
+        b.wait = 0.0
+        b.awake = False
+        b.invuln = True
+        b.status.clear()
+        b.post = 0.0
+        b.broken = 0
+        b.face = math.pi / 2
+        b.pose, b.pt, b.pdur = J.POSE_ID['idle'], self.time, 1.0
+        b.track = 0.0
+        b.lt = 0.0
+        b.lvx = b.lvy = 0.0
+        b.idle_t = 1.0
+        b.intro_t = 0.0
+        b.last_mv = ''
+        b.rolls = 0.0
+        b.said = {}
+        b.hitset = set()
+
+    def j_get(self, k):
+        bid = self.j_boss.get(k)
+        b = self.ents.get(bid) if bid is not None else None
+        return b if b is not None and b.alive else None
+
+    def j_tick(self, dt):
+        """Cada fotograma en el modo historia: poner o quitar jefes, la niebla, las dagas y los reinicios."""
+        pl = [p for p in self.plist() if p.alive and not p.dead]
+        for k, a in J.ARENAS.items():
+            if a['boss'] in self.j_done:
+                continue
+            ax, ay, R = a['x'], a['y'], a['r']
+            near = any(abs(p.x - ax) < R + 1800 and abs(p.y - ay) < R + 1800 for p in pl)
+            b = self.j_get(k)
+            F = self.j_fight.get(k)
+            if near and b is None and F is None:
+                b = self.j_spawn(k)
+            elif not near and b is not None and F is None:
+                del self.ents[b.id]
+                self.j_boss.pop(k, None)
+                continue
+            if b is None:
+                continue
+            b.active = True
+            if F is None:
+                # nadie dentro: la niebla no deja pasar sin [E]
+                for p in pl:
+                    d = math.hypot(p.x - ax, p.y - ay)
+                    if d < R + 4:
+                        self.j_push(p, ax, ay, R + 6, out=True)
+                continue
+            # pelea: los de dentro no salen, los de fuera no entran
+            F['ps'] = [pid for pid in F['ps'] if pid in self.players and self.players[pid].alive and not self.players[pid].dead]
+            if not F['ps']:
+                self.j_end(k, b, won=False)
+                continue
+            for p in pl:
+                d = math.hypot(p.x - ax, p.y - ay)
+                if p.id in F['ps']:
+                    if d > R - 10:
+                        self.j_push(p, ax, ay, R - 12, out=False)
+                elif d < R + 4:
+                    self.j_push(p, ax, ay, R + 6, out=True)
+        self.j_daggers(dt)
+
+    def j_push(self, p, ax, ay, rr, out):
+        d = math.hypot(p.x - ax, p.y - ay) or 1
+        nx, ny = ax + (p.x - ax) / d * rr, ay + (p.y - ay) / d * rr
+        if math.hypot(nx - p.x, ny - p.y) > 24:
+            self.tp(p, nx, ny)          # el cliente manda su posición: si se ha colado del todo, se le recoloca
+        else:
+            p.x, p.y = nx, ny
+
+    def j_near_fog(self, x, y):
+        for k, a in J.ARENAS.items():
+            if a['boss'] in self.j_done:
+                continue
+            d = math.hypot(x - a['x'], y - a['y'])
+            if a['r'] - 30 < d < a['r'] + 70:
+                return k
+        return None
+
+    def j_interact(self, p):
+        """[E] junto a la niebla: entrar en la arena (empieza la pelea o te unes a ella)."""
+        k = self.j_near_fog(p.x, p.y)
+        if k is None:
+            return False
+        a = J.ARENAS[k]
+        b = self.j_get(k) or self.j_spawn(k)
+        F = self.j_fight.get(k)
+        if F and p.id in F['ps']:
+            return False
+        d = math.hypot(p.x - a['x'], p.y - a['y']) or 1
+        self.tp(p, a['x'] + (p.x - a['x']) / d * (a['r'] - 70), a['y'] + (p.y - a['y']) / d * (a['r'] - 70))
+        self.ev('jfogin', int(p.x), int(p.y))
+        if F is None:
+            self.j_fight[k] = {'ps': [p.id], 't': self.time}
+            b.awake = True
+            b.invuln = False
+            b.target = p.id
+            self.ev('jfight', k, b.id, 1)
+            self.j_say(b, 'start')
+            b.gen = self.jm_intro(b)
+            b.wait = 0.0
+        else:
+            F['ps'].append(p.id)
+        return True
+
+    def j_end(self, k, b, won):
+        self.j_fight.pop(k, None)
+        self.j_dag = [d for d in self.j_dag if d.get('arena') != k]
+        self.ev('jfight', k, b.id if b else 0, 0)
+        if not won and b is not None and b.alive:
+            self.j_reset_boss(b)
+
+    def j_on_player_dead(self, p):
+        for k, F in self.j_fight.items():
+            if p.id in F['ps']:
+                b = self.j_get(k)
+                if b:
+                    self.j_say(b, 'kill', 0.7)
+
+    # ================================================================ frases
+    def j_say(self, b, what, chance=1.0):
+        lines = J.DEFS[b.kind]['say'].get(what)
+        if not lines or self.rnd.random() > chance:
+            return
+        if self.time - b.said.get('_', -99) < 4.0 and what not in ('start', 'p2', 'die'):
+            return
+        b.said['_'] = self.time
+        self.ev('jsay', b.kind, self.rnd.choice(lines), b.id)
+
+    # ================================================================ inteligencia
+    def j_update(self, b, dt):
+        k = b.arena
+        F = self.j_fight.get(k)
+        if getattr(b, 'freeze', False):
+            return
+        if F is None or not b.awake:
+            b.pose = J.POSE_ID['idle']
+            return
+        tgt = self.j_target(b, F)
+        if tgt is None:
+            return
+        D = J.DEFS[b.kind]
+        dx, dy = tgt.x - b.x, tgt.y - b.y
+        dist = math.hypot(dx, dy) + 1e-6
+        if tgt.iframe > 0:
+            b.rolls = min(6.0, b.rolls + dt * 3)
+        b.rolls = max(0.0, b.rolls - dt * 0.6)
+        # cambio de fase (no en mitad de un golpe)
+        if not b.p2 and b.hp < b.mhp * D['p2'] and getattr(b, 'interrupt', True):
+            b.p2 = True
+            b.gen = self.jm_phase(b)
+            b.wait = 0.0
+        # seguir al objetivo mientras prepara
+        if b.track > 0:
+            want = math.atan2(dy, dx)
+            b.face += max(-b.track * dt, min(b.track * dt, _adiff(want, b.face)))
+        # embestidas y saltos
+        if b.lt > 0:
+            b.lt -= dt
+            self.j_move(b, b.lvx * dt, b.lvy * dt)
+            if getattr(b, 'lhit', 0) and b.lt > 0:
+                for v in self.victims_of_enemy(b.x + math.cos(b.face) * 26, b.y + math.sin(b.face) * 26, 34):
+                    if id(v) not in b.hitset:
+                        b.hitset.add(id(v))
+                        self.enemy_hits(b, v, b.dmg * b.lhit, math.cos(b.face) * 380, math.sin(b.face) * 380)
+        if b.gen is not None:
+            b.wait -= dt
+            while b.gen is not None and b.wait <= 0:
+                try:
+                    b.wait += next(b.gen)
+                except StopIteration:
+                    b.gen = None
+                    b.track = 0.0
+                    b.interrupt = True
+                    b.idle_t = self.rnd.uniform(0.35, 0.9) * (0.7 if b.p2 else 1.0)
+            return
+        # entre ataques: andar hacia el jugador o rodearlo
+        b.track = 0.0
+        b.face += max(-4 * dt, min(4 * dt, _adiff(math.atan2(dy, dx), b.face)))
+        spd = b.spd * (1.15 if b.p2 else 1.0)
+        if b.kind == 'gaspar':
+            spd *= 0.55 + 0.6 * abs(math.sin(self.time * 3.2))      # cojea
+        ux, uy = dx / dist, dy / dist
+        if dist > 150:
+            self.j_move(b, ux * spd * dt, uy * spd * dt)
+            self.j_pose_set(b, 'walk', 0.6)
+        elif dist < 70:
+            self.j_move(b, -ux * spd * 0.6 * dt, -uy * spd * 0.6 * dt)
+            self.j_pose_set(b, 'walk', 0.6)
+        else:
+            if self.rnd.random() < 0.01:
+                b.strafe *= -1
+            self.j_move(b, -uy * b.strafe * spd * 0.45 * dt, ux * b.strafe * spd * 0.45 * dt)
+            self.j_pose_set(b, 'walk', 0.6)
+        b.idle_t -= dt
+        if b.idle_t <= 0:
+            mv = self.j_choose(b, tgt, dist)
+            b.last_mv = mv
+            b.gen = getattr(self, 'jm_' + mv)(b)
+            b.wait = 0.0
+
+    def j_target(self, b, F):
+        cand = [self.players[i] for i in F['ps'] if i in self.players]
+        cand = [p for p in cand if p.alive and not p.dead]
+        if not cand:
+            return None
+        cur = self.players.get(b.target)
+        if cur in cand and self.rnd.random() > 0.004:
+            return cur
+        p = min(cand, key=lambda q: (q.x - b.x) ** 2 + (q.y - b.y) ** 2)
+        b.target = p.id
+        return p
+
+    def j_move(self, b, mx, my):
+        a = J.ARENAS[b.arena]
+        nx, ny = b.x + mx, b.y + my
+        d = math.hypot(nx - a['x'], ny - a['y'])
+        if d > a['r'] - b.r - 6:
+            return True
+        return self.move_ent(b, mx, my)
+
+    def j_choose(self, b, tgt, dist):
+        """Qué ataque toca: lee al jugador."""
+        D = J.DEFS[b.kind]
+        behind = abs(_adiff(math.atan2(tgt.y - b.y, tgt.x - b.x), b.face)) > 2.0
+        healing = getattr(tgt, 'flask_cd', 0) > 0.5
+        if healing and dist < 560 and self.rnd.random() < 0.85:
+            self.j_say(b, 'heal', 0.5)
+            return 'lunge' if b.kind == 'ulric' else self.rnd.choice(['stab', 'daggers'])
+        if dist > 360:
+            if b.kind == 'ulric':
+                return 'harvest' if b.p2 and self.rnd.random() < 0.6 else 'lunge'
+            if self.rnd.random() < 0.25 and b.last_mv != 'taunt':
+                return 'taunt'
+            return self.rnd.choice(['leap', 'daggers', 'daggers' if b.p2 else 'leap'])
+        if behind and self.rnd.random() < 0.7:
+            return 'reap' if b.kind == 'ulric' else 'turn'
+        if b.kind == 'ulric':
+            opts = ['cross', 'chain', 'chain', 'reap', 'lunge'] + (['harvest', 'chain'] if b.p2 else [])
+        else:
+            opts = ['overhead', 'overhead', 'sweep', 'sweep', 'stab', 'daggers'] + (['gold', 'gold', 'light'] if b.p2 else [])
+        opts = [o for o in opts if o != b.last_mv] or opts
+        return self.rnd.choice(opts)
+
+    # ================================================================ ayudas de los ataques
+    def j_pose_set(self, b, name, dur, track=None):
+        pid = J.POSE_ID[name]
+        if b.pose != pid or name not in ('walk', 'idle'):
+            b.pose, b.pt, b.pdur = pid, self.time, max(0.05, dur)
+        if track is not None:
+            b.track = track
+        return dur
+
+    def j_delay(self, b, base):
+        """Retraso variable: más largo y más impredecible si el jugador rueda mucho."""
+        r = self.rnd.random()
+        extra = 0.0
+        if r < 0.3 + 0.08 * b.rolls:
+            extra = self.rnd.uniform(0.35, 0.8)
+        elif r < 0.55:
+            extra = self.rnd.uniform(0.1, 0.3)
+        return base + extra
+
+    def j_arc(self, b, rng, half, mult, kb=320, off=0.0):
+        a = b.face + off
+        b.hitset = set()
+        for v in self.victims_of_enemy(b.x, b.y, rng + 10):
+            ang = math.atan2(v.y - b.y, v.x - b.x)
+            dd = math.hypot(v.x - b.x, v.y - b.y)
+            if dd < b.r + 20 or abs(_adiff(ang, a)) <= half + math.atan2(getattr(v, 'r', 14), max(dd, 1)):
+                self.enemy_hits(b, v, b.dmg * mult, math.cos(ang) * kb, math.sin(ang) * kb)
+        self.ev('jsw', int(b.x), int(b.y), round(a, 2), int(rng), round(half, 2), b.kind, 1 if b.p2 else 0)
+
+    def j_slam(self, b, x, y, r, mult, kb=360):
+        for v in self.victims_of_enemy(x, y, r):
+            ang = math.atan2(v.y - y, v.x - x)
+            self.enemy_hits(b, v, b.dmg * mult, math.cos(ang) * kb, math.sin(ang) * kb)
+        self.ev('slam', int(x), int(y), int(r), 'luz' if (b.kind == 'gaspar' and b.p2) else 'roca')
+        self.ev('shake', x, y, 10)
+
+    def j_lunge(self, b, spd, t, hit=0.0):
+        b.lvx, b.lvy = math.cos(b.face) * spd, math.sin(b.face) * spd
+        b.lt = t
+        b.lhit = hit
+        b.hitset = set()
+
+    def j_front(self, b, d):
+        return b.x + math.cos(b.face) * d, b.y + math.sin(b.face) * d
+
+    def j_daggers(self, dt):
+        keep = []
+        for d in self.j_dag:
+            d['t'] -= dt
+            pr = d['pr']
+            if d['t'] <= 0:
+                tgt = self.players.get(d['tgt'])
+                if tgt is not None and tgt.alive:
+                    a = math.atan2(tgt.y - pr['y'], tgt.x - pr['x'])
+                    pr['vx'], pr['vy'] = math.cos(a) * 980, math.sin(a) * 980
+                    self.ev('jdag', int(pr['x']), int(pr['y']))
+                continue
+            keep.append(d)
+        self.j_dag = keep
+
+    # ================================================================ ataques comunes
+    def jm_intro(self, b):
+        b.interrupt = False
+        yield self.j_pose_set(b, 'taunt', 2.2, 1.0)
+        yield self.j_pose_set(b, 'rise', 0.5)
+        b.interrupt = True
+
+    def jm_phase(self, b):
+        """Cambio de fase: se para, dice su frase y vuelve más fuerte."""
+        b.interrupt = False
+        b.lt = 0
+        b.invuln = True
+        b.track = 0
+        self.j_say(b, 'p2')
+        self.ev('btrans', b.x, b.y, b.kind, 1, 0, b.id)
+        yield self.j_pose_set(b, 'kneel', 0.8)
+        yield self.j_pose_set(b, 'summon', 1.3)
+        self.ev('shake', b.x, b.y, 16)
+        self.j_slam(b, b.x, b.y, 150, 0.7, kb=520)
+        b.dmg *= 1.12
+        b.spd *= 1.1
+        b.invuln = False
+        yield self.j_pose_set(b, 'rise', 0.5)
+        b.interrupt = True
+
+    def jm_taunt(self, b):
+        self.j_say(b, 'taunt', 0.8)
+        yield self.j_pose_set(b, 'taunt', 1.3, 1.5)
+
+    # ================================================================ Ulric, el Cosechador (hoces gemelas)
+    def jm_cross(self, b):
+        """Corte en cruz: abre los brazos y cierra las dos hoces delante."""
+        yield self.j_pose_set(b, 'cross_w', 0.75 if not b.p2 else 0.6, 3.2)
+        b.track = 0
+        self.j_pose_set(b, 'cross_s', 0.22)
+        self.j_lunge(b, 260, 0.12)
+        yield 0.07
+        self.j_arc(b, 100, 0.95, 1.0, off=0.25)
+        yield 0.1
+        self.j_arc(b, 100, 0.95, 0.8, off=-0.25)
+        yield self.j_pose_set(b, 'over_r', 0.85)
+
+    def jm_chain(self, b):
+        """Cadena de tajos alternos: de dos a cuatro (cinco con rabia), el último retrasado."""
+        n = self.rnd.randint(2, 4) + (1 if b.p2 else 0)
+        for i in range(n):
+            last = i == n - 1
+            w = 'side_w' if i % 2 == 0 else 'back_w'
+            s_ = 'side_s' if i % 2 == 0 else 'back_s'
+            wu = 0.5 if i == 0 else 0.3
+            if last:
+                wu = self.j_delay(b, 0.4)
+            yield self.j_pose_set(b, w, wu, 3.0 if i == 0 else 2.0)
+            b.track = 0
+            self.j_pose_set(b, s_, 0.16)
+            self.j_lunge(b, 300, 0.12)
+            yield 0.06
+            self.j_arc(b, 104, 1.15, 0.85 if not last else 1.15, off=0.0)
+            yield 0.12
+        yield self.j_pose_set(b, 'over_r', 0.75)
+
+    def jm_reap(self, b):
+        """La Siega: se agacha y gira con las dos hoces abiertas."""
+        yield self.j_pose_set(b, 'reap_w', 0.85, 1.0)
+        b.track = 0
+        self.j_pose_set(b, 'reap_s', 0.7)
+        for i in range(2 if not b.p2 else 3):
+            yield 0.18
+            self.j_slam_spin(b, 128, 0.8)
+        yield 0.2
+        yield self.j_pose_set(b, 'stagger', 0.9)
+
+    def j_slam_spin(self, b, r, mult):
+        for v in self.victims_of_enemy(b.x, b.y, r):
+            ang = math.atan2(v.y - b.y, v.x - b.x)
+            self.enemy_hits(b, v, b.dmg * mult, math.cos(ang) * 300, math.sin(ang) * 300)
+        self.ev('jspin', int(b.x), int(b.y), int(r), b.kind)
+
+    def jm_lunge(self, b):
+        """Embestida: cruza la distancia con las hoces por delante."""
+        yield self.j_pose_set(b, 'hook_w', 0.55, 4.0)
+        b.track = 0.6
+        self.j_pose_set(b, 'hook_s', 0.4)
+        self.j_lunge(b, 620, 0.34, hit=1.1)
+        yield 0.4
+        b.track = 0
+        yield self.j_pose_set(b, 'over_r', 0.8)
+
+    def jm_harvest(self, b):
+        """(Rabia) Salta sobre ti y siega al caer."""
+        tgt = self.players.get(b.target)
+        yield self.j_pose_set(b, 'jump_w', 0.5, 4.0)
+        b.track = 0
+        tx, ty = (tgt.x, tgt.y) if tgt else self.j_front(b, 200)
+        t = 0.55
+        d = math.hypot(tx - b.x, ty - b.y)
+        b.face = math.atan2(ty - b.y, tx - b.x)
+        self.j_pose_set(b, 'jump_a', t)
+        self.j_lunge(b, min(900, d / t), t)
+        yield t
+        self.j_pose_set(b, 'jump_s', 0.25)
+        self.j_slam(b, b.x, b.y, 130, 1.4)
+        yield 0.25
+        if self.rnd.random() < 0.5:
+            yield from self.jm_reap(b)
+        else:
+            yield self.j_pose_set(b, 'over_r', 1.0)
+
+    # ================================================================ Sir Gaspar, el Heraldo Cojo (martillo y daga)
+    def jm_overhead(self, b):
+        """Martillazo retrasado: alza el martillo y espera a que ruedes antes de tiempo."""
+        yield self.j_pose_set(b, 'over_w', 0.6, 3.0)
+        hold = self.j_delay(b, 0.12)
+        yield self.j_pose_set(b, 'over_h', hold, 1.6)
+        b.track = 0
+        self.j_pose_set(b, 'over_s', 0.18)
+        self.j_lunge(b, 220, 0.1)
+        yield 0.07
+        self.j_arc(b, 112, 0.55, 1.6, kb=420)
+        fx, fy = self.j_front(b, 84)
+        self.j_slam(b, fx, fy, 58, 0.6)
+        yield 0.1
+        if self.rnd.random() < 0.3 + (0.2 if b.p2 else 0):
+            yield from self.jm_stab(b)
+            return
+        yield self.j_pose_set(b, 'over_r', 0.95)
+
+    def jm_sweep(self, b):
+        """Barridos con el martillo: ida, vuelta y, a veces, un martillazo para rematar."""
+        n = self.rnd.randint(2, 3)
+        for i in range(n):
+            w = 'side_w' if i % 2 == 0 else 'back_w'
+            s_ = 'side_s' if i % 2 == 0 else 'back_s'
+            wu = 0.55 if i == 0 else self.j_delay(b, 0.28)
+            yield self.j_pose_set(b, w, wu, 2.6)
+            b.track = 0
+            self.j_pose_set(b, s_, 0.18)
+            self.j_lunge(b, 240, 0.12)
+            yield 0.07
+            self.j_arc(b, 114, 1.2, 1.1)
+            yield 0.12
+        if self.rnd.random() < 0.45:
+            yield from self.jm_overhead(b)
+            return
+        yield self.j_pose_set(b, 'over_r', 0.85)
+
+    def jm_stab(self, b):
+        """Puñalada rápida con la daga: castiga al que se queda pegado."""
+        yield self.j_pose_set(b, 'stab_w', 0.34, 5.0)
+        b.track = 0
+        self.j_pose_set(b, 'stab_s', 0.25)
+        self.j_lunge(b, 640, 0.2, hit=0.95)
+        yield 0.3
+        yield self.j_pose_set(b, 'over_r', 0.6)
+
+    def jm_daggers(self, b):
+        """Dagas de luz: aparecen en el aire y se lanzan a destiempo, para cortarte la voltereta."""
+        yield self.j_pose_set(b, 'thr_w', 0.45, 3.0)
+        b.track = 0
+        self.j_pose_set(b, 'thr_s', 0.3)
+        n = 3 + (2 if b.p2 else 0)
+        for i in range(n):
+            o = (i - (n - 1) / 2) * 0.42
+            a = b.face + o
+            x, y = b.x + math.cos(a) * 50, b.y + math.sin(a) * 50
+            pr = dict(id=self.nid(), x=x, y=y, vx=math.cos(b.face) * 2, vy=math.sin(b.face) * 2, r=8, dmg=b.dmg * 0.55, team='e',
+                      owner=b.id, kind='daga_luz', life=2.4, pierce=0, hit=set(), elem='sagrado', boom=0, homing=0, slow=False, ox=x, oy=y,
+                      frz=0.5 + 0.22 * i + self.rnd.uniform(0, 0.15))
+            self.projs.append(pr)
+            self.j_dag.append({'pr': pr, 't': pr['frz'], 'tgt': b.target, 'arena': b.arena})
+        yield 0.3
+        yield self.j_pose_set(b, 'over_r', 0.5)
+
+    def jm_leap(self, b):
+        """Salta con el martillo en alto y aplasta donde estabas."""
+        tgt = self.players.get(b.target)
+        yield self.j_pose_set(b, 'jump_w', 0.5, 4.0)
+        b.track = 0
+        tx, ty = (tgt.x + tgt.vx * 0.25 if hasattr(tgt, 'vx') else tgt.x, tgt.y) if tgt else self.j_front(b, 200)
+        t = 0.6
+        d = math.hypot(tx - b.x, ty - b.y)
+        b.face = math.atan2(ty - b.y, tx - b.x)
+        self.j_pose_set(b, 'jump_a', t)
+        self.j_lunge(b, min(820, d / t), t)
+        yield t
+        self.j_pose_set(b, 'jump_s', 0.3)
+        self.j_slam(b, b.x + math.cos(b.face) * 30, b.y + math.sin(b.face) * 30, 125, 1.5)
+        yield 0.3
+        yield self.j_pose_set(b, 'over_r', 1.05)
+
+    def jm_turn(self, b):
+        """Si te pones a su espalda: se gira con un barrido de martillo."""
+        yield self.j_pose_set(b, 'back_w', 0.3, 6.0)
+        b.track = 0
+        self.j_pose_set(b, 'back_s', 0.18)
+        yield 0.06
+        self.j_arc(b, 110, 1.4, 0.9)
+        yield self.j_pose_set(b, 'over_r', 0.6)
+
+    def jm_gold(self, b):
+        """(Luz del Heraldo) Martillo de luz: golpe enorme y, tras él, una onda de luz más grande."""
+        yield self.j_pose_set(b, 'gold_w', 0.85, 2.6)
+        yield self.j_pose_set(b, 'over_h', self.j_delay(b, 0.05), 1.2)
+        b.track = 0
+        self.j_pose_set(b, 'gold_s', 0.22)
+        yield 0.08
+        fx, fy = self.j_front(b, 90)
+        self.j_arc(b, 120, 0.6, 1.5, kb=460)
+        self.j_slam(b, fx, fy, 95, 1.0)
+        self.circle(fx, fy, 230, 0.55, b.dmg * 0.8, 'sagrado', owner=b.id)
+        yield self.j_pose_set(b, 'over_r', 1.1)
+
+    def jm_light(self, b):
+        """(Luz del Heraldo) Cadena larga alternando martillo y martillo de luz."""
+        seq = [('side_w', 'side_s', 0.45), ('back_w', 'back_s', 0.25), ('side_w', 'side_s', None), ('gold_w', 'gold_s', None)]
+        if self.rnd.random() < 0.4:
+            seq = seq[:2] + seq[3:]
+        for w, s_, wu in seq:
+            if wu is None:
+                wu = self.j_delay(b, 0.3)
+            yield self.j_pose_set(b, w, wu, 2.6)
+            b.track = 0
+            self.j_pose_set(b, s_, 0.18)
+            self.j_lunge(b, 240, 0.12)
+            yield 0.07
+            if w == 'gold_w':
+                fx, fy = self.j_front(b, 90)
+                self.j_arc(b, 120, 0.6, 1.4, kb=460)
+                self.j_slam(b, fx, fy, 95, 0.9)
+            else:
+                self.j_arc(b, 114, 1.2, 1.0)
+            yield 0.12
+        yield self.j_pose_set(b, 'over_r', 1.0)
+
+    # ================================================================ muerte
+    def j_death(self, e, p):
+        k = e.arena
+        D = J.DEFS[e.kind]
+        self.j_done.add(e.kind)
+        F = self.j_fight.get(k) or {'ps': []}
+        fighters = [self.players[i] for i in F['ps'] if i in self.players] or ([p] if p else [])
+        self.j_say(e, 'die')
+        self.j_end(k, e, won=True)
+        self.j_boss.pop(k, None)
+        self.ev('shake', e.x, e.y, 18)
+        self.ev('jdown', e.kind, int(e.x), int(e.y), 1 if D['retreat'] else 0)
+        self.banner('GRAN ENEMIGO ABATIDO', D['n'])
+        for q in fighters:
+            self.give_runes(q, D['runes'], e.x, e.y)
+            q.rs['bosses'] = q.rs.get('bosses', 0) + 1
+        if D.get('drop'):
+            it = make_unique(self.rnd, D['drop'])
+            it['st'] = J.UNIQUE[D['drop']]['story']
+            self.add_loot(e.x, e.y + 30, it)
+        self.story_save()

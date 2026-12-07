@@ -23,7 +23,12 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 - **Creador de personajes rehecho** (2026-12-07, pedido por el usuario: «los pelos se ven muy mal», caras y cuerpos muy
   personalizables): `aspecto.py` (61 opciones con deslizadores, 32 peinados, 12 barbas, 7 bigotes), `retrato.py` (retrato
   por capas con luces y sombras) y `creador.py` (9 pestañas en columna). A falta de que el usuario lo pruebe.
-- **Siguiente paso:** fase H3 (motor de jefes «de verdad»: Ulric y Sir Gaspar).
+- **H3 (jefes «de verdad») terminada** (2026-12-07), a falta de que el usuario la pruebe. `jefes.py` (datos: poses, arenas,
+  jefes y frases), `server_jefes.py` (arenas con niebla, ataques como poses con retrasos variables, lectura del jugador,
+  fases, reinicio al morir, victoria y guardado) y `client_jefes.py` (poses animadas, niebla, frases, tajos y dagas de luz).
+  Ulric (Plaza de la Cosecha, Solmeria, casilla 4288, 4736) y Sir Gaspar (Patio del Heraldo, al sur del Castillo Gris,
+  casilla 3328, 5724).
+- **Siguiente paso:** fase H4 (prólogo y Acto I).
 
 ## Decisiones del usuario
 
@@ -183,6 +188,24 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-07** — H3: motor de jefes «de verdad» y los dos primeros jefes de la historia:
+  - **Arenas con muro de niebla** (`jefes.ARENAS`, planos `plaza_cosecha` y `patio_heraldo`, sitios en `mundo.DESIGNED_SITES`;
+    `mundo.VERSION = 2`). Se entra con [E]; dentro no se sale; si caen todos, el jefe vuelve a su sitio entero. El cliente
+    frena al jugador en la niebla y el servidor lo recoloca con `tp` si se cuela.
+  - **Ataques como poses** (`jefes.POSES`): preparación (el jefe te sigue con la mirada), espera variable, golpe instantáneo
+    sin aviso en el suelo y recuperación (la ventana para castigar). El servidor manda pose, avance y duración; el cliente
+    pasa de una pose a otra moviendo manos y armas del muñeco de `gfx34` (ganchos nuevos `hands`, `wdraw`, `crouch`).
+  - **Lectura del jugador**: si bebes del frasco te castiga, si te alejas cierra distancia, si te pones a su espalda gira
+    con un tajo, si ruedas mucho retrasa más los golpes. Nunca repite el mismo ataque dos veces seguidas.
+  - **Ulric, el Cosechador** (verdugo, hoces gemelas): corte en cruz, cadenas de 2–5 tajos con el último retrasado, la
+    Siega (giro), embestida y, con rabia, salto con siega. Deja las Hoces del Cosechador.
+  - **Sir Gaspar, el Heraldo Cojo** (martillo y daga, cojea): martillazo retrasado (espera 0,1–0,8 s), barridos,
+    puñalada, dagas de luz que esperan en el aire y salen a destiempo, salto. Fase 2 con martillo de luz (golpe y onda),
+    cadena larga y más dagas. Se burla. Al caer se retira en luz. Deja la Daga de luz del Heraldo.
+  - Frases como subtítulos, postura y rotura de guardia como los jefes de la fase D, «GRAN ENEMIGO ABATIDO», runas y
+    jefes vencidos guardados (`bosses` en el guardado).
+  - Prueba nueva `pruebas/t_h3.py` (niebla, pelea, poses, fase 2, reinicio, victoria, botín y guardado).
 
 - **2026-12-07** — Creador de personajes rehecho (el usuario: «los pelos se ven muy mal», quiere caras y cuerpos muy personalizables):
   - **`aspecto.py`** (solo datos): 61 opciones en 7 pestañas, con deslizadores 0–100, listas y paletas.

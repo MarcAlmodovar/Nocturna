@@ -249,6 +249,23 @@ UNIQUE_CATS = {
 WEAPON_CATS.update(UNIQUE_CATS)
 RANDOM_CATS = [k for k, v in WEAPON_CATS.items() if not v.get('unique')]
 UNIQUE_ORDER = list(UNIQUE_CATS)
+# armas únicas del modo historia (las dejan los jefes; no salen al azar en Expedición)
+STORY_UNIQUE = {
+    'u_hoces': dict(name='Hoces del Cosechador', kind='melee', dmg=20, cd=0.44, st=12, kb=140, unique=True, story=True, look='guadana',
+                    ucol=(190, 60, 50), elem='sangrado', upass='frenesi', udesc='Las hoces gemelas con las que Ulric segaba a los elegidos de la Cosecha.',
+                    combo=[A(t='arc', rng=100, arc=160, cd=0.42, n='Siega'), A(t='arc', rng=100, arc=160, dir=-1, cd=0.42, n='Siega'),
+                           A(t='spin', r=118, m=1.3, cd=0.7, n='Cosecha')],
+                    heavy=A(t='boomerang', proj='guadana_s', spd=600, dist=340, m=1.6, np=2, spread=0.6, cd=1.0, st=22, n='Hoces gemelas'),
+                    art=A(t='whirl', dur=1.6, r=140, tick=0.2, m=0.6, acd=10, st=24, n='La Siega')),
+    'u_daga_heraldo': dict(name='Daga de luz del Heraldo', kind='melee', dmg=14, cd=0.24, st=7, kb=60, crit=0.2, unique=True, story=True,
+                           look='daga', ucol=(255, 220, 120), elem='sagrado', upass='eco',
+                           udesc='Se le cayó a Sir Gaspar al retirarse. Aún brilla con la luz que el Rey le concedió.',
+                           combo=[A(t='arc', rng=64, arc=80, cd=0.2, n='Corte'), A(t='arc', rng=64, arc=80, dir=-1, cd=0.2, n='Corte'),
+                                  A(t='multi', hits=4, iv=0.06, rng=68, arc=70, m=0.6, cd=0.42, n='Ráfaga de luz')],
+                           heavy=A(t='proj', proj='cuchillo', np=3, spread=0.3, spd=820, m=1.3, life=0.6, cd=0.6, st=12, n='Dagas de luz'),
+                           art=A(t='dash', dist=260, m=2.8, crit=1, acd=6, st=16, n='Paso del Heraldo')),
+}
+WEAPON_CATS.update(STORY_UNIQUE)
 MELEE_CATS = [k for k, v in WEAPON_CATS.items() if v['kind'] == 'melee' and not v.get('unique')]
 
 WEAPON_NAMES = {
@@ -725,6 +742,11 @@ ENEMIES['lobo_espectral'] = E(n='Lobo espectral', hp=220, dmg=14, spd=260, r=13,
 # ---------------------------------------------------------------- jefes de las mazmorras únicas
 from mazmorras import DBOSSES, DB_SPECIAL, DB_INTRO_DUR, DUNGEON_ARENAS, DUNGEON_ORDER  # noqa: E402
 BOSSES.update(DBOSSES)
+# jefes de la historia (H3): se dibujan y pelean con jefes.py / server_jefes.py / client_jefes.py
+BOSSES['ulric'] = dict(n='Ulric, el Cosechador', t='Verdugo de la Guardia Gris', hp=1150, dmg=17, spd=118, r=20, shape='jefe_h',
+                       col=(58, 52, 56), col2=(170, 40, 40), elem='', atks=[], runes=900, story=True)
+BOSSES['gaspar'] = dict(n='Sir Gaspar, el Heraldo Cojo', t='Comandante de la Guardia Gris', hp=2050, dmg=24, spd=104, r=21, shape='jefe_h',
+                        col=(112, 116, 128), col2=(230, 196, 90), elem='', atks=[], runes=2400, story=True)
 
 # ---------------------------------------------------------------- talismanes nuevos (fase D, familias)
 from contenido_d import TALISMAN_EXTRA, TAL_FAMILY, TAL_FAMILIES  # noqa: E402

@@ -11,6 +11,7 @@ from worldgen import blocked
 import mundo
 import personaje as pj
 import armaduras as ar
+import jefes
 
 STORY_NEAR = 1500        # radio en el que se cuentan los enemigos de un jugador
 STORY_FAR = 2700         # más lejos que esto de todos los jugadores, el enemigo se retira
@@ -29,6 +30,7 @@ class StoryMixin:
         self.st_cleared = {}      # (cx, cy) celda de 512 px -> tiempo en que se limpió (no reaparecen enseguida)
         self.st_site_live = {}    # id de sitio -> ids de sus enemigos vivos
         self.st_site_clear = set()  # sitios despejados (vuelven a poblarse al descansar en una gracia)
+        self.j_init()
         P = mundo.plan()
         self.merchants = []
         for i, (x, y, tier) in enumerate(P.merchants):
@@ -220,6 +222,9 @@ class StoryMixin:
         out['roll'] = p.st_roll
         if p.sc is not None:
             out['eq'] = [round(ar.load(p.armor), 1), round(ar.capacity(p.sc['attrs']['agu']), 1)]
+        # arenas de jefe cercanas: [clave, estado (0 niebla, 1 pelea, 2 vencido), ¿estoy dentro?]
+        out['ja'] = [[k, self.j_arena_state(k), 1 if p.id in self.j_fight.get(k, {}).get('ps', ()) else 0]
+                     for k, a in jefes.ARENAS.items() if abs(a['x'] - p.x) < 3000 and abs(a['y'] - p.y) < 3000]
         return out
 
     # ------------------------------------------------------------ guardado

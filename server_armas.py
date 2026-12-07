@@ -191,7 +191,10 @@ class ArmasMixin:
         self.anselmo = self.free_spot_near(x, y, 14, 90)
 
     def ar_near_smith(self, p):
-        return self.anselmo is not None and (p.x - self.anselmo[0]) ** 2 + (p.y - self.anselmo[1]) ** 2 < 85 ** 2
+        if self.anselmo is not None and (p.x - self.anselmo[0]) ** 2 + (p.y - self.anselmo[1]) ** 2 < 85 ** 2:
+            return True
+        from data import D_ANVIL
+        return self.ca_near(p, D_ANVIL, 90) is not None if hasattr(self, 'ca_near') else False
 
     def ar_interact(self, p):
         if self.ar_near_smith(p):
@@ -225,7 +228,8 @@ class ArmasMixin:
             nw['who'] = w['who']
         lst[i] = nw
         p.stats = self.calc_stats(p)
-        self.ev('arfx', 'forja', int(self.anselmo[0]), int(self.anselmo[1]), up + 1, 0, p.id)
+        fx = self.anselmo if self.anselmo and (p.x - self.anselmo[0]) ** 2 + (p.y - self.anselmo[1]) ** 2 < 85 ** 2 else (p.x, p.y - 20)
+        self.ev('arfx', 'forja', int(fx[0]), int(fx[1]), up + 1, 0, p.id)
         self.story_save()
         return True
 

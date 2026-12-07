@@ -314,7 +314,11 @@ def mill_surface(broken, seed):
 
 class CasasUI:
     def cs_list(self):
-        """Casas con tejado de todos los sitios: [[(L, T, R, B) px, estilo, semilla, ok]] (ok: None hasta comprobarla)."""
+        """Casas con tejado de todos los sitios (y las del jugador): [[(L, T, R, B) px, estilo, semilla, ok, lugar]]
+        (ok: None hasta comprobarla)."""
+        return self.cs_static() + getattr(self, '_cs_dyn', [])
+
+    def cs_static(self):
         cs = getattr(self, '_cs_houses', None)
         if cs is None:
             cs = []

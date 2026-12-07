@@ -643,6 +643,7 @@ class BigMap(GameMap):
         self.w = self.h = self.ih = WORLD
         self.seed = SEED
         self.mods = dict(mods or {})
+        self.over = {}          # casillas cambiadas por la historia (la casa del jugador): (gx, gy) -> [(x, y, casilla, decor)]
         self.chunks = OrderedDict()
         self.max_chunks = 160
         self.epoch = 0
@@ -689,6 +690,9 @@ class BigMap(GameMap):
             for (x, y), v in self.mods.items():
                 if X0 <= x < X0 + GCH and Y0 <= y < Y0 + GCH:
                     d[(y - Y0) * GCH + x - X0] = v
+            for (x, y, tv, dv) in self.over.get(k, ()):
+                t[(y - Y0) * GCH + x - X0] = tv
+                d[(y - Y0) * GCH + x - X0] = dv
             s = bytearray(GCH * GCH)
             for i in range(GCH * GCH):
                 if t[i] in SOLID_TILES or d[i] in SOLID_DECOR:
@@ -737,6 +741,21 @@ class BigMap(GameMap):
 
     def rebuild_solid(self):
         pass
+
+    def set_over(self, cells):
+        """Cambia las casillas de la capa de la historia ({(x, y): (casilla, decor)}). Devuelve los trozos tocados, que
+        se vuelven a generar (y que el cliente tiene que volver a dibujar)."""
+        new = {}
+        for (x, y), (tv, dv) in cells.items():
+            new.setdefault((x >> 6, y >> 6), []).append((x, y, tv, dv))
+        touched = set(self.over) | set(new)
+        changed = {k for k in touched if sorted(self.over.get(k, ())) != sorted(new.get(k, ()))}
+        self.over = new
+        for k in changed:
+            self.chunks.pop(k, None)
+        if changed:
+            self.epoch += 1
+        return changed
 
     def set_decor(self, tx, ty, v):
         self.decor[ty * WORLD + tx] = v

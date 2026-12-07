@@ -227,6 +227,7 @@ class StoryMixin:
         out.update(self.mg_snap_me(p))
         out.update(self.ar_snap_me(p))
         out.update(self.pr_snap_me(p))
+        out.update(self.ca_snap_me(p))
         # arenas de jefe cercanas: [clave, estado (0 niebla, 1 pelea, 2 vencido), ¿estoy dentro?]
         out['ja'] = [[k, self.j_arena_state(k), 1 if p.id in self.j_fight.get(k, {}).get('ps', ()) else 0]
                      for k, a in jefes.ARENAS.items() if abs(a['x'] - p.x) < 3000 and abs(a['y'] - p.y) < 3000]

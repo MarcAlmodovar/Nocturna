@@ -253,6 +253,10 @@ class Terrain:
                             lights.append((tx * TILE + 16, ty * TILE + 16, 70, (60, 220, 200)))
                         elif d == D_LAMP:
                             lights.append((tx * TILE + 22, ty * TILE - 30, 110, (255, 190, 110)))
+                        elif d == D_HEARTH:
+                            lights.append((tx * TILE + 16, ty * TILE + 4, 150, (255, 160, 80)))
+                        elif d == D_ALTAR:
+                            lights.append((tx * TILE + 16, ty * TILE - 10, 90, (255, 210, 150)))
                         elif d == D_CAMPFIRE:
                             fires.append((tx * TILE + 16, ty * TILE + 16))
         self._live = None

@@ -45,7 +45,7 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 - **Plan acordado con el usuario (2026-12-07), en este orden:**
   1. ✔ (hecho, falta que lo pruebe el usuario) Cada pueblo con su plano, su historia y piezas propias (vallas, pozos, puestos, molino…), empezando por Brezal.
   2. ✔ (hecho, falta que lo pruebe el usuario) Dos ciudades grandes con NPCs amigables: el Puerto de Limhaven (nuevo, del Gremio de la Bolsa) y Arena Eterna.
-  3. La casa: pequeña en Brezal y grande en el Puerto, por módulos.
+  3. ✔ (hecho, falta que lo pruebe el usuario) La casa: pequeña en Brezal y grande en el Puerto, por módulos.
   4. Pantalla de muerte con personalidad, música y sonido del prólogo, mando; la escena de Marta y Nela.
   5. H4b (Brezal y la Bestia del Molino).
 
@@ -207,6 +207,27 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-07** — **La casa del jugador** (paso 3 terminado). `casas.py` (datos y casillas), `server_casas.py`
+  (comprar, construir, muebles y guardado) y `client_hogar.py` (menú de la constructora, avisos, libros y trofeos).
+  - **Brezal:** el terreno de la valla del sureste se le compra a Remedios, la alcaldesa (1.500 runas), con [E] → [1]
+    en su diálogo. Allí se levanta una casita de paja con cama, hogar, mesa y banco.
+  - **Puerto de Limhaven:** el solar del Barrio Alto se le compra a Maese Ordóñez (6.000 runas). La Maestra Ilduara,
+    constructora del Gremio (nueva vecina, junto al solar), levanta cuartos en una cuadrícula de 3 × 2, como en Tears of
+    the Kingdom. Los cuartos comparten muros y se abren puertas entre ellos y a la calle.
+  - **Los ocho cuartos y lo que hacen con [E]:**
+    - Salón: el hogar cura y rellena los frascos.
+    - Dormitorio: la cama cura, rellena y hace de la casa el sitio donde despiertas al morir.
+    - Armería: armeros.
+    - Forja: tu yunque abre el menú de reforzar armas de Anselmo.
+    - Jardín: un frasco cada 5 minutos.
+    - Sala de trofeos: un recuerdo de cada jefe vencido en su pedestal.
+    - Biblioteca: relees la historia de cada jefe vencido.
+    - Capilla: rezar a Santa Brea da un frasco más para siempre, una vez.
+  - **Muebles nuevos dibujados:** cama, mesa, hogar con luz, estantería, pedestal y altar con la red de la santa.
+  - **En el mapa:** la casa es una capa (`BigMap.set_over`) que levantan igual el servidor y el cliente a partir del
+    estado guardado (`casas` en la partida). Los tejados (paja en Brezal, teja en el Puerto) se apartan al entrar.
+  - **Prueba nueva:** `pruebas/t_casa.py`.
 
 - **2026-12-07** — **Arena Eterna**, la segunda ciudad grande (paso 2 terminado): ciudad del desierto amurallada en
   arenisca, con cuatro puertas que salen a sus caminos (Brezal al oeste, Solmeria al norte, la Fragua al este y el Gran

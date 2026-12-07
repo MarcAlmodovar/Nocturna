@@ -3,7 +3,8 @@
 tablones, yunques, huertos de hierbas y bancales. Se dibujan como la decoración alta: la base en (ax, ay)."""
 import pygame
 from data import (D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_BENCH, D_SIGN,
-                  D_ANVIL, D_HERBS, D_CROPS, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS)
+                  D_ANVIL, D_HERBS, D_CROPS, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS, D_BED, D_TABLE, D_HEARTH, D_SHELF,
+                  D_PEDESTAL, D_ALTAR)
 import math
 import random
 from gfx import shade
@@ -27,7 +28,8 @@ def prop(d, r, v):
     """(capas, ax, ay) de una pieza de pueblo."""
     f = {D_FENCE_H: _fence_h, D_FENCE_V: _fence_v, D_WELL: _well, D_STALL: _stall, D_BARREL: _barrel, D_CRATES: _crates,
          D_HAY: _hay, D_CART: _cart, D_LAMP: _lamp, D_BENCH: _bench, D_SIGN: _sign, D_ANVIL: _anvil, D_HERBS: _herbs,
-         D_CROPS: _crops, D_FOUNTAIN: _fountain, D_DUMMY: _dummy, D_RACK: _rack, D_JARS: _jars}[d]
+         D_CROPS: _crops, D_FOUNTAIN: _fountain, D_DUMMY: _dummy, D_RACK: _rack, D_JARS: _jars,
+         D_BED: _bed, D_TABLE: _table, D_HEARTH: _hearth, D_SHELF: _shelf, D_PEDESTAL: _pedestal, D_ALTAR: _altar}[d]
     return f(r, v)
 
 
@@ -182,6 +184,132 @@ def _jars(r, v):
         pygame.draw.ellipse(s, shade(c, 1.2), (x - w / 2 + 3, ay - h + 4, w / 3, h - 10))
         pygame.draw.ellipse(s, shade(c, 0.7), (x - w / 4, ay - h - 2, w / 2, 6))
         pygame.draw.line(s, shade(c, 0.75), (x - w / 2 + 2, ay - h * 0.55), (x + w / 2 - 2, ay - h * 0.55), 1)
+    return ([(s, False)], ax, ay)
+
+
+# ------------------------------------------------------------------------------------------ muebles de la casa
+def _bed(r, v):
+    """Cama de madera con colcha de lana y almohada, vista desde arriba en 3/4 (la cabecera contra la pared de atrás)."""
+    W_, H_ = 40, 70
+    ax, ay = 20, 62
+    s = _surf(W_, H_)
+    _shadow(s, ax + 3, ay, 38, 10)
+    pygame.draw.rect(s, WOOD_D, (ax - 17, ay - 60, 34, 12))                    # cabecera
+    pygame.draw.rect(s, shade(WOOD, 1.1), (ax - 17, ay - 60, 34, 3))
+    pygame.draw.rect(s, WOOD, (ax - 16, ay - 50, 32, 46))                       # bastidor
+    quilt = [(150, 50, 50), (60, 90, 130), (90, 110, 70)][v % 3]
+    pygame.draw.rect(s, (226, 220, 204), (ax - 13, ay - 48, 26, 10), border_radius=3)   # almohada
+    pygame.draw.rect(s, quilt, (ax - 15, ay - 38, 30, 32), border_radius=2)
+    for i in range(3):
+        pygame.draw.line(s, shade(quilt, 1.25), (ax - 15, ay - 32 + i * 9), (ax + 14, ay - 32 + i * 9), 1)
+    pygame.draw.rect(s, shade(quilt, 0.7), (ax - 15, ay - 8, 30, 4))
+    pygame.draw.rect(s, WOOD_D, (ax - 17, ay - 6, 34, 6))                       # pie
+    return ([(s, False)], ax, ay)
+
+
+def _table(r, v):
+    W_, H_ = 46, 48
+    ax, ay = 23, 40
+    s = _surf(W_, H_)
+    _shadow(s, ax + 3, ay, 44, 10)
+    for x in (ax - 17, ax + 14):
+        pygame.draw.rect(s, WOOD_D, (x, ay - 16, 4, 16))
+    pygame.draw.rect(s, WOOD, (ax - 20, ay - 30, 40, 16))
+    pygame.draw.rect(s, shade(WOOD, 1.2), (ax - 20, ay - 30, 40, 3))
+    pygame.draw.rect(s, WOOD_D, (ax - 20, ay - 16, 40, 3))
+    # encima: una vela, un cuenco y un pan
+    pygame.draw.rect(s, (230, 220, 190), (ax - 12, ay - 38, 4, 9))
+    pygame.draw.circle(s, (255, 210, 120), (ax - 10, ay - 40), 2)
+    pygame.draw.ellipse(s, (150, 110, 80), (ax - 2, ay - 28, 12, 6))
+    pygame.draw.ellipse(s, (200, 160, 100), (ax + 10, ay - 28, 8, 5))
+    return ([(s, False)], ax, ay)
+
+
+def _hearth(r, v):
+    """El hogar: chimenea de piedra con su fuego y la olla (la luz y las chispas las pone el mapa)."""
+    W_, H_ = 52, 84
+    ax, ay = 26, 74
+    s = _surf(W_, H_)
+    _shadow(s, ax + 3, ay, 50, 10)
+    st = (120, 112, 104)
+    pygame.draw.rect(s, shade(st, 0.9), (ax - 14, ay - 82, 28, 40))             # tiro
+    pygame.draw.rect(s, st, (ax - 24, ay - 46, 48, 46))
+    pygame.draw.rect(s, shade(st, 1.15), (ax - 26, ay - 50, 52, 6))
+    for y in range(ay - 40, ay - 2, 8):
+        pygame.draw.line(s, shade(st, 0.7), (ax - 24, y), (ax + 24, y), 1)
+    pygame.draw.rect(s, (26, 18, 14), (ax - 14, ay - 30, 28, 28))
+    pygame.draw.ellipse(s, (26, 18, 14), (ax - 14, ay - 38, 28, 16))
+    for i, c in enumerate(((255, 120, 40), (255, 190, 80), (255, 240, 170))):
+        pygame.draw.polygon(s, c, [(ax - 9 + i * 3, ay - 4), (ax - 2 + i, ay - 22 + i * 5), (ax + 9 - i * 3, ay - 4)])
+    pygame.draw.rect(s, (60, 40, 30), (ax - 10, ay - 5, 20, 4))
+    pygame.draw.ellipse(s, (40, 38, 40), (ax - 7, ay - 30, 14, 10))             # olla
+    return ([(s, False)], ax, ay)
+
+
+def _shelf(r, v):
+    """Estantería llena de libros de lomos de colores (y algún hueco y una calavera)."""
+    W_, H_ = 34, 84
+    ax, ay = 17, 76
+    s = _surf(W_, H_)
+    _shadow(s, ax + 3, ay, 34, 8)
+    pygame.draw.rect(s, WOOD_D, (ax - 16, ay - 74, 32, 74))
+    pygame.draw.rect(s, shade(WOOD, 1.1), (ax - 16, ay - 74, 32, 4))
+    rr = random.Random(v * 7 + 3)
+    for k in range(4):
+        y = ay - 68 + k * 17
+        pygame.draw.rect(s, WOOD, (ax - 14, y + 14, 28, 3))
+        x = ax - 13
+        while x < ax + 12:
+            w = rr.randint(3, 5)
+            h = rr.randint(10, 14)
+            if rr.random() < 0.1:
+                x += w
+                continue
+            c = rr.choice(((140, 40, 40), (40, 70, 120), (60, 100, 60), (150, 120, 60), (90, 60, 90), (190, 180, 160)))
+            pygame.draw.rect(s, c, (x, y + 14 - h, w, h))
+            pygame.draw.line(s, shade(c, 1.3), (x, y + 16 - h), (x + w - 1, y + 16 - h), 1)
+            x += w
+    return ([(s, False)], ax, ay)
+
+
+def _pedestal(r, v):
+    """Pedestal de piedra para un trofeo (el trofeo de cada jefe lo pone el cliente encima)."""
+    W_, H_ = 34, 56
+    ax, ay = 17, 48
+    s = _surf(W_, H_)
+    _shadow(s, ax + 3, ay, 32, 9)
+    st = (150, 144, 136)
+    pygame.draw.rect(s, shade(st, 0.8), (ax - 13, ay - 10, 26, 10))
+    pygame.draw.rect(s, st, (ax - 9, ay - 34, 18, 26))
+    pygame.draw.rect(s, shade(st, 1.2), (ax - 9, ay - 34, 5, 26))
+    pygame.draw.rect(s, shade(st, 1.1), (ax - 13, ay - 40, 26, 7))
+    pygame.draw.rect(s, (180, 150, 80), (ax - 6, ay - 24, 12, 6))               # placa
+    return ([(s, False)], ax, ay)
+
+
+def _altar(r, v):
+    """Altar de Santa Brea de las Redes: una mesa de piedra con velas y la red de la santa colgada detrás."""
+    W_, H_ = 70, 90
+    ax, ay = 35, 80
+    s = _surf(W_, H_)
+    _shadow(s, ax + 3, ay, 62, 12)
+    # la red, colgada de dos palos
+    for x in (ax - 26, ax + 26):
+        pygame.draw.line(s, WOOD_D, (x, ay - 84), (x, ay - 30), 3)
+    for i in range(8):
+        y = ay - 80 + i * 6
+        pygame.draw.line(s, (170, 160, 130), (ax - 26, y), (ax + 26, y + 2 * (i % 2)), 1)
+    for i in range(9):
+        x = ax - 24 + i * 6
+        pygame.draw.line(s, (170, 160, 130), (x, ay - 80), (x + 2, ay - 34), 1)
+    st = (170, 164, 150)
+    pygame.draw.rect(s, shade(st, 0.8), (ax - 24, ay - 22, 48, 22))
+    pygame.draw.rect(s, st, (ax - 26, ay - 28, 52, 8))
+    for i, x in enumerate((ax - 18, ax - 8, ax + 6, ax + 16)):
+        h = 10 + (i * 5) % 9
+        pygame.draw.rect(s, (236, 226, 200), (x, ay - 28 - h, 4, h))
+        pygame.draw.circle(s, (255, 214, 130), (x + 2, ay - 30 - h), 2)
+    pygame.draw.circle(s, (120, 150, 170), (ax, ay - 34), 5)                      # una concha
     return ([(s, False)], ax, ay)
 
 

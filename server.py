@@ -14,6 +14,7 @@ from server_story import StoryMixin
 from server_jefes import JefesMixin
 from server_magia import MagiaMixin, MG_MOVES
 from server_armas import ArmasMixin, AR_MOVES
+from server_casas import CasasMixin
 from server_prologo import PrologoMixin
 import jefes as _J
 J_POSE_STAG = _J.POSE_ID['stagger']
@@ -227,7 +228,7 @@ class Ent:
 
 
 # =================================================================== mundo
-class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin, MagiaMixin, ArmasMixin, PrologoMixin):
+class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin, MagiaMixin, ArmasMixin, PrologoMixin, CasasMixin):
     def __init__(self, gm, mode, speed, players, hub=False):
         self.gm = gm
         self.mode = mode
@@ -1185,7 +1186,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
             self.ev('dmg', p.x, p.y - 20, int(p.hp - before), 'h')
 
     def do_action(self, p, a):
-        if self.story and (self.pr_action(p, a) or self.mg_action(p, a) or self.ar_action(p, a)):
+        if self.story and (self.pr_action(p, a) or self.mg_action(p, a) or self.ar_action(p, a) or self.ca_action(p, a)):
             return
         if self.story and a in ('roll', 'f'):
             self.pr_note(p, a)
@@ -1403,7 +1404,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
             p.pev.append(['msg', 'Talismanes retirados'])
 
     def interact(self, p):
-        if self.story and (self.pr_interact(p) or self.j_interact(p) or self.mg_interact(p) or self.ar_interact(p)):
+        if self.story and (self.pr_interact(p) or self.j_interact(p) or self.mg_interact(p) or self.ar_interact(p) or
+                           self.ca_interact(p)):
             return
         if self.hub:
             for poi in self.gm.pois:
@@ -4756,6 +4758,7 @@ class Server:
         self.world.j_init(sv.get('bosses', []), sv.get('jseen', []))
         self.world.mg_init(sv.get('picked', []))
         self.world.ar_init()
+        self.world.ca_init(sv.get('casas'))
         import os
         new = 'hecho' if os.environ.get('NOCTURNA_SIN_PROLOGO') else 'intro'
         self.world.pr_init(sv.get('pro') or (new if not sv.get('players') else 'hecho'), sv.get('pro_ck'))

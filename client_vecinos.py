@@ -167,7 +167,9 @@ class VecinosUI:
         text = lines[i]
         n['hold'] = line_time(text) + 2.0
         n['bub'] = None
-        self.vc_dlg = {'n': n, 'text': text, 't': 0.0, 'dur': line_time(text) + 1.5}
+        self.vc_dlg = {'n': n, 'text': text, 't': 0.0, 'dur': line_time(text) + 1.5, 'opt': self.ca_vc_option(n)}
+        if self.vc_dlg['opt']:
+            self.vc_dlg['dur'] += 4.0
         self.sfx.play('ui', 0.4)
         return True
 
@@ -240,7 +242,8 @@ class VecinosUI:
             else:
                 cur = t
         rows.append(cur)
-        bw, bh = 880, 44 + 24 * max(2, len(rows))
+        opt = d.get('opt')
+        bw, bh = 880, 44 + 24 * max(2, len(rows)) + (30 if opt else 0)
         bx, by = W / 2 - bw / 2, H - 236 - bh
         a = min(1.0, d['t'] * 5, (d['dur'] - d['t']) * 2.5)
         box = pygame.Surface((bw, bh), pygame.SRCALPHA)
@@ -248,5 +251,12 @@ class VecinosUI:
         self.F.blit(box, 'small', n['name'], 18, 10, (240, 210, 140))
         for i, row in enumerate(rows):
             self.F.blit(box, 'ui', row, 18, 34 + i * 24, (236, 228, 210))
+        if opt:
+            import casas as CA
+            if opt[0] == 'buy':
+                txt = f"[1] Comprar {CA.PLOTS[opt[1]]['name']}  —  {opt[2]} runas   (tienes {self.me.get('ru', 0)})"
+            else:
+                txt = '[1] Encargar cuartos para tu casa'
+            self.F.blit(box, 'ui', txt, 18, bh - 34, (255, 214, 120))
         box.set_alpha(int(255 * max(0.0, a)))
         s.blit(box, (bx, by))

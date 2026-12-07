@@ -21,7 +21,7 @@ S1, S2, S3, S4 = (226, 186, 156), (204, 160, 128), (176, 130, 100), (140, 100, 7
 VECINOS = {
     # ======================================================================================== Brezal
     'brezal': [
-        dict(k='remedios', name='Remedios, la alcaldesa', route=['6', ('6', -3, -1), ('6', -3, 1)], wait=(4, 9),
+        dict(k='remedios', name='Remedios, la alcaldesa', route=['6', ('6', -3, -1), ('6', -3, 1)], wait=(4, 9), sells='brezal',
              look=_look(S2, (110, 70, 80), (70, 56, 60), hair=(150, 146, 140), robe=True, sash=(200, 170, 90), bw=1.05),
              lines=['Así que tú eres el que trajo la herbolaria del río. Bienvenido a Brezal. Aquí no preguntamos de dónde '
                     'viene nadie.',
@@ -76,13 +76,20 @@ VECINOS = {
 
     # ======================================================================================== Puerto de Limhaven
     'puerto': [
-        dict(k='ordonez', name='Maese Ordóñez, Contador Mayor', route=['6', ('6', 3, 2), ('6', -3, 2)], wait=(5, 10),
+        dict(k='ordonez', name='Maese Ordóñez, Contador Mayor', route=['6', ('6', 3, 2), ('6', -3, 2)], wait=(5, 10), sells='puerto',
              look=_look(S1, (30, 28, 34), (40, 38, 44), hair=(60, 56, 54), robe=True, sash=(200, 168, 70), bw=1.1),
              lines=['Casa de la Bolsa del Gremio. Todo lo que entra en el Puerto, entra en mis libros. Usted también, ya.',
                     'La Guardia Gris no pisa esta ciudad. El Gremio paga al Rey un diezmo por eso, y el Rey es muy '
                     'puntual cobrando.',
                     'El solar del Barrio Alto está en venta. Caro, como todo lo bueno. Cuando tenga con qué, hablemos.',
                     'Si encuentra… objetos raros, de los que brillan sin luz, tráigalos. El Gremio paga bien y no pregunta.']),
+        dict(k='ilduara', name='Maestra Ilduara, constructora del Gremio', route=[(24, 17), (28, 17)], wait=(4, 9), builds=True,
+             look=_look(S2, (140, 110, 70), (90, 80, 64), hair=(110, 60, 40), sash=(200, 168, 70), bw=1.1, shw=1.1,
+                        kerchief=(170, 150, 110)),
+             lines=['¿El solar? Si es tuyo, yo te levanto lo que quieras: salón, dormitorio, forja, capilla... Cuarto a cuarto, '
+                    'como se hacen las casas que duran.',
+                    'Una casa no se hace de una vez. Se hace como una vida: un cuarto cuando hace falta, y otro cuando sobra.',
+                    'Antes construía murallas para el Rey. Ahora construyo casas para quien paga. Se duerme mejor.']),
         dict(k='rufina', name='Rufina, la Desdentada', route=['7', ('7', 3, 2), ('7', -4, 1)], wait=(3, 7),
              look=_look(S2, (90, 110, 120), (70, 70, 80), hair=(170, 60, 40), robe=True, sash=(220, 200, 160), bw=1.15),
              lines=['¡Bienvenido a la Sirena Desdentada! La sirena es el cartel. La desdentada soy yo. Las dos cobramos.',

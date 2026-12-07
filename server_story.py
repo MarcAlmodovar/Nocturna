@@ -9,6 +9,8 @@ TAU = math.tau
 from data import *
 from worldgen import blocked
 import mundo
+import personaje as pj
+import armaduras as ar
 
 STORY_NEAR = 1500        # radio en el que se cuentan los enemigos de un jugador
 STORY_FAR = 2700         # más lejos que esto de todos los jugadores, el enemigo se retira
@@ -32,6 +34,12 @@ class StoryMixin:
         for i, (x, y, tier) in enumerate(P.merchants):
             m = {'id': i, 'x': x, 'y': y, 'tier': max(1, min(3, tier)), 'stock': [], 'flask': set()}
             m['stock'] = self.merchant_stock(m)
+            # cada mercader vende la ropa de su pueblo
+            pl = min(mundo.PLACES, key=lambda q: (q['x'] * TILE - x) ** 2 + (q['y'] * TILE - y) ** 2)
+            sk = ar.VILLAGE_SET.get(pl['k'])
+            if sk:
+                arm = [ar.make_piece(sk, sl) for sl in ar.SLOTS]
+                m['stock'] = [{'it': it, 'price': ar.piece_price(it), 'sold': False} for it in arm] + m['stock'][:2]
             self.merchants.append(m)
 
     # ------------------------------------------------------------ zonas seguras
@@ -93,15 +101,143 @@ class StoryMixin:
         if live:
             self.st_site_live[st['id']] = live
 
+    # ------------------------------------------------------------ personaje
+    def story_set_sc(self, p, d):
+        """Personaje que trae el cliente al entrar (creador de personajes)."""
+        sc = pj.clean_sc(d)
+        if sc is None:
+            sc = pj.clean_sc({'origin': 'caballero', 'name': p.name})
+        p.sc = sc
+        self.st_lkv = getattr(self, 'st_lkv', 0) + 1
+        if sc.get('name'):
+            p.name = sc['name']
+        p.char = pj.ORIGINS[sc['origin']]['base']
+        p.lvl = pj.level_of(sc['attrs'])
+
+    def story_new_char(self, p):
+        """Equipo inicial de un personaje recién creado."""
+        o = pj.ORIGINS[p.sc['origin']]
+        w = make_weapon(self.rnd, 0, o['weapon'])
+        p.weapons = [w, None, None]
+        p.slot = 0
+        mem = p.sc.get('memento', 'nada')
+        if mem == 'frasco':
+            p.mflasks += 1
+        elif mem == 'runas':
+            p.runes += 600
+        elif mem == 'amuleto':
+            p.tals[0] = make_talisman(self.rnd, 0)
+        elif mem == 'afilar':
+            w['d'] = round(w['d'] * 1.12, 1)
+            w['n'] += ' +1'
+            w['up'] = 1
+        p.flasks = p.mflasks
+        sk = ar.ORIGIN_SET[p.sc['origin']]
+        p.armor = {sl: (ar.make_piece(sk, sl) if sl in ar.ORIGIN_SLOTS.get(p.sc['origin'], ar.SLOTS) else None) for sl in ar.SLOTS}
+        p.arm_bag = []
+        self.st_lkv = getattr(self, 'st_lkv', 0) + 1
+
+    def story_roll(self, p):
+        return ar.ROLLS.get(p.st_roll, ar.ROLLS['media'])
+
+    def story_equip(self, p, kind, arg):
+        """Ponerse una pieza de la bolsa (equip, índice) o quitarse la de un hueco (unequip, hueco)."""
+        if p.dead or p.downed:
+            return
+        if kind == 'equip':
+            if not isinstance(arg, int) or not (0 <= arg < len(p.arm_bag)):
+                return
+            it = p.arm_bag.pop(arg)
+            old = p.armor.get(it['sl'])
+            p.armor[it['sl']] = it
+            if old:
+                p.arm_bag.insert(arg, old)
+        else:
+            if arg not in ar.SLOTS or not p.armor.get(arg):
+                return
+            p.arm_bag.append(p.armor[arg])
+            p.armor[arg] = None
+        hp_f = p.hp / max(1, p.mhp)
+        p.stats = self.calc_stats(p)
+        p.mhp, p.mst = p.stats['mhp'], p.stats['mst']
+        p.hp = max(1, p.mhp * hp_f)
+        self.st_lkv = getattr(self, 'st_lkv', 0) + 1
+        self.ev('pick', p.x, p.y, 0)
+
+    def story_lvlup(self, p, alloc):
+        """Reparte puntos de atributo en una gracia: alloc = {atributo: puntos}."""
+        if p.sc is None or not isinstance(alloc, dict) or not self.near_grace(p, 140):
+            return
+        at = p.sc['attrs']
+        add = {}
+        for a, n in alloc.items():
+            if a in pj.ATTRS and isinstance(n, int) and n > 0:
+                add[a] = min(n, pj.ATTR_MAX - at[a])
+        tot = sum(add.values())
+        if tot <= 0:
+            return
+        lvl = pj.level_of(at)
+        cost = sum(pj.level_cost(lvl + i) for i in range(tot))
+        if p.runes < cost:
+            p.pev.append(['msg', 'No tienes suficientes runas'])
+            return
+        p.runes -= cost
+        for a, n in add.items():
+            at[a] += n
+        p.lvl = pj.level_of(at)
+        p.stats = self.calc_stats(p)
+        p.mhp, p.mst = p.stats['mhp'], p.stats['mst']
+        p.hp, p.st = p.mhp, p.mst
+        self.ev('lvl', p.x, p.y, p.id)
+
+    def story_travel(self, p, gi):
+        """Viaje rápido a una gracia descubierta (desde otra gracia)."""
+        if not isinstance(gi, int) or gi not in p.st_graces or not (0 <= gi < len(self.gm.graces)):
+            return
+        if not self.near_grace(p, 140) or p.dead or p.downed:
+            return
+        g = self.gm.graces[gi]
+        mundo.prefetch(g[0] // TILE, g[1] // TILE, 1)
+        x, y = self.free_spot_near(g[0], g[1] + 40, 16, 60)
+        p.mounted = False
+        self.ev('tp', int(p.x), int(p.y), int(x), int(y), 'gracia')
+        self.tp(p, x, y)
+        p.st_grace = (g[0], g[1])
+        p.iframe = max(p.iframe, 2.0)
+
+    def story_snap_me(self, p):
+        out = {'sgr': sorted(p.st_graces)}
+        if p.sc is not None:
+            out['pc'] = {'o': p.sc['origin'], 'a': p.sc['attrs'], 'n': p.sc.get('name', p.name)}
+            out['cost'] = pj.level_cost(p.lvl)
+        v = getattr(self, 'st_lkv', 0)
+        if getattr(p, 'st_lkv', -1) != v:
+            # aspecto de todos los jugadores: solo cuando cambia
+            p.st_lkv = v
+            out['lk'] = {q.id: [q.sc['origin'], q.sc['look'], ar.vis(q.armor)] for q in self.players.values() if q.sc is not None}
+        out['arm'] = p.armor
+        out['bag'] = p.arm_bag
+        out['roll'] = p.st_roll
+        if p.sc is not None:
+            out['eq'] = [round(ar.load(p.armor), 1), round(ar.capacity(p.sc['attrs']['agu']), 1)]
+        return out
+
     # ------------------------------------------------------------ guardado
     def story_place(self, p):
         import historia_guardado as hg
         pos = hg.restore_player(self, p)
         if pos:
+            if p.sc is not None:
+                p.char = pj.ORIGINS[p.sc['origin']]['base']
+                p.lvl = pj.level_of(p.sc['attrs'])
             p.stats = self.calc_stats(p)
             p.hp, p.st = p.mhp, p.mst = p.stats['mhp'], p.stats['mst']
             x, y = self.free_spot_near(pos[0], pos[1], 16, 60)
             self.tp(p, x, y)
+        elif p.sc is not None:
+            self.story_new_char(p)
+            p.stats = self.calc_stats(p)
+            p.hp, p.st = p.mhp, p.mst = p.stats['mhp'], p.stats['mst']
 
     def story_save(self):
         import historia_guardado as hg
@@ -121,6 +257,12 @@ class StoryMixin:
             return
         self.st_t = 1.0
         pl = [p for p in self.plist() if not p.dead]
+        # gracias que se encienden al acercarse
+        for p in pl:
+            for gi, g in enumerate(self.gm.graces):
+                if gi not in p.st_graces and abs(g[0] - p.x) < 330 and abs(g[1] - p.y) < 260:
+                    p.st_graces.add(gi)
+                    p.pev.append(['gracefound', gi])
         # región en la que está cada jugador
         for p in pl:
             name = self.gm.region_name(p.x, p.y)
@@ -197,6 +339,10 @@ class StoryMixin:
     # ------------------------------------------------------------ gracias y muerte
     def story_rest(self, p, g):
         p.st_grace = (g[0], g[1])
+        gi = self.gm.graces.index(g) if g in self.gm.graces else -1
+        if gi >= 0 and gi not in p.st_graces:
+            p.st_graces.add(gi)
+            p.pev.append(['gracefound', gi])
         # como en los Souls: al descansar vuelven los enemigos de los sitios despejados
         self.st_site_clear.clear()
         self.st_cleared.clear()

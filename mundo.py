@@ -208,15 +208,18 @@ class Plan:
             h, w = len(bp), len(bp[0])
             self.structs.append((p['x'] - w // 2, p['y'] - h // 2, w, h, p['plan'], p['k']))
         self.graces = []
+        self.grace_names = []
         for p in PLACES:
             if p['grace']:
                 bp = planos.PLANOS[p['plan']]
                 gx, gy = planos.grace_pos(p['plan'])
                 self.graces.append(((p['x'] - len(bp[0]) // 2 + gx) * TILE + TILE // 2, (p['y'] - len(bp) // 2 + gy) * TILE + TILE // 2))
-        # gracias en cruces de caminos (a media ruta)
-        for pts in self.roads:
+                self.grace_names.append(p['name'])
+        # gracias a media ruta: llevan el nombre del camino que une los dos lugares
+        for (a, b), pts in zip(ROADS, self.roads):
             m = pts[len(pts) // 2]
             self.graces.append((int(m[0]) * TILE + 16 + 3 * TILE, int(m[1]) * TILE + 16))
+            self.grace_names.append(f"Camino de {PLACE_BY_KEY[a]['name']} a {PLACE_BY_KEY[b]['name']}")
         sp = PLACE_BY_KEY['brezal']
         self.spawn = (sp['x'] * TILE + 16, (sp['y'] + len(planos.PLANOS['aldea']) // 2 + 5) * TILE + 16)
         # sitios pequeños repartidos por todo el mundo

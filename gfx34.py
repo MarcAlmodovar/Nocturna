@@ -459,7 +459,7 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
     hipy = y - 11 * k - bob
     shy = y - 27 * k - bob            # hombros
     hy = y - 35 * k - bob             # centro de la cabeza
-    tw = (15 - 4 * adx) * k           # ancho del torso
+    tw = (15 - 4 * adx) * k * st.get('bw', 1.0)   # ancho del torso
     back = dy < -0.25                 # de espaldas
     # vectores en pantalla
     fwx, fwy = dx * 7 * k, dy * 3.5 * k
@@ -502,8 +502,8 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
 
     def draw_arm(hand, sgn):
         sx_ = x + sgn * (rpx * 0.55 if abs(rpx) > 2 * k else tw * 0.3 * (1 if dx < 0 else -1) * sgn * 0)
-        pygame.draw.line(s, C(shade(body, 0.8)), (sx_, shy + 2 * k), hand, max(2, int(4 * k)))
-        pygame.draw.circle(s, C(sec if not st.get('pauldron') else (170, 172, 185)), hand, max(2, int(3 * k)))
+        pygame.draw.line(s, C(shade(st.get('armc', body), 0.8)), (sx_, shy + 2 * k), hand, max(2, int(4 * k)))
+        pygame.draw.circle(s, C(st.get('handc') or (sec if not st.get('pauldron') else (170, 172, 185))), hand, max(2, int(3 * k)))
 
     def draw_weapon_hand():
         hand = rh
@@ -543,8 +543,8 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
     if l_depth < 0:
         draw_shield_hand()
     # ---- piernas
-    legc = C(shade(body, 0.55))
-    bootc = C((52, 42, 36))
+    legc = C(st.get('legc') or shade(body, 0.55))
+    bootc = C(st.get('bootc') or (52, 42, 36))
     lx = 3.6 * k * (1 - 0.55 * adx)
     for sd, ph_ in ((-1, walk), (1, -walk)):
         fx_ = x + sd * lx + dx * ph_ * 4 * k
@@ -571,8 +571,9 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
     if st.get('pauldron'):
         for sd in (-1, 1):
             px_ = x + sd * (tw * 0.5)
-            pygame.draw.ellipse(s, C((165, 168, 182)), (px_ - 5 * k, shy - 2 * k, 10 * k, 7 * k))
-            pygame.draw.ellipse(s, C((215, 218, 230)), (px_ - 3 * k, shy - 1.5 * k, 5 * k, 3 * k))
+            pc_ = st.get('pauldc', (165, 168, 182))
+            pygame.draw.ellipse(s, C(pc_), (px_ - 5 * k, shy - 2 * k, 10 * k, 7 * k))
+            pygame.draw.ellipse(s, C(shade(pc_, 1.3)), (px_ - 3 * k, shy - 1.5 * k, 5 * k, 3 * k))
     if back:
         draw_cape(True)
         if st.get('quiver'):
@@ -595,7 +596,7 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
 def draw_head(s, x, hy, dx, dy, st, style, col, col2, k, C, t):
     helm = st.get('helm')
     head = st.get('head', col2 if col2 else shade(col, 1.2))
-    skin = SKIN
+    skin = st.get('skin', SKIN)
     if helm == 'calavera':
         skin = (230, 225, 210)
     elif helm == 'vendas':
@@ -732,6 +733,10 @@ def draw_head(s, x, hy, dx, dy, st, style, col, col2, k, C, t):
         skin_head()
         eyes()
         pygame.draw.circle(s, C(shade(skin, 1.12)), (x - 2 * k, hy - 3 * k), hr * 0.35)
+    elif st.get('hair_fn'):
+        skin_head()
+        eyes(st.get('eyes', (30, 22, 20)))
+        st['hair_fn'](s, x, hy, dx, dy, back, ex, hr, k, C)
     else:
         skin_head()
         eyes()

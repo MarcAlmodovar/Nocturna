@@ -683,6 +683,10 @@ def item_lines(it):
             lines.append(f"Elemento: {ELEM_NAMES[it['e']]}")
         for k, v in it['a']:
             lines.append(f"+{v}{STAT_NAMES[k]}")
+    elif it['t'] == 'a':
+        import armaduras
+        lines.append(f"Armadura  ·  {armaduras.SLOT_NAMES[it['sl']]}  ·  Defensa {it['d'] * 100:.1f}%  ·  Peso {it['w']:.1f}")
+        lines.append(armaduras.SETS[it['set']]['who'])
     elif it['t'] == 'c':
         from contenido_d import CONSUMABLES
         c = CONSUMABLES[it['k']]

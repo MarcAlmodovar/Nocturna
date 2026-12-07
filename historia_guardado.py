@@ -1,17 +1,48 @@
 # -*- coding: utf-8 -*-
-"""Guardado del modo historia.
+"""Guardado del modo historia, por ranuras (como en Elden Ring: cada ranura es un personaje con su mundo).
 
-historia.json (lo escribe el servidor): cambios del mundo (árboles talados...) y el estado de cada jugador por nombre.
-historia_mapa.json (lo escribe cada cliente): qué partes del mapa ha descubierto.
+historia_<n>.json (lo escribe el servidor): el personaje creado, cambios del mundo y el estado de cada jugador por nombre.
+historia_mapa_<n>.json (lo escribe cada cliente): qué partes del mapa ha descubierto.
 """
 import json
 import os
 from meta import SAVE_DIR
 
-PATH = os.path.join(SAVE_DIR, 'historia.json')
-MAP_PATH = os.path.join(SAVE_DIR, 'historia_mapa.json')
+SLOTS = 5
 SAVE_VERSION = 1
-P_KEYS = ('char', 'lvl', 'runes', 'weapons', 'slot', 'tals', 'mflasks')
+SLOT = 1
+PATH = MAP_PATH = ''
+
+
+def slot_paths(n):
+    return os.path.join(SAVE_DIR, f'historia_{n}.json'), os.path.join(SAVE_DIR, f'historia_mapa_{n}.json')
+
+
+def use_slot(n):
+    """Elige la ranura con la que se lee y escribe a partir de ahora."""
+    global SLOT, PATH, MAP_PATH
+    SLOT = n
+    PATH, MAP_PATH = slot_paths(n)
+
+
+use_slot(1)
+
+
+def list_slots():
+    """Resumen de cada ranura: None si está vacía."""
+    out = []
+    for n in range(1, SLOTS + 1):
+        d = _read(slot_paths(n)[0])
+        out.append(d.get('pj') if d.get('v') == SAVE_VERSION and isinstance(d.get('pj'), dict) else None)
+    return out
+
+
+def new_slot(n, sc):
+    """Crea una ranura nueva con el personaje recién creado (borra lo que hubiera)."""
+    delete(n)
+    _write(slot_paths(n)[0], {'v': SAVE_VERSION, 'pj': {'name': sc.get('name', ''), 'origin': sc['origin'], 'lvl': 0,
+                                                      'place': '', 'time': 0, 'sc': sc}, 'players': {}})
+P_KEYS = ('char', 'lvl', 'runes', 'weapons', 'slot', 'tals', 'mflasks', 'armor', 'arm_bag')
 
 
 def _read(path):
@@ -61,10 +92,21 @@ def save(world):
         e['pos'] = [round(p.x), round(p.y)]
         g = getattr(p, 'st_grace', None)
         e['grace'] = list(g) if g else None
+        e['graces'] = sorted(p.st_graces)
+        st = [l for l in world.loot.values() if l['k'] == 's' and l['owner'] == p.id]
+        e['stain'] = [round(st[0]['x']), round(st[0]['y']), int(st[0]['amount'])] if st else None
+        if p.sc is not None:
+            e['sc'] = p.sc
         players[p.name] = e
-    out = {'v': SAVE_VERSION, 'mods': [[x, y, v] for (x, y), v in world.gm.mods.items()], 'players': players,
-           'opened': sorted(world.opened),
-           'time': round(world.time + sv.get('time', 0))}
+    t = round(world.time + sv.get('time0', sv.get('time', 0)))
+    sv.setdefault('time0', sv.get('time', 0))
+    pj = dict(sv.get('pj') or {})
+    host = world.players.get(world.host_pid) or next(iter(world.players.values()), None)
+    if host is not None and host.sc is not None:
+        pj.update({'name': host.sc.get('name') or host.name, 'origin': host.sc['origin'], 'lvl': host.lvl, 'sc': host.sc,
+                   'place': world.gm.region_name(host.x, host.y), 'time': t})
+    out = {'v': SAVE_VERSION, 'pj': pj, 'mods': [[x, y, v] for (x, y), v in world.gm.mods.items()], 'players': players,
+           'opened': sorted(world.opened), 'time': t}
     _write(PATH, out)
     sv['players'] = players
 
@@ -80,9 +122,23 @@ def restore_player(world, p):
             if k in e and k != 'char':
                 setattr(p, k, e[k])
         p.slot = max(0, min(2, int(p.slot)))
+        import armaduras
+        arm = p.armor if isinstance(p.armor, dict) else {}
+        p.armor = {sl: (arm.get(sl) if armaduras.valid(arm.get(sl)) and arm[sl]['sl'] == sl else None) for sl in armaduras.SLOTS}
+        p.arm_bag = [it for it in (p.arm_bag if isinstance(p.arm_bag, list) else []) if armaduras.valid(it)]
         p.flasks = p.mflasks
         if e.get('grace'):
             p.st_grace = tuple(e['grace'])
+        p.st_graces = set(int(i) for i in e.get('graces', []) if isinstance(i, int))
+        if isinstance(e.get('sc'), dict):
+            import personaje
+            sc = personaje.clean_sc(e['sc'])
+            if sc:
+                p.sc = sc
+        if e.get('stain'):
+            sx, sy, amt = (int(v) for v in e['stain'])
+            if amt > 0:
+                world.add_loot(float(sx), float(sy), None, kind='s', owner=p.id, amount=amt)
         x, y = e.get('pos') or world.gm.spawn
         return float(x), float(y)
     except (TypeError, ValueError):
@@ -99,8 +155,8 @@ def save_map(d):
     _write(MAP_PATH, d)
 
 
-def delete():
-    for p in (PATH, MAP_PATH):
+def delete(n=None):
+    for p in (slot_paths(n) if n else (PATH, MAP_PATH)):
         try:
             os.remove(p)
         except OSError:

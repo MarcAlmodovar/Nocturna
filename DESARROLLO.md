@@ -16,7 +16,11 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   (minimapa por trozos, mapa del mundo con niebla, avisos de región). Guardado en `historia_guardado.py`.
 - **Relleno genérico descartado por el usuario** (2026-12-07): quiere un mundo denso donde todo tenga su historia. Queda el
   motor de sitios (`mundo.SITES`, `DESIGNED_SITES` vacía) para colocar a mano sitios con historia en H4 y H6–H8.
-- **Siguiente paso:** fase H2 (personaje: creador, atributos, armaduras, recogida DS3, runas, Gracias con viaje rápido, ranuras).
+- **H2 (personaje) terminada**, a falta de que el usuario la pruebe: menú → «Modo historia» → ranura → creador.
+  `personaje.py` (8 atributos, nivel = suma − 79, 7 orígenes, recuerdos, escalado de armas S–E), `heroe.py` (aspecto:
+  16 opciones, retrato frontal y figura en el juego), `creador.py` (ranuras y creador), `armaduras.py` (12 conjuntos de
+  facciones y pueblos, 4 piezas, peso → voltereta). Gracias con menú propio (subir atributos, viajar).
+- **Siguiente paso:** fase H3 (motor de jefes «de verdad»: Ulric y Sir Gaspar).
 
 ## Decisiones del usuario
 
@@ -176,6 +180,32 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-07** — H2 (personaje del modo historia):
+  - **Ranuras** (`historia_guardado.py`): 5 ranuras `historia_<n>.json` + `historia_mapa_<n>.json`, cada una un personaje con
+    su mundo. Pantalla de ranuras (`creador.slots`) con retrato, origen, nivel, lugar y tiempo; borrar con confirmación.
+  - **Creador** (`creador.py`): pestañas Origen (nombre y 7 orígenes), Cuerpo (complexión, altura, piel, voz), Cara (forma,
+    ojos, cejas, nariz, boca), Pelo (22 peinados, 14 colores, 9 barbas), Marcas (cicatrices, pinturas y su color) y Recuerdo.
+    Retrato frontal grande y figura girando, ficha del origen con atributos y escalado del arma. Botón aleatorio.
+    La voz se guarda; sonará cuando haya voces.
+  - **Personaje** (`personaje.py`): Vigor, Mente, Aguante, Fuerza, Destreza, Inteligencia, Fe y Arcano; nivel = suma − 79
+    (como Elden Ring). Cada origen usa las habilidades Q/R/C de una clase de Expedición. Escalado de armas por letras con topes
+    blandos en 40 y 60. Recuerdos: frasco extra, 600 runas, amuleto o Piedra de afilar (arma +1); el caballo ya lo tiene todo el mundo.
+  - **Lugares de Gracia**: se encienden al acercarte (aviso «LUGAR DE GRACIA» y su nombre: el lugar o «Camino de A a B»).
+    Al descansar: menú con Subir de nivel (repartir puntos con +/−, coste total, vista previa de vida, aguante y daño del
+    arma) y Viajar (lista de gracias encendidas con mapa). El servidor comprueba runas, gracia cercana y gracias conocidas.
+  - **Armaduras** (`armaduras.py`): cabeza, torso, brazos y piernas, que se ven en el personaje (casco, colores, hombreras,
+    capa, guantes, botas). 12 conjuntos con dueño: el de cada origen (Guardia Gris, mercenario, Torre, cazador de Limhaven,
+    Llama Velada, callejones, harapos) y el de cada pueblo que vende su mercader (Descendientes, Palafitos, desierto,
+    Forja, Bastión; Brezal vende el de cazador). Defensa = reducción de daño; carga máxima = 20 + 1,6 × Aguante;
+    voltereta ligera / media / pesada / sobrecargado (velocidad, invulnerabilidad y aguante distintos).
+  - **Recogida estilo DS3**: en la historia los objetos del suelo son un brillo blanco («[E] Coger objeto») y al cogerlos
+    sale una ficha abajo a la izquierda. Inventario propio (Tab): personaje con su armadura, atributos, estado, carga,
+    armas, armadura puesta (clic para quitar) y bolsa (clic para poner).
+  - **Runas**: al morir se pierden todas y quedan en la mancha; la mancha se guarda al cerrar el juego.
+  - HUD: retrato redondo del personaje, su nombre y su origen.
+  - `pruebas/t_h2.py` (nuevo): crea una ranura, comprueba origen, arma +1, gracias, subir 4 puntos, viajar, armaduras,
+    compra en el Bastión, voltereta, mancha y que todo se guarda. `t_historia.py` adaptado.
 
 - **2026-12-07** — El usuario no quiere contenido genérico: se quitan los 1.265 sitios al azar. Se conservan el motor
   (plantillas de sitio, enemigos al acercarse, cofres guardados, iconos y avisos) y los mercaderes de las aldeas.

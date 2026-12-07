@@ -43,6 +43,10 @@ Fase H1 (mundo grande del modo historia):
     .venv/bin/python pruebas/t_historia.py          # lugares y regiones (H_*.png), cabalgar midiendo ms, mapa, guardar y restaurar
     HISTORIA=1 .venv/bin/python pruebas/fuzz.py 41 40   # fuzz en el modo historia (teletransportes por todo el mundo)
 
+Fase H2 (personaje):
+
+    .venv/bin/python pruebas/t_h2.py                # ranura, origen, gracias, subir nivel, viajar, armaduras, mancha, guardado (H2_*.png)
+
 En las pruebas `g.frame` ya hace avanzar el servidor local; no hace falta llamar a `srv.update`.
 
 Usan `HOME` en una carpeta temporal (`/tmp/nocturna_pruebas/home`) para no tocar el guardado real,

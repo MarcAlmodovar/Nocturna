@@ -11,6 +11,7 @@ from server_ext import ExtMixin
 from server_dungeon import DungeonMixin
 from server_d import DMixin
 from server_story import StoryMixin
+import personaje
 from contenido_d import PACTS, NOCHE_MAX, daily_today, daily_seed, daily_pacts
 
 TAU = math.tau
@@ -54,6 +55,11 @@ def srv_log_error():
 class Player:
     def __init__(self, pid, name, char):
         self.id, self.name, self.char = pid, name, char
+        self.sc = None            # personaje de la historia: origen, atributos, aspecto (personaje.py)
+        self.armor = {'cabeza': None, 'torso': None, 'brazos': None, 'piernas': None}   # armadura puesta (armaduras.py)
+        self.arm_bag = []         # piezas de armadura guardadas
+        self.st_roll = 'media'
+        self.st_graces = set()    # gracias descubiertas (historia)
         self.x = self.y = 0.0
         self.r = 14
         self.aim, self.ax, self.ay = 0.0, 0.0, 0.0
@@ -792,7 +798,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin):
     # ------------------------------------------------------------ estadísticas
     def calc_stats(self, p):
         c = CHARACTERS[p.char]
-        lv = p.lvl - 1
+        lv = p.lvl - 1 if p.sc is None else 0
         s = {'mhp': c['hp'] * (1 + 0.09 * lv), 'mst': c['st'] * (1 + 0.03 * lv), 'spd': c['spd'], 'dmg': 1 + 0.08 * lv,
              'aspd': 1.0, 'crit': 0.05, 'ls': 0.0, 'dr': 0.0, 'flask': 0.45, 'cdr': 0.0, 'ult': 1.0, 'runes': 1.0, 'stregen': 42}
         mods = {}
@@ -823,6 +829,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin):
         s['stregen'] *= 1 + 0.08 * p.up('aliento')
         s['runes'] *= 1 + 0.12 * p.up('saqueo')
         s['ult'] *= 1 + 0.12 * p.up('llama')
+        if p.sc is not None:
+            personaje.apply_stats(p, s)
         if w and WEAPON_CATS[w['c']].get('innate'):
             s['dr'] += WEAPON_CATS[w['c']]['innate'].get('dr', 0) / 100
         if 'grito' in p.buffs:
@@ -1160,9 +1168,10 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin):
     def do_action(self, p, a):
         if a == 'roll':
             if p.st > 0:
-                p.st = max(0.0, p.st - 16)
+                rl = self.story_roll(p) if self.story else None
+                p.st = max(0.0, p.st - (rl['st'] if rl else 16))
                 p.st_delay = 0.5
-                p.iframe = max(p.iframe, 0.32)
+                p.iframe = max(p.iframe, rl['ifr'] if rl else 0.32)
                 if p.char == 'sombra':
                     p.next_crit = True
                 if p.relics:
@@ -1196,8 +1205,15 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin):
                 p.atk_cd = max(p.atk_cd, 0.15)
         elif a == 'e':
             self.interact(p)
+        elif isinstance(a, list) and len(a) == 2 and a[0] in ('equip', 'unequip') and self.story:
+            self.story_equip(p, a[0], a[1])
         elif a == 'lvl':
-            self.level_up(p)
+            if not self.story:
+                self.level_up(p)
+        elif isinstance(a, list) and len(a) == 2 and a[0] == 'lvlup' and self.story:
+            self.story_lvlup(p, a[1])
+        elif isinstance(a, list) and len(a) == 2 and a[0] == 'travel' and self.story:
+            self.story_travel(p, a[1])
         elif isinstance(a, list) and a and a[0] in ('buy', 'svc', 'sell'):
             self.shop_action(p, a)
         elif isinstance(a, list) and a and a[0] == 'smith':
@@ -1455,6 +1471,11 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin):
         if not inf:
             del self.loot[lid]
         it = dict(l['item']) if inf else l['item']
+        if it['t'] == 'a':
+            p.arm_bag.append(it)
+            self.ev('pick', l['x'], l['y'], it['r'])
+            p.pev.append(['got', it['n'], it['r'], it])
+            return
         if it['t'] == 'c':
             if not self.d_pick_cons(p, l, it) and not inf:
                 self.loot[lid] = l
@@ -1483,7 +1504,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin):
                 if drop_old:
                     self.add_loot(p.x, p.y + 12, old)
         self.ev('pick', l['x'], l['y'], it['r'])
-        p.pev.append(['got', it['n'], it['r']])
+        p.pev.append(['got', it['n'], it['r']] + ([it] if self.story else []))
 
     def open_chest(self, cid, p):
         self.opened.add(cid)
@@ -4474,6 +4495,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin):
               'souls': p.ext.get('souls', 0), 'song': p.ext.get('song', -1), 'rel': p.relics, 'form': p.form if p.form_t > 0 else '',
               'formt': round(p.form_t, 1), 'csh': bool(p.ext.get('cshield'))}
         me.update(self.d_snap_me(p))
+        if self.story:
+            me.update(self.story_snap_me(p))
         p.pev = []
         pl = []
         for q in self.plist():
@@ -4609,7 +4632,7 @@ class Server:
         self.pause_t = 0.0
         self.ip = local_ip() if lan else ''
         if story:
-            self.enter_story()
+            self.enter_story(story if isinstance(story, int) and not isinstance(story, bool) else None)
         else:
             self.enter_hub()
 
@@ -4661,9 +4684,11 @@ class Server:
         for pid, c in self.conns.items():
             c.send(self.welcome(pid))
 
-    def enter_story(self):
+    def enter_story(self, slot=None):
         import mundo
         import historia_guardado as hg
+        if slot:
+            hg.use_slot(slot)
         sv = hg.load()
         self.state = 'story'
         self.gm = mundo.BigMap(sv.get('mods'))
@@ -4707,6 +4732,8 @@ class Server:
                     name = str(m.get('name', 'Jugador'))[:16] or 'Jugador'
                     ch = m.get('char') if m.get('char') in CHARACTERS else 'vanguardia'
                     p = Player(pid, name, ch)
+                    if self.state == 'story':
+                        self.world.story_set_sc(p, m.get('sc'))
                     self.players[pid] = p
                     self.conns[pid] = c
                     if self.host_pid is None:

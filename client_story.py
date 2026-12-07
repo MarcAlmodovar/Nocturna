@@ -6,6 +6,10 @@ import os
 import pygame
 from data import *
 import mundo
+import gfx
+import personaje as pj
+W, H = 1280, 720
+from ui import GOLD
 import historia_guardado as hg
 import ui
 
@@ -259,6 +263,425 @@ class StoryUI:
         self.F.blit(s, 'small', f'Estás en: {here}   ·   Explorado {pct:.0f}%', x0 + size / 2, y0 + size + 12, (220, 210, 190), 'tc')
         self.F.blit(s, 'tiny', f'◆ Gracia  ■ Pueblo  ▲ Campamento  ● Mercader / guarida  ✚ Cementerio   ·   Lugares descubiertos: {len(self.st_sites)}'
                     '   ·   Rueda: zoom  Clic: marca', x0 + size / 2, y0 + size + 34, ui.DIM, 'tc')
+
+    def story_hud_portrait(self, lk):
+        """Retrato redondo del personaje propio para el marco del HUD (se guarda hecho)."""
+        key = (lk[0], tuple(sorted(lk[1].items())))
+        c = getattr(self, 'st_hudp', None)
+        if c and c[0] == key:
+            return c[1]
+        import heroe
+        big = pygame.Surface((160, 160), pygame.SRCALPHA)
+        heroe.draw_portrait(big, (0, -6, 160, 200), lk[1], lk[0], 0.0)
+        img = pygame.transform.smoothscale(big, (76, 76))
+        mask = pygame.Surface((76, 76), pygame.SRCALPHA)
+        pygame.draw.circle(mask, (255, 255, 255, 255), (38, 38), 37)
+        img.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MIN)
+        self.st_hudp = (key, img)
+        return img
+
+    # ------------------------------------------------------------ Lugar de Gracia (H2)
+    def story_grace_open(self):
+        self.st_g = {'tab': 'menu', 'add': {a: 0 for a in pj.ATTRS}, 'sel': 0, 'scroll': 0}
+        self.st_g_hit = []
+
+    def story_grace_cost(self, me):
+        """Nivel nuevo y coste total de los puntos repartidos."""
+        pc = me.get('pc') or {}
+        lv = me['lvl']
+        n = sum(self.st_g['add'].values())
+        return lv + n, sum(pj.level_cost(lv + i) for i in range(n))
+
+    def story_grace_do(self, act):
+        g = self.st_g
+        me = self.me
+        if act == 'lvl':
+            g['tab'], g['sel'] = 'lvl', 0
+        elif act == 'travel':
+            g['tab'], g['sel'], g['scroll'] = 'travel', 0, 0
+        elif act in ('exit', 'back'):
+            if g['tab'] == 'menu' or act == 'exit':
+                self.grace_menu = False
+            else:
+                g['tab'], g['sel'] = 'menu', 0
+                g['add'] = {a: 0 for a in pj.ATTRS}
+        elif isinstance(act, tuple) and act[0] in ('+', '-'):
+            a = act[1]
+            pc = me.get('pc') or {}
+            cur = pc.get('a', {}).get(a, 10) + g['add'][a]
+            if act[0] == '+':
+                _, cost = self.story_grace_cost(me)
+                nxt = pj.level_cost(me['lvl'] + sum(g['add'].values()))
+                if cur < pj.ATTR_MAX and me['ru'] >= cost + nxt:
+                    g['add'][a] += 1
+                else:
+                    self.sfx.play('ui', 0.2)
+                    return
+            elif g['add'][a] > 0:
+                g['add'][a] -= 1
+            self.sfx.play('ui', 0.4)
+            return
+        elif act == 'ok':
+            add = {a: n for a, n in g['add'].items() if n > 0}
+            if add:
+                self.pending_ev.append(['lvlup', add])
+                self.sfx.play('grace', 0.6)
+                g['add'] = {a: 0 for a in pj.ATTRS}
+            return
+        elif isinstance(act, tuple) and act[0] == 'go':
+            self.pending_ev.append(['travel', act[1]])
+            self.grace_menu = False
+        self.sfx.play('ui')
+
+    def story_grace_key(self, k):
+        g = self.st_g
+        if k in (pygame.K_ESCAPE, pygame.K_e):
+            self.story_grace_do('back' if k == pygame.K_ESCAPE else 'exit')
+            return
+        if g['tab'] == 'menu':
+            opts = ['lvl', 'travel', 'exit']
+            if k in (pygame.K_UP, pygame.K_w):
+                g['sel'] = (g['sel'] - 1) % 3
+            elif k in (pygame.K_DOWN, pygame.K_s):
+                g['sel'] = (g['sel'] + 1) % 3
+            elif k in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
+                self.story_grace_do(opts[g['sel']])
+        elif g['tab'] == 'lvl':
+            if k in (pygame.K_UP, pygame.K_w):
+                g['sel'] = (g['sel'] - 1) % len(pj.ATTRS)
+            elif k in (pygame.K_DOWN, pygame.K_s):
+                g['sel'] = (g['sel'] + 1) % len(pj.ATTRS)
+            elif k in (pygame.K_RIGHT, pygame.K_d, pygame.K_PLUS, pygame.K_KP_PLUS):
+                self.story_grace_do(('+', pj.ATTRS[g['sel']]))
+            elif k in (pygame.K_LEFT, pygame.K_a, pygame.K_MINUS, pygame.K_KP_MINUS):
+                self.story_grace_do(('-', pj.ATTRS[g['sel']]))
+            elif k in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                self.story_grace_do('ok')
+        elif g['tab'] == 'travel':
+            lst = self.story_grace_list()
+            if not lst:
+                return
+            if k in (pygame.K_UP, pygame.K_w):
+                g['sel'] = (g['sel'] - 1) % len(lst)
+            elif k in (pygame.K_DOWN, pygame.K_s):
+                g['sel'] = (g['sel'] + 1) % len(lst)
+            elif k in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
+                self.story_grace_do(('go', lst[g['sel']]))
+
+    def story_grace_click(self, pos):
+        for r, act in getattr(self, 'st_g_hit', []):
+            if pygame.Rect(r).collidepoint(pos):
+                self.story_grace_do(act)
+                break
+        self.lmb = False
+
+    def story_grace_wheel(self, d):
+        if self.st_g['tab'] == 'travel':
+            n = len(self.story_grace_list())
+            self.st_g['scroll'] = max(0, min(max(0, n - 9), self.st_g['scroll'] - d))
+
+    def story_grace_list(self):
+        """Gracias descubiertas a las que se puede viajar (menos en la que estás)."""
+        P = mundo.plan()
+        out = []
+        for gi in self.me.get('sgr', []):
+            gx, gy = P.graces[gi]
+            if abs(gx - self.px) < 300 and abs(gy - self.py) < 300:
+                continue
+            out.append(gi)
+        return sorted(out, key=lambda i: P.grace_names[i])
+
+    def story_grace_here(self):
+        P = mundo.plan()
+        best = min(range(len(P.graces)), key=lambda i: (P.graces[i][0] - self.px) ** 2 + (P.graces[i][1] - self.py) ** 2)
+        return P.grace_names[best]
+
+    def story_draw_grace(self, s, me):
+        F = self.F
+        g = self.st_g
+        hit = self.st_g_hit = []
+        mpos = pygame.mouse.get_pos()
+        w_, h_ = (420, 300) if g['tab'] == 'menu' else (900, 560)
+        x0, y0 = W / 2 - w_ / 2, H / 2 - h_ / 2
+        ui.panel(s, (x0, y0, w_, h_), 238)
+        gfx.add_glow(s, W / 2, y0 + 36, 70, (120, 90, 30))
+        F.blit(s, 'big', self.story_grace_here(), W / 2, y0 + 14, (255, 220, 140), 'tc')
+
+        def button(r, text, act, sel=False, on=True):
+            r = pygame.Rect(r)
+            hov = r.collidepoint(mpos)
+            pygame.draw.rect(s, (54, 44, 30) if (hov or sel) and on else (22, 19, 26), r, border_radius=4)
+            pygame.draw.rect(s, (255, 220, 150) if (hov or sel) and on else gfx_shade(GOLD, 0.6), r, 1 + int(hov or sel), border_radius=4)
+            F.blit(s, 'ui', text, r.centerx, r.centery, (250, 240, 215) if on else (110, 100, 95), 'c')
+            if on:
+                hit.append((r, act))
+
+        if g['tab'] == 'menu':
+            F.blit(s, 'small', 'Has descansado: vida y frascos restaurados', W / 2, y0 + 58, (210, 200, 180), 'tc')
+            for i, (t, a) in enumerate((('Subir de nivel', 'lvl'), ('Viajar', 'travel'), ('Salir', 'exit'))):
+                button((W / 2 - 130, y0 + 100 + i * 54, 260, 42), t, a, g['sel'] == i)
+            F.blit(s, 'tiny', '[Enter] Elegir   [Esc] Salir', W / 2, y0 + h_ - 22, (160, 150, 140), 'tc')
+            return
+        if g['tab'] == 'lvl':
+            pc = me.get('pc') or {'a': {a: 10 for a in pj.ATTRS}, 'o': 'caballero'}
+            at = pc['a']
+            new_lv, cost = self.story_grace_cost(me)
+            lv = me['lvl']
+            F.blit(s, 'med', f"Nivel {lv}" + (f"  →  {new_lv}" if new_lv != lv else ''), x0 + 30, y0 + 64, (240, 230, 210))
+            F.blit(s, 'ui', f"Runas: {me['ru']}", x0 + 30, y0 + 100, (230, 220, 200))
+            nxt = pj.level_cost(new_lv)
+            F.blit(s, 'ui', f"Coste: {cost}" if cost else f"Siguiente punto: {nxt}", x0 + 220, y0 + 100,
+                   (140, 255, 160) if me['ru'] >= max(cost, nxt) else (255, 150, 130))
+            yy = y0 + 140
+            for i, a in enumerate(pj.ATTRS):
+                v0 = at.get(a, 10)
+                add = g['add'][a]
+                r = pygame.Rect(x0 + 24, yy, 420, 36)
+                sel = g['sel'] == i
+                if r.collidepoint(mpos):
+                    g['sel'] = i
+                    sel = True
+                pygame.draw.rect(s, (40, 34, 30) if sel else (20, 18, 24), r, border_radius=4)
+                if sel:
+                    pygame.draw.rect(s, gfx_shade(GOLD, 0.8), r, 1, border_radius=4)
+                F.blit(s, 'ui', pj.ATTR_NAMES[a], r.x + 12, r.centery, (230, 220, 200), 'ml')
+                F.blit(s, 'uib', str(v0 + add), r.x + 250, r.centery, (140, 255, 160) if add else (240, 235, 225), 'mr')
+                button((r.x + 270, r.y + 4, 40, 28), '-', ('-', a), on=add > 0)
+                button((r.x + 318, r.y + 4, 40, 28), '+', ('+', a), on=v0 + add < pj.ATTR_MAX)
+                if add:
+                    F.blit(s, 'small', f"+{add}", r.x + 400, r.centery, (140, 255, 160), 'mr')
+                yy += 42
+            sa = pj.ATTRS[g['sel']]
+            F.blit(s, 'small', pj.ATTR_DESC[sa], x0 + 30, yy + 6, (190, 185, 175))
+            # vista previa de lo que cambia
+            new = {a: at.get(a, 10) + g['add'][a] for a in pj.ATTRS}
+            px_ = x0 + 480
+            F.blit(s, 'uib', 'Resultado', px_, y0 + 140, (255, 215, 140))
+            st = me.get('stats', {})
+            w = (me.get('ws') or [None])[me.get('sl', 0)] if me.get('ws') else None
+            cat = w['c'] if w else 'punos'
+            rows = [('Vida', me['mhp'], me['mhp'] * pj.hp_mult(new['vig']) / pj.hp_mult(at.get('vig', 10)), '{:.0f}'),
+                    ('Aguante', me['mst'], me['mst'] * pj.st_mult(new['agu']) / pj.st_mult(at.get('agu', 10)), '{:.0f}'),
+                    ('Daño del arma', st.get('dmg', 1), st.get('dmg', 1) * pj.weapon_bonus(new, cat) / pj.weapon_bonus(at, cat), 'x{:.2f}')]
+            for i, (lab, a_, b_, fmt) in enumerate(rows):
+                y_ = y0 + 172 + i * 28
+                F.blit(s, 'ui', lab, px_, y_, (215, 210, 200))
+                F.blit(s, 'ui', fmt.format(a_), px_ + 230, y_, (230, 225, 215), 'tr')
+                if abs(b_ - a_) > 1e-3:
+                    F.blit(s, 'ui', '→ ' + fmt.format(b_), px_ + 340, y_, (140, 255, 160), 'tr')
+            y_ = y0 + 270
+            F.blit(s, 'uib', 'Escalado de tu arma' + (f" ({w['n']})" if w else ''), px_, y_, (255, 215, 140))
+            y_ += 26
+            sc_ = pj.scaling(cat)
+            F.blit(s, 'ui', '   '.join(f"{pj.ATTR_NAMES[a]} {gr}" for a, gr in sc_.items()), px_, y_, (220, 215, 205))
+            y_ += 40
+            F.blit(s, 'small', 'Los atributos rinden menos a partir de 40 y de 60.', px_, y_, (170, 165, 160))
+            can = cost > 0 and me['ru'] >= cost
+            button((px_ + 60, y0 + h_ - 76, 260, 44), 'Confirmar  [Enter]', 'ok', on=can)
+            button((x0 + 24, y0 + h_ - 62, 140, 36), 'Volver', 'back')
+            F.blit(s, 'tiny', '↑↓ elegir   ←→ / clic quitar y poner   [Esc] Volver', W / 2, y0 + h_ - 18, (160, 150, 140), 'tc')
+            return
+        # viajar
+        P = mundo.plan()
+        lst = self.story_grace_list()
+        F.blit(s, 'small', 'Viaja a cualquier Lugar de Gracia que hayas encendido', W / 2, y0 + 58, (210, 200, 180), 'tc')
+        if not lst:
+            F.blit(s, 'ui', 'Aún no has encontrado otros Lugares de Gracia.', W / 2, y0 + 200, (200, 190, 180), 'tc')
+        g['sel'] = min(g['sel'], max(0, len(lst) - 1))
+        if g['sel'] < g['scroll']:
+            g['scroll'] = g['sel']
+        elif g['sel'] >= g['scroll'] + 9:
+            g['scroll'] = g['sel'] - 8
+        for j, gi in enumerate(lst[g['scroll']:g['scroll'] + 9]):
+            i = j + g['scroll']
+            r = pygame.Rect(x0 + 24, y0 + 96 + j * 44, 470, 38)
+            if r.collidepoint(mpos):
+                g['sel'] = i
+            gx, gy = P.graces[gi]
+            reg = self.gm.region_name(gx, gy) if hasattr(self.gm, 'region_name') else ''
+            button(r, '', ('go', gi), g['sel'] == i)
+            F.blit(s, 'ui', P.grace_names[gi], r.x + 14, r.centery - 7, (250, 235, 200), 'ml')
+            F.blit(s, 'tiny', reg, r.x + 14, r.centery + 10, (170, 165, 155), 'ml')
+        # mapita con la gracia elegida
+        mx0, my0, ms = x0 + 520, y0 + 96, 350
+        ov = self.story_big_map() if hasattr(self, 'story_big_map') else None
+        if ov is not None:
+            s.blit(pygame.transform.smoothscale(ov, (ms, ms)), (mx0, my0))
+        pygame.draw.rect(s, gfx_shade(GOLD, 0.7), (mx0, my0, ms, ms), 1)
+        f = ms / (mundo.WORLD * TILE)
+        for gi in self.me.get('sgr', []):
+            gx, gy = P.graces[gi]
+            on = lst and gi == lst[g['sel']]
+            pygame.draw.circle(s, (255, 230, 140) if on else (200, 170, 90), (mx0 + gx * f, my0 + gy * f), 6 if on else 3)
+        pygame.draw.circle(s, (120, 220, 255), (mx0 + self.px * f, my0 + self.py * f), 4)
+        button((x0 + 24, y0 + h_ - 62, 140, 36), 'Volver', 'back')
+        F.blit(s, 'tiny', '↑↓ elegir   [Enter] Viajar   [Esc] Volver', W / 2, y0 + h_ - 18, (160, 150, 140), 'tc')
+
+    # ------------------------------------------------------------ objetos (H2): fichas al coger y armadura
+    def story_item_icon(self, it, size):
+        import heroe
+        if it['t'] == 'w':
+            return gfx.weapon_icon(it['c'], size, it['r'], it['e'])
+        if it['t'] == 'a':
+            return heroe.armor_icon(it, size)
+        if it['t'] == 'c':
+            from client_d import cons_icon
+            return cons_icon(it['k'], size)
+        return gfx.talisman_icon(it['k'], size, it['r'])
+
+    def story_card(self, it):
+        cards = getattr(self, 'st_cards', [])
+        cards.append([it, self.t])
+        self.st_cards = cards[-4:]
+
+    def story_draw_cards(self, s):
+        """Fichas de «objeto obtenido» como en Dark Souls (abajo a la izquierda, se apagan solas)."""
+        cards = [c for c in getattr(self, 'st_cards', []) if self.t - c[1] < 4.0]
+        self.st_cards = cards
+        F = self.F
+        for i, (it, t0) in enumerate(reversed(cards)):
+            age = self.t - t0
+            a = min(1.0, age / 0.25, (4.0 - age) / 0.6)
+            x0, y0 = 20, H - 250 - i * 66
+            w_, h_ = 360, 58
+            surf = pygame.Surface((w_, h_), pygame.SRCALPHA)
+            surf.fill((10, 8, 12, 215))
+            pygame.draw.rect(surf, RARITY_COLORS[it['r']] + (255,), (0, 0, w_, h_), 1)
+            pygame.draw.line(surf, RARITY_COLORS[it['r']] + (255,), (0, 0), (0, h_), 3)
+            surf.blit(self.story_item_icon(it, 46), (8, 6))
+            F.blit(surf, 'uib', it['n'], 64, 8, RARITY_COLORS[it['r']])
+            F.blit(surf, 'tiny', 'Objeto obtenido' if it['t'] != 'a' else 'Armadura guardada  ·  [Tab] para ponértela', 64, 32, (190, 185, 175))
+            surf.set_alpha(int(255 * max(0.0, a)))
+            s.blit(surf, (x0 - (1 - min(1.0, age / 0.25)) * 30, y0))
+
+    def story_inv_click(self, pos):
+        for r, act in getattr(self, 'st_inv_hit', []):
+            if pygame.Rect(r).collidepoint(pos):
+                self.pending_ev.append(list(act))
+                self.sfx.play('ui')
+                break
+        self.lmb = False
+
+    def story_draw_inventory(self, s, me):
+        """Inventario de la historia: personaje, atributos, armadura puesta, bolsa de armaduras y armas."""
+        import heroe
+        import armaduras as ar
+        F = self.F
+        hit = self.st_inv_hit = []
+        mpos = pygame.mouse.get_pos()
+        w_, h_ = 1060, 600
+        x0, y0 = W / 2 - w_ / 2, H / 2 - h_ / 2
+        ui.panel(s, (x0, y0, w_, h_), 240)
+        pc = me.get('pc') or {'o': 'caballero', 'a': {a: 10 for a in pj.ATTRS}, 'n': self.name}
+        lk = self.st_looks.get(self.myid)
+        o = pj.ORIGINS.get(pc['o'], pj.ORIGINS['caballero'])
+        # personaje
+        fr = pygame.Rect(x0 + 18, y0 + 18, 230, 300)
+        pygame.draw.rect(s, (16, 14, 20), fr)
+        pygame.draw.ellipse(s, (30, 26, 24), (fr.centerx - 50, fr.bottom - 40, 100, 22))
+        if lk:
+            w = (me.get('ws') or [None])[me.get('sl', 0)]
+            heroe.draw_hero(s, fr.centerx, fr.bottom - 30, math.pi / 2 + 0.35 * math.sin(self.t * 0.6), lk[1], lk[0], self.t, 3.2,
+                            w['c'] if w else None, moving=False, arm=me.get('arm') and ar.vis(me['arm']))
+        pygame.draw.rect(s, gfx_shade(GOLD, 0.7), fr, 1)
+        F.blit(s, 'med', pc.get('n', ''), x0 + 20, fr.bottom + 8, (250, 235, 200))
+        F.blit(s, 'small', f"{o['name']}  ·  Nivel {me['lvl']}", x0 + 20, fr.bottom + 40, (210, 200, 190))
+        yy = fr.bottom + 66
+        for i, a in enumerate(pj.ATTRS):
+            xx = x0 + 20 + (i % 2) * 118
+            F.blit(s, 'small', f"{pj.ATTR_NAMES[a][:5]}.", xx, yy + (i // 2) * 20, (190, 185, 175))
+            F.blit(s, 'small', str(pc['a'].get(a, 10)), xx + 100, yy + (i // 2) * 20, (245, 238, 220), 'tr')
+        # estadísticas
+        st = me.get('stats', {})
+        cx = x0 + 280
+        F.blit(s, 'uib', 'Estado', cx, y0 + 20, (255, 215, 140))
+        rows = [('Vida', f"{int(me['hp'])}/{int(me['mhp'])}"), ('Aguante', int(me['mst'])), ('Daño', f"x{st.get('dmg', 1):.2f}"),
+                ('Reducción de daño', f"{st.get('dr', 0) * 100:.0f}%"), ('Crítico', f"{st.get('crit', 0) * 100:.0f}%"),
+                ('Velocidad', int(st.get('spd', 0))), ('Frascos', f"{me['fl']}/{me['mfl']}"), ('Runas', me['ru'])]
+        for i, (k_, v_) in enumerate(rows):
+            F.blit(s, 'small', k_, cx, y0 + 46 + i * 20, (200, 195, 185))
+            F.blit(s, 'small', str(v_), cx + 200, y0 + 46 + i * 20, (245, 238, 220), 'tr')
+        # carga y voltereta
+        eq = me.get('eq') or [0, 1]
+        roll = ar.ROLLS.get(me.get('roll', 'media'), ar.ROLLS['media'])
+        yy = y0 + 220
+        F.blit(s, 'uib', 'Carga', cx, yy, (255, 215, 140))
+        f = eq[0] / max(1, eq[1])
+        bw = 200
+        pygame.draw.rect(s, (24, 20, 26), (cx, yy + 26, bw, 12))
+        colr = (120, 220, 140) if f <= 0.3 else (220, 210, 120) if f <= 0.7 else (230, 150, 80) if f <= 1.0 else (230, 70, 60)
+        pygame.draw.rect(s, colr, (cx, yy + 26, int(bw * min(1.0, f)), 12))
+        for q in (0.3, 0.7):
+            pygame.draw.line(s, (90, 84, 80), (cx + bw * q, yy + 24), (cx + bw * q, yy + 40))
+        pygame.draw.rect(s, (90, 84, 80), (cx, yy + 26, bw, 12), 1)
+        F.blit(s, 'small', f"{eq[0]:.1f} / {eq[1]:.1f}", cx, yy + 44, (220, 215, 205))
+        F.blit(s, 'small', f"Voltereta {roll['name'].lower()}", cx + 200, yy + 44, colr, 'tr')
+        F.blit(s, 'tiny', 'Aguante sube la carga máxima.', cx, yy + 66, (160, 155, 148))
+        # armas
+        yy = y0 + 320
+        F.blit(s, 'uib', 'Armas  (1-3 cambiar)', cx, yy, (255, 215, 140))
+        for i, w__ in enumerate(me['ws']):
+            r = pygame.Rect(cx, yy + 26 + i * 56, 48, 48)
+            pygame.draw.rect(s, (24, 22, 30), r)
+            if w__:
+                s.blit(gfx.weapon_icon(w__['c'], 44, w__['r'], w__['e']), (r.x + 2, r.y + 2))
+                pygame.draw.rect(s, RARITY_COLORS[w__['r']], r, 2 if i != me['sl'] else 3)
+                F.blit(s, 'small', w__['n'], r.right + 8, r.y + 4, RARITY_COLORS[w__['r']])
+                sc_ = pj.scaling(w__['c'])
+                F.blit(s, 'tiny', '  '.join(f"{pj.ATTR_NAMES[a][:3]} {g}" for a, g in sc_.items()), r.right + 8, r.y + 26, (190, 185, 175))
+            else:
+                pygame.draw.rect(s, (60, 56, 60), r, 1)
+        # armadura puesta
+        ax = x0 + 560
+        F.blit(s, 'uib', 'Armadura puesta  (clic para quitar)', ax, y0 + 20, (255, 215, 140))
+        arm = me.get('arm') or {}
+        tip = None
+        for i, sl in enumerate(ar.SLOTS):
+            r = pygame.Rect(ax, y0 + 48 + i * 60, 470, 54)
+            it = arm.get(sl)
+            hov = r.collidepoint(mpos)
+            pygame.draw.rect(s, (40, 34, 30) if hov and it else (20, 18, 24), r, border_radius=4)
+            pygame.draw.rect(s, RARITY_COLORS[it['r']] if it else (60, 56, 60), r, 1, border_radius=4)
+            F.blit(s, 'tiny', ar.SLOT_NAMES[sl], r.x + 58, r.y + 4, (160, 155, 148))
+            if it:
+                s.blit(heroe.armor_icon(it, 46), (r.x + 4, r.y + 4))
+                F.blit(s, 'small', it['n'], r.x + 58, r.y + 18, RARITY_COLORS[it['r']])
+                F.blit(s, 'tiny', f"Def. {it['d'] * 100:.1f}%   Peso {it['w']:.1f}", r.right - 10, r.y + 6, (200, 195, 185), 'tr')
+                hit.append((r, ('unequip', sl)))
+                if hov:
+                    tip = it
+            else:
+                F.blit(s, 'small', 'Nada', r.x + 58, r.y + 18, (120, 112, 105))
+        # bolsa
+        by = y0 + 300
+        bag = me.get('bag') or []
+        F.blit(s, 'uib', f'Bolsa  ({len(bag)})  (clic para ponerte)', ax, by, (255, 215, 140))
+        n = 9
+        for i, it in enumerate(bag[:2 * n]):
+            r = pygame.Rect(ax + (i % n) * 52, by + 28 + (i // n) * 52, 48, 48)
+            hov = r.collidepoint(mpos)
+            pygame.draw.rect(s, (40, 34, 30) if hov else (24, 22, 30), r)
+            s.blit(heroe.armor_icon(it, 44), (r.x + 2, r.y + 2))
+            pygame.draw.rect(s, RARITY_COLORS[it['r']], r, 1 + hov)
+            hit.append((r, ('equip', i)))
+            if hov:
+                tip = it
+        if not bag:
+            F.blit(s, 'small', 'Vacía. Las armaduras se compran a los mercaderes de cada pueblo.', ax, by + 34, (150, 145, 138))
+        if tip:
+            ty = by + 150
+            F.blit(s, 'uib', tip['n'], ax, ty, RARITY_COLORS[tip['r']])
+            cur = arm.get(tip['sl'])
+            F.blit(s, 'small', f"{ar.SLOT_NAMES[tip['sl']]}  ·  Defensa {tip['d'] * 100:.1f}%  ·  Peso {tip['w']:.1f}", ax, ty + 24, (220, 215, 205))
+            if cur and cur is not tip:
+                dd = (tip['d'] - cur['d']) * 100
+                dw = tip['w'] - cur['w']
+                F.blit(s, 'small', f"vs. puesta: {'+' if dd >= 0 else ''}{dd:.1f}% defensa, {'+' if dw >= 0 else ''}{dw:.1f} peso", ax, ty + 44,
+                       (140, 255, 160) if dd >= 0 else (255, 150, 130))
+            from client import wrap
+            for j, ln in enumerate(wrap(ar.SETS[tip['set']]['who'], F.f['small'], 470)):
+                F.blit(s, 'small', ln, ax, ty + 70 + j * 18, (175, 170, 160))
+        F.blit(s, 'tiny', '[Tab] Cerrar', W / 2, y0 + h_ - 20, (160, 150, 140), 'tc')
 
 
 SITE_COLS = {'campamento': (235, 140, 60), 'ruina': (175, 172, 180), 'torre': (200, 190, 170), 'cementerio': (235, 235, 245),

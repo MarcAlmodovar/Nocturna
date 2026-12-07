@@ -131,7 +131,7 @@ for r in range(1, 40):
     if hit: break
 if hit:
     gm.set_decor(hit[0], hit[1], 25)
-p.lvl, p.runes = 7, 1234
+p.sc['attrs']['vig'] += 2; p.lvl, p.runes = __import__('personaje').level_of(p.sc['attrs']), 1234
 pos = (p.x, p.y)
 g.story_save_map()
 srv.close()
@@ -140,7 +140,7 @@ srv2, g2 = conectar()
 p2 = srv2.world.players[1]
 print('restaurado: nivel', p2.lvl, 'runas', p2.runes, 'distancia', round(math.hypot(p2.x - pos[0], p2.y - pos[1])), 'tocón', hit and srv2.world.gm.decor[hit[1] * mundo.WORLD + hit[0]] == 25,
       'descubierto', len(g2.st_seen))
-assert p2.lvl == 7 and p2.runes == 1234
+assert p2.lvl == p.lvl and p2.runes == 1234
 assert abiertos <= srv2.world.opened, 'los cofres abiertos no se guardan'
 print('cofres abiertos guardados', len(srv2.world.opened))
 print('ok')

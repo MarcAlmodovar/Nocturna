@@ -20,6 +20,7 @@ from client_anim import AnimFX
 from client_menus import MenusUI
 from client_d import DClient, D_EVENTS, cons_icon
 from client_story import StoryUI
+import heroe
 from sfx import ELEM_SFX
 from contenido_d import tal_pair, TAL_FAMILIES
 from gfx import shade, mix, add_glow, glow, shadow, pt, epoly, max_glow, puff
@@ -146,6 +147,10 @@ class Fonts:
             x = x - w
         elif anchor == 'bc':
             x, y = x - w / 2, y - h
+        elif anchor == 'ml':
+            y = y - h / 2
+        elif anchor == 'mr':
+            x, y = x - w, y - h / 2
         if alpha is not None and alpha < 255:
             s = s.copy()
             s.set_alpha(int(max(0, alpha)))
@@ -321,6 +326,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.show_help = True
         self.help_t = 0.0
         self.grace_menu = False
+        self.st_looks = {}
+        self._hero_lk = None
         self.pause = False
         self.over = None
         self.amb = [255.0, 255.0, 255.0]
@@ -530,6 +537,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 elif k == pygame.K_ESCAPE:
                     self.exit = True
                 return
+            if self.grace_menu and self.story:
+                self.story_grace_key(k)
+                return
             if self.grace_menu:
                 if k in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE, pygame.K_l):
                     self.pending_ev.append('lvl')
@@ -578,12 +588,19 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         elif ev.type == pygame.MOUSEBUTTONDOWN:
             if ev.button == 1:
                 self.lmb = True
+                if self.show_inv and self.story:
+                    self.story_inv_click(ev.pos)
                 if self.grace_menu:
-                    self.grace_click(ev.pos)
+                    if self.story:
+                        self.story_grace_click(ev.pos)
+                    else:
+                        self.grace_click(ev.pos)
             elif ev.button == 3:
                 self.rmb = True
             elif ev.button == 2:
                 self.pending_ev.append('art')
+            elif ev.button in (4, 5) and self.grace_menu and self.story:
+                self.story_grace_wheel(1 if ev.button == 4 else -1)
             elif ev.button in (4, 5) and self.me:
                 ws = self.me.get('ws', [])
                 cur = self.me.get('sl', 0)
@@ -859,10 +876,10 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             hov = pygame.Rect(r).collidepoint(mpos)
             pygame.draw.rect(s, (30, 26, 34) if not hov else (44, 38, 46), r)
             pygame.draw.rect(s, RARITY_COLORS[it['r']] if not sold else (60, 56, 60), r, 1)
-            ic = gfx.weapon_icon(it['c'], 46, it['r'], it['e']) if it['t'] == 'w' else gfx.talisman_icon(it['k'], 46, it['r'])
+            ic = gfx.weapon_icon(it['c'], 46, it['r'], it['e']) if it['t'] == 'w' else heroe.armor_icon(it, 46) if it['t'] == 'a' else gfx.talisman_icon(it['k'], 46, it['r'])
             s.blit(ic, (r[0] + 5, r[1] + 5))
             F.blit(s, 'ui', it['n'], r[0] + 60, r[1] + 6, RARITY_COLORS[it['r']] if not sold else (110, 100, 95))
-            F.blit(s, 'tiny', item_lines(it)[0] if it['t'] == 'w' else item_lines(it)[1], r[0] + 60, r[1] + 32, (190, 185, 175))
+            F.blit(s, 'tiny', item_lines(it)[0] if it['t'] in ('w', 'a') else item_lines(it)[1], r[0] + 60, r[1] + 32, (190, 185, 175))
             if sold:
                 F.blit(s, 'uib', 'VENDIDO', r[0] + r[2] - 70, r[1] + 28, (140, 120, 110), 'c')
             else:
@@ -935,8 +952,14 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             a = self.facing
             mx, my = math.cos(a), math.sin(a)
         l = math.hypot(mx, my)
-        self.roll_v = (mx / l * 560, my / l * 560)
-        self.roll_t = 0.3
+        if self.story:
+            import armaduras
+            rl = armaduras.ROLLS.get(me.get('roll', 'media'), armaduras.ROLLS['media'])
+            self.roll_v = (mx / l * rl['v'], my / l * rl['v'])
+            self.roll_t = rl['t']
+        else:
+            self.roll_v = (mx / l * 560, my / l * 560)
+            self.roll_t = 0.3
         self.roll_cd = 0.5
         self.pending_ev.append('roll')
         self.sfx.play('roll')
@@ -1035,6 +1058,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 import traceback
                 traceback.print_exc()
         self.me = me
+        if 'lk' in me:
+            self.st_looks = {int(k_): v_ for k_, v_ in me['lk'].items()}
         seen = set()
         for d in m['pl']:
             pid = d[0]
@@ -1127,8 +1152,16 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         elif k == 'grace':
             self.sfx.play('grace', 0.7)
             self.grace_menu = True
+            if self.story:
+                self.story_grace_open()
+        elif k == 'gracefound':
+            self.banner('LUGAR DE GRACIA', mundo_grace_name(pe[1]), 3.5)
+            self.sfx.play('grace', 0.5)
         elif k == 'got':
-            self.notify(f'Obtenido: {pe[1]}', RARITY_COLORS[pe[2]])
+            if self.story and len(pe) > 3:
+                self.story_card(pe[3])
+            else:
+                self.notify(f'Obtenido: {pe[1]}', RARITY_COLORS[pe[2]])
             self.sfx.play('pickup')
         elif k == 'msg':
             self.notify(pe[1])
@@ -2545,6 +2578,16 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 continue
             r = it['r']
             col = RARITY_COLORS[r]
+            if self.story:
+                # como en Dark Souls: solo un brillo blanco; qué es se sabe al cogerlo
+                bob = math.sin(t * 2.2 + lid) * 2
+                glows.append((x, y - 8 + bob, 30, (200, 210, 230)))
+                lights.append((x, y, 110, (190, 200, 230)))
+                pygame.draw.circle(s, (235, 240, 255), (sx, sy - 8 + bob), 4)
+                pygame.draw.circle(s, (255, 255, 255), (sx, sy - 8 + bob), 2)
+                if self.rng.random() < 0.12:
+                    self.parts.add(x + self.rng.uniform(-6, 6), y - 4, 0, -36, 0.9, 2, (220, 230, 255), 1)
+                continue
             if it.get('u'):
                 col = mix((255, 120, 255), (255, 220, 120), 0.5 + 0.5 * math.sin(t * 3))
                 glows.append((x, y - 30, 40, col))
@@ -2901,6 +2944,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         d = v.d
         pid, _, _, aim, hp, mhp, char, fl, wcat, wr, name, lvl, rev, score, kills, welem = d[:16]
         skin = d[16] if len(d) > 16 else ''
+        self._hero_lk = self.st_looks.get(pid) if self.story else None
         me = pid == self.myid
         if me:
             x, y = self.px, self.py
@@ -3052,6 +3096,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             finally:
                 gfx34.no_shadows(False)
             tl.put(s, sx, sy, R, 0.6 if wcat != 'f_espectro' else 1.0, shadow_k=0.8)
+        elif self._hero_lk:
+            heroe.draw_hero(s, sx, sy, aim, self._hero_lk[1], self._hero_lk[0], t, scale, wcat, wang, moving, glowc,
+                            arm=self._hero_lk[2] if len(self._hero_lk) > 2 else None)
         else:
             gfx_ext.draw_char(s, sx, sy, aim, char, skin, t, scale, wcat, wang, moving, glowc)
         if aura and self.rng.random() < 0.35:
@@ -3499,13 +3546,22 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         # --- marco superior izquierdo
         panel(s, (12, 12, 372, 96))
         pygame.draw.circle(s, (20, 18, 26), (56, 60), 38)
-        s.blit(self.portraits[mychar], (24, 26))
+        pc = me.get('pc') if self.story else None
+        if pc and self.myid in self.st_looks:
+            s.blit(self.story_hud_portrait(self.st_looks[self.myid]), (18, 22))
+        else:
+            s.blit(self.portraits[mychar], (24, 26))
         pygame.draw.circle(s, GOLD, (56, 60), 38, 2)
         pygame.draw.circle(s, (20, 18, 26), (84, 90), 14)
         pygame.draw.circle(s, GOLD, (84, 90), 14, 1)
         F.blit(s, 'uib', str(me['lvl']), 84, 90, (255, 230, 160), 'c')
-        F.blit(s, 'ui', f"{self.name}", 104, 18, (240, 230, 210))
-        F.blit(s, 'small', c['name'], 370, 20, shade(c['col2'], 1.0) if sum(c['col2']) > 200 else (200, 200, 220), 'tr')
+        F.blit(s, 'ui', pc['n'] if pc else f"{self.name}", 104, 18, (240, 230, 210))
+        if pc:
+            import personaje
+            o = personaje.ORIGINS.get(pc['o'], personaje.ORIGINS['caballero'])
+            F.blit(s, 'small', o['name'], 370, 20, shade(o['col2'], 1.0) if sum(o['col2']) > 200 else (200, 200, 220), 'tr')
+        else:
+            F.blit(s, 'small', c['name'], 370, 20, shade(c['col2'], 1.0) if sum(c['col2']) > 200 else (200, 200, 220), 'tr')
         bx, by, bw = 104, 42, 268
         pygame.draw.rect(s, (30, 10, 12), (bx, by, bw, 16))
         pygame.draw.rect(s, (230, 210, 160), (bx, by, int(bw * self.hp_trail), 16))
@@ -3521,8 +3577,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         ru = me['ru']
         rc = (255, 214, 120) if ru < cost else (140, 255, 160)
         F.blit(s, 'small', f"◈ {ru}", bx, by + 34, rc)
-        F.blit(s, 'tiny', f"Siguiente nivel: {cost}" if me['lvl'] < MAX_LEVEL else "Nivel máximo", bx + 90, by + 36, (190, 180, 160))
-        if ru >= cost and me['lvl'] < MAX_LEVEL:
+        mxl = 713 if self.story else MAX_LEVEL
+        F.blit(s, 'tiny', f"Siguiente nivel: {cost}" if me['lvl'] < mxl else "Nivel máximo", bx + 90, by + 36, (190, 180, 160))
+        if ru >= cost and me['lvl'] < mxl:
             F.blit(s, 'tiny', '¡Sube de nivel en un Lugar de Gracia!', bx + 268, by + 50, (140, 255, 160), 'tr', alpha=150 + 100 * math.sin(self.t * 4))
         # despertar
         tfn = CHAR_TF[mychar][0]
@@ -3625,9 +3682,11 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.draw_overlay(s, 'npc', self.npc_dlg, self.draw_npc_dlg)
         if me.get('drop'):
             self.draw_drop(s, me)
-        self.draw_overlay(s, 'grace', self.grace_menu, lambda surf: self.draw_grace(surf, me))
+        self.draw_overlay(s, 'grace', self.grace_menu, lambda surf: (self.story_draw_grace if self.story else self.draw_grace)(surf, me))
         self.draw_overlay(s, 'map', self.show_map, self.draw_bigmap)
-        self.draw_overlay(s, 'inv', self.show_inv, lambda surf: self.draw_inventory(surf, me, c))
+        self.draw_overlay(s, 'inv', self.show_inv, lambda surf: (self.story_draw_inventory(surf, me) if self.story else self.draw_inventory(surf, me, c)))
+        if self.story and not (self.show_inv or self.shop or self.show_map or self.grace_menu or self.pause):
+            self.story_draw_cards(s)
         self.draw_kbnav(s)
         if self.show_help:
             self.draw_controls(s, self.t - self.menu_t.get('help', -9))
@@ -4132,7 +4191,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 elif poi['k'] == 'arsenal' and d2 < 90 ** 2:
                     prompt = '[E] Arsenal: armas, talismanes y personajes'
                     item = None
-        if item:
+        if item and self.story:
+            prompt = '[E] Coger objeto'
+        elif item:
             prompt = f"[E] Recoger: {item['n']}" + ('  (copia de prueba)' if self.hub else '')
             self.draw_tooltip(s, item, me)
         else:
@@ -4333,3 +4394,11 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         ui.vignette_dim(s, 170)
         ui.glow_text(s, self.F, 'title', 'Pausa', W / 2, H / 2 - 50, (245, 225, 175), (110, 60, 170), 'c', self.t, shine=False)
         self.F.blit(s, 'ui', 'El anfitrión ha pausado la partida', W / 2, H / 2 + 10, (230, 220, 210), 'c')
+
+
+def mundo_grace_name(i):
+    import mundo
+    try:
+        return mundo.plan().grace_names[i]
+    except (IndexError, TypeError):
+        return ''

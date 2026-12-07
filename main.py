@@ -249,7 +249,7 @@ class App:
             elif state == 'host':
                 state = self.start_host(lan=True)
             elif state == 'story':
-                state = self.start_host(lan=False, story=True)
+                state = self.story_menu()
             elif state == 'join':
                 state = self.join()
             elif state == 'quit':
@@ -357,7 +357,16 @@ class App:
         pygame.event.pump()
 
     # --------------------------------------------------------- anfitrión
-    def start_host(self, lan, story=False):
+    def story_menu(self):
+        """Modo historia: ranuras de guardado y creador de personajes."""
+        import creador
+        r = creador.slots(self)
+        if r is None:
+            return 'title'
+        kind, slot, sc = r
+        return self.start_host(lan=False, story=slot, sc=sc)
+
+    def start_host(self, lan, story=False, sc=None):
         from server import Server
         if story:
             self.loading('Despertando en las Tierras de Manolo...')
@@ -366,7 +375,10 @@ class App:
         except OSError as e:
             return self.error(f'No se pudo abrir el puerto {PORT}: {e}')
         conn = srv.add_local()
-        conn.send({'t': 'hello', 'name': self.name, 'char': self.cfg.get('char', 'vanguardia')})
+        hello = {'t': 'hello', 'name': sc['name'] if sc else self.name, 'char': self.cfg.get('char', 'vanguardia')}
+        if sc:
+            hello['sc'] = sc
+        conn.send(hello)
         res = self.wait_welcome(conn, srv)
         srv.close()
         return res

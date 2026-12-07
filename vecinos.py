@@ -167,6 +167,73 @@ VECINOS = {
              lines=['Ronda de la calle del Gremio. Nada que ver aquí, salvo a mí.']),
     ],
 
+    # ======================================================================================== Arena Eterna
+    'arena_eterna': [
+        dict(k='aguador', name='Yusef, el aguador', route=['4', ('4', 0, 6)], wait=(4, 9), speed=40,
+             look=_look(S4, (220, 214, 196), (170, 150, 120), hair=(30, 26, 24), helm='capucha', head=(220, 214, 196), carry=True),
+             lines=['¡Agua del oasis, fresca como la sombra! Para el que viene de las dunas, la primera es gratis. La segunda, no.',
+                    'El oasis no se seca nunca. Dicen que debajo hay una de esas piedras que lloran. Yo no he bajado a mirar.']),
+        dict(k='mayordomo', name='Casiano, mayordomo del Patrono', route=['6', ('6', 4, 2), ('6', -4, 2)], wait=(4, 9),
+             look=_look(S1, (90, 40, 70), (60, 30, 50), hair=(200, 196, 190), robe=True, sash=(220, 190, 100)),
+             lines=['El Patrono de los Juegos no recibe a nadie sin cita. La cita se pide por escrito. El escrito se paga.',
+                    'Los juegos dan de comer a media ciudad. La otra media se los come. Así ha sido siempre.']),
+        dict(k='lanista', name='Doña Sabina, la lanista', route=['7', ('7', -6, 0), ('7', 6, 0)], wait=(3, 6),
+             look=_look(S2, (120, 50, 40), (80, 60, 50), hair=(40, 30, 26), sash=(180, 150, 80), bw=1.15, shw=1.15, cape=(100, 40, 34)),
+             lines=['¿Vienes a mirar o a sangrar? Si es a mirar, paga. Si es a sangrar, ponte en la fila.',
+                    'Para entrar en el torneo del Gran Coliseo necesitas un patrocinador. Yo patrocino a los que sobreviven a mi '
+                    'escuela.',
+                    'Ramiro, el Campeón, no ha perdido un combate en mil años. Lo he visto pelear. No pelea para ganar: pelea '
+                    'como el que quiere que alguien le pare.']),
+        dict(k='gladiador1', name='Bruto, gladiador', route=[(82, 82)], look=_look(S3, (130, 60, 40), (90, 70, 50), hair=(20, 18, 16),
+             helm='yelmo', bw=1.25, shw=1.3),
+             lines=['Tres años en esta escuela. Si gano diez combates, soy libre. Llevo nueve. El décimo es contra los Gemelos '
+                    'de Bronce.']),
+        dict(k='gladiador2', name='Kira, reciaria', route=[(90, 82)], look=_look(S2, (60, 100, 120), (70, 60, 50), hair=(150, 40, 30),
+             braids=True, bw=1.05),
+             lines=['Red y tridente. El que me ataca se enreda solo. Kesh, la Lanza Roja, no se enreda: es demasiado rápida. '
+                    'Por eso quiero pelear con ella.']),
+        dict(k='sacerdote', name='Padre Benigno, de la Llama', route=['8', ('8', 4, 0)], wait=(5, 10),
+             look=_look(S1, (230, 220, 200), (200, 190, 170), hair=(120, 110, 100), robe=True, sash=(200, 80, 40)),
+             lines=['La Llama bendice a los que vencen en la arena. A los que pierden... la Llama los recibe igual. En otra parte.',
+                    'Mil años de juegos, hijo. Mil años de sangre ofrecida al Rey en su nombre. ¿Quién soy yo para dudarlo?']),
+        dict(k='caravanero', name='Hamid, el caravanero', route=['9', ('9', 3, 3), ('9', -3, 2)], wait=(3, 8),
+             look=_look(S4, (60, 90, 140), (180, 160, 120), hair=(20, 18, 16), helm='capucha', head=(60, 90, 140), sash=(200, 170, 80)),
+             lines=['Las caravanas salen al amanecer y vuelven cuando quieren las dunas. A veces no vuelven.',
+                    'Si ves una tormenta de arena con un jinete dentro, no lo mires. Es Zahir, el del Simún. Lo que mira, se lo '
+                    'lleva el viento.']),
+        dict(k='corredor', name='Nuño, corredor de apuestas del Gremio', route=['+', ('+', 3, 1), ('+', -3, 1)], wait=(3, 7),
+             look=_look(S1, (30, 28, 34), (40, 38, 44), hair=(110, 70, 40), sash=(200, 168, 70)),
+             lines=['¿Quieres apostar? Ramiro a uno contra mil. Nadie apuesta contra él. Bueno, uno lo hizo. Le pagamos el entierro.',
+                    'La Casa de la Bolsa del Puerto y esta casa son la misma casa. El dinero no tiene ciudad.']),
+        dict(k='perista', name='Hombre de la puerta', route=['5'], look=_look(S3, (50, 44, 40), (40, 36, 34), hair=(30, 26, 24),
+             helm='capucha', head=(50, 44, 40)),
+             lines=['¿Mercado? Aquí no hay mercado. Aquí hay una puerta, y yo, y yo no te conozco.',
+                    'Vuelve cuando alguien responda por ti. Y si ves a Pim, el buhonero, dile que el Gremio todavía cuenta sus '
+                    'deudas.']),
+        dict(k='vendedora', name='Zoraida, la de las especias', route=[(53, 49), (71, 49)], wait=(4, 10), speed=36,
+             look=_look(S2, (180, 120, 40), (140, 60, 50), hair=(30, 24, 20), robe=True, kerchief=(200, 160, 60)),
+             lines=['Comino, azafrán, pimienta del sur y sal del Puerto. Y para ti, que tienes cara de cansado, canela.'],
+             amb=['¡Especias, especias, que el guiso sin especias es castigo!', '¡Azafrán de verdad, no de cardo!']),
+        dict(k='nino_zoco1', name='Tarik', route=[('o', -3, -2), ('o', 3, -2), ('o', 3, 2), ('o', -3, 2)], loop=True, wait=(0, 1),
+             speed=100, look=_look(S3, (200, 190, 160), (120, 100, 70), hair=(20, 18, 16), scale=0.7),
+             lines=['¡Yo de mayor voy a ser como Ramiro! Bueno, pero perdiendo alguna vez.'],
+             amb=['¡Soy el Campeón Eterno!', '¡Ríndete, Gemelo de Bronce!']),
+        dict(k='nino_zoco2', name='Nur', route=[('o', 3, 2), ('o', -3, 2), ('o', -3, -2), ('o', 3, -2)], loop=True, wait=(0, 1),
+             speed=104, look=_look(S3, (90, 140, 120), (120, 100, 70), hair=(30, 22, 18), scale=0.66, braids=True),
+             lines=['Mi hermano dice que es Ramiro. Yo soy Kesh. Kesh siempre gana a mi hermano.'],
+             amb=['¡Lanza Roja!']),
+        dict(k='noble', name='Don Fadrique, aficionado', route=[(84, 21), (84, 40), (80, 40)], wait=(4, 9), speed=34,
+             look=_look(S1, (150, 120, 60), (90, 70, 40), hair=(60, 50, 40), robe=True, sash=(150, 40, 40), cape=(120, 30, 30)),
+             lines=['He visto cuatrocientos combates. Cuatrocientos. Y siempre me emociono cuando sale Ramiro. Es como ver '
+                    'llover hacia arriba.',
+                    'Dicen que Ramiro fue un caballero de Dios, de los de antes. Tonterías. Los dioses no existen y los caballeros '
+                    'se compran.']),
+        dict(k='guardia_arena', name='Guardia de la Puerta', route=[(11, 42)], look=_look(S3, (170, 120, 60), (100, 80, 50),
+             hair=(30, 24, 20), helm='yelmo', cape=(160, 110, 50)),
+             lines=['Puerta de Brezal. El que entra con arma, la lleva envainada. El que sale sin ella, la ha perdido en el '
+                    'Coliseo.']),
+    ],
+
     # ======================================================================================== los otros pueblos
     'aldea_desc': [
         dict(k='sauce', name='La Abuela Sauce', route=['4'], look=_look(S3, (90, 110, 74), (70, 84, 60), hair=(230, 230, 224),

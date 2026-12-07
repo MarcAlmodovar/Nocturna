@@ -3,7 +3,7 @@
 tablones, yunques, huertos de hierbas y bancales. Se dibujan como la decoración alta: la base en (ax, ay)."""
 import pygame
 from data import (D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_BENCH, D_SIGN,
-                  D_ANVIL, D_HERBS, D_CROPS, D_FOUNTAIN)
+                  D_ANVIL, D_HERBS, D_CROPS, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS)
 import math
 import random
 from gfx import shade
@@ -27,7 +27,7 @@ def prop(d, r, v):
     """(capas, ax, ay) de una pieza de pueblo."""
     f = {D_FENCE_H: _fence_h, D_FENCE_V: _fence_v, D_WELL: _well, D_STALL: _stall, D_BARREL: _barrel, D_CRATES: _crates,
          D_HAY: _hay, D_CART: _cart, D_LAMP: _lamp, D_BENCH: _bench, D_SIGN: _sign, D_ANVIL: _anvil, D_HERBS: _herbs,
-         D_CROPS: _crops, D_FOUNTAIN: _fountain}[d]
+         D_CROPS: _crops, D_FOUNTAIN: _fountain, D_DUMMY: _dummy, D_RACK: _rack, D_JARS: _jars}[d]
     return f(r, v)
 
 
@@ -115,6 +115,73 @@ def _fountain(r, v):
         pygame.draw.ellipse(s, shade(bz, 1.3), (x - 9, cy - 97, 18, 4))
         # caños: el agua cae de los platillos al pilón
         pygame.draw.line(s, (120, 170, 200), (x, cy - 89), (x + sd * 6, cy - 30), 2)
+    return ([(s, False)], ax, ay)
+
+
+def _dummy(r, v):
+    """Muñeco de entrenamiento de la escuela de gladiadores: poste, travesaño y un saco de paja lleno de tajos."""
+    W_, H_ = 50, 80
+    ax, ay = 25, 72
+    s = _surf(W_, H_)
+    _shadow(s, ax + 3, ay, 30, 10)
+    pygame.draw.rect(s, WOOD_D, (ax - 3, ay - 60, 6, 60))
+    pygame.draw.rect(s, WOOD, (ax - 18, ay - 50, 36, 5))
+    sack = (190, 166, 110)
+    pygame.draw.ellipse(s, sack, (ax - 12, ay - 58, 24, 34))
+    pygame.draw.ellipse(s, shade(sack, 1.12), (ax - 9, ay - 56, 10, 22))
+    pygame.draw.circle(s, sack, (ax, ay - 64), 8)
+    for i in range(3 + v % 3):               # tajos
+        y = ay - 52 + i * 7
+        pygame.draw.line(s, shade(sack, 0.6), (ax - 8, y), (ax + 6, y + 4), 1)
+    pygame.draw.line(s, (120, 60, 40), (ax - 9, ay - 41), (ax + 9, ay - 41), 2)
+    for sd in (-1, 1):                         # paja que asoma
+        pygame.draw.line(s, (220, 196, 120), (ax + sd * 18, ay - 48), (ax + sd * 22, ay - 44), 1)
+    return ([(s, False)], ax, ay)
+
+
+def _rack(r, v):
+    """Armero de pared: lanzas, espadas de madera, un escudo redondo y un tridente (la red del reciario cuelga al lado)."""
+    W_, H_ = 40, 78
+    ax, ay = 20, 70
+    s = _surf(W_, H_)
+    _shadow(s, ax + 3, ay, 36, 8)
+    pygame.draw.rect(s, WOOD_D, (ax - 17, ay - 8, 34, 6))
+    pygame.draw.rect(s, WOOD_D, (ax - 17, ay - 50, 34, 4))
+    for sd in (-1, 1):
+        pygame.draw.rect(s, WOOD, (ax + sd * 15 - 2, ay - 54, 4, 52))
+    kinds = ['lanza', 'espada', 'tridente', 'espada', 'lanza']
+    for i, x in enumerate(range(ax - 11, ax + 12, 6)):
+        k = kinds[(i + v) % len(kinds)]
+        if k == 'lanza':
+            pygame.draw.line(s, (120, 92, 60), (x, ay - 4), (x, ay - 66), 2)
+            pygame.draw.polygon(s, (170, 170, 176), [(x - 2, ay - 64), (x + 2, ay - 64), (x, ay - 72)])
+        elif k == 'tridente':
+            pygame.draw.line(s, (120, 92, 60), (x, ay - 4), (x, ay - 62), 2)
+            pygame.draw.line(s, (170, 170, 176), (x - 3, ay - 62), (x + 3, ay - 62), 1)
+            for dx in (-3, 0, 3):
+                pygame.draw.line(s, (170, 170, 176), (x + dx, ay - 62), (x + dx, ay - 70), 1)
+        else:
+            pygame.draw.line(s, (150, 120, 80), (x, ay - 6), (x, ay - 44), 3)
+            pygame.draw.line(s, (90, 66, 44), (x - 3, ay - 14), (x + 3, ay - 14), 2)
+    pygame.draw.circle(s, (130, 60, 40), (ax + 12, ay - 28), 8)
+    pygame.draw.circle(s, (170, 150, 90), (ax + 12, ay - 28), 3)
+    return ([(s, False)], ax, ay)
+
+
+def _jars(r, v):
+    """Tinajas de barro para el agua y el aceite, a la sombra de una pared."""
+    W_, H_ = 54, 50
+    ax, ay = 27, 44
+    s = _surf(W_, H_)
+    _shadow(s, ax + 3, ay, 48, 12)
+    clay = [(176, 104, 64), (190, 124, 80), (160, 96, 62)][v % 3]
+    for i, (dx, h, w) in enumerate(((-12, 30, 20), (10, 36, 24), (0, 22, 16))[:2 + v % 2]):
+        x = ax + dx
+        c = shade(clay, 1.0 - i * 0.05)
+        pygame.draw.ellipse(s, c, (x - w / 2, ay - h, w, h))
+        pygame.draw.ellipse(s, shade(c, 1.2), (x - w / 2 + 3, ay - h + 4, w / 3, h - 10))
+        pygame.draw.ellipse(s, shade(c, 0.7), (x - w / 4, ay - h - 2, w / 2, 6))
+        pygame.draw.line(s, shade(c, 0.75), (x - w / 2 + 2, ay - h * 0.55), (x + w / 2 - 2, ay - h * 0.55), 1)
     return ([(s, False)], ax, ay)
 
 

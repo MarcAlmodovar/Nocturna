@@ -384,11 +384,13 @@ CH_TILE = {'#': T_WALL, '.': T_FLOOR, ',': T_ROAD, '=': T_BRIDGE, '~': T_SHALLOW
            '-': None, '|': None, 'h': None, 'c': None, 'e': None, 'g': None, 'X': None, 'u': None, 'k': None, 'a': None, '+': None,
            'o': T_ROAD, 'p': T_ROAD, 's': T_ROAD, 'l': T_ROAD, 'n': T_ROAD,
            '4': T_FLOOR, '6': T_FLOOR, '7': T_FLOOR, '5': T_ROAD, '8': T_ROAD, '9': T_ROAD, '^': T_LAVA, 'z': T_ROAD,
-           'i': T_ROAD, 'q': T_ROAD, 'v': T_DEEP, 'j': T_ROAD, 'd': T_ROAD}
+           'i': T_ROAD, 'q': T_ROAD, 'v': T_DEEP, 'j': T_ROAD, 'd': T_ROAD,
+           '*': None, '$': None, '&': None, ';': None}
 CH_DECOR = {'P': D_PILLAR, 'S': D_STATUE, 'T': D_TREE, 't': D_TENT, 'F': D_CAMPFIRE, 'B': D_BOULDER, 'x': D_TOMB, 'f': D_FLOWERS,
             'b': D_BONES, 'r': D_RUBBLE, 'm': D_GLOWSHROOM,
             '-': D_FENCE_H, '|': D_FENCE_V, 'o': D_WELL, 'p': D_STALL, 'u': D_BARREL, 'k': D_CRATES, 'h': D_HAY, 'c': D_CART,
-            'l': D_LAMP, 'n': D_BENCH, 's': D_SIGN, 'a': D_ANVIL, 'e': D_HERBS, 'g': D_CROPS, 'z': D_MILLBASE, 'i': D_COBBLE, 'q': D_FOUNTAIN, 'j': D_MILLBASE, 'd': D_MILLBASE}
+            'l': D_LAMP, 'n': D_BENCH, 's': D_SIGN, 'a': D_ANVIL, 'e': D_HERBS, 'g': D_CROPS, 'z': D_MILLBASE, 'i': D_COBBLE, 'q': D_FOUNTAIN, 'j': D_MILLBASE, 'd': D_MILLBASE,
+            '*': D_PALM, '$': D_DUMMY, '&': D_RACK, ';': D_JARS}
 
 
 def find(key, ch):
@@ -441,7 +443,7 @@ def stamp(key, sx, sy, X0, Y0, N, tiles, decor, biome):
 # ---------------------------------------------------------------- casas con tejado
 # Qué sitios tienen casas habitadas (con tejado) y de qué: paja en las aldeas de segadores, pizarra en el cuartel.
 # Las ruinas, el castillo, los cementerios… se quedan sin tejado: están rotos o nunca lo tuvieron.
-ROOFS = {'puerto': 'teja', 'brezal': 'paja', 'descendientes': 'paja', 'palafitos': 'junco', 'fragua': 'pizarra', 'bastion': 'pizarra', 'aldea': 'paja', 'espigal': 'paja', 'plaza_cosecha': 'paja', 'cuartel': 'pizarra', 'mercader': 'paja', 'campamento': 'paja'}
+ROOFS = {'arena': 'azotea', 'puerto': 'teja', 'brezal': 'paja', 'descendientes': 'paja', 'palafitos': 'junco', 'fragua': 'pizarra', 'bastion': 'pizarra', 'aldea': 'paja', 'espigal': 'paja', 'plaza_cosecha': 'paja', 'cuartel': 'pizarra', 'mercader': 'paja', 'campamento': 'paja'}
 _HOUSES = {}
 
 

@@ -17,7 +17,7 @@ WORLD = 9216            # casillas de lado
 GCH = 64                # casillas por trozo de generación
 NGC = WORLD // GCH      # trozos por lado (144)
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 5
+VERSION = 6
 
 
 # =================================================================== ruido determinista
@@ -79,7 +79,7 @@ PLACES = [
     dict(k='palafitos', name='Aldea de los Palafitos', x=78 * C, y=66 * C, plan='palafitos', grace=True),
     dict(k='ciudad_hundida', name='Ciudad hundida', x=106 * C, y=40 * C, plan='ruina', grace=False),
     dict(k='catedral', name='Catedral de la Llama Velada', x=168 * C, y=36 * C, plan='castillo', grace=True),
-    dict(k='arena_eterna', name='Arena Eterna', x=150 * C, y=236 * C, plan='aldea', grace=True),
+    dict(k='arena_eterna', name='Arena Eterna', x=150 * C, y=236 * C, plan='arena', grace=True),
     dict(k='coliseo', name='Gran Coliseo', x=164 * C, y=250 * C, plan='coliseo', grace=False),
     dict(k='fragua', name='Fragua de los Juramentos', x=218 * C, y=228 * C, plan='fragua', grace=True),
     dict(k='forja', name='Forja de los Juramentos', x=236 * C, y=208 * C, plan='castillo', grace=False),

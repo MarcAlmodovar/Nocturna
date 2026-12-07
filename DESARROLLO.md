@@ -44,7 +44,7 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   gestos), para más adelante. Los tejados, aprobados.
 - **Plan acordado con el usuario (2026-12-07), en este orden:**
   1. ✔ (hecho, falta que lo pruebe el usuario) Cada pueblo con su plano, su historia y piezas propias (vallas, pozos, puestos, molino…), empezando por Brezal.
-  2. Dos ciudades grandes con NPCs amigables: el Puerto de Limhaven (nuevo, del Gremio de la Bolsa) y Arena Eterna.
+  2. ✔ (hecho, falta que lo pruebe el usuario) Dos ciudades grandes con NPCs amigables: el Puerto de Limhaven (nuevo, del Gremio de la Bolsa) y Arena Eterna.
   3. La casa: pequeña en Brezal y grande en el Puerto, por módulos.
   4. Pantalla de muerte con personalidad, música y sonido del prólogo, mando; la escena de Marta y Nela.
   5. H4b (Brezal y la Bestia del Molino).
@@ -207,6 +207,18 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-07** — **Arena Eterna**, la segunda ciudad grande (paso 2 terminado): ciudad del desierto amurallada en
+  arenisca, con cuatro puertas que salen a sus caminos (Brezal al oeste, Solmeria al norte, la Fragua al este y el Gran
+  Coliseo al sureste); el Gran Zoco con hileras de puestos, el aljibe y la gracia; el oasis con su estanque y
+  palmeras; el palacio del Patrono de los Juegos; la escuela de gladiadores (patio de arena con muñecos y armeros,
+  barracón); el caravasar; el templo de la Llama; la casa de apuestas del Gremio; y el Zoco Bajo, un laberinto de
+  callejones con la puerta del mercado negro. 69 casas con azotea (terrado plano con pretil, alfombras tendidas,
+  tinajas, trampillas y ropa al sol: `client_casas.flat_roof`). Piezas nuevas: muñeco de entrenamiento, armero y
+  tinajas; las palmeras en el plano ('*'). 14 vecinos nuevos (el aguador, el mayordomo, la lanista Sabina, dos
+  gladiadores, el padre Benigno, el caravanero, el corredor de apuestas, el hombre de la puerta del mercado negro, la
+  de las especias, niños que juegan a Ramiro y a Kesh, un aficionado y el guardia), con pistas del Acto III (Ramiro,
+  los Gemelos de Bronce, Kesh, Zahir, Pim). mundo.VERSION = 6.
 
 - **2026-12-07** — **Vecinos**: gente amigable que pasea por los pueblos y ciudades y habla con [E] (`vecinos.py` con
   los datos, `client_vecinos.py` en el cliente; todo en el cliente, sin servidor). Cada uno tiene su ruta por marcas del

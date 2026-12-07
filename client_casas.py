@@ -18,14 +18,62 @@ PAJA = [(178, 140, 74), (168, 128, 66), (186, 150, 86), (160, 124, 70)]
 PIZARRA = [(80, 86, 102), (74, 78, 96), (88, 92, 108)]
 JUNCO = [(124, 116, 72), (112, 106, 66), (132, 122, 80)]        # techos de junco de la ciénaga
 TEJA = [(170, 82, 52), (160, 76, 50), (180, 96, 62), (152, 84, 58)]   # tejas de barro del Puerto
+ADOBE = [(206, 180, 136), (198, 170, 128), (214, 190, 146), (190, 160, 120)]   # azoteas de Arena Eterna
 
 
 def _shade(c, k):
     return (max(0, min(255, int(c[0] * k))), max(0, min(255, int(c[1] * k))), max(0, min(255, int(c[2] * k))))
 
 
+def flat_roof(w, h, seed):
+    """Azotea del desierto: terrado plano con pretil, y lo que la gente sube arriba (tinajas, alfombras tendidas, la
+    trampilla de la escalera, una parra seca, ropa al sol)."""
+    r = random.Random(seed)
+    RW, RH = w + 8, h + 6
+    s = pygame.Surface((RW, RH), pygame.SRCALPHA)
+    base = r.choice(ADOBE)
+    pygame.draw.rect(s, _shade(base, 0.82), (0, 0, RW, RH))                       # el pretil
+    pygame.draw.rect(s, _shade(base, 1.08), (0, 0, RW, 3))
+    pygame.draw.rect(s, _shade(base, 0.62), (0, RH - 4, RW, 4))
+    pygame.draw.rect(s, base, (6, 6, RW - 12, RH - 14))                            # el terrado
+    pygame.draw.rect(s, _shade(base, 0.7), (6, 6, RW - 12, 3))                     # sombra del pretil
+    pygame.draw.rect(s, _shade(base, 0.85), (6, 6, 3, RH - 14))
+    for _ in range(int(RW * RH / 260)):                                            # grietas y remiendos de cal
+        x, y = r.uniform(10, RW - 14), r.uniform(10, RH - 14)
+        if r.random() < 0.5:
+            pygame.draw.line(s, _shade(base, 0.8), (x, y), (x + r.uniform(-6, 6), y + r.uniform(2, 7)), 1)
+        else:
+            pygame.draw.rect(s, _shade(base, 1.1), (x, y, r.randint(4, 10), r.randint(3, 6)))
+    if r.random() < 0.7:                                                           # trampilla de la escalera
+        x, y = r.uniform(10, RW - 28), r.uniform(10, RH - 26)
+        pygame.draw.rect(s, (60, 48, 36), (x, y, 14, 12))
+        pygame.draw.rect(s, (110, 84, 56), (x, y, 14, 12), 2)
+    if r.random() < 0.55 and RW > 120:                                             # alfombra tendida
+        x, y = r.uniform(14, RW - 60), r.uniform(12, RH - 34)
+        c1, c2 = r.choice((((150, 40, 40), (220, 180, 90)), ((40, 70, 120), (210, 190, 150)), ((120, 60, 30), (60, 100, 80))))
+        pygame.draw.rect(s, c1, (x, y, 40, 22))
+        pygame.draw.rect(s, c2, (x + 4, y + 4, 32, 14), 2)
+        pygame.draw.rect(s, c2, (x + 16, y + 8, 8, 6))
+    for _ in range(r.randint(0, 3)):                                               # tinajas
+        x, y = r.uniform(12, RW - 16), r.uniform(12, RH - 20)
+        c = (176, 104, 64)
+        pygame.draw.circle(s, _shade(c, 0.7), (int(x) + 1, int(y) + 2), 6)
+        pygame.draw.circle(s, c, (int(x), int(y)), 6)
+        pygame.draw.circle(s, _shade(c, 0.5), (int(x), int(y)), 3)
+    if r.random() < 0.35:                                                          # ropa tendida
+        y = r.uniform(14, RH - 20)
+        pygame.draw.line(s, (90, 80, 70), (10, y), (RW - 10, y + 3), 1)
+        for x in range(16, RW - 16, r.randint(14, 22)):
+            pygame.draw.rect(s, r.choice(((220, 210, 190), (170, 60, 50), (70, 100, 150), (200, 170, 90))),
+                             (x, y + (x - 10) / (RW - 20) * 3, 8, r.randint(8, 12)))
+    pygame.draw.rect(s, (40, 32, 26), (0, 0, RW, RH), 1)
+    return s, RH // 2, None
+
+
 def roof_surface(w, h, style, seed):
     """Tejado para una casa de w × h píxeles (muros incluidos). Devuelve (surf, alto_cumbrera, chimenea_x o None)."""
+    if style == 'azotea':
+        return flat_roof(w, h, seed)
     r = random.Random(seed)
     RW, RH = w + 16, h + 14
     s = pygame.Surface((RW, RH), pygame.SRCALPHA)
@@ -513,7 +561,7 @@ class CasasUI:
             got = roof_surface(R - L, B - T, h[1], h[2])
             self._cs_surf[key] = got
         surf, ridge, chim = got
-        x0, y0 = L - 8 - ox, T - WALL_H - 8 - oy
+        x0, y0 = (L - 8 - ox, T - WALL_H - 8 - oy) if h[1] != 'azotea' else (L - 4 - ox, T - WALL_H - 4 - oy)
         # ventanas con luz en la fachada de delante (entre el alero y el suelo)
         self.cs_windows(s, h, ox, oy, lights)
         inside = L - 4 <= self.px <= R + 4 and T - 4 <= self.py <= B + 6

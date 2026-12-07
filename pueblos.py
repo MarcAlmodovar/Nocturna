@@ -8,6 +8,7 @@ Marcas propias de los pueblos (además de las de planos.py):
   s  tablón o cartel            a  yunque                   e  bancal de hierbas                  g  bancal de huerta
   X  la torre del molino (la dibuja el cliente; X es el centro de la base, delante)  z  su pie, macizo
   ^  lava (el canal de la Fragua)
+  *  palmera   $  muñeco de entrenamiento   &  armero   ;  tinajas
   i  empedrado (calles de ciudad)   q  fuente   v  barco amarrado   j  faro   d  barco a medio hacer (los tres los dibuja
      el cliente; 'z' alrededor es su pie macizo)
   4..9 y +  sitios de NPCs y objetos de cada pueblo (ver MARKS)
@@ -614,3 +615,152 @@ def _puerto():
 
 
 PUEBLOS['puerto'] = _puerto()
+
+
+# ==================================================================================================== Arena Eterna
+def _blocks(C, r, x0, y0, x1, y1, wmin=6, wmax=9, hmin=5, hmax=7, gap=2, dens=0.9):
+    """Rellena una zona de casas apretadas (barrio de ciudad), con la puerta abajo y callejones entre ellas."""
+    y = y0
+    while y + hmin <= y1:
+        h = r.randint(hmin, hmax)
+        x = x0
+        while x + wmin <= x1:
+            w = r.randint(wmin, wmax)
+            xe, ye = min(x + w - 1, x1), min(y + h - 1, y1)
+            if xe - x >= 4 and ye - y >= 4 and r.random() < dens and \
+                    all(C.get(i, j) in ' _' for i in range(x - 1, xe + 2) for j in range(y - 1, ye + 2)):
+                C.house(x, y, xe, ye, doors=[((x + xe) // 2, ye)])
+            x = xe + 1 + gap
+        y += h + gap
+
+
+def _arena():
+    """Arena Eterna, la ciudad del Gran Coliseo, en el Desierto de Ceniza Dorada. Vive de los juegos: los nobles vienen a
+    ver morir a la gente y a apostar, el Gremio cobra las apuestas y la Iglesia bendice a los que ganan. Muralla de
+    arenisca con cuatro puertas (la de Brezal al oeste, la de Solmeria al norte, la de la Fragua al este y la del
+    Coliseo al sureste); el Gran Zoco en el centro con la gracia y el aljibe; el oasis de las palmeras; el palacio del
+    Patrono de los Juegos; la escuela de gladiadores de la lanista; el caravasar; el templo de la Llama; la casa de
+    apuestas del Gremio; y el Zoco Bajo, un laberinto de callejones donde dicen que está el mercado negro."""
+    r = random.Random(2424)
+    W, H = 124, 100
+    C = Canvas(W, H)
+
+    def pave(x0, y0, x1, y1):
+        C.fill(x0, y0, x1, y1, 'i', only=' ,_')
+
+    # --- la muralla de arenisca, torres y puertas
+    C.fill(6, 6, 117, 93, '#')
+    C.fill(7, 7, 116, 92, ' ')
+    for (x, y) in ((4, 4), (114, 4), (4, 90), (114, 90), (60, 4), (4, 30), (4, 60), (114, 28), (114, 72), (30, 90), (70, 90)):
+        C.house(x, y, x + 4, y + 4, doors=[])
+    gates = {'oeste': (0, 44, 10, 46), 'norte': (65, 0, 67, 10), 'este': (113, 51, 123, 53), 'sur': (103, 89, 105, 99)}
+    for (x0, y0, x1, y1) in gates.values():
+        C.fill(x0, y0, x1, y1, 'i')
+    for (x, y) in ((8, 42), (8, 48), (63, 8), (69, 8), (115, 49), (115, 55), (101, 91), (107, 91)):
+        C.put(x, y, 'l')
+    # --- calles principales (empedradas): de cada puerta al Gran Zoco
+    pave(7, 44, 50, 46)
+    pave(65, 7, 67, 40)
+    pave(76, 51, 116, 53)
+    pave(103, 70, 105, 92)
+    pave(78, 68, 105, 69)
+    pave(66, 56, 67, 68)
+    pave(66, 68, 79, 69)
+    # --- el Gran Zoco: puestos en hileras, el aljibe y la gracia
+    C.ellipse(62, 48, 15, 9, 'i', over=' ,_i')
+    C.put(62, 46, 'o')            # el aljibe
+    C.put(62, 50, 'G')
+    C.put(70, 44, 'M')
+    C.put(71, 43, 'p')
+    for row in (41, 55):
+        for x in range(51, 75, 3):
+            if abs(x - 66) > 1:
+                C.put(x, row, 'p')
+    for (x, y) in ((50, 48), (74, 48)):
+        C.put(x, y, ';')
+    for (x, y) in ((48, 40), (76, 40), (48, 56), (76, 56)):
+        C.put(x, y, 'l')
+    C.put(57, 47, 'n')
+    C.put(67, 47, 'n')
+    # --- el oasis (noroeste): estanque con palmeras alrededor
+    C.ellipse(28, 22, 11, 7, '~')
+    C.ellipse(28, 22, 6, 3, 'w', over='~')
+    for i in range(16):
+        a = i / 16 * math.tau
+        x, y = 28 + round(math.cos(a) * 14), 22 + round(math.sin(a) * 9)
+        if C.get(x, y) == ' ':
+            C.put(x, y, '*')
+    for (x, y) in ((16, 14), (40, 30), (13, 26), (43, 15)):
+        C.put(x, y, '*')
+    C.put(36, 29, 'n')
+    C.put(20, 29, 'n')
+    pave(28, 31, 29, 43)
+    C.put(31, 30, '4')            # el aguador del oasis
+    # --- el palacio del Patrono de los Juegos (norte)
+    C.house(74, 10, 95, 19, doors=[(84, 19), (85, 19)])
+    C.put(77, 12, 'S')
+    C.put(92, 12, 'S')
+    C.put(84, 13, '6')            # el mayordomo del Patrono
+    pave(84, 20, 85, 40)
+    pave(68, 39, 85, 40)
+    for (x, y) in ((80, 21), (89, 21)):
+        C.put(x, y, '*')
+    # --- la escuela de gladiadores (sureste): patio de arena con muñecos y armeros, y el barracón
+    C.fill(78, 72, 101, 88, '_', only=' ')
+    for x in range(78, 102):
+        C.put(x, 71, '#')
+        C.put(x, 89, '#')
+    for y in range(71, 90):
+        C.put(77, y, '#')
+        C.put(102, y, '#')
+    for y in (78, 79, 80):
+        C.put(102, y, 'i')
+    C.house(79, 72, 100, 77, doors=[(89, 77), (90, 77)])
+    for (x, y) in ((82, 81), (86, 83), (90, 81), (94, 83), (98, 81)):
+        C.put(x, y, '$')
+    for x in range(81, 99, 3):
+        C.put(x, 88, '&')
+    C.put(90, 85, '7')            # la lanista
+    pave(103, 78, 103, 80)
+    # --- el caravasar (oeste, junto a la puerta de Brezal): tres naves alrededor de un patio
+    C.house(9, 49, 30, 53, doors=[(19, 49), (20, 49)])
+    C.house(9, 54, 14, 66, doors=[(14, 60)])
+    C.house(25, 54, 30, 66, doors=[(25, 60)])
+    for (x, y) in ((17, 57), (21, 63), (18, 61)):
+        C.put(x, y, 'c')
+    for (x, y) in ((16, 64), (22, 56), (19, 65)):
+        C.put(x, y, r.choice('hku'))
+    C.put(20, 58, '9')            # el caravanero
+    # --- el templo de la Llama (sur)
+    C.house(42, 72, 56, 83, doors=[(49, 72)])
+    C.put(49, 76, 'S')
+    C.put(47, 78, '8')            # el sacerdote que bendice a los que ganan
+    pave(49, 57, 50, 71)
+    # --- la casa de apuestas del Gremio (este de la plaza)
+    C.house(88, 40, 101, 47, doors=[(94, 47)])
+    C.put(94, 43, '+')            # el corredor de apuestas
+    C.put(92, 49, 's')
+    # --- el Zoco Bajo (suroeste): callejones apretados; en uno, la puerta del mercado negro
+    C.house(33, 86, 38, 91, doors=[(33, 88)])
+    C.put(36, 89, '5')            # la puerta del Zoco Bajo
+    _blocks(C, r, 8, 68, 40, 92, wmin=5, wmax=7, hmin=5, hmax=6, gap=1, dens=0.95)
+    # --- los barrios: casas de azotea donde queda hueco
+    for z in ((7, 7, 64, 40), (68, 21, 116, 38), (7, 7, 116, 92)):
+        _blocks(C, r, *z)
+    _blocks(C, r, 8, 8, 115, 91, wmin=5, wmax=7, hmin=5, hmax=6, gap=1, dens=1.0)
+    _blocks(C, r, 9, 9, 115, 91, wmin=5, wmax=6, hmin=5, hmax=5, gap=1, dens=1.0)
+    # --- tinajas y palmeras sueltas
+    C.scatter(';', 16, r, 8, 8, 115, 91, clear=1)
+    C.scatter('*', 10, r, 8, 8, 115, 91, clear=2)
+    # --- fuera de la muralla: dunas con alguna palmera y rocas
+    for _ in range(40):
+        x, y = r.randint(0, W - 1), r.randint(0, H - 1)
+        if (x < 4 or x > 119 or y < 4 or y > 95) and C.get(x, y) == ' ':
+            C.put(x, y, r.choice('*BBr'))
+    MARKS['arena'] = {'4': 'el aguador del oasis', '5': 'la puerta del Zoco Bajo (mercado negro)',
+                      '6': 'el mayordomo del Patrono de los Juegos', '7': 'la lanista de la escuela de gladiadores',
+                      '8': 'el sacerdote de la Llama', '9': 'el caravanero', '+': 'el corredor de apuestas del Gremio'}
+    return C.rows()
+
+
+PUEBLOS['arena'] = _arena()

@@ -123,7 +123,14 @@ David cazó a los nueve hijos para que nadie pudiera heredar el alma de su padre
 
 La lista completa de jefes obligatorios por acto está en la sección 4.2.
 
-1. **Prólogo — La Cosecha de Espigal** (hecho, H4a). Espigal, la aldea que cultiva el trigo de Solmeria, de noche: el
+1. **Prólogo — La Cosecha de Espigal** (hecho, H4a; rehecho más pausado a petición del usuario el 2026-12-07).
+   Despiertas en el **Cuartel de la Guardia Gris** la mañana de la Cosecha: **Tobías** (tu amigo del orfanato) te cuenta
+   qué pasa, la **sargento Brask** te entrena en el patio (muñecos: ataque, fuerte, voltereta, especial, frasco) y el
+   capitán Bertrán arenga a la columna. Fundido: la columna baja a Espigal al anochecer. Tobías te ve bajar el arma y te
+   deja ir. Ulric tiene su escena antes de la pelea. Tras el torrente despiertas en el campamento del **caballero sin
+   blasón** (Aldren, que no dice quién es): te explica el mundo, te regala su caballo **Ceniza** (hasta entonces no hay
+   caballo) y te manda a Brezal con Mirla («dile que te manda el viejo del río»). En el camino, el Puesto del Vado con tu
+   cartel de «Se busca». Espigal, la aldea que cultiva el trigo de Solmeria, de noche: el
    Resquicio cayó en su pozo. El capitán Bertrán te manda registrar las casas; no matas a Marta ni a su hija Nela, la
    Guardia se vuelve contra ti (tutorial), Ulric te cierra la plaza y saltas al torrente del Salto del Segador. El agua
    te deja en el Recodo del Náufrago (orilla del río, Limhaven) junto a una hoguera que encendió otro (Aldren); Nela

@@ -36,6 +36,8 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   herrero de Brezal, las refuerza con esquirlas.
 - **H4a, prólogo «La Cosecha de Espigal»** (2026-12-07), hecho a falta de que el usuario lo juegue (ranura nueva):
   `prologo.py`, `server_prologo.py`, `client_prologo.py`; prueba `pruebas/t_prologo.py`.
+- **En curso** (pedido del usuario): inventario por categorías tipo Dark Souls con una sola arma, HUD nuevo (barras
+  arriba con la luna, cruz abajo), casas bonitas con tejado, presentación de los jefes.
 - **Siguiente paso:** H4b (Brezal y la Bestia del Molino).
 
 ## Decisiones del usuario
@@ -196,6 +198,19 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-07** — Prólogo rehecho tras probarlo el usuario («apareces de repente… que pasen las cosas con calma, que los
+  NPCs te expliquen… nada más tirarte al río tienes que recorrer mucha distancia en un mundo vacío… que haya
+  cinemáticas cortas y transiciones»). Decisiones del usuario: empezar en el Cuartel de la Guardia; te rescata Aldren sin
+  decir quién es; una sola arma; HUD con barras arriba y cruz abajo (estos dos, en la parte siguiente).
+  - Etapas nuevas: cuartel (Tobías te despierta) → patio (lecciones de la sargento Brask con muñecos, contadas en el
+    servidor: `pr_note`) → arenga de Bertrán con la columna formada → fundido de la marcha → Espigal → … → campamento del
+    caballero sin blasón (te explica el mundo, te da el caballo) → misión: Mirla en Brezal. Sitios nuevos: Cuartel de la
+    Guardia Gris, Puesto del Vado (tablón con tu «Se busca»); el Recodo es ahora el campamento.
+  - Cinemáticas: cámara con bandas negras (Ulric antes de la pelea), fundido con texto (la marcha), aparecer desde negro
+    con el nombre del lugar (el cuartel). Transiciones: viajar entre gracias funde a negro con el nombre del destino;
+    reaparecer o cualquier salto largo aparece desde negro; al descansar sube la luz de la gracia.
+  - Sin caballo hasta que te lo da el caballero sin blasón. Ya no sale la introducción de Expedición en la historia.
 
 - **2026-12-07** — H4a, el prólogo (pedido: «comienza» con H4). `prologo.py` (datos), `server_prologo.py`, `client_prologo.py`;
   sitios nuevos Espigal, Salto del Segador y Recodo del Náufrago (`planos.py`, `mundo.DESIGNED_SITES`). Partida nueva:

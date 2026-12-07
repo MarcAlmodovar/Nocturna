@@ -47,9 +47,9 @@ def goto(x, y, n=20):
     w.tp(p, x, y); run(n)
 
 
-# --- partida nueva: empieza el prólogo, de noche, en el campamento de Espigal
+# --- partida nueva: introducción y despertar en el cuartel
 assert w.pr['st'] == 'intro'
-assert math.hypot(p.x - PR.P('start')[0], p.y - PR.P('start')[1]) < 120, (p.x, p.y, PR.P('start'))
+assert math.hypot(p.x - PR.P('bunk')[0], p.y - PR.P('bunk')[1]) < 120, (p.x, p.y, PR.P('bunk'))
 run(20)
 assert g.pr_intro, 'no sale la introducción'
 shot('P_intro1')
@@ -59,80 +59,156 @@ shot('P_intro_origen')
 key(pygame.K_RETURN); run(30)
 shot('P_intro_titulo')
 key(pygame.K_RETURN); run(10)
-assert not g.pr_intro and w.pr['st'] == 'orden', w.pr['st']
+assert not g.pr_intro and w.pr['st'] == 'cuartel', w.pr['st']
 run(30)
+shot('P_despierta')
+run(90)
+assert g.pr_dlg, 'Tobías no te despierta'
+shot('P_tobias_despierta')
+g.pr_dlg = []
+# --- Tobías y el patio
+goto(PR.P('tobias')[0] + 40, PR.P('tobias')[1])
+assert g.pr_prompt(p.x, p.y) == '[E] Hablar con Tobías'
+w.interact(p); run(10)
+assert w.pr['st'] == 'patio'
+shot('P_tobias')
+g.pr_dlg = []
+# a caballo no: todavía no tienes
+w.do_action(p, 'mount'); run(2)
+assert not p.mounted
+goto(PR.P('brask')[0], PR.P('brask')[1] + 50)
+w.interact(p); run(10)
+assert w.pr['st'] == 'leccion' and len(w.pr['dummies']) == 3
+shot('P_brask')
+g.pr_dlg = []
+# lecciones: cada una se cuenta (cerca de un muñeco)
+dm = w.ents[sorted(w.pr['dummies'])[0]]
+goto(dm.x - 50, dm.y, 5)
+for les, n, _ in PR.LESSONS:
+    assert PR.LESSONS[w.pr['les']][0] == les, (les, w.pr['les'])
+    for _ in range(n):
+        p.st = p.mst; p.atk_cd = 0; p.art_cd = 0; p.flask_cd = 0
+        if les in ('atk', 'heavy', 'art'):
+            w.player_attack(p, {'atk': 'l', 'heavy': 'h', 'art': 'a'}[les])
+        else:
+            w.do_action(p, {'roll': 'roll', 'flask': 'f'}[les])
+        run(12)
+    if les == 'heavy':
+        shot('P_leccion')
+    run(45)
+assert w.pr['st'] == 'reunion', w.pr['st']
+run(30)
+shot('P_reunion')
+g.pr_dlg = []
+goto(PR.P('gate')[0], PR.P('gate')[1] - 60, 30)
+shot('P_arenga')
+for _ in range(int(PR.dlg_time('reunion') * 30) + 60):
+    g.frame(1 / 30, [])
+    if w.pr['st'] == 'marcha':
+        break
+assert w.pr['st'] == 'marcha', w.pr['st']
+run(60)
+shot('P_marcha')
+run(160)
+assert w.pr['st'] == 'orden', w.pr['st']
+assert math.hypot(p.x - PR.P('start')[0], p.y - PR.P('start')[1]) < 150
+run(60)
 assert g.pr_ambient() is not None
 shot('P_campamento')
-# --- hablar con Bertrán
+g.pr_dlg = []
+# --- hablar con Bertrán en Espigal
 goto(PR.P('bertran')[0], PR.P('bertran')[1] + 60)
 assert g.pr_prompt(p.x, p.y)
-shot('P_bertran_prompt')
 w.interact(p); run(20)
 assert w.pr['st'] == 'casas' and g.pr_dlg
 shot('P_bertran_habla')
-key(pygame.K_RETURN); key(pygame.K_RETURN); key(pygame.K_RETURN)
+g.pr_dlg = []
 # --- la casa de Marta y Nela
 hx, hy = PR.P('house')
 goto(hx - 60, hy + 10, 30)
 assert w.pr['st'] == 'familia', w.pr['st']
 run(20)
 shot('P_familia')
-key(pygame.K_RETURN); key(pygame.K_RETURN)
-w.interact(p); run(20)
-assert w.pr['st'] == 'traicion' and len(w.pr['live']) == 2
+g.pr_dlg = []
+w.interact(p); run(30)
+assert w.pr['st'] == 'traicion'
+shot('P_tobias_deja')
+run(200)
+assert len(w.pr['live']) == 2, w.pr['live']
 shot('P_traicion')
 p.mhp = p.hp = 99999
 for i in list(w.pr['live']):
     w.kill_ent(w.ents[i], p)
 run(60)
 assert w.pr['st'] == 'camino', w.pr['st']
-shot('P_camino')
 for i in list(w.pr['live']):
     w.kill_ent(w.ents[i], p)
+g.pr_dlg = []
 for _ in range(400):
     f = w.pr['fam']
     w.tp(p, f[0], f[1] + 50); run(2)
     if w.pr['st'] != 'camino':
         break
 assert w.pr['st'] == 'plaza', w.pr['st']
-run(30)
-shot('P_plaza')
+g.pr_dlg = []
+for _ in range(int(PR.dlg_time('plaza') * 30) + 90):
+    g.frame(1 / 30, [])
+    if g.pr_cam:
+        break
+assert g.pr_cam, 'no sale la cinemática de Ulric'
+run(40)
+shot('P_ulric_pre')
+run(300)
 # --- Ulric
-a = J.ARENAS['cosecha']
 assert w.j_interact(p) or True
 run(40)
-shot('P_ulric')
 b = w.j_get('cosecha')
 w.kill_ent(b, p)
 run(200)
 assert w.pr['st'] == 'huida', w.pr['st']
-shot('P_huida')
 lx, ly = PR.P('ledge')
 goto(lx, ly - 120, 60)
 assert w.pr['st'] == 'salto'
-run(60)
+run(200)
+g.pr_dlg = []
 goto(lx, ly - 20, 20)
 shot('P_salto')
 assert g.pr_prompt(p.x, p.y) == '[E] Saltar al torrente'
 w.interact(p); run(25)
 shot('P_caida')
 run(100)
-assert w.pr['st'] == 'despertar' and w.gm.region_name(p.x, p.y) == 'Praderas de Limhaven', (w.pr['st'], w.gm.region_name(p.x, p.y))
-run(60)
-shot('P_despertar')
-run(120)
-assert g.pr_ambient() is None
-shot('P_recodo')
-# --- guardado a mitad: al volver se sigue en el despertar
+assert w.pr['st'] == 'aldren' and w.gm.region_name(p.x, p.y) == 'Praderas de Limhaven', (w.pr['st'], w.gm.region_name(p.x, p.y))
+run(200)
+shot('P_aldren_despierta')
+g.pr_dlg = []
+# --- el caballero sin blasón
+ax, ay = PR.P('camp')
+goto(ax - 60, ay + 20)
+assert g.pr_prompt(p.x, p.y) == '[E] Hablar con el caballero sin blasón'
+w.interact(p); run(20)
+assert w.pr['st'] == 'mision'
+shot('P_aldren')
+g.pr_dlg = []
+w.do_action(p, 'mount'); run(4)
+assert p.mounted, 'el caballo de Aldren'
+w.do_action(p, 'mount'); run(2)
+# --- el puesto del Vado con el cartel
+cx, cy = PR.all_at('puesto', '!')[0]
+goto(cx - 40, cy + 40, 30)
+shot('P_cartel')
+# --- guardado a mitad: al volver se sigue en la misión
 w.story_save()
 srv2, g2 = conectar()
-assert srv2.world.pr['st'] == 'despertar', srv2.world.pr['st']
+assert srv2.world.pr['st'] == 'mision', srv2.world.pr['st']
 srv, g = srv2, g2
 w = srv.world; p = list(w.players.values())[0]
-goto(*PR.P('brezal'), n=40)
+goto(*PR.P('brezal'), n=60)
+assert w.mirla, 'Mirla no está en Brezal'
+goto(w.mirla[0] + 40, w.mirla[1] + 10, 20)
+assert g.pr_prompt(p.x, p.y) == '[E] Hablar con Mirla'
+w.interact(p); run(30)
 assert w.pr['st'] == 'hecho', w.pr['st']
-run(30)
-shot('P_brezal')
+shot('P_mirla')
 w.story_save()
 srv3, _ = conectar()
 assert srv3.world.pr['st'] == 'hecho'

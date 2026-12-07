@@ -78,7 +78,7 @@ w.story_lvlup(p, {'vig': 50}); assert p.lvl == 12
 g.story_grace_do('back'); g.story_grace_do('travel'); run(14)
 pygame.image.save(screen, f'{OUT}/H2_viaje.png')
 lst = g.story_grace_list(); assert g1 in lst, lst
-g.story_grace_do(('go', g1)); run(20)
+g.story_grace_do(('go', g1)); run(45)
 print('viaje a', P.grace_names[g1], 'distancia', round(math.hypot(p.x - P.graces[g1][0], p.y - P.graces[g1][1])))
 assert math.hypot(p.x - P.graces[g1][0], p.y - P.graces[g1][1]) < 200
 assert not g.grace_menu

@@ -1187,6 +1187,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
     def do_action(self, p, a):
         if self.story and (self.pr_action(p, a) or self.mg_action(p, a) or self.ar_action(p, a)):
             return
+        if self.story and a in ('roll', 'f'):
+            self.pr_note(p, a)
         if a == 'roll':
             if p.st > 0:
                 rl = self.story_roll(p) if self.story else None
@@ -1252,6 +1254,9 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
                     p.slot = next(k for k in range(3) if p.weapons[k])
 
     def toggle_mount(self, p):
+        if self.story and not p.mounted and self.pr_no_horse():
+            p.pev.append(['msg', 'No tienes caballo'])
+            return
         if p.mounted:
             p.mounted = False
             self.ev('horse', p.x, p.y, 0)
@@ -1581,6 +1586,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
 
     # ------------------------------------------------------------ ataques de jugador
     def player_attack(self, p, which):
+        if self.story:
+            self.pr_note(p, which)
         if self.story and self.mg_attack(p, which):
             return
         w = self.form_weapon(p) or p.weapons[p.slot] or starting_weapon(p.char)

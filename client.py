@@ -1170,6 +1170,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.sfx.play('ui', 0.5)
             return
         if k == 'tp':
+            if self.story and math.hypot(pe[1] - self.px, pe[2] - self.py) > 1500:
+                self.tr_arrive()
             self.px, self.py = pe[1], pe[2]
             self.tq = pe[3]
             self.kbx = self.kby = 0
@@ -1843,6 +1845,10 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             elif self.cine['kind'] in ('boss', 'trans', 'fintro') and self.cine['t'] < self.cine['dur'] - 0.5:
                 tx, ty = self.cine['x'], self.cine['y'] - 20
                 cam_k = 4
+        pc = self.pr_camera() if self.story else None
+        if pc:
+            tx, ty = pc
+            cam_k = 2.5
         self.camx += (tx - self.camx) * min(1.0, dt * cam_k)
         self.camy += (ty - self.camy) * min(1.0, dt * cam_k)
         self.shake = max(0.0, self.shake - dt * 18)

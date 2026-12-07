@@ -79,6 +79,8 @@ class StoryMixin:
                 self.story_site_spawn(st, cfg, cx, cy)
 
     def story_site_kinds(self, st, cfg, n):
+        if cfg.get('kinds'):
+            return list(cfg['kinds'])[:n]
         b = st['biome']
         grp = cfg.get('group', 'region')
         if grp != 'region':

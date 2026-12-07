@@ -312,16 +312,48 @@ PLANOS['salto'] = """
   RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR 
 """
 
-# Recodo del Náufrago (Limhaven): una playa de grava en la orilla del río donde la corriente deja lo que se lleva de
-# Solmeria. Alguien encendió una hoguera junto a ti.
+# Cuartel de la Guardia Gris (a las afueras de Solmeria): el barracón con los catres de la tropa, el patio de entrenamiento
+# con los muñecos y los armeros, las tiendas de los que llegaron ayer y la puerta donde forma la columna.
+# Marcas: I tu catre, Z catres, U Tobías, J armero, Y muñeco, Q la sargento Brask, V el capitán Bertrán en la puerta.
+PLANOS['cuartel'] = """
+``################################################``
+``#..............#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#``
+``#.Z..Z..Z..Z...#,,,J,,,J,,,J,,,,,,,,,,,,,,,,,,#``
+``#..............#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#``
+``#.Z..Z..I..Z...#,,,,,,Y,,,,,Y,,,,,Y,,,,,,,,,,,#``
+``#..U...........#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#``
+``#######...######,,,,,,,,,,Q,,,,,,,,,,,,,,,,,,,#``
+``#      ,,,                                    #``
+``#   t   ,,,   t     F                  t      #``
+``#         ,,,,,,,,,,,,,,,,                    #``
+``###################,,,,,,######################``
+                   ,,,V,,
+                    ,,,,
+"""
+
+# Campamento del caballero sin blasón (Limhaven): una tienda vieja, una hoguera y un caballo atado junto al río. Aquí te
+# despiertas después del torrente. W donde despiertas, D el caballero.
 PLANOS['recodo'] = """
-`   T     r   `
-  r       T   
-     F        
-  b   W       
-      ,,,     
-   r     ,,   
-`    T     ` `
+`   T     r       T  `
+  r       T     r    
+     t      T        
+   W    F   D        
+  b          r       
+      ,,,            
+   r     ,,,,,,      
+`    T         ,,,,` 
+"""
+
+# Puesto de la Guardia en el camino de Brezal: una empalizada, una tienda, la hoguera y el tablón con tu cartel de
+# «Se busca» (marca !).
+PLANOS['puesto'] = """
+`  r  ######  r  `
+   ,  #    #     
+  ,,,,# t  #  !  
+  ,,,,,,,,,,,,,,,
+  ,,,,,,F,,,,,,,,
+     #      #    
+`  r ######   r `
 """
 
 
@@ -342,7 +374,8 @@ CH_TILE = {'#': T_WALL, '.': T_FLOOR, ',': T_ROAD, '=': T_BRIDGE, '~': T_SHALLOW
            'P': T_FLOOR, 'S': T_FLOOR, 'G': T_FLOOR, 'F': None, 't': None, 'T': None, 'B': None, 'x': None, 'f': None, ' ': None,
            'C': None, 'M': None, 'b': None, 'r': None, 'm': None,
            'A': None, 'K': None, 'E': None, 'N': None, 'D': None, 'W': None, '1': None, '2': None, '3': None,
-           'H': T_FLOOR, 'L': T_FLOOR, 'O': T_DEEP, 'y': None}
+           'H': T_FLOOR, 'L': T_FLOOR, 'O': T_DEEP, 'y': None,
+           'I': T_FLOOR, 'Z': T_FLOOR, 'U': T_FLOOR, 'J': T_ROAD, 'Y': T_ROAD, 'Q': T_ROAD, 'V': T_ROAD, '!': None}
 CH_DECOR = {'P': D_PILLAR, 'S': D_STATUE, 'T': D_TREE, 't': D_TENT, 'F': D_CAMPFIRE, 'B': D_BOULDER, 'x': D_TOMB, 'f': D_FLOWERS,
             'b': D_BONES, 'r': D_RUBBLE, 'm': D_GLOWSHROOM}
 

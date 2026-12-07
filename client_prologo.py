@@ -46,6 +46,11 @@ STYLES = {
                  bootc=(80, 60, 44), robe=True, hair_fn=_hair((214, 170, 90), braids=True)),
     'aldeano': dict(skin=(210, 170, 140), armc=(120, 100, 76), handc=(210, 170, 140), legc=(90, 76, 60), bootc=(60, 48, 38), robe=True,
                     crouch=7.0),
+    'tobias': dict(skin=(226, 186, 156), bw=0.95, armc=(112, 114, 124), handc=(226, 186, 156), legc=(80, 82, 92), bootc=(56, 52, 50),
+                   cape=(92, 94, 104), hair_fn=_hair((190, 120, 60))),
+    'brask': dict(skin=(196, 150, 120), bw=1.12, shw=1.14, armw=1.1, armc=(104, 106, 116), handc=(80, 70, 64), legc=(78, 80, 88),
+                  bootc=(50, 48, 50), pauldron=True, sash=(120, 30, 30), hair_fn=_hair((150, 146, 140))),
+    'soldado': dict(helm='yelmo', skin=(214, 176, 150), armc=(110, 112, 122), handc=(80, 80, 90), legc=(78, 80, 88), bootc=(50, 50, 56)),
     'aldren': dict(helm='capucha', head=(52, 54, 62), skin=(200, 160, 130), bw=1.1, shw=1.1, armc=(60, 62, 70), handc=(50, 50, 56),
                    legc=(50, 52, 58), bootc=(36, 34, 36), cape=(46, 48, 56), robe=True),
 }
@@ -64,6 +69,12 @@ class PrologoUI:
         self.pr_fall = None         # caída al torrente: {'t'}
         self.pr_wake = None         # título del despertar
         self.pr_st = None
+        self.pr_st_t = 0.0          # tiempo desde que empezó la etapa
+        self.pr_fade = None         # fundido a negro con texto (la marcha): {'t', 'lines'}
+        self.pr_fin = None          # aparecer desde negro con el nombre del lugar: {'t', 'title', 'sub'}
+        self.pr_cam = None          # cinemática: la cámara va a un punto, con bandas negras: {'x', 'y', 't', 'dur'}
+        self.pr_okt = 0.0
+        self.tr = None              # transición (viaje a una gracia, reaparición)
 
     def pr(self):
         return self.me.get('pro') if self.story else None
@@ -89,8 +100,17 @@ class PrologoUI:
         elif k == 'jump':
             self.pr_fall = {'t': 0.0}
             self.sfx.play('roll', 1.0)
+        elif k == 'fade':
+            self.pr_fade = {'t': 0.0, 'lines': PR.MARCH}
+        elif k == 'cam':
+            self.pr_cam = {'x': ev[2], 'y': ev[3], 't': 0.0, 'dur': ev[4]}
+        elif k == 'ok':
+            self.pr_okt = 1.4
+            self.sfx.play('pick', 0.7)
         elif k == 'st':
-            if ev[2] == 'huida':
+            if ev[2] == 'cuartel':
+                self.pr_fin = {'t': 0.0, 'title': PR.WAKE_CUARTEL[0], 'sub': PR.WAKE_CUARTEL[1]}
+            elif ev[2] == 'huida':
                 self.sfx.play('bell', 0.9)
                 self.shake = max(self.shake, 4)
             elif ev[2] == 'traicion':
@@ -120,9 +140,13 @@ class PrologoUI:
     def pr_update(self, dt):
         if not self.story:
             return
+        self.tr_update(dt)
         st = self.pr_stage()
+        self.pr_st_t += dt
+        self.pr_okt = max(0.0, self.pr_okt - dt)
         if st != self.pr_st:
             self.pr_st = st
+            self.pr_st_t = 0.0
             if st == 'intro' and self.pr_intro is None and not self.pr_sent_go:
                 self.pr_open_intro()
         if self.pr_intro:
@@ -143,6 +167,12 @@ class PrologoUI:
             self.pr_wake['t'] += dt
             if self.pr_wake['t'] > 6.0:
                 self.pr_wake = None
+        for a in ('pr_fade', 'pr_fin', 'pr_cam'):
+            v = getattr(self, a)
+            if v:
+                v['t'] += dt
+                if v['t'] > {'pr_fade': 7.0, 'pr_fin': 5.0, 'pr_cam': v.get('dur', 4)}[a]:
+                    setattr(self, a, None)
         # pistas
         if self.pr_last:
             self.pr_moved += math.hypot(self.px - self.pr_last[0], self.py - self.pr_last[1]) if not self.me.get('dead') else 0
@@ -155,7 +185,7 @@ class PrologoUI:
             if key in self.pr_done_h or self.pr_hint[1] > (9 if key in ('aguante', 'runas', 'mapa') else 16) or not self.pr_hint_ok(key, st):
                 self.pr_done_h.add(key) if self.pr_hint[1] > 2 or key in self.pr_done_h else None
                 self.pr_hint = None
-        if self.pr_hint is None and st != 'hecho' and not self.pr_intro and not self.pr_fall:
+        if self.pr_hint is None and st != 'hecho' and not self.pr_intro and not self.pr_fall and not self.pr_fade:
             for key, sts, _ in PR.HINTS:
                 if key not in self.pr_done_h and st in sts and self.pr_hint_ok(key, st):
                     self.pr_hint = [key, 0.0]
@@ -170,7 +200,7 @@ class PrologoUI:
         if key == 'niebla':
             return bool(self.jf_prompt(self.px, self.py))
         if key == 'hablar':
-            return math.hypot(self.px - PR.P('bertran')[0], self.py - PR.P('bertran')[1]) < 260
+            return any(math.hypot(self.px - PR.P(k)[0], self.py - PR.P(k)[1]) < 260 for k in ('tobias', 'brask'))
         return True
 
     # ================================================================ introducción
@@ -205,7 +235,15 @@ class PrologoUI:
             self.lmb = False
 
     def pr_blocking(self):
-        return bool(self.pr_intro) or bool(self.pr_fall and self.pr_fall['t'] > 0.6)
+        return self.tr_blocking() or bool(self.pr_intro) or bool(self.pr_fall and self.pr_fall['t'] > 0.6) or bool(self.pr_fade) or \
+            bool(self.pr_fin and self.pr_fin['t'] < 1.5) or bool(self.pr_cam)
+
+    def pr_camera(self):
+        """Punto al que mira la cámara durante una cinemática (o None)."""
+        c = self.pr_cam
+        if not c:
+            return None
+        return c['x'], c['y'] - 30
 
     def pr_draw_intro(self, s):
         from client import wrap
@@ -234,8 +272,13 @@ class PrologoUI:
 
     # ================================================================ la noche en Espigal
     def pr_ambient(self):
-        if self.story and self.pr_stage() in PR.NIGHT:
+        st = self.pr_stage() if self.story else 'hecho'
+        if st in PR.NIGHT:
             return (60, 62, 112)
+        if st == 'reunion':
+            return (250, 196, 160)          # atardecer en el cuartel
+        if st == 'cuartel':
+            return (236, 226, 214)          # mañana temprano
         return None
 
     def pr_items(self, ox, oy):
@@ -263,8 +306,8 @@ class PrologoUI:
                 x0, y0 = (sx0['sx'] + fx) * TILE, (sx0['sy'] + fy) * TILE
                 if vis(x0 + fw * 16, y0):
                     add(y0 + 34, (lambda s, ox_, oy_, li, gl, x0=x0, y0=y0, fw=fw: self.pr_draw_fire(s, x0, y0, fw, ox_, oy_, li, gl)))
-        if st in ('intro', 'orden', 'casas', 'familia'):
-            bx, by = PR.P('bertran')
+        if st in ('orden', 'casas', 'familia') or st in PR.CUARTEL:
+            bx, by = PR.P('bertran') if st not in PR.CUARTEL else PR.P('gate')
             if vis(bx, by):
                 face = math.atan2(self.py - by, self.px - bx) if math.hypot(self.px - bx, self.py - by) < 300 else math.pi / 2
                 add(by, lambda s, ox_, oy_, li, gl: self.pr_person(s, 'bertran', bx - ox_, by - oy_, face, 'espada', 1.05))
@@ -301,12 +344,101 @@ class PrologoUI:
             if vis(ax, ay):
                 add(ay, lambda s, ox_, oy_, li, gl: (li.append((ax, ay - 20, 120, (150, 170, 220))),
                                                      self.pr_person(s, 'aldren', ax - ox_, ay - oy_, -math.pi / 2, None, 1.05)))
-        # huellas que se alejan de la hoguera del Recodo
-        if st in ('despertar', 'hecho'):
-            kx, ky = PR.P('wake')
-            if vis(kx, ky, 400):
-                add(ky - 9999, lambda s, ox_, oy_, li, gl: self.pr_draw_steps(s, kx - ox_, ky - oy_))
+        # el cuartel: catres, armeros, Tobías, la sargento Brask y la tropa
+        cst = PR.site('cuartel')
+        if cst and vis((cst['sx'] + cst['w'] / 2) * TILE, (cst['sy'] + cst['h'] / 2) * TILE, 1200):
+            for (zx, zy) in PR.all_at('cuartel', 'Z') + PR.all_at('cuartel', 'I'):
+                if vis(zx, zy):
+                    add(zy + 6, (lambda s, ox_, oy_, li, gl, zx=zx, zy=zy: self.pr_draw_bunk(s, zx - ox_, zy - oy_)))
+            for (jx, jy) in PR.all_at('cuartel', 'J'):
+                if vis(jx, jy):
+                    add(jy + 8, (lambda s, ox_, oy_, li, gl, jx=jx, jy=jy: self.pr_draw_rack(s, jx - ox_, jy - oy_)))
+            if st in PR.CUARTEL:
+                qx, qy = PR.P('brask')
+                if vis(qx, qy):
+                    fq = math.atan2(self.py - qy, self.px - qx)
+                    add(qy, lambda s, ox_, oy_, li, gl: self.pr_person(s, 'brask', qx - ox_, qy - oy_, fq, 'mandoble', 1.08))
+                # tropa: dos que entrenan entre ellos y uno que vigila las tiendas
+                for i, (dx, dy, wp) in enumerate(((-150, 70, 'espada'), (-110, 70, 'lanza'), (260, 150, 'lanza'))):
+                    sx_, sy_ = PR.P('brask')[0] + dx, PR.P('brask')[1] + dy
+                    if vis(sx_, sy_):
+                        ff = 0.0 if i == 0 else (math.pi if i == 1 else math.pi / 2)
+                        add(sy_, (lambda s, ox_, oy_, li, gl, sx_=sx_, sy_=sy_, ff=ff, wp=wp: self.pr_person(s, 'soldado', sx_ - ox_, sy_ - oy_, ff, wp)))
+        # la columna formada ante Bertrán para la arenga
+        if st in ('reunion', 'marcha'):
+            gx_, gy_ = PR.P('gate')
+            for row in range(2):
+                for col in range(5):
+                    fx_, fy_ = gx_ - 120 + col * 60 + row * 20, gy_ - 120 - row * 46
+                    if vis(fx_, fy_):
+                        add(fy_, (lambda s, ox_, oy_, li, gl, fx_=fx_, fy_=fy_, col=col: self.pr_person(
+                            s, 'soldado', fx_ - ox_, fy_ - oy_, math.pi / 2, 'lanza' if col % 2 else 'espada')))
+        # Tobías
+        tb = None
+        if st in ('intro', 'cuartel'):
+            tb = PR.P('tobias')
+        elif st in ('patio', 'leccion'):
+            tb = (PR.P('brask')[0] - 90, PR.P('brask')[1] - 40)
+        elif st in ('reunion', 'marcha'):
+            tb = PR.P('tobias_g')
+        elif st in ('orden', 'casas'):
+            tb = PR.P('tobias_e')
+        elif st == 'familia' or (st == 'traicion' and self.pr_st_t < 9):
+            tb = (PR.P('door')[0] - 30, PR.P('door')[1] + 20)
+        if tb and vis(*tb):
+            ft = math.atan2(self.py - tb[1], self.px - tb[0])
+            add(tb[1], lambda s, ox_, oy_, li, gl: self.pr_person(s, 'tobias', tb[0] - ox_, tb[1] - oy_, ft, 'espada', 0.98))
+        # carteles de «Se busca» (desde la noche de Espigal)
+        if st in ('aldren', 'mision', 'hecho'):
+            for (cx, cy) in PR.all_at('puesto', '!'):
+                if vis(cx, cy):
+                    add(cy, (lambda s, ox_, oy_, li, gl, cx=cx, cy=cy: self.pr_draw_poster(s, cx - ox_, cy - oy_)))
+        # el caballero sin blasón en su campamento y su caballo
+        if st in ('salto', 'aldren', 'mision'):
+            ax, ay = PR.P('camp')
+            if vis(ax, ay):
+                fa = math.atan2(self.py - ay, self.px - ax)
+                add(ay, lambda s, ox_, oy_, li, gl: (li.append((ax, ay - 20, 140, (255, 170, 90))),
+                                                     self.pr_person(s, 'aldren', ax - ox_, ay - oy_, fa, None, 1.05,
+                                                                    crouch=6 if st == 'aldren' and self.pr_st_t < 12 else 0)))
+            if st in ('salto', 'aldren'):
+                hx, hy = ax + 90, ay - 40
+                if vis(hx, hy):
+                    add(hy, lambda s, ox_, oy_, li, gl: gfx34.draw_horse(s, hx - ox_, hy - oy_, math.pi, self.t, False))
+        # huellas que se alejan de la hoguera del Recodo (las de Ceniza, cuando te vas)
         return out
+
+    def pr_draw_bunk(self, s, x, y):
+        """Catre de la tropa: armazón de madera, jergón y una manta gris."""
+        r = pygame.Rect(x - 13, y - 22, 26, 44)
+        pygame.draw.rect(s, (70, 50, 34), r.inflate(4, 4), border_radius=2)
+        pygame.draw.rect(s, (176, 160, 124), r, border_radius=2)
+        pygame.draw.rect(s, (104, 106, 116), (r.x, r.y + 14, r.w, r.h - 14), border_radius=2)
+        pygame.draw.line(s, (84, 86, 96), (r.x, r.y + 16), (r.right - 1, r.y + 16), 2)
+        pygame.draw.ellipse(s, (220, 212, 190), (r.x + 4, r.y + 3, r.w - 8, 9))
+
+    def pr_draw_rack(self, s, x, y):
+        """Armero: un caballete con lanzas y espadas de prácticas."""
+        pygame.draw.line(s, (90, 64, 40), (x - 18, y), (x - 18, y - 30), 3)
+        pygame.draw.line(s, (90, 64, 40), (x + 18, y), (x + 18, y - 30), 3)
+        pygame.draw.line(s, (110, 80, 50), (x - 21, y - 24), (x + 21, y - 24), 3)
+        for i in range(5):
+            xx = x - 14 + i * 7
+            pygame.draw.line(s, (130, 100, 70) if i % 2 else (170, 172, 180), (xx, y - 2), (xx + 3, y - 44), 2)
+
+    def pr_draw_poster(self, s, x, y):
+        """El tablón del Puesto del Vado con tu cartel de «Se busca»."""
+        pygame.draw.line(s, (80, 58, 38), (x - 16, y), (x - 16, y - 46), 3)
+        pygame.draw.line(s, (80, 58, 38), (x + 16, y), (x + 16, y - 46), 3)
+        r = pygame.Rect(x - 20, y - 52, 40, 30)
+        pygame.draw.rect(s, (110, 80, 52), r)
+        pr_ = pygame.Rect(x - 12, y - 50, 24, 27)
+        pygame.draw.rect(s, (226, 210, 170), pr_)
+        pygame.draw.circle(s, (90, 70, 56), (pr_.centerx, pr_.y + 12), 5, 1)
+        pygame.draw.line(s, (90, 70, 56), (pr_.x + 4, pr_.y + 4), (pr_.right - 4, pr_.y + 4), 1)
+        pygame.draw.line(s, (150, 40, 30), (pr_.x + 4, pr_.bottom - 5), (pr_.right - 4, pr_.bottom - 5), 1)
+        if math.hypot(self.px - (x + self.ox), self.py - (y + self.oy)) < 140:
+            self.F.blit(s, 'tiny', 'SE BUSCA: desertor de la Guardia Gris, por lo de Espigal. 500 runas.', x, y - 70, (240, 220, 180), 'tc')
 
     def pr_person(self, s, who, x, y, face, wpn, scale=1.0, crouch=0, tint=0):
         st = STYLES[who]
@@ -398,6 +530,16 @@ class PrologoUI:
             px_, py_ = PR.P(k)
             return (px_ - x) ** 2 + (py_ - y) ** 2 < r * r
 
+        if st == 'cuartel' and near('tobias'):
+            return '[E] Hablar con Tobías'
+        if st == 'patio' and near('brask'):
+            return '[E] Hablar con la sargento Brask'
+        if st == 'aldren' and near('camp', 110):
+            return '[E] Hablar con el caballero sin blasón'
+        if st == 'mision':
+            g = (self.pr() or {}).get('g')
+            if g and (g[0] - x) ** 2 + (g[1] - y) ** 2 < 100 ** 2:
+                return '[E] Hablar con Mirla'
         if st == 'orden' and near('bertran'):
             return '[E] Hablar con el capitán Bertrán'
         if st == 'familia' and near('house'):
@@ -413,6 +555,10 @@ class PrologoUI:
         F = self.F
         st = p['s']
         goal = PR.GOALS.get(st)
+        les = p.get('les')
+        if st == 'leccion' and les:
+            k_, n_, txt_ = PR.LESSONS[min(les[0], len(PR.LESSONS) - 1)]
+            goal = f"Entrena con la sargento Brask  ({min(les[1], n_)}/{n_})"
         fight = st == 'plaza' and any(k == 'cosecha' and state == 1 for k, state, _ in (self.me.get('ja') or []))
         if fight:
             goal = 'Derrota a Ulric, el Cosechador'
@@ -439,14 +585,21 @@ class PrologoUI:
                 pts = [(ex + ca * 14, ey + sa * 14), (ex - ca * 8 - sa * 9, ey - sa * 8 + ca * 9), (ex - ca * 8 + sa * 9, ey - sa * 8 - ca * 9)]
                 pygame.draw.polygon(s, (40, 30, 10), [(px_ + 1, py_ + 2) for px_, py_ in pts])
                 pygame.draw.polygon(s, GOLD, pts)
-        # pista del tutorial
-        if self.pr_hint and not self.pr_dlg and not self.pr_fall:
+        # pista del tutorial (en el patio, la lección de Brask)
+        txt = None
+        if st == 'leccion' and les and not self.pr_fall:
+            txt = PR.LESSONS[min(les[0], len(PR.LESSONS) - 1)][2]
+            a = 1.0
+            if self.pr_okt > 0:
+                F.blit(s, 'big', '¡Bien!', W / 2, H / 2 - 120, (255, 230, 160), 'c', alpha=255 * min(1.0, self.pr_okt))
+        elif self.pr_hint and not self.pr_dlg and not self.pr_fall:
             txt = next(t for k, _, t in PR.HINTS if k == self.pr_hint[0])
             a = min(1.0, self.pr_hint[1] * 3)
+        if txt:
             tw = F.f['ui'].size(txt)[0] + 40
             bg = pygame.Surface((tw, 38), pygame.SRCALPHA)
             bg.fill((10, 8, 14, int(190 * a)))
-            r = pygame.Rect(W / 2 - tw / 2, H - 170, tw, 38)
+            r = pygame.Rect(W / 2 - tw / 2, H - 170 if not self.pr_dlg else 60, tw, 38)
             s.blit(bg, r)
             pygame.draw.rect(s, (150, 130, 90), r, 1, border_radius=3)
             self.pr_keys_text(s, txt, r.centerx, r.centery, a)
@@ -500,9 +653,82 @@ class PrologoUI:
                 F.blit(s, 'ui', t, x, cy, (230, 222, 205), 'ml', alpha=255 * a)
                 x += w_
 
+    # ================================================================ transiciones (viajes, reapariciones)
+    def tr_start(self, ev, name=''):
+        """Fundido a negro y, cuando está negro, se manda `ev` (p. ej. viajar a una gracia)."""
+        self.tr = {'t': 0.0, 'ph': 'out', 'ev': ev, 'name': name}
+        self.sfx.play('grace', 0.4)
+
+    def tr_arrive(self):
+        """Un salto largo (viaje, reaparición): se aparece desde negro."""
+        tr = getattr(self, 'tr', None)
+        if tr and tr['ph'] in ('out', 'wait'):
+            tr['ph'], tr['t'] = 'in', 0.0
+        elif not tr and not self.pr_fall and not self.pr_fade:
+            self.tr = {'t': 0.0, 'ph': 'in', 'ev': None, 'name': ''}
+
+    def tr_update(self, dt):
+        tr = getattr(self, 'tr', None)
+        if not tr:
+            return
+        tr['t'] += dt
+        if tr['ph'] == 'out' and tr['t'] >= 0.7:
+            if tr['ev']:
+                self.pending_ev.append(tr['ev'])
+            tr['ph'], tr['t'] = 'wait', 0.0
+        elif tr['ph'] == 'wait' and tr['t'] > 2.5:
+            tr['ph'], tr['t'] = 'in', 0.0
+        elif tr['ph'] == 'in' and tr['t'] > 1.6:
+            self.tr = None
+
+    def tr_draw(self, s):
+        tr = getattr(self, 'tr', None)
+        if not tr:
+            return
+        a = min(1.0, tr['t'] / 0.7) if tr['ph'] == 'out' else (1.0 if tr['ph'] == 'wait' else max(0.0, 1 - tr['t'] / 1.6))
+        dim = pygame.Surface((W, H), pygame.SRCALPHA)
+        dim.fill((2, 2, 6, int(255 * a)))
+        s.blit(dim, (0, 0))
+        if tr['name'] and tr['ph'] in ('wait', 'in'):
+            la = 1.0 if tr['ph'] == 'wait' else max(0.0, 1 - tr['t'] / 1.2)
+            self.F.blit(s, 'med', tr['name'], W / 2, H / 2, (240, 225, 190), 'c', alpha=255 * la)
+
+    def tr_blocking(self):
+        tr = getattr(self, 'tr', None)
+        return bool(tr) and tr['ph'] in ('out', 'wait')
+
     # ================================================================ caída y despertar
     def pr_draw_cine(self, s):
         F = self.F
+        self.tr_draw(s)
+        if self.pr_cam:
+            c = self.pr_cam
+            a = min(1.0, c['t'] / 0.5, max(0.0, (c['dur'] - c['t']) / 0.5))
+            bh = int(70 * a)
+            pygame.draw.rect(s, (0, 0, 0), (0, 0, W, bh))
+            pygame.draw.rect(s, (0, 0, 0), (0, H - bh, W, bh))
+        if self.pr_fin:
+            t = self.pr_fin['t']
+            fade = max(0.0, 1 - t / 2.0)
+            if fade > 0:
+                dim = pygame.Surface((W, H), pygame.SRCALPHA)
+                dim.fill((0, 0, 0, int(255 * fade)))
+                s.blit(dim, (0, 0))
+            a = min(1.0, max(0.0, (t - 0.8) / 0.7), max(0.0, (5.0 - t) / 0.8))
+            if a > 0:
+                F.blit(s, 'med', self.pr_fin['title'], 60, H - 250, (240, 225, 190), alpha=255 * a)
+                pygame.draw.line(s, (int(200 * a), int(170 * a), int(110 * a)), (60, H - 214), (60 + 360 * a, H - 214), 1)
+                F.blit(s, 'small', self.pr_fin['sub'], 60, H - 206, (210, 200, 185), alpha=255 * a)
+        if self.pr_fade:
+            t = self.pr_fade['t']
+            a = min(1.0, t / 1.2, max(0.0, (7.0 - t) / 1.5))
+            dim = pygame.Surface((W, H), pygame.SRCALPHA)
+            dim.fill((4, 4, 10, int(255 * a)))
+            s.blit(dim, (0, 0))
+            for i, ln in enumerate(self.pr_fade['lines']):
+                la = min(1.0, max(0.0, (t - 1.4 - i * 1.2) / 0.8), max(0.0, (5.6 - t) / 0.6))
+                if la > 0:
+                    F.blit(s, 'sub', ln, W / 2, H / 2 - 20 + i * 40, (220, 210, 195), 'c', alpha=255 * la)
         if self.pr_fall:
             t = self.pr_fall['t']
             if t < 1.3:

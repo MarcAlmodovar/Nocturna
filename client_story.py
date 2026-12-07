@@ -371,6 +371,11 @@ class StoryUI:
 
     # ------------------------------------------------------------ Lugar de Gracia (H2)
     def story_grace_open(self):
+        # al sentarte: la luz de la gracia sube a tu alrededor
+        for _ in range(26):
+            a_ = self.rng.uniform(0, 6.283)
+            self.parts.add(self.px + math.cos(a_) * 24, self.py + math.sin(a_) * 10, 0, -self.rng.uniform(20, 70), 1.6, 3,
+                           (255, 220, 140), 1)
         self.st_g = {'tab': 'menu', 'add': {a: 0 for a in pj.ATTRS}, 'sel': 0, 'scroll': 0}
         self.st_g_hit = []
 
@@ -420,7 +425,8 @@ class StoryUI:
                 g['add'] = {a: 0 for a in pj.ATTRS}
             return
         elif isinstance(act, tuple) and act[0] == 'go':
-            self.pending_ev.append(['travel', act[1]])
+            from client import mundo_grace_name
+            self.tr_start(['travel', act[1]], mundo_grace_name(act[1]))
             self.grace_menu = False
         self.sfx.play('ui')
 

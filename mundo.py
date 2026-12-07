@@ -121,7 +121,11 @@ DESIGNED_SITES = [
     dict(k='salto', x=4288, y=4761, name='Salto del Segador',
          story='Cornisa sobre el torrente donde Ulric tiraba a los que no servían para la Cosecha. El agua baja hasta el río.'),
     dict(k='recodo', x=3772, y=6915, name='Recodo del Náufrago',
-         story='Playa de grava donde el río deja lo que se lleva de Solmeria. Los de Brezal vienen a ver qué trae la corriente.'),
+         story='Playa de grava donde el río deja lo que se lleva de Solmeria. Un caballero viejo y sin blasón acampa aquí.'),
+    dict(k='cuartel', x=4200, y=4612, name='Cuartel de la Guardia Gris',
+         story='El cuartel de las afueras de Solmeria donde duerme la tropa de la Cosecha. Aquí te criaste después del orfanato.'),
+    dict(k='puesto', x=3300, y=6858, name='Puesto del Vado',
+         story='Un puesto de la Guardia Gris entre el río y Brezal. Desde la noche de Espigal, en su tablón cuelga tu cara.'),
 ]
 
 # Tipos de sitio (plantillas): nombre por defecto, plano, peso, preferencia por bioma, enemigos (mín, máx), grupo, élite, +nivel de cofre
@@ -143,6 +147,8 @@ SITES = {
     'espigal': dict(name='Espigal', plan='espigal', w=0, pack=(0, 0)),
     'salto': dict(name='Salto del Segador', plan='salto', w=0, pack=(0, 0)),
     'recodo': dict(name='Recodo del Náufrago', plan='recodo', w=0, pack=(0, 0)),
+    'cuartel': dict(name='Cuartel de la Guardia Gris', plan='cuartel', w=0, pack=(0, 0)),
+    'puesto': dict(name='Puesto del Vado', plan='puesto', w=0, pack=(3, 3), kinds=['espadachin', 'lancero', 'ballestero'], elite=0.0),
 }
 # grupos de enemigos por bioma para los sitios
 SITE_GROUPS = {

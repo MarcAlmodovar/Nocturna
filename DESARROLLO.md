@@ -208,6 +208,16 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-07** — **El Puerto de Limhaven** (paso 2, primera ciudad grande): lugar nuevo en la desembocadura del río,
+  a la costa de verdad (plano de 140×110 en `pueblos._puerto`, encajado con la costa en diagonal y el río), con camino
+  desde Brezal. Muralla por tierra y la Puerta del Gremio; Plaza de la Balanza con la fuente de la balanza, mercado y
+  la gracia; la Casa de la Bolsa; el Barrio Alto con el solar en venta (la casa grande); los muelles con pantalanes y
+  barcos amarrados (se mecen y ondean la bandera), la lonja, la posada de la Sirena Desdentada y la capilla de Santa
+  Brea de las Redes; el espigón con el faro (de noche alumbra y el haz barre el mar); los almacenes del Gremio, el
+  barrio del río y el astillero con un barco a medio hacer. 47 casas con tejado de teja (los edificios grandes, de
+  pizarra) y calles empedradas (`D_COBBLE`). Piezas nuevas en `gfx_ciudad.py` (faro, barcos, grada) y `D_FOUNTAIN`.
+  El mar del plano solo es hondo junto al muelle y en los atraques; el resto es el mar del mundo. mundo.VERSION = 5.
+
 - **2026-12-07** — El molino de Brezal ya no es una casa con aspas encima: torre redonda encalada y desconchada, con
   hiedra, manchas de humedad, ventanucos, la puerta clavada con tablones en aspa y el capirote de paja con un boquete
   (`client_casas.mill_surface`, dibujada en la marca X). Las aspas, de enrejado con la lona arrancada y una partida,

@@ -48,9 +48,9 @@ from data import T_WALL, SOLID_TILES, VILLAGE_DECOR
 
 run(30); g.cine = None; g.banners = []
 # --- ningún pueblo comparte plano (salvo Arena Eterna, que será ciudad grande)
-plans = [pl['plan'] for pl in mundo.PLACES if pl['k'] in ('brezal', 'aldea_desc', 'palafitos', 'fragua', 'bastion_norte')]
+plans = [pl['plan'] for pl in mundo.PLACES if pl['k'] in ('brezal', 'aldea_desc', 'palafitos', 'fragua', 'bastion_norte', 'puerto')]
 assert len(set(plans)) == len(plans) and 'aldea' not in plans, plans
-for k in ('brezal', 'aldea_desc', 'palafitos', 'fragua', 'bastion_norte'):
+for k in ('brezal', 'aldea_desc', 'palafitos', 'fragua', 'bastion_norte', 'puerto'):
     pl = mundo.PLACE_BY_KEY[k]
     rows = planos.PLANOS[pl['plan']]
     assert len(set(len(r) for r in rows)) == 1, (k, 'filas de distinto largo')

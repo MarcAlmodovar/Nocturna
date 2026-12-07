@@ -17,6 +17,7 @@ from gfx34 import WALL_H
 PAJA = [(178, 140, 74), (168, 128, 66), (186, 150, 86), (160, 124, 70)]
 PIZARRA = [(80, 86, 102), (74, 78, 96), (88, 92, 108)]
 JUNCO = [(124, 116, 72), (112, 106, 66), (132, 122, 80)]        # techos de junco de la ciénaga
+TEJA = [(170, 82, 52), (160, 76, 50), (180, 96, 62), (152, 84, 58)]   # tejas de barro del Puerto
 
 
 def _shade(c, k):
@@ -33,6 +34,8 @@ def roof_surface(w, h, style, seed):
         base = r.choice(PIZARRA)
     elif style == 'junco':
         base = r.choice(JUNCO)
+    elif style == 'teja':
+        base = r.choice(TEJA)
     else:
         base = r.choice(PAJA)
     back, front = _shade(base, 0.72), base
@@ -40,7 +43,21 @@ def roof_surface(w, h, style, seed):
     pygame.draw.polygon(s, back, [(7, 2), (RW - 7, 2), (RW - 3, ridge), (3, ridge)])
     # vertiente de delante
     pygame.draw.rect(s, front, (0, ridge, RW, RH - ridge - 3))
-    if style == 'pizarra':
+    if style == 'teja':
+        # tejas árabes: canales que bajan por la vertiente, con su sombra, en hileras
+        for xx in range(2, RW - 4, 8):
+            c = _shade(base, r.uniform(0.9, 1.08))
+            pygame.draw.rect(s, c, (xx, ridge + 2, 6, RH - ridge - 8), border_radius=3)
+            pygame.draw.line(s, _shade(c, 1.2), (xx + 1, ridge + 3), (xx + 1, RH - 8), 1)
+            pygame.draw.line(s, _shade(base, 0.62), (xx + 6, ridge + 3), (xx + 6, RH - 7), 2)
+        for yy in range(ridge + 10, RH - 6, 9):
+            pygame.draw.line(s, _shade(base, 0.7), (0, yy), (RW, yy), 1)
+        for xx in range(4, RW - 4, 8):
+            pygame.draw.line(s, _shade(back, 0.85), (xx, 4), (xx, ridge - 2), 2)
+        for _ in range(r.randint(0, 4)):     # tejas cambiadas, más claras o más oscuras
+            pygame.draw.rect(s, _shade(base, r.choice((0.75, 1.25))), (r.randrange(2, RW - 8, 8), r.randint(ridge + 6, RH - 16), 6, 8),
+                             border_radius=2)
+    elif style == 'pizarra':
         # hileras de lajas, a tresbolillo
         for row, yy in enumerate(range(ridge + 2, RH - 4, 7)):
             off = 6 if row % 2 else 0
@@ -79,7 +96,7 @@ def roof_surface(w, h, style, seed):
     # cumbrera
     pygame.draw.rect(s, _shade(base, 0.55), (2, ridge - 2, RW - 4, 5))
     pygame.draw.line(s, _shade(base, 1.25), (3, ridge - 2), (RW - 4, ridge - 2), 1)
-    if style != 'pizarra':
+    if style not in ('pizarra', 'teja'):
         for x in range(10, RW - 8, 18):          # atados de la paja en la cumbrera
             pygame.draw.line(s, _shade(base, 0.4), (x, ridge - 3), (x, ridge + 3), 2)
     # alero: sombra y borde
@@ -259,16 +276,18 @@ class CasasUI:
                 sites = [dict(k=k, plan=pl, sx=sx, sy=sy) for (sx, sy, w_, h_, pl, k) in P.structs] + list(P.sites)
             except Exception:
                 sites = []
-            self._cs_mills = []
+            self._cs_big = []       # piezas grandes: [tipo, x, y, lugar, n.º]
             for st in sites:
-                for (mx, my) in planos.find(st['plan'], 'X'):
-                    self._cs_mills.append([(st['sx'] + mx) * TILE + TILE // 2, (st['sy'] + my) * TILE + TILE // 2, st['k']])
+                for ch, kind in (('X', 'molino'), ('j', 'faro'), ('v', 'barco'), ('d', 'grada')):
+                    for n, (mx, my) in enumerate(planos.find(st['plan'], ch)):
+                        self._cs_big.append([kind, (st['sx'] + mx) * TILE + TILE // 2, (st['sy'] + my) * TILE + TILE // 2, st['k'], n])
                 style = planos.ROOFS.get(st.get('plan'))
                 if not style:
                     continue
                 for (x0, y0, x1, y1) in planos.houses(st['plan']):
                     X0, Y0, X1, Y1 = st['sx'] + x0, st['sy'] + y0, st['sx'] + x1, st['sy'] + y1
-                    cs.append([(X0 * TILE, Y0 * TILE, (X1 + 1) * TILE, (Y1 + 1) * TILE), style, X0 * 7919 + Y0 * 104729, None,
+                    sty = 'pizarra' if style == 'teja' and x1 - x0 >= 14 else style    # en la ciudad, los edificios grandes, de pizarra
+                    cs.append([(X0 * TILE, Y0 * TILE, (X1 + 1) * TILE, (Y1 + 1) * TILE), sty, X0 * 7919 + Y0 * 104729, None,
                                st['k']])
             self._cs_houses = cs
             self._cs_surf = {}
@@ -303,11 +322,102 @@ class CasasUI:
             if not self.cs_ok(h):
                 continue
             out.append((B + 2, 4, (lambda s, ox_, oy_, li, gl, h=h: self.cs_draw(s, h, ox_, oy_, li, gl))))
-        for m in self._cs_mills:
-            if abs(m[0] - ox - 640) > 900 or abs(m[1] - oy - 360) > 800:
+        for b in self._cs_big:
+            if abs(b[1] - ox - 640) > 900 or abs(b[2] - oy - 360) > 800:
                 continue
-            out.append((m[1] + 16, 4, (lambda s, ox_, oy_, li, gl, m=m: self.cs_draw_mill(s, m, ox_, oy_, li))))
+            if b[0] == 'molino':
+                out.append((b[2] + 16, 4, (lambda s, ox_, oy_, li, gl, b=b: self.cs_draw_mill(s, (b[1], b[2], b[3]), ox_, oy_, li))))
+            elif b[0] == 'faro':
+                out.append((b[2] + 16, 4, (lambda s, ox_, oy_, li, gl, b=b: self.cs_draw_faro(s, b, ox_, oy_, li, gl))))
+            elif b[0] == 'barco':
+                out.append((b[2] + 30, 4, (lambda s, ox_, oy_, li, gl, b=b: self.cs_draw_ship(s, b, ox_, oy_, li))))
+            elif b[0] == 'grada':
+                out.append((b[2] + 16, 4, (lambda s, ox_, oy_, li, gl, b=b: self.cs_draw_ribs(s, b, ox_, oy_))))
         return out
+
+    def cs_fade(self, key, x0, y0, W_, by, margin=20):
+        """Transparencia de una pieza grande: se aclara si el jugador pasa por detrás (por encima de su base)."""
+        px_, py_ = self.px, self.py
+        behind = x0 + margin < px_ < x0 + W_ - margin and y0 < py_ < by - 30
+        a = self.__dict__.setdefault('_cs_alpha', {}).get(key, 255)
+        a += ((110 if behind else 255) - a) * 0.18
+        self._cs_alpha[key] = a
+        return a
+
+    def cs_blit(self, s, surf, pos, a):
+        if a < 250:
+            surf.set_alpha(int(a))
+            s.blit(surf, pos)
+            surf.set_alpha(255)
+        else:
+            s.blit(surf, pos)
+
+    def cs_draw_faro(self, s, b, ox, oy, lights, glows):
+        """El faro del espigón: de noche la linterna alumbra y el haz barre el mar."""
+        import gfx_ciudad
+        got = self.__dict__.setdefault('_cs_big_surf', {}).get('faro')
+        if got is None:
+            got = self._cs_big_surf['faro'] = gfx_ciudad.faro_surface(b[1])
+        surf, ax, ay, lamp = got
+        wx, wy = b[1] - ax, b[2] + 16 - ay           # esquina en el mundo
+        a = self.cs_fade(('faro', b[1]), wx, wy, surf.get_width(), b[2] + 16)
+        self.cs_blit(s, surf, (wx - ox, wy - oy), a)
+        lx, ly = wx + lamp[0], wy + lamp[1]
+        lights.append((lx, ly, 260, (255, 226, 150)))
+        # el haz: una cuña de luz que gira (aplastada por la vista en 3/4)
+        ang = self.t * 0.7
+        beam = self.__dict__.get('_cs_beam')
+        if beam is None:
+            beam = self._cs_beam = pygame.Surface((1400, 1400), pygame.SRCALPHA)
+        dark = max(0.0, min(1.0, 1 - min(getattr(self, 'amb', (255, 255, 255))) / 255 * 1.1))
+        c = 700
+        if dark > 0.08:              # de día no se nota
+            beam.fill((0, 0, 0, 0))
+            for k, (ln, wd, al) in enumerate(((680, 0.09, 14), (520, 0.06, 16), (300, 0.035, 20))):
+                p = [(c, c)]
+                for t in (-wd, 0, wd):
+                    p.append((c + math.cos(ang + t) * ln, c + math.sin(ang + t) * ln * 0.55))
+                g = int(al * dark)
+                pygame.draw.polygon(beam, (g, int(g * 0.92), int(g * 0.7), 0), p)
+            s.blit(beam, (lx - ox - c, ly - oy - c), special_flags=pygame.BLEND_RGB_ADD)
+        for d in (130, 260, 400, 560):        # de noche el haz alumbra lo que barre
+            lights.append((lx + math.cos(ang) * d, ly + math.sin(ang) * d * 0.55, 60 + d * 0.12, (255, 230, 170)))
+        pygame.draw.circle(s, (255, 250, 220), (int(lx - ox), int(ly - oy)), 7)
+
+    def cs_draw_ship(self, s, b, ox, oy, lights):
+        """Barco amarrado: se mece un poco y la bandera ondea."""
+        import gfx_ciudad
+        key = ('barco', b[3], b[4])
+        got = self.__dict__.setdefault('_cs_big_surf', {}).get(key)
+        if got is None:
+            got = self._cs_big_surf[key] = gfx_ciudad.ship_surface(b[4] + (3 if b[3] != 'puerto' else 0))
+        surf, ax, ay, top, sp = got
+        bob = math.sin(self.t * 1.1 + b[4] * 1.7) * 2.2
+        wx, wy = b[1] - ax, b[2] + 30 - ay + bob
+        a = self.cs_fade(key, wx, wy, surf.get_width(), b[2] + 30, 60)
+        self.cs_blit(s, surf, (wx - ox, wy - oy), a)
+        # bandera en el tope del palo mayor
+        fx, fy = wx + top[0] - ox, wy + top[1] - oy
+        c1, c2 = sp['flag']
+        pts = []
+        for k in range(7):
+            pts.append((fx + 4 + k * 5, fy + 2 + math.sin(self.t * 4 + k * 0.8) * 2))
+        poly = pts + [(p[0], p[1] + 14) for p in reversed(pts)]
+        pygame.draw.polygon(s, c1, poly)
+        pygame.draw.circle(s, c2, (int(pts[3][0]), int(pts[3][1] + 7)), 3)
+        pygame.draw.line(s, (50, 40, 30), (fx, fy - 4), (fx, fy + 16), 2)
+        # farol de popa (de noche se ve)
+        lights.append((b[1] + 120, b[2] - 10, 60, (255, 190, 110)))
+
+    def cs_draw_ribs(self, s, b, ox, oy):
+        import gfx_ciudad
+        got = self.__dict__.setdefault('_cs_big_surf', {}).get('grada')
+        if got is None:
+            got = self._cs_big_surf['grada'] = gfx_ciudad.ribs_surface(b[1])
+        surf, ax, ay = got
+        wx, wy = b[1] - ax, b[2] + 16 - ay
+        a = self.cs_fade(('grada', b[1]), wx, wy, surf.get_width(), b[2] + 16)
+        self.cs_blit(s, surf, (wx - ox, wy - oy), a)
 
     def cs_draw_mill(self, s, m, ox, oy, lights):
         """La torre del molino, con el pie en la marca X del plano (centro delante de la base). Las aspas se dibujan aparte

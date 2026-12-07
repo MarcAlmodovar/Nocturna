@@ -3,7 +3,9 @@
 tablones, yunques, huertos de hierbas y bancales. Se dibujan como la decoración alta: la base en (ax, ay)."""
 import pygame
 from data import (D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_BENCH, D_SIGN,
-                  D_ANVIL, D_HERBS, D_CROPS)
+                  D_ANVIL, D_HERBS, D_CROPS, D_FOUNTAIN)
+import math
+import random
 from gfx import shade
 
 WOOD = (118, 84, 52)
@@ -25,7 +27,7 @@ def prop(d, r, v):
     """(capas, ax, ay) de una pieza de pueblo."""
     f = {D_FENCE_H: _fence_h, D_FENCE_V: _fence_v, D_WELL: _well, D_STALL: _stall, D_BARREL: _barrel, D_CRATES: _crates,
          D_HAY: _hay, D_CART: _cart, D_LAMP: _lamp, D_BENCH: _bench, D_SIGN: _sign, D_ANVIL: _anvil, D_HERBS: _herbs,
-         D_CROPS: _crops}[d]
+         D_CROPS: _crops, D_FOUNTAIN: _fountain}[d]
     return f(r, v)
 
 
@@ -75,6 +77,70 @@ def _well(r, v):
     pygame.draw.line(s, (60, 50, 40), (ax + 4, ay - 42), (ax + 4, ay - 32), 1)
     pygame.draw.rect(s, (96, 70, 46), (ax + 1, ay - 33, 7, 6))
     return ([(s, False)], ax, ay)
+
+
+def _fountain(r, v):
+    """La fuente de la Balanza (Puerto de Limhaven): pilón redondo de piedra y, en medio, la balanza de bronce del Gremio
+    sobre una columna. Los platillos están igualados: «aquí todo se pesa»."""
+    W_, H_ = 130, 150
+    ax, ay = 65, 132
+    s = _surf(W_, H_)
+    _shadow(s, ax + 4, ay - 4, 124, 34, 80)
+    cy = ay - 22
+    st = (150, 144, 134)
+    pygame.draw.ellipse(s, shade(st, 0.62), (ax - 58, cy - 20, 116, 48))          # pared del pilón
+    pygame.draw.rect(s, shade(st, 0.8), (ax - 58, cy - 26, 116, 26))
+    pygame.draw.ellipse(s, shade(st, 0.8), (ax - 58, cy - 4, 116, 30))
+    for i in range(9):
+        x = ax - 52 + i * 13
+        pygame.draw.line(s, shade(st, 0.6), (x, cy - 22 + abs(i - 4) * 0.6), (x, cy + 8 + (4 - abs(i - 4)) * 1.6), 1)
+    pygame.draw.ellipse(s, shade(st, 1.12), (ax - 60, cy - 40, 120, 34))          # borde
+    pygame.draw.ellipse(s, (36, 70, 98), (ax - 52, cy - 36, 104, 26))             # agua
+    pygame.draw.ellipse(s, (58, 104, 136), (ax - 44, cy - 33, 88, 18), 2)
+    pygame.draw.ellipse(s, (90, 140, 170), (ax - 20, cy - 28, 40, 8), 1)
+    # columna y balanza
+    bz = (150, 112, 60)
+    pygame.draw.rect(s, shade(st, 0.95), (ax - 7, cy - 82, 14, 58))
+    pygame.draw.rect(s, shade(st, 1.15), (ax - 7, cy - 82, 5, 58))
+    pygame.draw.rect(s, shade(st, 1.05), (ax - 11, cy - 86, 22, 6))
+    pygame.draw.rect(s, shade(st, 0.8), (ax - 11, cy - 30, 22, 6))
+    pygame.draw.line(s, bz, (ax, cy - 86), (ax, cy - 118), 3)
+    pygame.draw.circle(s, shade(bz, 1.2), (ax, cy - 120), 4)
+    pygame.draw.line(s, bz, (ax - 34, cy - 112), (ax + 34, cy - 112), 3)
+    for sd in (-1, 1):
+        x = ax + sd * 32
+        pygame.draw.line(s, shade(bz, 0.8), (x, cy - 112), (x - 8, cy - 94), 1)
+        pygame.draw.line(s, shade(bz, 0.8), (x, cy - 112), (x + 8, cy - 94), 1)
+        pygame.draw.ellipse(s, bz, (x - 11, cy - 97, 22, 8))
+        pygame.draw.ellipse(s, shade(bz, 1.3), (x - 9, cy - 97, 18, 4))
+        # caños: el agua cae de los platillos al pilón
+        pygame.draw.line(s, (120, 170, 200), (x, cy - 89), (x + sd * 6, cy - 30), 2)
+    return ([(s, False)], ax, ay)
+
+
+_COBBLE = {}
+
+
+def cobble(v):
+    """Losa de empedrado de 32×32 (4 variantes) para las calles de ciudad."""
+    v %= 4
+    s = _COBBLE.get(v)
+    if s is None:
+        r = random.Random(900 + v)
+        s = pygame.Surface((32, 32))
+        s.fill((86, 80, 74))
+        for row in range(4):
+            y = row * 8
+            off = (row % 2) * 5 + r.randint(-1, 1)
+            x = -off
+            while x < 32:
+                w = r.randint(7, 11)
+                c = shade((146, 138, 124), r.uniform(0.84, 1.1))
+                pygame.draw.rect(s, c, (x + 1, y + 1, w - 1, 7), border_radius=2)
+                pygame.draw.line(s, shade(c, 1.15), (x + 2, y + 1), (x + w - 2, y + 1), 1)
+                x += w
+        _COBBLE[v] = s
+    return s
 
 
 def _stall(r, v):

@@ -8,8 +8,11 @@ Marcas propias de los pueblos (además de las de planos.py):
   s  tablón o cartel            a  yunque                   e  bancal de hierbas                  g  bancal de huerta
   X  la torre del molino (la dibuja el cliente; X es el centro de la base, delante)  z  su pie, macizo
   ^  lava (el canal de la Fragua)
+  i  empedrado (calles de ciudad)   q  fuente   v  barco amarrado   j  faro   d  barco a medio hacer (los tres los dibuja
+     el cliente; 'z' alrededor es su pie macizo)
   4..9 y +  sitios de NPCs y objetos de cada pueblo (ver MARKS)
 """
+import math
 import random
 
 
@@ -83,7 +86,7 @@ class Canvas:
         self.fill(x0, y0, x1, y1, '_', only=' ')
 
     def rows(self):
-        return [''.join(r).replace('_', ' ') for r in self.g]
+        return [''.join(r).replace('_', ' ').replace('%', '`') for r in self.g]
 
 
 PUEBLOS = {}
@@ -412,3 +415,202 @@ PUEBLOS['descendientes'] = _descendientes()
 PUEBLOS['palafitos'] = _palafitos()
 PUEBLOS['fragua'] = _fragua()
 PUEBLOS['bastion'] = _bastion()
+
+
+# ==================================================================================================== Puerto de Limhaven
+# Encaja en la costa de verdad (mundo.py): el mar entra en diagonal por el suroeste y el río cruza la esquina sureste.
+# Medidos sobre el mundo con el plano en (650, 7470): costa x = -16.8 + 0.9·y y río x = 237.6 − 1.05·y (casillas del plano).
+PUERTO_ORIGIN = (650, 7470)
+
+
+def _puerto():
+    """El Puerto de Limhaven, puerto franco del Gremio de la Bolsa. La Guardia Gris no entra: el Gremio le paga al Rey
+    para que lo dejen en paz, y por eso aquí vive gente que en otro sitio colgarían (desertores incluidos). Muralla por
+    tierra con la Puerta del Gremio al este (por donde llega el camino de Brezal); la Plaza de la Balanza con su fuente y
+    el mercado; la Casa de la Bolsa, donde se cuenta todo; el Barrio Alto con el solar en venta (la casa grande); los
+    muelles con sus barcos, la lonja, la posada de la Sirena Desdentada y la capilla de Santa Brea de las Redes (la santa
+    de los marineros, que no es de la Iglesia); el espigón con el faro; los almacenes del Gremio, el barrio del río y el
+    astillero en la desembocadura."""
+    r = random.Random(1717)
+    W, H = 140, 110
+    C = Canvas(W, H)
+
+    def coast(y):
+        return -16.8 + 0.9 * y
+
+    def river(y):
+        return 237.6 - 1.05 * y
+
+    def pave(x0, y0, x1, y1):
+        C.fill(x0, y0, x1, y1, 'i', only=' ,_')
+
+    # --- el mar, el muelle (4 casillas de piedra a lo largo de la costa) y el río con su orilla
+    for y in range(H):
+        c = coast(y)
+        rc = river(y)
+        for x in range(W):
+            if x < c - 2:
+                C.put(x, y, '%')         # el mar del mundo (somero cerca de la costa)
+            elif x < c:
+                C.put(x, y, 'w')         # el canal hondo al pie del muelle
+            elif x < c + 4:
+                C.put(x, y, 'i')
+            if abs(x - rc) <= 4.5:
+                C.put(x, y, 'w')
+            elif rc - 6.5 <= x < rc - 4.5 and x >= c:
+                C.put(x, y, 'i')
+    # --- la muralla por tierra (norte y este) con torres, y la Puerta del Gremio
+    for x in range(0, 135):
+        C.put(x, 3, '#')
+    for y in range(3, 94):
+        if C.get(134, y) != 'w':
+            C.put(134, y, '#')
+    for (x0, y0) in ((0, 1), (44, 1), (89, 1), (130, 1), (132, 64)):
+        C.house(x0, y0, x0 + 4, y0 + 4, doors=[])
+    C.house(131, 34, 136, 38, doors=[])
+    C.house(131, 44, 136, 48, doors=[])
+    pave(130, 39, 139, 43)
+    C.put(129, 38, 'l')
+    C.put(129, 44, 'l')
+    C.put(127, 37, 's')           # «Aquí no entra la Guardia Gris. Aquí entra el dinero.»
+    # --- calles (empedradas)
+    pave(85, 40, 133, 42)          # calle del Gremio, de la puerta a la plaza
+    pave(20, 40, 60, 42)           # calle del Muelle, de la plaza al mar
+    pave(4, 18, 92, 19)            # calle Alta
+    pave(93, 4, 95, 96)            # calle del Río (norte a sur)
+    pave(71, 30, 72, 33)           # subida a la Casa de la Bolsa
+    pave(70, 49, 73, 64)           # bajada a la capilla
+    pave(73, 61, 133, 62)          # calle de los Almacenes
+    pave(60, 76, 133, 77)          # calle de las Redes
+    pave(66, 88, 120, 89)          # calle del Astillero
+    pave(45, 30, 46, 40)
+    # --- la Plaza de la Balanza: fuente en medio, la gracia delante, puestos alrededor
+    C.ellipse(72, 41, 14, 8, 'i', over=' ,_i')
+    for (x, y) in ((71, 39), (73, 39), (71, 40), (73, 40)):
+        C.put(x, y, 'z')
+    C.put(72, 39, 'z')
+    C.put(72, 40, 'q')
+    C.put(72, 45, 'G')
+    C.put(84, 38, 'M')
+    C.put(85, 37, 'p')
+    for i in range(14):
+        a = i / 14 * math.tau
+        x, y = 72 + round(math.cos(a) * 11.5), 41 + round(math.sin(a) * 6.2)
+        if abs(y - 41) <= 1 or (abs(x - 72) <= 1 and y < 41) or (abs(x - 72) <= 2 and y > 44):
+            continue                     # que no tapen las calles ni la gracia
+        if C.get(x, y) == 'i':
+            C.put(x, y, 'p')
+    for (x, y) in ((59, 35), (85, 35), (59, 47), (85, 47)):
+        C.put(x, y, 'l')
+    for (x, y) in ((64, 36), (80, 36), (64, 46), (80, 46)):
+        C.put(x, y, 'n')
+    C.put(87, 44, 'u')
+    C.put(88, 44, 'k')
+    C.put(57, 38, 'k')
+    # --- la Casa de la Bolsa (el Gremio), al norte de la plaza
+    C.house(61, 21, 82, 30, doors=[(71, 30), (72, 30)])
+    C.put(64, 23, 'S')
+    C.put(79, 23, 'S')
+    C.put(71, 24, '6')            # el Contador Mayor
+    C.put(69, 31, 's')
+    # --- el Barrio Alto: el solar en venta (la casa grande) y casas de mercaderes ricos
+    C.fence(8, 5, 30, 16, gates=[(19, 16), (20, 16)])
+    C.put(19, 10, '+')
+    C.put(22, 17, 's')            # «Se vende. Razón en la Casa de la Bolsa.»
+    for (x0, y0, door) in ((34, 5, (39, 12)), (47, 5, (52, 12)), (58, 5, (63, 12)), (70, 5, (75, 12)),
+                           (16, 21, (20, 21)), (28, 21, (32, 21)), (40, 21, (44, 21)), (50, 21, (54, 21))):
+        C.house(x0, y0, x0 + 9, y0 + 7, doors=[door])
+    for (x, y) in ((33, 15), (57, 15), (69, 15), (14, 17), (38, 17)):
+        C.put(x, y, 'T')
+    for x in (10, 30, 50, 70, 88):
+        C.put(x, 17, 'l')
+    # --- casas del noreste (calle de las Velas)
+    for bx in (98, 110, 121):
+        for by in (6, 16, 26):
+            C.house(bx, by, bx + 8, by + 6, doors=[(bx + 4, by + 6)])
+    pave(97, 13, 133, 14)
+    pave(97, 23, 133, 24)
+    pave(97, 33, 133, 34)
+    # --- el barrio del muelle: la posada, la lonja y la capilla
+    C.house(40, 46, 54, 55, doors=[(47, 55), (40, 50)])
+    C.put(47, 50, '7')            # la posadera de la Sirena Desdentada
+    C.put(46, 56, 's')
+    C.put(55, 56, 'u')
+    C.put(55, 57, 'u')
+    C.house(50, 60, 62, 67, doors=[(50, 62), (50, 63), (50, 64), (50, 65)])
+    for (x, y) in ((53, 62), (53, 65), (57, 62), (57, 65)):
+        C.put(x, y, 'p')
+    C.put(60, 63, 'u')
+    C.put(60, 64, 'k')
+    C.house(63, 50, 69, 58, doors=[(66, 58)])
+    C.put(66, 52, 'S')            # Santa Brea, con su red
+    C.put(65, 55, '8')            # la hermana de las Redes
+    # --- los muelles: pantalanes de madera y barcos amarrados
+    for (py, ln, ship) in ((36, 13, True), (48, 14, True), (60, 13, True), (72, 12, False), (90, 12, True), (101, 10, False)):
+        c = math.ceil(coast(py))
+        for x in range(c - ln, c):
+            for y in (py, py + 1):
+                if C.get(x, y) in 'w%':
+                    C.put(x, y, '=')
+        C.put(c - ln, py, 'l')
+        if ship:                         # atraque hondo para el barco
+            vx, vy = c - ln // 2 - 1, py + 5
+            C.fill(vx - 7, py + 2, c - 1, vy + 2, 'w', only='%')
+            C.put(vx, vy, 'v')
+    for y in range(10, H, 7):          # bolardos, barriles y cajas por el muelle
+        c = math.ceil(coast(y))
+        if 0 <= c + 3 < W and C.get(c + 3, y) == 'i':
+            C.put(c + 3, y, r.choice('uukk'))
+    # --- el espigón y el faro
+    for i in range(27):
+        x, y = 53 - i, 78 + i
+        for dx in range(-1, 2):
+            if C.get(x + dx, y) in 'w=%':
+                C.put(x + dx, y, 'i')
+            if C.get(x + dx, y + 1) in 'w%':
+                C.put(x + dx, y + 1, 'i')
+    C.ellipse(25, 105, 5, 4, 'i', over='w%')
+    for (x0, x1, y) in ((24, 26, 103), (23, 27, 104), (23, 27, 105), (24, 26, 106)):
+        for x in range(x0, x1 + 1):
+            C.put(x, y, 'z')
+    C.put(25, 106, 'j')
+    for i in range(4, 26, 7):
+        C.put(53 - i + 1, 78 + i, 'l')
+    # --- los almacenes del Gremio (al sur de la plaza) y el barrio del río
+    C.house(76, 50, 90, 58, doors=[(83, 58), (84, 58)])
+    C.house(76, 64, 90, 72, doors=[(83, 64), (84, 64)])
+    for (x, y) in ((77, 59), (78, 59), (89, 59), (77, 73), (88, 73), (89, 73)):
+        C.put(x, y, r.choice('kku'))
+    for bx in (98, 110, 121):
+        for by in (46, 52, 66):
+            if bx + 8 < river(by + 6) - 7:
+                C.house(bx, by, bx + 8, by + 4, doors=[(bx + 4, by + 4 if by != 66 else by)])
+    for bx in (97, 108):
+        C.house(bx, 79, bx + 8, 85, doors=[(bx + 4, 79)])
+    # --- el astillero, en la desembocadura: un barco a medio hacer en la grada
+    pave(84, 92, 112, 108)
+    for (x0, x1, y) in ((95, 103, 99), (94, 104, 100), (94, 104, 101), (95, 103, 102)):
+        for x in range(x0, x1 + 1):
+            C.put(x, y, 'z')
+    C.put(99, 102, 'd')
+    C.house(104, 90, 113, 96, doors=[(108, 96)])
+    C.put(91, 99, '9')            # el maestro carpintero de ribera
+    for (x, y) in ((88, 95), (89, 95), (88, 104), (109, 104), (110, 104), (106, 99)):
+        C.put(x, y, r.choice('kkuh'))
+    # --- más casas donde quedaba hueco: entre la calle Alta y la del Muelle, y entre las Redes y el Astillero
+    for (x0, y0, door) in ((22, 31, (26, 31)), (33, 31, (37, 31)), (48, 31, (52, 31)), (66, 79, (70, 79)), (76, 79, (80, 79)),
+                           (24, 24, (28, 24))):
+        if all(C.get(x, y) in ' _f' for x in range(x0, x0 + 9) for y in range(y0, y0 + 7)):
+            C.house(x0, y0, x0 + 8, y0 + 6, doors=[door])
+    pave(20, 29, 58, 29)
+    # --- árboles y jardines donde queda hueco (dentro de la muralla, pocos)
+    C.scatter('T', 26, r, 4, 5, 130, 100, clear=2)
+    C.scatter('f', 30, r, 4, 5, 130, 100, clear=1)
+    MARKS['puerto'] = {'6': 'el Contador Mayor del Gremio', '7': 'la posadera de la Sirena Desdentada',
+                       '8': 'la hermana de las Redes (capilla de Santa Brea)', '9': 'el maestro carpintero de ribera',
+                       '+': 'el solar en venta (la casa grande)', 'q': 'la fuente de la Balanza', 'v': 'barcos amarrados',
+                       'j': 'el faro', 'd': 'el barco a medio hacer'}
+    return C.rows()
+
+
+PUEBLOS['puerto'] = _puerto()

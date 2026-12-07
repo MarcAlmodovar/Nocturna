@@ -17,7 +17,7 @@ WORLD = 9216            # casillas de lado
 GCH = 64                # casillas por trozo de generación
 NGC = WORLD // GCH      # trozos por lado (144)
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 4
+VERSION = 5
 
 
 # =================================================================== ruido determinista
@@ -87,6 +87,7 @@ PLACES = [
     dict(k='ciudadela', name='Ciudadela del Invierno', x=244 * C, y=48 * C, plan='castillo', grace=False),
     dict(k='torre_lentes', name='Torre de las Mil Lentes', x=248 * C, y=146 * C, plan='ruina', grace=True),
     dict(k='solmeria', name='Solmeria', x=144 * C, y=136 * C, plan='castillo', grace=True),
+    dict(k='puerto', name='Puerto de Limhaven', x=720, y=7525, plan='puerto', grace=True),   # ver pueblos.PUERTO_ORIGIN
     dict(k='puerta_sol', name='Puerta de Solmeria', x=144 * C, y=164 * C, plan='puerta', grace=True),
 ]
 PLACE_BY_KEY = {p['k']: p for p in PLACES}
@@ -107,7 +108,7 @@ ROADS = [('brezal', 'castillo_gris'), ('castillo_gris', 'ruinas_primeros'), ('ru
          ('palafitos', 'ciudad_hundida'), ('ciudad_hundida', 'catedral'), ('catedral', 'bastion_norte'), ('bastion_norte', 'ciudadela'),
          ('bastion_norte', 'torre_lentes'), ('torre_lentes', 'forja'), ('forja', 'fragua'), ('fragua', 'arena_eterna'),
          ('arena_eterna', 'coliseo'), ('arena_eterna', 'brezal'), ('castillo_gris', 'puerta_sol'), ('puerta_sol', 'solmeria'),
-         ('arena_eterna', 'puerta_sol')]
+         ('arena_eterna', 'puerta_sol'), ('brezal', 'puerto')]
 
 # ríos: puntos de paso en celdas (de las montañas al mar)
 RIVERS = [[(60, 160), (70, 178), (64, 196), (48, 214), (30, 232), (14, 246)],

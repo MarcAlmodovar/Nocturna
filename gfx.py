@@ -388,6 +388,10 @@ class Terrain:
     def draw_decor(self, s, d, tx, ty, x, y, inside=False):
         if d == D_MILLBASE:
             return
+        if d == D_COBBLE:
+            import gfx_pueblo
+            s.blit(gfx_pueblo.cobble(tx * 7 + ty * 13), (x - TILE // 2, y - TILE // 2))
+            return
         r = self.tile_rand(tx, ty, 7)
         x += r.randint(-5, 5)
         y += r.randint(-5, 5)

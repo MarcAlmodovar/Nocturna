@@ -383,11 +383,11 @@ CH_TILE = {'#': T_WALL, '.': T_FLOOR, ',': T_ROAD, '=': T_BRIDGE, '~': T_SHALLOW
            # pueblos (pueblos.py)
            '-': None, '|': None, 'h': None, 'c': None, 'e': None, 'g': None, 'X': None, 'u': None, 'k': None, 'a': None, '+': None,
            'o': T_ROAD, 'p': T_ROAD, 's': T_ROAD, 'l': T_ROAD, 'n': T_ROAD,
-           '4': T_FLOOR, '6': T_FLOOR, '7': T_FLOOR, '5': T_ROAD, '8': T_ROAD, '9': T_ROAD, '^': T_LAVA}
+           '4': T_FLOOR, '6': T_FLOOR, '7': T_FLOOR, '5': T_ROAD, '8': T_ROAD, '9': T_ROAD, '^': T_LAVA, 'z': T_ROAD}
 CH_DECOR = {'P': D_PILLAR, 'S': D_STATUE, 'T': D_TREE, 't': D_TENT, 'F': D_CAMPFIRE, 'B': D_BOULDER, 'x': D_TOMB, 'f': D_FLOWERS,
             'b': D_BONES, 'r': D_RUBBLE, 'm': D_GLOWSHROOM,
             '-': D_FENCE_H, '|': D_FENCE_V, 'o': D_WELL, 'p': D_STALL, 'u': D_BARREL, 'k': D_CRATES, 'h': D_HAY, 'c': D_CART,
-            'l': D_LAMP, 'n': D_BENCH, 's': D_SIGN, 'a': D_ANVIL, 'e': D_HERBS, 'g': D_CROPS}
+            'l': D_LAMP, 'n': D_BENCH, 's': D_SIGN, 'a': D_ANVIL, 'e': D_HERBS, 'g': D_CROPS, 'z': D_MILLBASE}
 
 
 def find(key, ch):

@@ -17,7 +17,7 @@ WORLD = 9216            # casillas de lado
 GCH = 64                # casillas por trozo de generación
 NGC = WORLD // GCH      # trozos por lado (144)
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 3
+VERSION = 4
 
 
 # =================================================================== ruido determinista

@@ -6,7 +6,7 @@ Marcas propias de los pueblos (además de las de planos.py):
   -  valla (de este a oeste)   |  valla (de norte a sur)   o  pozo        p  puesto de mercado   u  barril
   k  cajas                      h  almiar                   c  carro       l  farola              n  banco
   s  tablón o cartel            a  yunque                   e  bancal de hierbas                  g  bancal de huerta
-  X  aspas del molino (las dibuja el cliente, encima del tejado)
+  X  la torre del molino (la dibuja el cliente; X es el centro de la base, delante)  z  su pie, macizo
   ^  lava (el canal de la Fragua)
   4..9 y +  sitios de NPCs y objetos de cada pueblo (ver MARKS)
 """
@@ -140,8 +140,11 @@ def _brezal():
     C.put(5, 9, 'u')
     # --- el molino (noreste), vallado y cerrado
     C.fence(45, 1, 61, 11, gates=[(53, 11)])
-    C.house(50, 3, 56, 8, doors=[(53, 8)])
-    C.put(53, 2, 'X')
+    # la torre redonda: pie macizo de 5×3 (más estrecho delante y detrás), la puerta mira al sur
+    for (x0, x1, y) in ((52, 54, 5), (51, 55, 6), (51, 55, 7), (52, 54, 8)):
+        for x in range(x0, x1 + 1):
+            C.put(x, y, 'z')
+    C.put(53, 8, 'X')
     C.put(47, 4, 'h')
     C.put(59, 3, 'h')
     C.put(59, 8, 'c')
@@ -185,7 +188,7 @@ def _brezal():
     C.scatter('f', 40, r, clear=0)
     MARKS['brezal'] = {'4': 'Mirla, la herbolaria', '5': 'Anselmo, el herrero', '6': 'Remedios, la alcaldesa',
                        '7': 'la posadera de la Oveja Negra', '8': 'la horca clavada en la plaza', '9': 'el altar de la plaza',
-                       '+': 'el terreno en venta', 'X': 'las aspas del molino'}
+                       '+': 'el terreno en venta', 'X': 'el molino'}
     return C.rows()
 
 

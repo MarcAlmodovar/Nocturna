@@ -208,6 +208,12 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-07** — El molino de Brezal ya no es una casa con aspas encima: torre redonda encalada y desconchada, con
+  hiedra, manchas de humedad, ventanucos, la puerta clavada con tablones en aspa y el capirote de paja con un boquete
+  (`client_casas.mill_surface`, dibujada en la marca X). Las aspas, de enrejado con la lona arrancada y una partida,
+  están paradas; a ratos se ve una luz roja moverse en el ventanuco de arriba (anuncia la Bestia del Molino). El pie
+  de la torre es macizo (`D_MILLBASE`, marca 'z'). La torre se aclara si pasas por detrás. mundo.VERSION = 4.
+
 - **2026-12-07** — Cada pueblo con su plano y su historia (paso 1 del plan acordado). `pueblos.py` construye los planos
   por código (casas con puertas, vallas, caminos, plazas) y se suman a `planos.PLANOS`; `gfx_pueblo.py` dibuja 14 piezas
   nuevas de decoración con colisión (vallas, pozo, puesto, barril, cajas, almiar, carro, farola con luz, banco, tablón,

@@ -98,6 +98,155 @@ def roof_surface(w, h, style, seed):
     return s, ridge, chim
 
 
+def mill_surface(broken, seed):
+    """Torre de molino redonda y encalada, vista en 3/4, con el capirote de paja. Devuelve (surf, ax, ay, eje, ventanuco):
+    (ax, ay) es el centro de la base por delante; eje, dónde van las aspas; ventanuco, el de arriba."""
+    r = random.Random(seed)
+    W_, H_ = 240, 380
+    s = pygame.Surface((W_, H_), pygame.SRCALPHA)
+    ax, ay = W_ // 2, H_ - 6
+    cx = ax
+    rb, ryb = 80, 46            # base
+    rt, ryt = 58, 33            # coronación
+    cyb = ay - ryb
+    TH = 190                    # alto de la torre
+    cyt = cyb - TH
+    # sombra en el suelo
+    sh = pygame.Surface((W_, 120), pygame.SRCALPHA)
+    pygame.draw.ellipse(sh, (0, 0, 0, 80), (cx - rb + 18, 10, rb * 2 + 26, ryb * 2 + 10))
+    s.blit(sh, (0, cyb - ryb - 6))
+    wash = (204, 196, 178) if not broken else (186, 178, 160)
+    stone = (128, 120, 110)
+
+    def light(u):
+        # luz de la luna por la izquierda: más clara a la izquierda, oscura por la derecha
+        return 1.08 - 0.42 * ((u + 0.45) / 1.45) ** 2 if u > -0.45 else 1.08 - 0.15 * (-0.45 - u)
+
+    def front(u, cy, rx, ry):
+        return cx + u * rx, cy + ry * math.sqrt(max(0.0, 1 - u * u))
+
+    N = 40
+    us = [-1 + 2 * i / N for i in range(N + 1)]
+    # cuerpo: tiras verticales con la luz del cilindro
+    for i in range(N):
+        u0, u1 = us[i], us[i + 1]
+        um = (u0 + u1) / 2
+        c = _shade(wash, light(um))
+        pts = [front(u0, cyt, rt, ryt), front(u1, cyt, rt, ryt), front(u1, cyb, rb, ryb), front(u0, cyb, rb, ryb)]
+        pygame.draw.polygon(s, c, pts)
+    # desconchones: la piedra asoma bajo la cal
+    for _ in range(14 if broken else 5):
+        u = r.uniform(-0.85, 0.85)
+        k = r.uniform(0.1, 0.9)
+        x, y = front(u, cyt + (cyb - cyt) * k, rt + (rb - rt) * k, ryt + (ryb - ryt) * k)
+        w, h = r.randint(8, 22), r.randint(6, 14)
+        c = _shade(stone, light(u))
+        pygame.draw.ellipse(s, c, (x - w / 2, y - h, w, h))
+        for j in range(2):
+            pygame.draw.line(s, _shade(c, 0.7), (x - w / 2 + 2, y - h + 4 + j * 5), (x + w / 2 - 2, y - h + 4 + j * 5), 1)
+    # hiladas de piedra que se marcan bajo la cal
+    for k in [i / 9 for i in range(1, 9)]:
+        cy, rx, ry = cyt + (cyb - cyt) * k, rt + (rb - rt) * k, ryt + (ryb - ryt) * k
+        pts = [front(u, cy, rx, ry) for u in us]
+        for i in range(N):
+            pygame.draw.line(s, _shade(wash, light(us[i]) * 0.84), pts[i], pts[i + 1], 1)
+    # manchas de humedad que bajan del capirote
+    for _ in range(9 if broken else 3):
+        u = r.uniform(-0.8, 0.8)
+        x, y = front(u, cyt, rt, ryt)
+        ln = r.randint(20, 70)
+        m = pygame.Surface((10, ln), pygame.SRCALPHA)
+        for yy in range(ln):
+            pygame.draw.line(m, (60, 66, 50, int(70 * (1 - yy / ln))), (5 - 3 + yy % 2, yy), (5 + 3, yy))
+        s.blit(m, (x - 5, y - 2))
+    # hiedra por el lado izquierdo, desde el suelo
+    if broken:
+        for _ in range(70):
+            u = r.uniform(-1.0, -0.45)
+            k = r.uniform(0.35, 1.0) ** 0.7
+            x, y = front(u, cyt + (cyb - cyt) * k, rt + (rb - rt) * k, ryt + (ryb - ryt) * k)
+            c = r.choice(((52, 84, 44), (66, 100, 52), (44, 70, 38), (78, 112, 58)))
+            pygame.draw.circle(s, c, (int(x + r.uniform(-3, 3)), int(y - r.uniform(0, 12))), r.randint(2, 4))
+    # contorno
+    lp = [front(-1, cyt, rt, ryt), front(-1, cyb, rb, ryb)]
+    rp = [front(1, cyt, rt, ryt), front(1, cyb, rb, ryb)]
+    pygame.draw.line(s, (40, 36, 34), lp[0], lp[1], 2)
+    pygame.draw.line(s, (40, 36, 34), rp[0], rp[1], 2)
+    pygame.draw.lines(s, (40, 36, 34), False, [front(u, cyb, rb, ryb) for u in us], 2)
+    # zócalo de piedra
+    for u in [i / 12 for i in range(-12, 12)]:
+        x0_, y0_ = front(u, cyb, rb, ryb)
+        x1_, y1_ = front(u + 1 / 12, cyb, rb, ryb)
+        c = _shade(stone, light(u) * r.uniform(0.85, 1.05))
+        pygame.draw.polygon(s, c, [(x0_, y0_ - 12), (x1_, y1_ - 12), (x1_, y1_), (x0_, y0_)])
+        pygame.draw.line(s, _shade(c, 0.6), (x0_, y0_ - 12), (x0_, y0_), 1)
+    # la puerta: arco de piedra, hoja de madera y dos tablones clavados en aspa
+    dx, dy = cx, ay - 4
+    dw, dh = 30, 46
+    pygame.draw.rect(s, (102, 96, 88), (dx - dw / 2 - 5, dy - dh - 2, dw + 10, dh + 2))
+    pygame.draw.ellipse(s, (102, 96, 88), (dx - dw / 2 - 5, dy - dh - dw / 2 - 6, dw + 10, dw + 6))
+    pygame.draw.rect(s, (78, 54, 34), (dx - dw / 2, dy - dh, dw, dh))
+    pygame.draw.ellipse(s, (78, 54, 34), (dx - dw / 2, dy - dh - dw / 2, dw, dw))
+    for x in range(int(dx - dw / 2) + 6, int(dx + dw / 2), 7):
+        pygame.draw.line(s, (58, 40, 26), (x, dy - dh - 8), (x, dy - 1), 1)
+    pygame.draw.circle(s, (40, 36, 34), (int(dx + 9), int(dy - 22)), 2)
+    if broken:
+        for (a_, b_) in (((dx - dw / 2 - 4, dy - dh + 2), (dx + dw / 2 + 4, dy - 10)), ((dx + dw / 2 + 4, dy - dh + 4), (dx - dw / 2 - 4, dy - 12))):
+            pygame.draw.line(s, (132, 100, 64), a_, b_, 6)
+            pygame.draw.line(s, (160, 126, 84), a_, b_, 2)
+            for p in (a_, b_):
+                pygame.draw.circle(s, (50, 46, 44), (int(p[0] + (3 if p[0] < dx else -3)), int(p[1])), 1)
+    # escalón
+    pygame.draw.rect(s, (118, 112, 104), (dx - dw / 2 - 8, dy - 1, dw + 16, 6))
+    # ventanucos: uno a media altura (izquierda) y otro arriba, bajo el capirote
+    wins = [(-0.42, 0.55, 9, 14), (0.08, 0.18, 10, 15)]
+    win = None
+    for (u, k, w, h) in wins:
+        x, y = front(u, cyt + (cyb - cyt) * k, rt + (rb - rt) * k, ryt + (ryb - ryt) * k)
+        y -= 26
+        pygame.draw.rect(s, (96, 90, 84), (x - w / 2 - 3, y - h / 2 - 3, w + 6, h + 5))
+        pygame.draw.rect(s, (18, 16, 18), (x - w / 2, y - h / 2, w, h))
+        pygame.draw.ellipse(s, (18, 16, 18), (x - w / 2, y - h / 2 - w / 2, w, w))
+        pygame.draw.line(s, (90, 64, 40), (x, y - h / 2 - 2), (x, y + h / 2 - 1), 1)
+        win = (x, y)
+    # el capirote de paja: cono que sobresale un poco de la torre
+    cr, cry = rt + 10, ryt + 6
+    ccy = cyt + 2
+    tip = (cx + 4, ccy - 92)
+    for i in range(N):
+        u0, u1 = us[i], us[i + 1]
+        um = (u0 + u1) / 2
+        c = _shade((172, 134, 72) if not broken else (142, 116, 70), light(um) * 0.95)
+        pygame.draw.polygon(s, c, [tip, front(u0, ccy, cr, cry), front(u1, ccy, cr, cry)])
+    for k in (0.25, 0.45, 0.65, 0.85):        # hileras de paja
+        pts = [(tip[0] + (front(u, ccy, cr, cry)[0] - tip[0]) * k, tip[1] + (front(u, ccy, cr, cry)[1] - tip[1]) * k) for u in us]
+        for i in range(N):
+            pygame.draw.line(s, _shade((120, 92, 52), light(us[i])), pts[i], pts[i + 1], 1)
+    for _ in range(160):                        # briznas
+        u = r.uniform(-0.95, 0.95)
+        k = r.uniform(0.15, 1.0)
+        bx_, by_ = front(u, ccy, cr, cry)
+        x, y = tip[0] + (bx_ - tip[0]) * k, tip[1] + (by_ - tip[1]) * k
+        pygame.draw.line(s, _shade((170, 134, 76), light(u) * r.choice((0.75, 0.9, 1.15))), (x, y), (x + u * 2, y + 4), 1)
+    if broken:                                  # un boquete en el capirote
+        bx_, by_ = front(0.45, ccy, cr, cry)
+        hx, hy = tip[0] + (bx_ - tip[0]) * 0.62, tip[1] + (by_ - tip[1]) * 0.62
+        pygame.draw.ellipse(s, (22, 18, 16), (hx - 9, hy - 6, 18, 11))
+        for j in range(6):
+            q = j / 6 * math.tau
+            pygame.draw.line(s, (130, 104, 62), (hx + math.cos(q) * 8, hy + math.sin(q) * 5), (hx + math.cos(q) * 12, hy + math.sin(q) * 8), 1)
+    # alero del capirote y remate
+    pygame.draw.lines(s, (70, 54, 34), False, [front(u, ccy, cr, cry) for u in us], 3)
+    pygame.draw.line(s, (40, 32, 24), tip, front(-1, ccy, cr, cry), 1)
+    pygame.draw.line(s, (40, 32, 24), tip, front(1, ccy, cr, cry), 1)
+    pygame.draw.line(s, (70, 56, 40), tip, (tip[0], tip[1] - 10), 2)
+    pygame.draw.circle(s, (96, 80, 56), (tip[0], tip[1] - 11), 3)
+    # el eje de las aspas sale del capirote por delante
+    hub = (cx, int(ccy + cry - 18))
+    pygame.draw.rect(s, (66, 48, 32), (hub[0] - 7, hub[1] - 4, 14, 26))
+    return s, ax, ay, hub, win
+
+
 class CasasUI:
     def cs_list(self):
         """Casas con tejado de todos los sitios: [[(L, T, R, B) px, estilo, semilla, ok]] (ok: None hasta comprobarla)."""
@@ -155,46 +304,96 @@ class CasasUI:
                 continue
             out.append((B + 2, 4, (lambda s, ox_, oy_, li, gl, h=h: self.cs_draw(s, h, ox_, oy_, li, gl))))
         for m in self._cs_mills:
-            if abs(m[0] - ox - 640) > 900 or abs(m[1] - oy - 360) > 700:
+            if abs(m[0] - ox - 640) > 900 or abs(m[1] - oy - 360) > 800:
                 continue
-            h = self.cs_at(m[0], m[1] + 2 * TILE)
-            if h is None:
-                continue
-            out.append((h[0][3] + 4, 4, (lambda s, ox_, oy_, li, gl, m=m, h=h: self.cs_draw_mill(s, m, h, ox_, oy_))))
+            out.append((m[1] + 16, 4, (lambda s, ox_, oy_, li, gl, m=m: self.cs_draw_mill(s, m, ox_, oy_, li))))
         return out
 
-    def cs_draw_mill(self, s, m, h, ox, oy):
-        """Aspas del molino sobre el tejado. Las de Brezal están paradas y rotas (el molinero «enfermó»)."""
-        L, T, R, B = h[0]
-        a_ = getattr(self, '_cs_alpha', {}).get(id(h), 255)
-        cx = (L + R) / 2 - ox
-        cy = (T + B) / 2 - WALL_H - 18 - oy
+    def cs_draw_mill(self, s, m, ox, oy, lights):
+        """La torre del molino, con el pie en la marca X del plano (centro delante de la base). Las aspas se dibujan aparte
+        porque giran; las de Brezal están paradas y rotas desde que el molinero «enfermó», y arriba, de vez en cuando,
+        algo se mueve con luz en el ventanuco."""
         broken = m[2] == 'brezal'
-        ang = 0.42 + (0.0 if broken else self.t * 0.6) + math.sin(self.t * 0.7) * (0.015 if broken else 0)
-        layer = pygame.Surface((200, 200), pygame.SRCALPHA)
-        c0 = 100
+        got = self.__dict__.setdefault('_cs_mill_surf', {}).get(broken)
+        if got is None:
+            got = mill_surface(broken, m[0] * 31 + m[1])
+            self._cs_mill_surf[broken] = got
+        surf, ax, ay, hub, win = got
+        bx, by = m[0] - ox, m[1] + 16 - oy
+        x0, y0 = bx - ax, by - ay
+        # se aclara si el jugador pasa por detrás
+        W_, H_ = surf.get_size()
+        px_, py_ = self.px - ox, self.py - oy
+        behind = x0 + 20 < px_ < x0 + W_ - 20 and y0 < py_ < by - 40
+        a = self.__dict__.setdefault('_cs_alpha', {}).get(('mill', m[0]), 255)
+        a += ((110 if behind else 255) - a) * 0.18
+        self._cs_alpha[('mill', m[0])] = a
+        if a < 250:
+            surf.set_alpha(int(a))
+            s.blit(surf, (x0, y0))
+            surf.set_alpha(255)
+        else:
+            s.blit(surf, (x0, y0))
+        # el ventanuco de arriba: en el de Brezal, a ratos, una luz roja que se mueve
+        if broken:
+            ph = (self.t + m[0] * 0.01) % 11.0
+            if 6.5 < ph < 8.3:
+                k = math.sin((ph - 6.5) / 1.8 * math.pi)
+                wx, wy = x0 + win[0], y0 + win[1]
+                g_ = pygame.Surface((14, 18), pygame.SRCALPHA)
+                pygame.draw.ellipse(g_, (200, 60, 30, int(170 * k)), (2, 4, 10, 10))
+                pygame.draw.circle(g_, (255, 150, 90, int(220 * k)), (7 + int(math.sin(self.t * 3) * 2), 8), 2)
+                s.blit(g_, (wx - 7, wy - 9))
+                lights.append((m[0] - ax + win[0], m[1] + 16 - ay + win[1], int(60 * k) + 10, (220, 70, 40)))
+        # las aspas
+        cx, cy = x0 + hub[0], y0 + hub[1]
+        ang = 0.42 + (0.0 if broken else self.t * 0.6) + (math.sin(self.t * 0.7) * 0.012 if broken else 0)
+        sl = pygame.Surface((300, 300), pygame.SRCALPHA)
+        c0 = 150
         for i in range(4):
-            a = ang + i * math.pi / 2
-            ca, sa = math.cos(a), math.sin(a)
-            ln = 84 if not (broken and i == 2) else 52
-            ex, ey = c0 + ca * ln, c0 + sa * ln
-            pygame.draw.line(layer, (86, 60, 38), (c0, c0), (ex, ey), 4)
-            # la tela de cada aspa (rota en las de Brezal)
-            px_, py_ = -sa, ca
-            for j in range(6 if not broken else (3 if i % 2 else 5)):
-                t0 = 0.3 + j * 0.115
-                bx, by = c0 + ca * ln * t0, c0 + sa * ln * t0
-                w = 14
-                col = (214, 200, 168) if not (broken and j % 3 == 1) else (150, 136, 110)
-                pygame.draw.polygon(layer, col, [(bx, by), (bx + ca * 9, by + sa * 9), (bx + ca * 9 + px_ * w, by + sa * 9 + py_ * w),
-                                                 (bx + px_ * w, by + py_ * w)])
-                pygame.draw.lines(layer, (96, 70, 46), True, [(bx, by), (bx + ca * 9, by + sa * 9), (bx + ca * 9 + px_ * w, by + sa * 9 + py_ * w),
-                                                              (bx + px_ * w, by + py_ * w)], 1)
-        pygame.draw.circle(layer, (70, 50, 34), (c0, c0), 8)
-        pygame.draw.circle(layer, (120, 96, 70), (c0, c0), 4)
-        if a_ < 250:
-            layer.set_alpha(int(a_))
-        s.blit(layer, (cx - c0, cy - c0))
+            q = ang + i * math.pi / 2
+            ca, sa = math.cos(q), math.sin(q)
+            snapped = broken and i == 2
+            ln = 128 if not snapped else 62
+            pygame.draw.line(sl, (70, 50, 32), (c0, c0), (c0 + ca * ln, c0 + sa * ln), 5)
+            pygame.draw.line(sl, (112, 84, 56), (c0, c0), (c0 + ca * ln, c0 + sa * ln), 2)
+            if snapped:        # el palo astillado
+                ex, ey = c0 + ca * ln, c0 + sa * ln
+                pygame.draw.line(sl, (150, 120, 84), (ex, ey), (ex + ca * 6 - sa * 4, ey + sa * 6 + ca * 4), 2)
+                pygame.draw.line(sl, (150, 120, 84), (ex, ey), (ex + ca * 7 + sa * 3, ey + sa * 7 - ca * 3), 2)
+            nx, ny = -sa, ca
+            w = 26
+            # el enrejado de la vela y la lona (rasgada en las de Brezal)
+            t0, t1 = 0.24, 0.98 if not snapped else 0.9
+            p0 = (c0 + ca * ln * t0, c0 + sa * ln * t0)
+            p1 = (c0 + ca * ln * t1, c0 + sa * ln * t1)
+            q0 = (p0[0] + nx * w, p0[1] + ny * w)
+            q1 = (p1[0] + nx * w, p1[1] + ny * w)
+            pygame.draw.line(sl, (96, 70, 46), p1, q1, 2)
+            pygame.draw.line(sl, (96, 70, 46), q0, q1, 2)
+            nbar = 7
+            for j in range(nbar + 1):
+                tt = t0 + (t1 - t0) * j / nbar
+                pa = (c0 + ca * ln * tt, c0 + sa * ln * tt)
+                pygame.draw.line(sl, (96, 70, 46), pa, (pa[0] + nx * w, pa[1] + ny * w), 1)
+            for j in range(nbar):
+                if broken and (i * 7 + j * 3) % 5 in (1, 3):
+                    continue                              # lona arrancada: se ve el enrejado
+                ta, tb = t0 + (t1 - t0) * j / nbar, t0 + (t1 - t0) * (j + 1) / nbar
+                pa = (c0 + ca * ln * ta, c0 + sa * ln * ta)
+                pb = (c0 + ca * ln * tb, c0 + sa * ln * tb)
+                rag = 0.55 if broken and (i + j) % 4 == 0 else 1.0
+                col = (222, 210, 180) if not broken else ((176, 160, 128) if (i + j) % 3 else (150, 134, 106))
+                pygame.draw.polygon(sl, col, [(pa[0] + nx * 2, pa[1] + ny * 2), (pb[0] + nx * 2, pb[1] + ny * 2),
+                                              (pb[0] + nx * (w - 2) * rag, pb[1] + ny * (w - 2) * rag),
+                                              (pa[0] + nx * (w - 2), pa[1] + ny * (w - 2))])
+        # el eje y su tapa
+        pygame.draw.circle(sl, (52, 38, 26), (c0, c0), 11)
+        pygame.draw.circle(sl, (96, 74, 52), (c0, c0), 7)
+        pygame.draw.circle(sl, (140, 112, 80), (c0 - 2, c0 - 2), 3)
+        if a < 250:
+            sl.set_alpha(int(a))
+        s.blit(sl, (cx - c0, cy - c0))
 
     def cs_draw(self, s, h, ox, oy, lights, glows):
         L, T, R, B = h[0]

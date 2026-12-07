@@ -386,6 +386,8 @@ class Terrain:
         live.append((x, y, d, blades))
 
     def draw_decor(self, s, d, tx, ty, x, y, inside=False):
+        if d == D_MILLBASE:
+            return
         r = self.tile_rand(tx, ty, 7)
         x += r.randint(-5, 5)
         y += r.randint(-5, 5)

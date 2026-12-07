@@ -1579,6 +1579,17 @@ def draw_unique_weapon(s, cat, x, y, a, k=1.0):
             pygame.draw.lines(s, (40, 32, 28), False, pts, W_(2))
             pygame.draw.line(s, (170, 40, 30), pts[-2], pts[-1], W_(1))
         return P(18, -5)
+    if cat == 'u_asta':
+        # el asta del Ciervo de Musgo: hueso claro y nudoso, con dos puntas al final y el musgo creciéndole encima
+        bone, moss = (214, 200, 166), (96, 140, 66)
+        pygame.draw.line(s, (150, 132, 100), P(-12), P(30), W_(4))
+        pygame.draw.line(s, bone, P(-12, -1), P(30, -1), W_(2))
+        pygame.draw.line(s, bone, P(30), P(44, -2), W_(3))
+        pygame.draw.line(s, bone, P(34, 0), P(42, 8), W_(2))
+        pygame.draw.line(s, bone, P(24, 0), P(31, -8), W_(2))
+        for f in (-4, 8, 18):
+            pygame.draw.circle(s, moss, (int(P(f, 1)[0]), int(P(f, 1)[1])), W_(3))
+        return P(44, -2)
     if cat == 'u_estoque':
         # el estoque de Lady Corvina: hoja fina y larga, cazoleta de lazo negro y una pluma atada al pomo
         pygame.draw.line(s, (30, 26, 34), P(-8), P(4), W_(3))

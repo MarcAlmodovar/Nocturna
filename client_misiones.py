@@ -12,6 +12,7 @@ import misiones as MS
 import prologo as PR
 import molino as MO
 import castillo as CG
+import jefes
 from ui import panel, GOLD
 
 W, H = 1280, 720
@@ -88,11 +89,23 @@ class MisionesUI:
             return self.cg_goal()
         if g == 'torre':
             return self.cg_goal_torre()
+        if g == 'bosque':
+            return self.qs_goal_bosque()
         if g == 'pro':
             p = self.pr()
             t = PR.GOALS.get(p['s']) if p else None
             return (t, None) if t else None
         return None
+
+    def qs_goal_bosque(self):
+        """El perro del Rey: primero el claro del Ciervo, en la linde del Bosque Umbrío; luego, la Perrera Real."""
+        jd = self.me.get('jd') or []
+        if 'ciervo' not in jd:
+            a = jefes.ARENAS['claro']
+            u = 1 / (112 ** 2 + 156 ** 2) ** 0.5          # el camino llega al claro por el sureste
+            d = a['r'] + 60
+            return 'Entra en el Bosque Umbrío por el camino del castillo', (a['x'] + 112 * u * d, a['y'] + 156 * u * d)
+        return 'Busca la Perrera Real en el Bosque Umbrío', None
 
     def qs_tracked_goal(self):
         """El objetivo que va arriba: el de la misión que sigues; si no, el de la primera en curso que tenga uno."""

@@ -1842,7 +1842,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
                 d = 50 + i * mv['sp']
                 tt = 0.25 + i * 0.06
                 self.hazards.append({'k': 'circle', 'x': p.x + ca * d, 'y': p.y + sa * d, 'r': mv['r'], 't': tt, 'tt': tt, 'dmg': base * D,
-                                     'team': 'p', 'elem': elem, 'owner': p.id, 'spike': 1})
+                                     'team': 'p', 'elem': elem, 'owner': p.id, 'spike': 1, 'root': mv.get('root', 0)})
         elif t == 'beam':
             sw('cast', 40, 0, 1, mv['dur'])
             p.atk_cd = max(p.atk_cd, mv['dur'])
@@ -4339,6 +4339,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
                 h['t'] -= dt
                 if h['t'] <= 0:
                     alive = False
+                    if h.get('root'):
+                        self.ev('jroots', int(h['x']), int(h['y']), int(h['r']))
                     if h.get('vis'):
                         pass
                     elif h['team'] == 'e':
@@ -4601,7 +4603,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
             k = h['k']
             if k == 'circle':
                 hz.append(['c', int(h['x']), int(h['y']), int(h['r']), round(1 - h['t'] / h['tt'], 2), h['elem'], h['team'] == 'p',
-                           1 if h.get('meteor') else 2 if h.get('pillar') else 3 if h.get('spike') else 4 if h.get('sky') else 5 if h.get('sword') else 6 if h.get('bolt') else 0])
+                           7 if h.get('root') else 1 if h.get('meteor') else 2 if h.get('pillar') else 3 if h.get('spike') else 4 if h.get('sky') else 5 if h.get('sword') else 6 if h.get('bolt') else 0])
             elif k == 'ring':
                 hz.append(['r', int(h['x']), int(h['y']), int(h['r']), int(h['w']), h['elem'], h['team'] == 'p'])
             elif k == 'beam':

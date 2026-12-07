@@ -337,7 +337,7 @@ _BY_CG = {
                      'Siete años entre Cosecha y Cosecha, y ni eso nos han dejado. Por una bestia que ya estaba muerta.'],
         'vuelta': ['Brezal no olvida, forastero. Ni lo malo ni lo bueno. Lo tuyo es de lo bueno.',
                    'Esa castellana de los cuervos... Dicen que nunca baja de su torre. Que los cuervos le cuentan todo.',
-                   '¿La Perrera Real? Está en el Bosque Umbrío, al este. Nadie que haya entrado ha vuelto para contarlo.',
+                   '¿La Perrera Real? Está en el Bosque Umbrío, al noroeste: el camino que sale del castillo hacia las Ruinas. Nadie que haya entrado ha vuelto para contarlo.',
                    'El terreno del sureste sigue en venta. Ahora más barato: aquí ya eres de los nuestros.'],
     },
     'fermina': {
@@ -382,6 +382,20 @@ _BY_CG = {
         'libres': ['¡Te gané! ¡Llegué antes!'],
     },
 }
+# H4d/H4e: cuando ha caído Lady Corvina (lo que se dice del Bosque Umbrío y de su guardián)
+_BY_CORVINA = {
+    'remedios': ['Dicen que los cuervos se fueron todos a la vez, hacia el Umbrío. El cielo se puso negro un buen rato.',
+                 'Si vas al Umbrío, ve por el camino del castillo y no te salgas. El bosque tiene guardián, y no le gusta la gente del Rey.'],
+    'casilda': ['Mi madre decía que en la linde del Umbrío vive un ciervo grande como una casa, con musgo en vez de pelo. '
+                'Que guarda el bosque desde antes de que hubiera reyes.',
+                'Los cazadores del Rey fueron a por ese ciervo cuando yo era niña. Volvieron menos de los que fueron.'],
+    'fermina': ['Un carretero ha brindado por ti en la posada. Luego se ha ido corriendo, por si alguien lo había visto brindar.'],
+    'nico': ['¿Vas a ir a la Perrera? ¡Llévame! ...Vale, no. Pero luego me cuentas cómo es el perro.'],
+    'liebre': ['Los cuervos se han ido todos. La torre del castillo ya no tiene luz.'],
+    'ambrosio': ['Las ovejas miran hacia el noroeste. Hacia el bosque. Las ovejas saben cosas.'],
+}
+for _k, _lines in _BY_CORVINA.items():
+    _BY_CG.setdefault(_k, {})['corvina'] = _lines
 for _v in VECINOS['brezal']:
     for _beat, _lines in _BY_CG.get(_v['k'], {}).items():
         _v.setdefault('by', {})[_beat] = _lines

@@ -49,7 +49,8 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   4. ✔ (hecho, falta que lo pruebe el usuario) Pantalla de muerte con personalidad, música y sonido del prólogo, mando; la escena de Marta y Nela.
   5. ✔ (hecho, falta que lo pruebe el usuario) H4b (Brezal y la Bestia del Molino).
 - **Siguiente (acordado con el usuario 2026-12-07, «continua como tu dices»):** resto del Acto I (H4). Hechos el Castillo
-  Gris (H4c), el Diario de misiones y Lady Corvina en la torre (H4d); faltan el Bosque Umbrío con el Ciervo de Musgo y Lisandro en la Perrera Real
+  Gris (H4c), el Diario de misiones, Lady Corvina en la torre (H4d) y el Ciervo de Musgo en la linde del Bosque Umbrío
+  (H4e); faltan el resto del Bosque Umbrío con el Ciervo de Musgo y Lisandro en la Perrera Real
   (primer Don divino), y los ecos, murales y libros.
 
 ## Decisiones del usuario
@@ -211,6 +212,33 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-08** — **H4e: el Ciervo de Musgo**, en la linde del Bosque Umbrío (el usuario: «continua»).
+  - **Dónde**: el camino del Castillo Gris a las Ruinas de los Primeros entra en el bosque y cruza el **Claro del Ciervo**
+    (`mundo.DESIGNED_SITES` 'claro_ciervo', plano `planos 'claro_ciervo'`): siete piedras de los Primeros en corro con
+    setas que brillan, la estatua de un ciervo, los huesos de los perros de caza del Rey y las lanzas rotas de sus
+    cazadores; el bosque lo cierra todo menos el camino. Gracia nueva al final de `EXTRA_GRACES`: **Linde del Bosque
+    Umbrío**. `mundo.VERSION` 10.
+  - **La historia**: es el guardián que dejaron los Primeros. Desde que el Rey levantó la Perrera Real en su bosque, sus
+    cazadores y Lisandro le han matado la manada; embiste a todo el que huela al Rey, y tú hueles a la Guardia Gris. Lleva
+    flechas viejas en el costado y un trozo de cadena con el sello del Rey en la cornamenta (la de Lisandro). No habla:
+    sus frases son lo que hace, entre paréntesis y sin comillas.
+  - **La pelea** (`server_jefes.j_choose_ciervo`): cornada (`jm_gore`), barridos de cornamenta (`jm_antlers`), coz si te
+    pones detrás (`jm_kick`), embestida que cruza el claro (`jm_dcharge`, doble con rabia), se encabrita y pisa con un corro
+    de raíces (`jm_stomp`), raíces en fila hacia ti y una bajo tus pies (`jm_roots`, en abanico con rabia); con rabia, salta
+    sobre ti (`jm_bound`) y la espesura: tres corros de raíces cada vez más anchos con huecos para pasar rodando
+    (`jm_thicket`). Las raíces son círculos de peligro con `root=1` (tipo 7 en el cliente) que al salir mandan `jroots`.
+  - **Dibujo**: un cuadrúpedo propio (`client_jefes.jf_draw_deer`): cuerpo, cuatro patas que trotan, cuello, cabeza y
+    cornamenta con musgo (con flores rosas y blancas cuando tiene rabia), flechas y cadena; se encabrita, baja la cabeza,
+    da coces, salta y se arrodilla al caer (sale musgo y flores en vez de cenizas). Las raíces salen del suelo (`jf_fx`
+    'roots').
+  - **Lo que deja**: «Corazón de musgo» → **Asta del Ciervo de Musgo** (`u_asta`, lanza: cornadas, barrido, embestida y
+    el arte «Raíces del claro») o el hechizo **Raíces del Umbrío** (milagro, `spikes` con `root=1`). Trofeo: un trozo de
+    cornamenta. Mirla dice algo propio si le traes su alma.
+  - **Diario**: «El perro del Rey» pasa de rumor a misión cuando cae Lady Corvina, con objetivo en el claro y luego «Busca
+    la Perrera Real» (H4f). En Brezal, un momento nuevo ('corvina' en `vc_beat`): lo que se dice del bosque y su guardián.
+  - **Arreglos**: el Bosque Umbrío está al noroeste (los textos decían «al este»); el epitafio de un jefe ya no se pinta
+    encima del Diario.
+  - Prueba: `pruebas/t_ciervo.py` (capturas U_*, poses del Ciervo de frente, de lado y de espaldas).
 - **2026-12-08** — **H4d: Lady Corvina, la Castellana Cuervo**, en la torre del homenaje del Castillo Gris.
   - **El castillo crece al norte**: `castillo._torre()` añade 22 filas encima del plano (ahora 64×72). El salón de los
     cuervos es una casa de 38×22 con columnas, faroles y la estatua del Rey; una escalera de dos casillas lo une al

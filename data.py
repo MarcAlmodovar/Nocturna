@@ -301,6 +301,15 @@ STORY_UNIQUE = {
                              A(t='multi', hits=3, iv=0.07, rng=104, arc=50, m=0.7, cd=0.45, n='Picotazos')],
                       heavy=A(t='thrust', rng=150, w=26, m=1.9, lunge=120, cd=0.8, st=18, n='Estocada a fondo'),
                       art=A(t='dash', dist=280, m=2.6, crit=1, acd=6, st=16, n='Paso del cuervo')),
+    # H4e: una lanza hecha con un asta del Ciervo de Musgo; el musgo le sigue creciendo. El arte hace salir raíces del suelo.
+    'u_asta': dict(name='Asta del Ciervo de Musgo', kind='melee', dmg=20, cd=0.46, st=11, kb=180, unique=True, story=True,
+                   look='lanza', ucol=(120, 170, 80), elem='veneno', upass='eco',
+                   udesc='Un asta del Ciervo de Musgo, larga como una lanza. El musgo le sigue creciendo, aunque la cortes.',
+                   combo=[A(t='thrust', rng=126, w=24, lunge=30, cd=0.42, n='Cornada'),
+                          A(t='arc', rng=112, arc=150, dir=-1, cd=0.48, n='Barrido de asta'),
+                          A(t='thrust', rng=140, w=28, m=1.3, lunge=60, cd=0.6, n='Cornada a fondo')],
+                   heavy=A(t='dash', dist=230, m=2.0, cd=1.0, st=22, n='Embestida'),
+                   art=A(t='spikes', cnt=8, sp=40, r=40, m=1.2, acd=9, st=18, root=1, n='Raíces del claro')),
 }
 WEAPON_CATS.update(STORY_UNIQUE)
 import magia as _magia     # catalizadores de la historia (bastones y sellos con potencia y requisitos)
@@ -802,6 +811,8 @@ BOSSES['bestia'] = dict(n='Ruperto, la Bestia del Molino', t='El molinero de Bre
                         col=(96, 68, 46), col2=(150, 40, 30), elem='', atks=[], runes=1500, story=True)
 BOSSES['gaspar'] = dict(n='Sir Gaspar, el Heraldo Cojo', t='Comandante de la Guardia Gris', hp=2050, dmg=24, spd=104, r=21, shape='jefe_h',
                         col=(112, 116, 128), col2=(230, 196, 90), elem='', atks=[], runes=2400, story=True)
+BOSSES['ciervo'] = dict(n='El Ciervo de Musgo', t='Guardián del Bosque Umbrío', hp=1900, dmg=21, spd=170, r=30, shape='jefe_h',
+                        col=(70, 92, 52), col2=(150, 200, 110), elem='', atks=[], runes=3000, story=True)
 BOSSES['corvina'] = dict(n='Lady Corvina, la Castellana Cuervo', t='Señora del Castillo Gris', hp=1750, dmg=19, spd=150, r=18, shape='jefe_h',
                          col=(40, 36, 48), col2=(150, 30, 60), elem='', atks=[], runes=2800, story=True)
 

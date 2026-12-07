@@ -26,6 +26,8 @@ MIRLA_LINES = {
     'nada': 'Tráeme el alma de algo grande que haya caído a tus pies. Cada alma recuerda cómo luchaba su dueño, y yo puedo darle esa forma.',
     'almas': 'Trae, deja que la escuche... Sí. Recuerda cada golpe. Elige qué forma quieres que tome.',
     'hecho': 'Ya está. No le cuentes a nadie de dónde ha salido: en Solmeria queman por menos.',
+    'ciervo': 'Esta alma no es de un hombre: es del bosque. Los Primeros dejaron a ese ciervo guardando la linde... Lo siento '
+              'por él. Pero ya que la traes, que sirva para algo.',
 }
 
 
@@ -427,7 +429,10 @@ class MagiaUI:
         souls = self.me.get('bsouls') or []
         first = not getattr(self, 'mg_met', False)
         self.mg_met = True
-        self.mg_mirla = {'sel': 0, 'opt': 0, 'line': 'hola' if first else ('almas' if souls else 'nada'), 'conf': None}
+        line = 'hola' if first else ('almas' if souls else 'nada')
+        if not first and 'ciervo' in souls:
+            line = 'ciervo'
+        self.mg_mirla = {'sel': 0, 'opt': 0, 'line': line, 'conf': None}
         self.sfx.play('ui', 0.5)
 
     def mg_mirla_event(self, ev):

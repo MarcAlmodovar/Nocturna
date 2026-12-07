@@ -2450,6 +2450,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                     col = (255, 60, 40) if not elem or elem in ('', 'roca') else mix((255, 50, 40), ELEM_COLORS.get(elem, (255, 60, 40)), 0.35)
                 if typ == 3:
                     col = (255, 80, 50) if not team else col
+                elif typ == 7:
+                    col = (200, 120, 50) if not team else (120, 180, 80)
                 pygame.draw.circle(A, (*col, 46), (sx, sy), r)
                 pygame.draw.circle(A, (*col, 90), (sx, sy), max(1, r * prog))
                 pygame.draw.circle(A, (*col, 190), (sx, sy), r, 2)

@@ -274,6 +274,33 @@ def _mol_rim(x, y, d):
 PLANOS['prado_molino'] = _arena(12, ' ', _mol_rim, _mol)
 
 
+# Claro del Ciervo (H4e): un claro redondo donde el camino del Castillo Gris entra en el Bosque Umbrío. Siete piedras de los
+# Primeros en corro, comidas por el musgo, con setas que brillan a sus pies; la estatua de un ciervo que hicieron ellos, al
+# norte; los huesos de los perros de caza del Rey y las lanzas rotas de sus cazadores, de las veces que vinieron a por él.
+# El bosque lo cierra todo menos el camino, que entra por el sureste y sale por el noroeste.
+_RD = _m.atan2(156, 112)                 # el camino, visto desde el centro (sale hacia el lado contrario)
+def _cl_road(x, y, w=2.2):
+    ux, uy = _m.cos(_RD), _m.sin(_RD)
+    return abs(x * uy - y * ux) < w
+_cl = {}
+for _i in range(7):
+    _a = -_m.pi / 2 + _i / 7 * _m.tau + 0.25
+    _x, _y = round(_m.cos(_a) * 9), round(_m.sin(_a) * 9)
+    if _cl_road(_x, _y, 3.0):
+        continue
+    _cl[(_x, _y)] = 'P'
+    _cl[(round(_m.cos(_a) * 10.2), round(_m.sin(_a) * 10.2))] = 'm'
+_cl.update({(-2, -11): 'S', (-7, 4): 'b', (6, -6): 'b', (-4, 7): 'b', (8, 1): 'b', (-9, -3): 'r', (5, 8): 'r', (2, -8): 'r',
+            (-6, -8): 'f', (9, -4): 'f', (-10, 2): 'f', (3, 10): 'f', (-1, 5): 'f'})
+for _k in [k for k in _cl if _cl_road(*k)]:
+    del _cl[_k]
+def _cl_rim(x, y, d):
+    if _cl_road(x, y, 2.6):
+        return ' '
+    return 'T' if (x * 3 + y * 7) % 4 else ('m' if (x + y) % 3 == 0 else 'f')
+PLANOS['claro_ciervo'] = _arena(12, ' ', _cl_rim, _cl)
+
+
 # ---------------------------------------------------------------- prólogo (H4a)
 # Marcas del guion (se pisan como terreno o suelo): A salida del jugador, K el capitán Bertrán, H escondite de Marta y Nela,
 # y trigal (lo dibuja el cliente), 1 2 3 patrullas de la Guardia, E escondite junto a la plaza, O pozo, L el Salto, N la familia al final, D Aldren, W despertar.

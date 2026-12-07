@@ -28,11 +28,13 @@ class MolinoUI:
     def vc_beat(self):
         """El momento de la historia en Brezal: las etapas del castillo (castillo.py) y, antes, las del molino."""
         cg = self.cg_stage()
+        if cg == 'vuelta' and 'corvina' in (self.me.get('jd') or []):
+            return 'corvina'            # H4d: ha caído la castellana
         return cg if cg and cg != 'antes' else self.mol_stage()
 
     # si un vecino no tiene frases para el momento, prueba con estas (y si no, dice las de siempre)
     BEAT_FALL = {'hecho': ['prado'], 'diezmo': ['castillo'], 'castillo': ['diezmo'], 'libres': ['vuelta', 'hecho', 'prado'],
-                 'vuelta': ['hecho', 'prado']}
+                 'vuelta': ['hecho', 'prado'], 'corvina': ['vuelta', 'hecho', 'prado']}
 
     def vc_shown(self, n):
         b = self.vc_beat()

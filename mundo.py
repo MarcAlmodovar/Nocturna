@@ -17,7 +17,7 @@ WORLD = 9216            # casillas de lado
 GCH = 64                # casillas por trozo de generación
 NGC = WORLD // GCH      # trozos por lado (144)
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 9
+VERSION = 10
 
 
 # =================================================================== ruido determinista
@@ -109,6 +109,9 @@ EXTRA_GRACES = [
     # H4c: la encrucijada ante el Patio del Heraldo, donde se juntan los caminos de Brezal, las Ruinas y Solmeria. Desde
     # aquí se ve el rastrillo del Castillo Gris y, delante, al hombre que lo guarda.
     (104 * C, 5752, 'Encrucijada del Heraldo'),
+    # H4e: donde el camino del Castillo Gris entra en el Bosque Umbrío, a la vista del claro del Ciervo de Musgo. Los
+    # carreteros de la Cosecha paraban aquí a dar de beber a los caballos antes de meterse en el bosque.
+    (2403, 5098, 'Linde del Bosque Umbrío'),
 ]
 
 # caminos entre lugares (se trazan con curvas suaves)
@@ -147,6 +150,10 @@ DESIGNED_SITES = [
          story='Playa de grava donde el río deja lo que se lleva de Solmeria. Un caballero viejo y sin blasón acampa aquí.'),
     dict(k='cuartel', x=4200, y=4612, name='Cuartel de la Guardia Gris',
          story='El cuartel de las afueras de Solmeria donde duerme la tropa de la Cosecha. Aquí te criaste después del orfanato.'),
+    # H4e: el claro del Ciervo de Musgo, donde el camino del Castillo Gris entra en el Bosque Umbrío (bosque.py)
+    dict(k='claro_ciervo', x=2370, y=5056, name='Claro del Ciervo',
+         story='Un claro redondo en la linde del Bosque Umbrío, con piedras de los Primeros cubiertas de musgo. El guardián '
+               'del bosque no deja pasar a nadie que huela al Rey.'),
     dict(k='puesto', x=3300, y=6858, name='Puesto del Vado',
          story='Un puesto de la Guardia Gris entre el río y Brezal. Desde la noche de Espigal, en su tablón cuelga tu cara.'),
 ]
@@ -172,6 +179,7 @@ SITES = {
     'salto': dict(name='Salto del Segador', plan='salto', w=0, pack=(0, 0)),
     'recodo': dict(name='Recodo del Náufrago', plan='recodo', w=0, pack=(0, 0)),
     'cuartel': dict(name='Cuartel de la Guardia Gris', plan='cuartel', w=0, pack=(0, 0)),
+    'claro_ciervo': dict(name='Claro del Ciervo', plan='claro_ciervo', w=0, pack=(0, 0)),
     'puesto': dict(name='Puesto del Vado', plan='puesto', w=0, pack=(3, 3), kinds=['espadachin', 'lancero', 'ballestero'], elite=0.0),
 }
 # grupos de enemigos por bioma para los sitios

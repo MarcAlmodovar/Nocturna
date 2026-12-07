@@ -24,6 +24,9 @@ ARENAS = {
     # H4d: el salón de la torre del homenaje del Castillo Gris (castillo.py); se abre cuando vuelves a Brezal con los niños
     'torre': dict(name='Salón de los Cuervos', boss='corvina', tx=3328, ty=5644, r=290, need='cg>=vuelta',
                   story='El salón de la torre del homenaje del Castillo Gris. Huele a pluma y a cera. Lady Corvina recibe aquí.'),
+    # H4e: el claro donde el camino del Castillo Gris entra en el Bosque Umbrío (planos 'claro_ciervo')
+    'claro': dict(name='Claro del Ciervo', boss='ciervo', tx=2370, ty=5056, r=380,
+                  story='Un claro redondo en la linde del Bosque Umbrío, con siete piedras de los Primeros comidas por el musgo.'),
     'molino': dict(name='Prado del Molino', boss='bestia', tx=2858, ty=6744, r=410, need='prado',
                    story='El prado al norte del molino de Brezal, donde las ovejas ya no pastan. Ahí duerme lo que fue Ruperto.'),
 }
@@ -76,6 +79,17 @@ DEFS = {
              'vanish': ['¿Dónde miras?', 'Aquí.', 'Detrás, querido.'],
              'kill': ['Uno menos que contar.', 'Mis cuervos cenarán bien esta noche.'],
              'die': ['Los cuervos... volverán a la torre... sin mí...']}),
+    # H4e: el guardián del Bosque Umbrío, puesto por los Primeros. Desde que el Rey levantó la Perrera Real en su bosque, sus
+    # cazadores y Lisandro le han matado la manada; ahora embiste a todo el que huela al Rey. No habla: brama.
+    'ciervo': dict(
+        n='El Ciervo de Musgo', t='Guardián del Bosque Umbrío', hp=1900, dmg=21, spd=170, r=30, scale=1.0, runes=3000,
+        p2=0.5, retreat=False,
+        col=(70, 92, 52), col2=(150, 200, 110),
+        say={'start': ['(Baja la cornamenta. El musgo se le eriza como el pelo de un perro.)', '(Brama. El bosque entero brama con él.)'],
+             'p2': ['(Le florece la cornamenta. Todo el claro huele a tierra mojada.)', '(Brama otra vez. Las raíces responden.)'],
+             'heal': ['(Rasca el suelo con la pezuña. No le gusta lo que bebes.)'],
+             'kill': ['(Te huele un momento. Luego vuelve al centro del claro, cojeando.)'],
+             'die': ['(Se arrodilla despacio, como si fuera a dormir.)']}),
 }
 
 DEATH_T = 3.2      # lo que dura la caída del jefe antes de darte su alma
@@ -101,12 +115,22 @@ LORE = {
                (None, 'Me la tragué con la harina. Desde entonces tengo hambre. ¡Vete antes de que me acuerde de que tengo hambre!')],
         lore='Ruperto molía el trigo de Brezal desde los doce años. El Resquicio del pozo de Espigal le llegó en un saco de la Cosecha.',
         epitaph='Al caer, la Bestia vuelve a ser Ruperto: pequeño, calvo, cubierto de harina. Benita lo enterrará junto al molino.'),
+    'ciervo': dict(
+        intro=[(None, '(Un ciervo enorme, cubierto de musgo, te mira desde el centro del claro. Tiene flechas viejas clavadas '
+                      'en el costado y un trozo de cadena enredado en la cornamenta.)'),
+               (None, '(Huele el aire. Hueles a la Guardia Gris: a cuero, a hierro y a perro del Rey.)'),
+               (None, '(Baja la cabeza.)')],
+        lore='El guardián que los Primeros dejaron en la linde del Bosque Umbrío. Desde que el Rey levantó la Perrera, sus '
+             'cazadores le han matado la manada.',
+        epitaph='El Ciervo de Musgo se arrodilla y el musgo lo cubre del todo. En la cornamenta llevaba un trozo de cadena con '
+                'el sello del Rey: la cadena de un perro muy grande. No distinguía a un desertor de un cazador del Rey; '
+                'llevabas el gris de la Guardia.'),
     'corvina': dict(
         intro=[(None, 'Así que tú eres el desertor. Mis cuervos te han seguido desde Espigal. Te imaginaba más alto.'),
                (None, 'Esos dos niños iban a la Perrera Real. El perro del Rey tiene hambre, y el Rey no deja que pase hambre.'),
                (None, '¿Sabes lo que es ese perro? Claro que no. Nadie sabe nada de lo que importa. Ven, te lo enseño a picotazos.')],
         lore='Castellana del Castillo Gris. Cría los cuervos que llevan los mensajes del Rey y escoge qué niños de la Cosecha van a la Perrera Real.',
-        epitaph='Lady Corvina se deshace en plumas negras. Los cuervos del Castillo Gris vuelan hacia el este, al Bosque Umbrío: '
+        epitaph='Lady Corvina se deshace en plumas negras. Los cuervos del Castillo Gris vuelan hacia el noroeste, al Bosque Umbrío: '
                 'alguien tendrá que decirle al perro del Rey que hoy no cena.'),
 }
 

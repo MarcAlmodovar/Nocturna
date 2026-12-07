@@ -6,6 +6,7 @@
 - Muro de niebla de las arenas, aviso [E], frases de los jefes como subtítulos, tajos y dagas de luz.
 """
 import math
+import random
 import pygame
 import gfx
 import gfx34
@@ -202,6 +203,8 @@ class JefesUI:
         p2 = bool(fl & 1024)
         dt = getattr(self, 'jf_dt', 1 / 60)
         st, pose, pp = self.jf_state(v, kind, dt)
+        if kind == 'ciervo':
+            return self.jf_draw_deer(s, v, sx, sy, pose, pp, bool(fl & 1024), flash, lights, glows, dt)
         R, L, B = st['cur']
         lean, crouch, jump, spin = B
         face = v.face + spin + st['spin']
@@ -262,6 +265,161 @@ class JefesUI:
                             styles={'_jefe': sty}, extra=beast_extra)
         if kind == 'bestia':
             self.jf_beast_head(s, x, y - 35 * k + sty['crouch'] * k, face, k, p2, flash)
+
+    # ---------------------------------------------------------------- el Ciervo de Musgo (cuadrúpedo, dibujo propio)
+    DEER_POSE = {
+        'stab_w': dict(hh=-30, hf=2, body=-5), 'stab_s': dict(hh=-26, hf=14, body=-2),
+        'side_w': dict(turn=1.0, hh=-12), 'side_s': dict(turn=-1.1, hh=-12), 'back_w': dict(turn=-1.0, hh=-12),
+        'back_s': dict(turn=1.1, hh=-12), 'thr_w': dict(lift=-10, hh=-10, kick=0.4), 'thr_s': dict(lift=-22, hh=-16, kick=1.0),
+        'over_w': dict(lift=26, hh=8), 'over_h': dict(lift=32, hh=12), 'over_s': dict(lift=0, hh=-10, body=-4),
+        'jump_w': dict(body=-9, hh=-6), 'jump_a': dict(lift=8), 'jump_s': dict(body=-7, hh=-6),
+        'summon': dict(hh=28, hf=-6), 'kneel': dict(body=-24, legs=1.0, hh=-20, turn=0.3), 'stagger': dict(hh=-16, turn=0.5),
+    }
+
+    def jf_draw_deer(self, s, v, sx, sy, pose, pp, p2, flash, lights, glows, dt):
+        """El Ciervo de Musgo: cuerpo, cuatro patas que trotan, cuello, cabeza y la cornamenta con musgo (y flores, con rabia).
+        Con flechas viejas en el costado y un trozo de cadena enredado en la cornamenta."""
+        t = self.t
+        dd = getattr(self, 'jf_deer', None)
+        if dd is None:
+            dd = self.jf_deer = {}
+        st = dd.setdefault(v.d[0], {k_: 0.0 for k_ in ('lift', 'hh', 'hf', 'turn', 'body', 'legs', 'kick')})
+        tgt = self.DEER_POSE.get(pose, {})
+        a_ = min(1.0, dt * 14)
+        for k_ in st:
+            st[k_] += (tgt.get(k_, 0.0) - st[k_]) * a_
+        lift, hh, hf, turn, body, legs, kick = (st[k_] for k_ in ('lift', 'hh', 'hf', 'turn', 'body', 'legs', 'kick'))
+        jump = math.sin(min(1.0, pp) * math.pi) * 64 if pose == 'jump_a' else 0.0
+        C = (lambda c: (255, 255, 255)) if flash else (lambda c: c)
+        f = v.face
+        dx, dy = math.cos(f), math.sin(f)
+        Lh = 30
+        legH = 40 * (1 - 0.8 * legs)
+        bh = legH + 6 + body
+        gy = sy - jump
+        gfx34.shadow(s, sx, sy + 2, 44, 16, 90)
+        fyo, ryo = -max(0.0, lift), -max(0.0, -lift)
+        F = (sx + dx * Lh, gy + dy * Lh * PY - bh + fyo)
+        Rr = (sx - dx * Lh, gy - dy * Lh * PY - bh + ryo)
+        moving = v.mv > 0.4 or pose in ('walk', 'stab_s')
+        gallop = 2.2 if pose == 'stab_s' else 1.0
+        fur, dark, belly = C((92, 78, 56)), C((52, 44, 34)), C((120, 104, 78))
+        moss, moss2 = C((84, 120, 58)), C((120, 160, 80))
+        bone = C((220, 206, 170))
+
+        def leg(hx, hy, front, ph, near):
+            ground = hy + (bh - (fyo if front else ryo))
+            if legs > 0.5:
+                # arrodillado: las patas dobladas debajo
+                pygame.draw.line(s, dark, (hx, hy), (hx + dx * (8 if front else -8), hy + 6), 5)
+                return
+            sw_ = math.sin(t * 9 * gallop + ph) * 9 if moving else 0.0
+            fx_, fy_ = hx + dx * sw_, ground + dy * sw_ * PY
+            if front and lift > 4:
+                fx_, fy_ = hx + dx * 14, hy + legH * 0.45        # manos en el aire
+            if not front and kick > 0.2:
+                fx_, fy_ = hx - dx * 30 * kick, hy + legH * (1 - 0.6 * kick) - 10 * kick    # coz
+            kx, ky = (hx + fx_) / 2 + dx * (5 if front else -5), (hy + fy_) / 2
+            col = dark if not near else C((70, 58, 42))
+            pygame.draw.line(s, col, (hx, hy), (kx, ky), 6)
+            pygame.draw.line(s, col, (kx, ky), (fx_, fy_), 4)
+            pygame.draw.circle(s, C((24, 20, 18)), (int(fx_), int(fy_)), 3)
+
+        px_, py_ = -dy * 9, dx * 9 * PY
+        hips = []
+        for (bx, by), front in ((F, True), (Rr, False)):
+            for sd in (-1, 1):
+                hx, hy = bx + px_ * sd - dx * (6 if front else -6), by + py_ * sd + 8
+                near = py_ * sd > 0 or (abs(py_) < 2 and sd > 0)
+                hips.append((hx, hy, front, (0 if front else math.pi) + (sd > 0) * math.pi * 0.5, near))
+        head_back = dy < -0.2
+
+        def head():
+            hd = f + turn
+            hdx, hdy = math.cos(hd), math.sin(hd)
+            nb = (F[0] + dx * 4, F[1] - 4)
+            hx = F[0] + math.cos(f + turn * 0.6) * (14 + hf)
+            hy = F[1] + math.sin(f + turn * 0.6) * (14 + hf) * PY - 30 - hh
+            pygame.draw.line(s, fur, nb, (hx, hy + 4), 13)
+            pygame.draw.line(s, moss, (nb[0], nb[1] - 5), (hx, hy - 1), 4)
+            snout = (hx + hdx * 15, hy + hdy * 15 * PY + 4)
+            # cornamenta (detrás de la cabeza si mira hacia ti, delante si se va)
+            spx = -hdy
+            if abs(spx) < 0.45:
+                spx = 0.45 if spx >= 0 else -0.45
+            spy = hdx * PY * 0.5
+
+            def antlers():
+                for sd in (-1, 1):
+                    ox, oy = spx * sd, spy * sd
+                    b0 = (hx + ox * 4, hy - 7)
+                    p1 = (b0[0] + ox * 14, b0[1] - 16 + oy * 6)
+                    p2_ = (b0[0] + ox * 26, b0[1] - 36 + oy * 10)
+                    p3 = (b0[0] + ox * 22, b0[1] - 58 + oy * 12)
+                    pygame.draw.lines(s, bone, False, [b0, p1, p2_, p3], 4)
+                    for (q, tx_, ty_) in ((p1, 4, -14), (p2_, 14, -10), (p2_, -4, -16), (p3, 8, -8)):
+                        pygame.draw.line(s, bone, q, (q[0] + ox * tx_, q[1] + ty_), 3)
+                    for q in (p1, p2_):
+                        pygame.draw.circle(s, moss2, (int(q[0]), int(q[1])), 4)
+                    if p2:
+                        for j, q in enumerate((p1, p2_, p3)):
+                            fc = C((240, 170, 200)) if j % 2 == 0 else C((250, 245, 230))
+                            pygame.draw.circle(s, fc, (int(q[0] + ox * 4), int(q[1] - 3)), 3)
+                        glows.append((v.x + ox * 20, v.y - 100 - hh, 26, (120, 200, 90)))
+                # el trozo de cadena enredado en la cornamenta
+                cx_, cy_ = hx + spx * 18, hy - 30
+                for j in range(4):
+                    pygame.draw.circle(s, C((120, 120, 128)), (int(cx_ + j * 2), int(cy_ + j * 5)), 2, 1)
+            if not head_back:
+                antlers()
+            pygame.draw.circle(s, fur, (int(hx), int(hy)), 10)
+            pygame.draw.line(s, fur, (hx, hy + 2), snout, 9)
+            pygame.draw.circle(s, C((40, 32, 26)), (int(snout[0]), int(snout[1])), 3)
+            for sd in (-1, 1):
+                ex = hx + hdx * 4 - hdy * 5 * sd
+                ey = hy + hdy * 4 * PY - 2 + hdx * 2 * sd
+                if hdy > -0.3:
+                    pygame.draw.circle(s, (150, 255, 120) if not p2 else (200, 255, 150), (int(ex), int(ey)), 2)
+                # orejas
+                pygame.draw.line(s, fur, (hx - hdy * 7 * sd, hy - 5), (hx - hdy * 14 * sd - hdx * 3, hy - 9), 4)
+            glows.append((v.x + hdx * 20, v.y - 40 - bh - hh, 18, (120, 220, 100)))
+            if head_back:
+                antlers()
+
+        if head_back:
+            head()
+        for h in hips:
+            if not h[4]:
+                leg(*h)
+        # el cuerpo: cápsula con la panza más clara, el lomo cubierto de musgo y flechas viejas en el costado
+        n = 8
+        for i in range(n + 1):
+            u = i / n
+            cx_, cy_ = Rr[0] + (F[0] - Rr[0]) * u, Rr[1] + (F[1] - Rr[1]) * u
+            r_ = 15 + 2 * math.sin(u * math.pi)
+            pygame.draw.circle(s, belly, (int(cx_), int(cy_ + 3)), int(r_))
+        for i in range(n + 1):
+            u = i / n
+            cx_, cy_ = Rr[0] + (F[0] - Rr[0]) * u, Rr[1] + (F[1] - Rr[1]) * u
+            r_ = 13 + 2 * math.sin(u * math.pi)
+            pygame.draw.circle(s, fur, (int(cx_), int(cy_ - 1)), int(r_))
+        for i, u in enumerate((0.1, 0.3, 0.5, 0.7, 0.9)):
+            cx_, cy_ = Rr[0] + (F[0] - Rr[0]) * u, Rr[1] + (F[1] - Rr[1]) * u
+            pygame.draw.circle(s, moss if i % 2 else moss2, (int(cx_ + (i - 2) * 1.5), int(cy_ - 10)), 7)
+            if p2 and i % 2 == 0:
+                pygame.draw.circle(s, C((240, 170, 200)), (int(cx_), int(cy_ - 15)), 2)
+        if not flash:
+            for (u, ln, aa) in ((0.35, 16, -0.9), (0.55, 13, -1.3), (0.7, 15, -0.6)):
+                cx_, cy_ = Rr[0] + (F[0] - Rr[0]) * u + px_ * 0.9, Rr[1] + (F[1] - Rr[1]) * u + max(2, py_) * 0.3
+                ex_, ey_ = cx_ + math.cos(aa) * ln, cy_ + math.sin(aa) * ln
+                pygame.draw.line(s, (60, 46, 34), (cx_, cy_), (ex_, ey_), 2)
+                pygame.draw.line(s, (200, 196, 186), (ex_, ey_), (ex_ + math.cos(aa) * 4, ey_ + math.sin(aa) * 4), 3)
+        for h in hips:
+            if h[4]:
+                leg(*h)
+        if not head_back:
+            head()
+        lights.append((v.x, v.y - 30, 200, (150, 220, 120)))
 
     def jf_crow_swirl(self, s, sx, sy, k, pose, pp):
         """Los cuervos de Corvina: al deshacerse se abren en espiral; deshecha, giran en un remolino; al volver, se cierran."""
@@ -347,6 +505,10 @@ class JefesUI:
                 # cenizas que suben del cuerpo
                 for _ in range(3):
                     hy = self.rng.uniform(0, 60) * k * max(0.0, 1 - (t - 1.4) / 1.8)
+                    if d['kind'] == 'ciervo':
+                        P.add(x + self.rng.uniform(-40, 40), y - self.rng.uniform(0, 50), self.rng.uniform(-14, 14),
+                              -self.rng.uniform(20, 60), 1.6, 3, (110, 160, 80) if self.rng.random() < 0.6 else (240, 170, 200), 1)
+                        continue
                     P.add(x + self.rng.uniform(-12, 12) * k, y - hy, self.rng.uniform(-14, 14), -self.rng.uniform(40, 90), 1.4, 3,
                           (255, 140, 70) if self.rng.random() < 0.5 else (90, 84, 80), 1)
             if d['mine'] and 1.9 < t < J.DEATH_T:
@@ -552,11 +714,20 @@ class JefesUI:
             return True
         if k == 'jsw':
             x, y, ang, rng, half, kind, p2 = ev[1:8]
-            col = (255, 235, 200) if kind == 'gaspar' else (240, 200, 180) if kind == 'bestia' else (220, 200, 230) if kind == 'corvina' else (230, 220, 220)
+            col = (255, 235, 200) if kind == 'gaspar' else (240, 200, 180) if kind == 'bestia' else (220, 200, 230) if kind == 'corvina' else (200, 230, 170) if kind == 'ciervo' else (230, 220, 220)
             if p2:
                 col = (255, 214, 110) if kind == 'gaspar' else (240, 90, 80)
             self.jf_fx.append(['arc', x, y, ang, rng, half, 0.0, 0.22, col])
             self.sfx.play('swing', 0.7)
+            return True
+        if k == 'jroots':
+            # raíces que salen del suelo (el Ciervo de Musgo y lo que deja: el asta y el hechizo)
+            x, y, r = ev[1:4]
+            self.jf_fx.append(['roots', x, y, 0.0, r, 0.0, 0.0, 0.9, (110, 84, 56)])
+            self.parts.burst(x, y, 10, (96, 76, 52), spd=120, life=0.6, size=3)
+            self.parts.burst(x, y, 5, (110, 160, 80), spd=80, life=0.7, size=2)
+            if math.hypot(x - self.px, y - self.py) < 600:
+                self.sfx.play('crush', 0.25)
             return True
         if k == 'jcrows':
             # Lady Corvina: se deshace (0) o vuelve (1) en una bandada, o la llama (2)
@@ -676,6 +847,27 @@ class JefesUI:
                 c = mix(col, (255, 255, 255), 0.3 * w)
                 pygame.draw.polygon(s, c, outer + inner[::-1])
                 pygame.draw.lines(s, (255, 255, 255), False, outer, max(1, int(3 * w)))
+            elif kind == 'roots':
+                # tres o cuatro raíces puntiagudas que suben deprisa y se hunden despacio
+                h = (min(1.0, p / 0.15) if p < 0.15 else max(0.0, 1 - (p - 0.4) / 0.6) if p > 0.4 else 1.0)
+                rr = random.Random(int(x * 13 + y * 7))
+                pygame.draw.ellipse(s, (52, 40, 30), (sx - rng * 0.9, sy - rng * 0.35, rng * 1.8, rng * 0.7))
+                order = sorted(range(4), key=lambda i: rr.random())
+                for i in order:
+                    ox_ = (i - 1.5) * rng * 0.42 + rr.uniform(-5, 5)
+                    oy_ = rr.uniform(-rng * 0.22, rng * 0.22)
+                    L = (52 + rr.uniform(0, 34)) * h
+                    lean_ = rr.uniform(-0.4, 0.4)
+                    bx, by = sx + ox_, sy + oy_
+                    mid = (bx + lean_ * L * 0.4 + rr.uniform(-4, 4), by - L * 0.5)
+                    tip = (bx + lean_ * L, by - L)
+                    poly = [(bx - 9, by), (mid[0] - 5, mid[1]), tip, (mid[0] + 5, mid[1]), (bx + 9, by)]
+                    pygame.draw.polygon(s, (104, 80, 54), poly)
+                    pygame.draw.polygon(s, (44, 32, 24), poly, 2)
+                    pygame.draw.line(s, (168, 136, 96), (bx - 3, by - 2), mid, 2)
+                    if L > 30:
+                        pygame.draw.circle(s, (110, 160, 80), (int(mid[0]), int(mid[1])), 4)
+                        pygame.draw.circle(s, (150, 200, 110), (int(mid[0]) - 1, int(mid[1]) - 1), 2)
             elif kind == 'spin':
                 r = rng * (0.6 + 0.5 * p)
                 pygame.draw.ellipse(s, col, (sx - r, sy - r * PY, 2 * r, 2 * r * PY), max(1, int(6 * (1 - p))))
@@ -724,11 +916,11 @@ class JefesUI:
                     la = min(1.0, (t - t0) / 0.35, (t0 + d - t) / 0.35)
                     name = J.DEFS[ji['kind']]['n'].split(',')[0] if who is None else who
                     F.blit(s, 'small', name, W / 2, H - 150, (230, 196, 120), 'tc', alpha=255 * la)
-                    F.blit(s, 'sub', f'«{text}»', W / 2, H - 128, (240, 236, 226), 'tc', alpha=255 * la)
+                    F.blit(s, 'sub', text if text.startswith('(') else f'«{text}»', W / 2, H - 128, (240, 236, 226), 'tc', alpha=255 * la)
                     break
                 t0 += d
         epi = getattr(self, 'jf_epi', None)
-        if epi and not (self.show_inv or self.show_map):
+        if epi and not (self.show_inv or self.show_map or getattr(self, 'show_quest', False)):
             t = epi[1]
             a = min(1.0, max(0.0, (t - 1.2) / 0.8), max(0.0, (8.0 - t) / 1.0))
             if a > 0:
@@ -742,7 +934,7 @@ class JefesUI:
         name, text, tl = self.jf_sub
         a = min(1.0, tl / 0.6)
         y = H - 196 - (0 if not getattr(self, '_bb', False) else 10)
-        txt = f'«{text}»'
+        txt = text if text.startswith('(') else f'«{text}»'      # lo que no se dice (el Ciervo no habla) va sin comillas
         w_ = max(self.F.f['ui'].size(txt)[0], self.F.f['small'].size(name)[0]) + 40
         bg = pygame.Surface((w_, 52), pygame.SRCALPHA)
         bg.fill((0, 0, 0, int(140 * a)))

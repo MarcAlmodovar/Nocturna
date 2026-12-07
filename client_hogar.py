@@ -26,7 +26,7 @@ USE_TEXT = {
 }
 TROPHY = {  # color y forma del recuerdo de cada jefe en su pedestal
     'ulric': ((150, 150, 160), 'yelmo'), 'gaspar': ((200, 170, 90), 'copa'), 'bestia': ((200, 60, 50), 'piedra'),
-    'corvina': ((40, 36, 48), 'pluma'),
+    'corvina': ((40, 36, 48), 'pluma'), 'ciervo': ((110, 150, 80), 'asta'),
 }
 
 
@@ -309,6 +309,13 @@ class HogarUI:
             pygame.draw.ellipse(s, col, (x - 9, y - 30 + bob, 18, 20))
             pygame.draw.rect(s, (30, 30, 34), (x - 6, y - 22 + bob, 12, 3))
             pygame.draw.line(s, (200, 60, 50), (x, y - 32 + bob), (x, y - 40 + bob), 3)
+        elif shape == 'asta':
+            # un trozo de la cornamenta del Ciervo, con su musgo, apoyado en el pedestal
+            for sd in (-1, 1):
+                pts = [(x, y - 16 + bob), (x + sd * 6, y - 28 + bob), (x + sd * 4, y - 40 + bob)]
+                pygame.draw.lines(s, (200, 186, 150), False, pts, 3)
+                pygame.draw.line(s, (200, 186, 150), pts[1], (x + sd * 13, y - 34 + bob), 2)
+            pygame.draw.circle(s, col, (x, y - 18 + bob), 5)
         elif shape == 'pluma':
             # la pluma de la castellana, de pie en un tintero
             pygame.draw.rect(s, (30, 28, 36), (x - 5, y - 20 + bob, 10, 8))

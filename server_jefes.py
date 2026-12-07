@@ -282,6 +282,8 @@ class JefesMixin:
             spd *= 0.55 + 0.6 * abs(math.sin(self.time * 3.2))      # cojea
         elif b.kind == 'bestia':
             spd *= 0.75 + 0.45 * abs(math.sin(self.time * 2.6))     # anda a trompicones, como un oso
+        elif b.kind == 'ciervo':
+            spd *= 0.7 + 0.5 * abs(math.sin(self.time * 4.0))      # trota
         ux, uy = dx / dist, dy / dist
         if dist > 150:
             self.j_move(b, ux * spd * dt, uy * spd * dt)
@@ -332,11 +334,15 @@ class JefesMixin:
                 return 'charge' if dist > 160 else 'claws'
             if b.kind == 'corvina':
                 return 'vanish' if dist > 200 else 'thrusts'
+            if b.kind == 'ciervo':
+                return 'dcharge' if dist > 200 else 'gore'
             return 'lunge' if b.kind == 'ulric' else self.rnd.choice(['stab', 'daggers'])
         if b.kind == 'bestia':
             return self.j_choose_bestia(b, tgt, dist, behind)
         if b.kind == 'corvina':
             return self.j_choose_corvina(b, tgt, dist, behind)
+        if b.kind == 'ciervo':
+            return self.j_choose_ciervo(b, tgt, dist, behind)
         if dist > 360:
             if b.kind == 'ulric':
                 return 'harvest' if b.p2 and self.rnd.random() < 0.6 else 'lunge'
@@ -529,6 +535,137 @@ class JefesMixin:
             yield from self.jm_reap(b)
         else:
             yield self.j_pose_set(b, 'over_r', 1.0)
+
+    # ================================================================ El Ciervo de Musgo (cornamenta y raíces)
+    def j_choose_ciervo(self, b, tgt, dist, behind):
+        if behind and dist < 150 and self.rnd.random() < 0.75:
+            return 'kick'
+        if dist > 330:
+            opts = ['dcharge', 'roots', 'dcharge'] + (['bound', 'thicket', 'roots'] if b.p2 else [])
+        else:
+            opts = ['gore', 'antlers', 'antlers', 'stomp', 'roots'] + (['bound', 'thicket', 'gore'] if b.p2 else [])
+        opts = [o for o in opts if o != b.last_mv] or opts
+        return self.rnd.choice(opts)
+
+    def j_root(self, b, x, y, t, r=40, mult=0.9):
+        """Una raíz que sale del suelo en (x, y) al cabo de t segundos (dentro de la arena)."""
+        a = J.ARENAS.get(b.arena)
+        if a and math.hypot(x - a['x'], y - a['y']) > a['r'] - 10:
+            return
+        self.circle(x, y, r, t, b.dmg * mult, '', owner=b.id, root=1)
+
+    def jm_gore(self, b):
+        """Cornada: baja la cabeza siguiéndote, embiste un paso y levanta la cornamenta."""
+        yield self.j_pose_set(b, 'stab_w', self.j_delay(b, 0.45), 3.4)
+        b.track = 0
+        self.j_pose_set(b, 'stab_s', 0.22)
+        self.j_lunge(b, 520, 0.2, hit=1.2)
+        yield 0.2
+        self.j_arc(b, 100, 0.7, 0.9, kb=420)
+        yield self.j_pose_set(b, 'over_r', 0.7)
+
+    def jm_antlers(self, b):
+        """Barrido de cornamenta a un lado y, a veces, de vuelta al otro."""
+        n = 2 if self.rnd.random() < 0.55 or b.p2 else 1
+        for i in range(n):
+            w, s_ = ('side_w', 'side_s') if i == 0 else ('back_w', 'back_s')
+            yield self.j_pose_set(b, w, 0.5 if i == 0 else self.j_delay(b, 0.25), 3.0)
+            b.track = 0
+            self.j_pose_set(b, s_, 0.2)
+            self.j_lunge(b, 220, 0.1)
+            yield 0.07
+            self.j_arc(b, 124, 1.3, 1.0, kb=380, off=0.4 if i == 0 else -0.4)
+            yield 0.15
+        yield self.j_pose_set(b, 'over_r', 0.6)
+
+    def jm_kick(self, b):
+        """Te has puesto detrás: coz con las patas de atrás."""
+        yield self.j_pose_set(b, 'thr_w', 0.32)
+        self.j_pose_set(b, 'thr_s', 0.2)
+        self.j_arc(b, 100, 1.0, 1.1, kb=560, off=math.pi)
+        yield 0.25
+        yield self.j_pose_set(b, 'over_r', 0.5)
+
+    def jm_dcharge(self, b):
+        """Embestida: rasca el suelo, brama y cruza el claro con la cornamenta por delante. Con rabia, vuelve a por ti."""
+        for i in range(2 if b.p2 else 1):
+            yield self.j_pose_set(b, 'stab_w', 0.75 if i == 0 else 0.45, 4.0)
+            self.ev('jroar', int(b.x), int(b.y), 0)
+            b.track = 0.6
+            self.j_pose_set(b, 'stab_s', 0.6)
+            self.j_lunge(b, 720, 0.55, hit=1.35)
+            yield 0.6
+            b.track = 0
+        yield self.j_pose_set(b, 'over_r', 0.9)
+
+    def jm_stomp(self, b):
+        """Se encabrita y cae con las patas de delante: el suelo tiembla y salen raíces en corro."""
+        yield self.j_pose_set(b, 'over_w', 0.6, 2.4)
+        yield self.j_pose_set(b, 'over_h', self.j_delay(b, 0.15), 1.0)
+        b.track = 0
+        self.j_pose_set(b, 'over_s', 0.22)
+        yield 0.08
+        fx, fy = self.j_front(b, 60)
+        self.j_slam(b, fx, fy, 104, 1.3, kb=420)
+        n = 8 if b.p2 else 6
+        for i in range(n):
+            a = b.face + i / n * math.tau
+            self.j_root(b, b.x + math.cos(a) * 170, b.y + math.sin(a) * 170, 0.5)
+        yield 0.15
+        yield self.j_pose_set(b, 'over_r', 0.9)
+
+    def jm_roots(self, b):
+        """Brama y las raíces salen del suelo en fila hacia ti (en abanico, con rabia); la última, donde estás."""
+        tgt = self.players.get(b.target)
+        yield self.j_pose_set(b, 'summon', 0.6, 3.0)
+        self.ev('jroar', int(b.x), int(b.y), 0)
+        b.track = 0
+        a0 = b.face
+        lines = [0.0] if not b.p2 else [-0.38, 0.0, 0.38]
+        for off in lines:
+            a = a0 + off
+            for i in range(9):
+                d = 70 + i * 46
+                self.j_root(b, b.x + math.cos(a) * d, b.y + math.sin(a) * d, 0.3 + i * 0.07)
+        if tgt is not None:
+            self.j_root(b, tgt.x, tgt.y, 1.05, r=52, mult=1.0)
+        yield self.j_pose_set(b, 'summon', 0.5)
+        yield self.j_pose_set(b, 'rise', 0.4)
+
+    def jm_bound(self, b):
+        """(Rabia) Salta por encima de ti y cae con las cuatro patas: raíces alrededor de donde cae."""
+        tgt = self.players.get(b.target)
+        yield self.j_pose_set(b, 'jump_w', 0.45, 4.0)
+        b.track = 0
+        tx, ty = (tgt.x, tgt.y) if tgt else self.j_front(b, 220)
+        t = 0.55
+        d = math.hypot(tx - b.x, ty - b.y)
+        b.face = math.atan2(ty - b.y, tx - b.x)
+        self.j_pose_set(b, 'jump_a', t)
+        self.j_lunge(b, min(900, d / t), t)
+        yield t
+        self.j_pose_set(b, 'jump_s', 0.25)
+        self.j_slam(b, b.x, b.y, 120, 1.3)
+        for i in range(6):
+            a = i / 6 * math.tau + 0.3
+            self.j_root(b, b.x + math.cos(a) * 140, b.y + math.sin(a) * 140, 0.45)
+        yield 0.3
+        yield self.j_pose_set(b, 'over_r', 0.8)
+
+    def jm_thicket(self, b):
+        """(Rabia) La espesura: tres corros de raíces, cada uno más ancho, con huecos para pasar rodando."""
+        yield self.j_pose_set(b, 'summon', 0.7, 2.0)
+        self.ev('jroar', int(b.x), int(b.y), 1)
+        b.track = 0
+        rot = self.rnd.uniform(0, math.tau)
+        for k, (R, n, t) in enumerate(((120, 7, 0.55), (210, 11, 0.95), (300, 15, 1.35))):
+            for i in range(n):
+                if i % 4 == k % 4:
+                    continue            # el hueco
+                a = rot + i / n * math.tau + k * 0.3
+                self.j_root(b, b.x + math.cos(a) * R, b.y + math.sin(a) * R, t, r=44)
+        yield self.j_pose_set(b, 'summon', 0.9)
+        yield self.j_pose_set(b, 'rise', 0.5)
 
     # ================================================================ Lady Corvina, la Castellana Cuervo (estoque y cuervos)
     def j_choose_corvina(self, b, tgt, dist, behind):

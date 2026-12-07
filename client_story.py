@@ -202,26 +202,115 @@ class StoryUI:
         return c in self.st_seen
 
     def story_map_labels(self, mm, fz, ox, oy):
+        """Nombres de lugares y regiones sin pisarse (la colocación se guarda mientras no cambie la vista)."""
+        size = mm.get_width()
+        key = (round(fz, 7), ox, oy, size, len(self.st_seen))
+        lay = getattr(self, 'st_lab', None)
+        if lay is None or lay[0] != key:
+            lay = self.st_lab = (key, self.story_label_layout(fz, ox, oy, size))
+        places, regions = lay[1]
+        for fk, lines, X, Y in regions:
+            h = self.F.f[fk].get_height() - 4
+            for j, t in enumerate(lines):
+                self.F.blit(mm, fk, t, X, Y + (j - (len(lines) - 1) / 2) * h, (255, 240, 205), 'c', alpha=150)
+        for p, X, Y, big, (tx, ty) in places:
+            pygame.draw.rect(mm, (40, 30, 24), (X - 4, Y - 4, 8, 8))
+            pygame.draw.rect(mm, (230, 200, 140) if big else (200, 180, 140), (X - 3, Y - 3, 6, 6))
+            self.F.blit(mm, 'small' if big else 'tiny', p['name'], tx, ty, (245, 232, 200))
+
+    def story_label_layout(self, fz, ox, oy, size):
+        """Coloca primero los nombres de los lugares (debajo, encima o a un lado de su marca) y después el de cada región en
+        el hueco libre más cercano a su centro que quede dentro de la región (en una o dos líneas)."""
+        P = mundo.plan()
+        R = pygame.Rect
+        used = []          # (rect, peso): textos pesan mucho, marcas poco
+
+        def cost(r):
+            c = 0.0
+            for o, wgt in used:
+                if r.colliderect(o):
+                    c += r.clip(o).width * r.clip(o).height * wgt
+            if r.left < 0 or r.top < 0 or r.right > size or r.bottom > size:
+                c += 5000
+            return c
+        # marcas (gracias, lugares, sitios)
+        for (x, y) in self.gm.graces:
+            if (int(x // TILE) // DISC, int(y // TILE) // DISC) in self.st_seen:
+                used.append((R(x * fz - ox - 6, y * fz - oy - 7, 12, 14), 6.0))
+        for (lx, ly), lr in P.lakes:
+            X, Y = lx * TILE * fz - ox, ly * TILE * fz - oy
+            used.append((R(X - 15, Y - 15, 30, 30), 6.0))
+        for sid in self.st_sites:
+            st = P.sites[sid]
+            used.append((R(st['x'] * TILE * fz - ox - 15, st['y'] * TILE * fz - oy - 15, 30, 30), 6.0))
         spots = []
         for p in mundo.PLACES:
             if self.story_place_seen(p):
-                spots.append((p, p['x'] * TILE * fz - ox, p['y'] * TILE * fz - oy))
-        # nombres de región (debajo), apartados de los pueblos
-        for i, r in enumerate(mundo.REGIONS):
-            cx, cy = mundo.plan().centers[i]
+                X, Y = p['x'] * TILE * fz - ox, p['y'] * TILE * fz - oy
+                if not (-6 < X < size + 6 and -6 < Y < size + 6):
+                    continue
+                used.append((R(X - 6, Y - 6, 12, 12), 6.0))
+                spots.append((p, X, Y))
+        # nombres de lugares: el sitio de cada uno con menos choques
+        places = []
+        for p, X, Y in sorted(spots, key=lambda q: (q[0]['plan'] not in ('castillo', 'coliseo') and q[0]['k'] != 'solmeria', q[2])):
+            big = p['plan'] in ('castillo', 'coliseo') or p['k'] == 'solmeria'
+            w, h = self.F.f['small' if big else 'tiny'].size(p['name'])
+            cands = [(X - w / 2, Y + 7), (X - w / 2, Y - 7 - h), (X + 8, Y - h / 2), (X - 8 - w, Y - h / 2),
+                     (X - w / 2, Y + 7 + h), (X - w / 2, Y - 7 - 2 * h)]
+            best = min(cands, key=lambda c: cost(R(c[0] - 2, c[1], w + 4, h)) + 30 * cands.index(c))
+            r = R(best[0] - 2, best[1], w + 4, h)
+            used.append((r, 8.0))
+            places.append((p, X, Y, big, best))
+        # nombres de región (la frontera se mira como la dibuja mundo.overview, con su ondulación)
+        memo = self.__dict__.setdefault('st_regmemo', {})
+
+        def reg_at(tx, ty):
+            c = (int(tx) // 16, int(ty) // 16)
+            v = memo.get(c)
+            if v is None:
+                x, y = c[0] * 16 + 8, c[1] * 16 + 8
+                ri, bd = P.region(x + (mundo.fbm(x, y, 220, 11, 2) - 0.5) * 120, y + (mundo.fbm(x, y, 220, 23, 2) - 0.5) * 120)
+                v = memo[c] = ri if bd > 25 and P.land(x, y) > 10 else -1
+            return v
+        regions = []
+        for i, rg in enumerate(mundo.REGIONS):
+            cx, cy = P.centers[i]
             c = (int(cx) // DISC, int(cy) // DISC)
             if not any((c[0] + a, c[1] + b) in self.st_seen for a in (-2, 0, 2) for b in (-2, 0, 2)):
                 continue
-            X, Y = cx * TILE * fz - ox, cy * TILE * fz - oy - 22
-            for _ in range(4):
-                if any(abs(X - sx) < 150 and -14 < sy - Y < 34 for _, sx, sy in spots):
-                    Y -= 26
-            self.F.blit(mm, 'med', r[1].split(',')[0].upper(), X, Y, (255, 240, 205), 'c', alpha=140)
-        for p, X, Y in spots:
-            big = p['plan'] in ('castillo', 'coliseo') or p['k'] == 'solmeria'
-            pygame.draw.rect(mm, (40, 30, 24), (X - 4, Y - 4, 8, 8))
-            pygame.draw.rect(mm, (230, 200, 140) if big else (200, 180, 140), (X - 3, Y - 3, 6, 6))
-            self.F.blit(mm, 'small' if big else 'tiny', p['name'], X, Y + 7, (245, 232, 200), 'tc')
+            name = rg[1].split(',')[0].upper()
+            words = name.split()
+            variants = [('med', [name], 0)]
+            if len(words) > 1:
+                cut = min(range(1, len(words)), key=lambda k: abs(len(' '.join(words[:k])) - len(' '.join(words[k:]))))
+                variants.append(('med', [' '.join(words[:cut]), ' '.join(words[cut:])], 250))
+                variants.append(('reg', [' '.join(words[:cut]), ' '.join(words[cut:])], 700))
+            variants.append(('reg', [name], 600))
+            X0, Y0 = cx * TILE * fz - ox, cy * TILE * fz - oy
+            best, bc = None, 1e18
+            for fk, lines, pen in variants:
+                F = self.F.f[fk]
+                w = max(F.size(t)[0] for t in lines)
+                h = (F.get_height() - 4) * len(lines)
+                for rad in (0, 20, 40, 62, 86, 112, 140, 170, 205, 240):
+                    for k in range(1 if rad == 0 else 16):
+                        ang = k / 16 * math.tau
+                        X, Y = X0 + math.cos(ang) * rad, Y0 + math.sin(ang) * rad * 0.8
+                        r = R(X - w / 2, Y - h / 2, w, h)
+                        # que el nombre quede dentro de su región y en tierra
+                        bad = 0
+                        for px_ in (r.left, X, r.right):
+                            for py_ in (r.top, r.bottom):
+                                if reg_at((px_ + ox) / (fz * TILE), (py_ + oy) / (fz * TILE)) != i:
+                                    bad += 1
+                        sc = cost(r) * 2 + bad * 3000 + rad * 4 + pen
+                        if sc < bc:
+                            best, bc = (fk, lines, X, Y, r), sc
+            fk, lines, X, Y, r = best
+            used.append((r, 4.0))
+            regions.append((fk, lines, X, Y))
+        return places, regions
 
     def story_draw_bigmap(self, s):
         size, z, f, crop, x0, y0 = self.map_geom()

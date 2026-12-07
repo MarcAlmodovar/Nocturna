@@ -189,6 +189,11 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-07** — Mapa del mundo: los nombres ya no se pisan (pedido por el usuario). Los de los lugares prueban debajo,
+  encima o a los lados de su marca; los de las regiones buscan el hueco libre más cercano a su centro que quede dentro de la
+  región (con la misma frontera ondulada que dibuja `mundo.overview`), en una o dos líneas y con letra menor si no caben.
+  Evitan gracias, lagos y sitios. La colocación se guarda mientras no cambie la vista (`client_story.story_label_layout`).
+
 - **2026-12-07** — `pruebas/desbloquear_mapa.py <ranura>`: desbloquea todo el mapa, los lugares y las 28 gracias de una
   ranura (pedido por el usuario para ver el mapa sin explorarlo). Aplicado a la ranura 1 (Pons).
 

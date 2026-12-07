@@ -51,6 +51,7 @@ class Fonts:
         self.f = {
             'title': mk(serif, 64), 'banner': mk(serif, 54), 'big': mk(serif, 34), 'med': mk(serif, 24), 'ui': mk(sans, 17),
             'small': mk(sans, 14), 'tiny': mk(sans, 12), 'dmg': mk(bold, 17), 'dmgc': mk(bold, 24), 'uib': mk(bold, 17), 'sub': mk(serif, 22),
+            'reg': mk(serif, 19),
         }
         self.cache = {}
         # fuente de respaldo para símbolos (✓ ★ ◆ ✚...) si la principal no los tiene

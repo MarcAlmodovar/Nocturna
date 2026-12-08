@@ -212,6 +212,10 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-08** — **Ejecutable** (pedido por el usuario: «hazlo un ejecutable y súbelo todo a GitHub»): `crear_ejecutable.sh`
+  hace con PyInstaller un solo archivo para Linux (`dist/Nocturna`, ~19 MB). Subido como versión `v0.4-h4f` en GitHub
+  (Releases). Para Windows hay que crearlo desde Windows (PyInstaller no compila para otro sistema).
+
 - **2026-12-08** — **H4f: la Perrera Real, Lisandro y el primer Don divino** (el usuario: «continua»).
   - **El sitio** (`perrera.py`, plano propio de 52×46; lugar 'perrera' sin gracia propia en `mundo.PLACES`, gracia nueva
     **Puerta de la Perrera Real** al final de `EXTRA_GRACES`, sendero sin gracia en `mundo.EXTRA_PATHS` hasta el camino

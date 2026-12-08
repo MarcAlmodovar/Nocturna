@@ -10,6 +10,7 @@ En el juego (como en los Souls):
     A interactuar (E) · B voltereta · X frasco · Y arte [C]
     cruceta: ↑ cambiar hechizo (X) · ↓ consumible (4) · ← cambiar consumible (5) · → frasco azul (B)
     Start pausa · Back inventario · L3 montar · R3 mapa
+    LT mantenido + LB: el Don divino (G, modo historia)
     stick izquierdo: andar · stick derecho: apuntar (si no, apuntas hacia donde andas)
 En los menús:
     A aceptar (Intro) · B volver (Esc) · cruceta y stick izquierdo: moverse · Back pestaña (Tab) · LB/RB ←/→
@@ -156,6 +157,8 @@ class Pad:
                 self._down[n] = (None, 1e18)
                 return evs
             k = (GAME if mode == 'game' else MENU).get(n)
+            if mode == 'game' and n == 'lb' and 'lt' in self.held:
+                k = pygame.K_g              # LT mantenido + LB: el Don divino
             if k is not None:
                 evs.append(_key(pygame.KEYDOWN, k))
                 self._down[n] = (k, now + REP0 if (mode == 'menu' and n in REPEAT) else 1e18)

@@ -396,6 +396,21 @@ _BY_CORVINA = {
 }
 for _k, _lines in _BY_CORVINA.items():
     _BY_CG.setdefault(_k, {})['corvina'] = _lines
+# H4f: cuando ha caído Lisandro (el perro del Rey ya no come)
+_BY_LISANDRO = {
+    'remedios': ['¿El perro del Rey era un hombre? ...Que no se entere nadie en Brezal. Aquí ya tenemos bastante con lo nuestro.',
+                 'Te veo distinto, forastero. Como si llevaras una vela encendida por dentro.'],
+    'casilda': ['Julián siempre decía que el perro del Rey no era un perro. Nadie le hizo caso. Como siempre.',
+                'Hueles a pan recién hecho. No, no es eso. Hueles a mañana temprano.'],
+    'nico': ['¿Era grande? ¿Muy grande? ¿Tenía dientes así? ...¿Por qué pones esa cara?',
+             'Liebre dice que el perro del Rey ya no tendrá hambre nunca más. ¿Es verdad?'],
+    'liebre': ['Ayer soñé con un niño con collar que corría por el brezal. Se reía. ¿Es raro?'],
+    'benita': ['Ruperto se volvió bestia con un Resquicio. Y tú llevas uno dentro, ¿verdad? Se te nota en los ojos. Pero tú no te pudres.'],
+    'ambrosio': ['Las ovejas ya no miran al bosque. Ahora te miran a ti. Las ovejas saben cosas.'],
+    'fermina': ['En la posada dicen que la Perrera Real está vacía. Nadie se lo cree. Yo sí: te he visto entrar con otra cara.'],
+}
+for _k, _lines in _BY_LISANDRO.items():
+    _BY_CG.setdefault(_k, {})['lisandro'] = _lines
 for _v in VECINOS['brezal']:
     for _beat, _lines in _BY_CG.get(_v['k'], {}).items():
         _v.setdefault('by', {})[_beat] = _lines

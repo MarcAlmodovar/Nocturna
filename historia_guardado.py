@@ -43,7 +43,7 @@ def new_slot(n, sc):
     _write(slot_paths(n)[0], {'v': SAVE_VERSION, 'pj': {'name': sc.get('name', ''), 'origin': sc['origin'], 'lvl': 0,
                                                       'place': '', 'time': 0, 'sc': sc}, 'players': {}})
 P_KEYS = ('char', 'lvl', 'runes', 'weapons', 'slot', 'tals', 'mflasks', 'armor', 'arm_bag', 'spells', 'att', 'spi', 'souls', 'fl_blue',
-          'bflasks', 'w_bag', 'fp', 'mats', 'st_deaths')
+          'bflasks', 'w_bag', 'fp', 'mats', 'st_deaths', 'dones', 'don_eq')
 
 
 def _read(path):
@@ -89,7 +89,7 @@ def save(world):
     for p in world.players.values():
         if not p.name:
             continue
-        e = {k: getattr(p, k) for k in P_KEYS}
+        e = {k: getattr(p, k) for k in P_KEYS if hasattr(p, k)}
         e['pos'] = [round(p.x), round(p.y)]
         g = getattr(p, 'st_grace', None)
         e['grace'] = list(g) if g else None
@@ -114,6 +114,7 @@ def save(world):
     out.update(world.ca_save() if hasattr(world, 'ca_save') else {})
     out.update(world.mol_save() if hasattr(world, 'mol_save') else {})
     out.update(world.cg_save() if hasattr(world, 'cg') else {})
+    out.update(world.pe_save() if hasattr(world, 'pe_open') else {})
     _write(PATH, out)
     sv['players'] = players
 

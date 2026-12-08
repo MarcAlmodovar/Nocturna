@@ -12,6 +12,7 @@ Condiciones (cadenas), que evalúa el cliente:
   'cg>=etapa'   etapa del diezmo de Brezal (castillo.STAGES)
   'jd:jefe'     jefe vencido
   'open:puerta' puerta del castillo abierta (castillo.DOORS)
+  'pe:puerta'   puerta de la Perrera Real abierta (perrera.DOORS)
   'casa:brezal' tienes la casita de Brezal
 Varias separadas por ' & ' tienen que cumplirse todas.
 """
@@ -83,6 +84,12 @@ QUESTS = [
              ('jd:ciervo', 'En la linde del bosque me esperaba un ciervo enorme cubierto de musgo, con flechas viejas en el '
                            'costado y un trozo de cadena con el sello del Rey en la cornamenta. No me ha dejado pasar: olía '
                            'a la Guardia Gris. Ahora el camino está abierto.'),
+             ('pe:foso', 'La Perrera Real es un pabellón de caza con un foso en medio. El montero, Ilario, llevaba la '
+                         'llave colgada del cuello. En su casa hay un libro con los niños que ha comido el perro del Rey: '
+                         'mil años de páginas. Los dos últimos nombres eran Nico y Liebre.'),
+             ('jd:lisandro', 'En el foso no había un perro. Había un hombre con cara de lobo y un collar de oro, encadenado '
+                             'a un poste. Me olía «a casa». Al caer se ha hecho pequeño, un muchacho. Algo ha salido de su '
+                             'pecho y ha entrado en mí. No me ha podrido: me ha dado algo. Un Don. No sé por qué a mí.'),
          ]),
     dict(k='raices', name='Echar raíces', kind='side', where='Brezal', who='Remedios, la alcaldesa',
          rumor='pro>=hecho', start='casa:brezal', done='casa:brezal',

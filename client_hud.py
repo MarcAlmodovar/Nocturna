@@ -242,6 +242,8 @@ class HudUI:
             F.blit(s, 'tiny', key, r.x + 3, r.y + 1, (230, 220, 200))
             if key == 'R' and cdf > 0:
                 F.blit(s, 'tiny', f"{me['ug']:.0f}%", r.centerx, r.bottom - 14, (255, 220, 150), 'tc')
+        if self.story:
+            self.dn_hud(s, tx + len(ab) * 48, cy + 4)          # el Don divino [G]
 
     def hud_cd(self, s, r, frac, secs):
         sz = r.w

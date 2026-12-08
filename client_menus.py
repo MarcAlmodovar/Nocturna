@@ -36,7 +36,7 @@ CONTROLS = [
 CONTROLS_STORY = [
     CONTROLS[0],
     ('Combate', [(['Clic izq.'], 'Ataque ligero · lanzar hechizo con catalizador'), (['Clic der.'], 'Ataque fuerte'), (['C'], 'Arte del arma'),
-                 (['X'], 'Cambiar de hechizo'), (['Q'], 'Habilidad'), (['R'], 'Definitiva'),
+                 (['X'], 'Cambiar de hechizo'), (['Q'], 'Habilidad'), (['R'], 'Definitiva'), (['G'], 'Don divino'),
                  (['4'], 'Usar objeto'), (['5'], 'Cambiar de objeto')]),
     ('Mundo', [(['E'], 'Interactuar · recoger · descansar'), (['F'], 'Frasco rojo (vida)'), (['B'], 'Frasco azul (PM)'), (['M'], 'Mapa'), (['J'], 'Diario: las misiones'),
                (['Tab'], 'Inventario: entra en «Arma» para cambiarla'), (['H'], 'Esta ayuda'), (['Esc'], 'Pausa')]),

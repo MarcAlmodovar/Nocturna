@@ -27,6 +27,7 @@ USE_TEXT = {
 TROPHY = {  # color y forma del recuerdo de cada jefe en su pedestal
     'ulric': ((150, 150, 160), 'yelmo'), 'gaspar': ((200, 170, 90), 'copa'), 'bestia': ((200, 60, 50), 'piedra'),
     'corvina': ((40, 36, 48), 'pluma'), 'ciervo': ((110, 150, 80), 'asta'),
+    'lisandro': ((220, 186, 90), 'collar'),
 }
 
 
@@ -309,6 +310,12 @@ class HogarUI:
             pygame.draw.ellipse(s, col, (x - 9, y - 30 + bob, 18, 20))
             pygame.draw.rect(s, (30, 30, 34), (x - 6, y - 22 + bob, 12, 3))
             pygame.draw.line(s, (200, 60, 50), (x, y - 32 + bob), (x, y - 40 + bob), 3)
+        elif shape == 'collar':
+            # el collar de oro de Lisandro, abierto, con dos eslabones de la cadena
+            pygame.draw.ellipse(s, col, (x - 10, y - 30 + bob, 20, 12), 3)
+            pygame.draw.circle(s, (250, 226, 130), (x, y - 19 + bob), 3)
+            for j in range(2):
+                pygame.draw.ellipse(s, (150, 150, 160), (x + 8 + j * 5, y - 22 + bob + j * 4, 6, 4), 1)
         elif shape == 'asta':
             # un trozo de la cornamenta del Ciervo, con su musgo, apoyado en el pedestal
             for sd in (-1, 1):

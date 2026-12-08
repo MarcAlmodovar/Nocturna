@@ -14,7 +14,7 @@ import magia as M
 import mundo
 
 TAU = math.tau
-MG_MOVES = ('mheal', 'mnova', 'mbuff', 'pdaggers', 'tithe', 'focus', 'delayed', 'goldslam', 'harvest')
+MG_MOVES = ('mheal', 'mnova', 'mbuff', 'pdaggers', 'tithe', 'focus', 'delayed', 'goldslam', 'harvest', 'howl')
 MIRLA_AT = ('brezal', '4')       # Mirla, en su casa de Brezal (marca 4 del plano; ver mundo.place_pt)
 
 
@@ -207,6 +207,15 @@ class MagiaMixin:
                 if q.alive and (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < mv['r'] ** 2:
                     self.heal(q, q.mhp * mv['amt'], src=p)
             self.ev('mgfx', 'cura', int(p.x), int(p.y), mv['r'], 0, 0)
+        elif t == 'howl':
+            # el Aullido (Lisandro): a lo que esté cerca le tiemblan las piernas
+            sw('cast', 30)
+            self.ev('jhowl', int(p.x), int(p.y))
+            self.ev('mgfx', 'onda', int(p.x), int(p.y), mv['r'], 0, 0)
+            for e in self.hostiles_of_player(p, p.x, p.y, mv['r']):
+                self.player_hit(p, e, base, elem, math.atan2(e.y - p.y, e.x - p.x), 80, stun=0.25)
+                if hasattr(e, 'status'):
+                    e.status['slow'] = [mv['dur'], mv['slow']]
         elif t == 'mnova':
             sw('cast', 30)
             self.ev('mgfx', 'onda', int(p.x), int(p.y), mv['r'], 0, 0)

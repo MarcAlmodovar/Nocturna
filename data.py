@@ -301,6 +301,15 @@ STORY_UNIQUE = {
                              A(t='multi', hits=3, iv=0.07, rng=104, arc=50, m=0.7, cd=0.45, n='Picotazos')],
                       heavy=A(t='thrust', rng=150, w=26, m=1.9, lunge=120, cd=0.8, st=18, n='Estocada a fondo'),
                       art=A(t='dash', dist=280, m=2.6, crit=1, acd=6, st=16, n='Paso del cuervo')),
+    # H4f: la cadena que ataba a Lisandro al poste del foso, con su collar de oro en la punta. Llega muy lejos.
+    'u_cadena': dict(name='Cadena del Lobo', kind='melee', dmg=19, cd=0.5, st=10, kb=200, unique=True, story=True,
+                     look='mangual', ucol=(210, 176, 80), elem='', upass='frenesi',
+                     udesc='La cadena que ataba a Lisandro al poste del foso, con el collar de oro del Rey en la punta. Mil años de eslabones.',
+                     combo=[A(t='arc', rng=150, arc=60, cd=0.46, n='Latigazo'),
+                            A(t='arc', rng=150, arc=60, dir=-1, cd=0.46, n='Latigazo'),
+                            A(t='whirl', dur=0.45, r=150, tick=0.15, m=0.6, cd=0.7, n='Molinete')],
+                     heavy=A(t='leap', dist=240, aoe=110, m=1.9, cd=1.0, st=22, n='Salto del lobo'),
+                     art=A(t='howl', r=360, dur=3.0, slow=0.5, m=0.6, acd=12, st=10, n='Aullido')),
     # H4e: una lanza hecha con un asta del Ciervo de Musgo; el musgo le sigue creciendo. El arte hace salir raíces del suelo.
     'u_asta': dict(name='Asta del Ciervo de Musgo', kind='melee', dmg=20, cd=0.46, st=11, kb=180, unique=True, story=True,
                    look='lanza', ucol=(120, 170, 80), elem='veneno', upass='eco',
@@ -811,6 +820,8 @@ BOSSES['bestia'] = dict(n='Ruperto, la Bestia del Molino', t='El molinero de Bre
                         col=(96, 68, 46), col2=(150, 40, 30), elem='', atks=[], runes=1500, story=True)
 BOSSES['gaspar'] = dict(n='Sir Gaspar, el Heraldo Cojo', t='Comandante de la Guardia Gris', hp=2050, dmg=24, spd=104, r=21, shape='jefe_h',
                         col=(112, 116, 128), col2=(230, 196, 90), elem='', atks=[], runes=2400, story=True)
+BOSSES['lisandro'] = dict(n='Lisandro, el Lobo de la Corona', t='El perro del Rey', hp=2300, dmg=22, spd=190, r=20, shape='jefe_h',
+                          col=(96, 92, 100), col2=(210, 176, 80), elem='', atks=[], runes=4000, story=True)
 BOSSES['ciervo'] = dict(n='El Ciervo de Musgo', t='Guardián del Bosque Umbrío', hp=1900, dmg=21, spd=170, r=30, shape='jefe_h',
                         col=(70, 92, 52), col2=(150, 200, 110), elem='', atks=[], runes=3000, story=True)
 BOSSES['corvina'] = dict(n='Lady Corvina, la Castellana Cuervo', t='Señora del Castillo Gris', hp=1750, dmg=19, spd=150, r=18, shape='jefe_h',
@@ -844,5 +855,9 @@ ENEMIES['gris_soldado'] = _gris('guardia_norte', n='Soldado de la Guardia Gris',
                                 hp=120, dmg=15, runes=48)
 ENEMIES['gris_ballestero'] = _gris('ballestero', n='Ballestero de la Guardia Gris', col=(104, 106, 116), col2=(190, 190, 198), runes=40)
 ENEMIES['gris_lancero'] = _gris('lancero', n='Lancero de la Guardia Gris', col=(118, 120, 130), col2=(70, 72, 82), runes=44)
+# H4f: la Perrera Real (perrera.py)
+ENEMIES['sabueso_rey'] = _gris('lobo', n='Sabueso del Rey', col=(70, 62, 58), col2=(210, 176, 80), hp=60, dmg=11, spd=225, runes=30)
+ENEMIES['gris_montero'] = _gris('ballestero', n='Ilario, el montero mayor', col=(92, 84, 60), col2=(60, 70, 44), hp=280, dmg=20,
+                                runes=170, elite=True)
 ENEMIES['gris_carcelero'] = _gris('capitan', n='Bodo, el carcelero', col=(86, 82, 78), col2=(54, 50, 48), hp=300, dmg=24,
                                   runes=160, elite=True)

@@ -1579,6 +1579,15 @@ def draw_unique_weapon(s, cat, x, y, a, k=1.0):
             pygame.draw.lines(s, (40, 32, 28), False, pts, W_(2))
             pygame.draw.line(s, (170, 40, 30), pts[-2], pts[-1], W_(1))
         return P(18, -5)
+    if cat == 'u_cadena':
+        # la cadena de Lisandro: mango de cuero, eslabones y el collar de oro en la punta
+        pygame.draw.line(s, (70, 50, 36), P(-8), P(4), W_(4))
+        for i in range(6):
+            q = P(6 + i * 5, math.sin(t * 6 + i) * 2)
+            pygame.draw.ellipse(s, (150, 150, 162), (q[0] - 3 * k, q[1] - 2 * k, 6 * k, 4 * k), W_(1))
+        c_ = P(38, 0)
+        pygame.draw.circle(s, (220, 186, 90), (int(c_[0]), int(c_[1])), W_(5), W_(2))
+        return P(40)
     if cat == 'u_asta':
         # el asta del Ciervo de Musgo: hueso claro y nudoso, con dos puntas al final y el musgo creciéndole encima
         bone, moss = (214, 200, 166), (96, 140, 66)

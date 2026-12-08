@@ -50,6 +50,9 @@ class MisionesUI:
             elif part.startswith('jd:'):
                 if part[3:] not in (self.me.get('jd') or []):
                     return False
+            elif part.startswith('pe:'):
+                if part[3:] not in self.pe_opened():
+                    return False
             elif part.startswith('open:'):
                 if part[5:] not in self.cg_opened():
                     return False
@@ -105,7 +108,7 @@ class MisionesUI:
             u = 1 / (112 ** 2 + 156 ** 2) ** 0.5          # el camino llega al claro por el sureste
             d = a['r'] + 60
             return 'Entra en el Bosque Umbrío por el camino del castillo', (a['x'] + 112 * u * d, a['y'] + 156 * u * d)
-        return 'Busca la Perrera Real en el Bosque Umbrío', None
+        return self.pe_goal()
 
     def qs_tracked_goal(self):
         """El objetivo que va arriba: el de la misión que sigues; si no, el de la primera en curso que tenga uno."""

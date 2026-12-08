@@ -49,9 +49,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   4. ✔ (hecho, falta que lo pruebe el usuario) Pantalla de muerte con personalidad, música y sonido del prólogo, mando; la escena de Marta y Nela.
   5. ✔ (hecho, falta que lo pruebe el usuario) H4b (Brezal y la Bestia del Molino).
 - **Siguiente (acordado con el usuario 2026-12-07, «continua como tu dices»):** resto del Acto I (H4). Hechos el Castillo
-  Gris (H4c), el Diario de misiones, Lady Corvina en la torre (H4d) y el Ciervo de Musgo en la linde del Bosque Umbrío
-  (H4e); faltan el resto del Bosque Umbrío con el Ciervo de Musgo y Lisandro en la Perrera Real
-  (primer Don divino), y los ecos, murales y libros.
+  Gris (H4c), el Diario de misiones, Lady Corvina en la torre (H4d), el Ciervo de Musgo en la linde del Bosque Umbrío
+  (H4e) y la Perrera Real con Lisandro y el primer Don divino (H4f); faltan los ecos, murales y libros para cerrar el
+  Acto I.
 
 ## Decisiones del usuario
 
@@ -211,6 +211,32 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-08** — **H4f: la Perrera Real, Lisandro y el primer Don divino** (el usuario: «continua»).
+  - **El sitio** (`perrera.py`, plano propio de 52×46; lugar 'perrera' sin gracia propia en `mundo.PLACES`, gracia nueva
+    **Puerta de la Perrera Real** al final de `EXTRA_GRACES`, sendero sin gracia en `mundo.EXTRA_PATHS` hasta el camino
+    del castillo a las Ruinas; `mundo.VERSION` 11): pabellón de caza amurallado con torretas; en el patio el **carro de la
+    Cosecha** (jaula con marcas de dientes pequeños) y la hoguera de los perreros; la **casa del montero** con el **libro
+    de la Perrera** (mil años de Cosechas, los dos últimos nombres: Nico y Liebre); las **perreras**, jaulas demasiado
+    pequeñas para perros, una con un **zapato de niño**; y el **foso**, redondo, cerrado con un rastrillo.
+  - **La guarnición** (`server_perrera.py`): perreros de la Guardia Gris, **Sabuesos del Rey** (`sabueso_rey`) e **Ilario,
+    el montero mayor** (`gris_montero`, élite). Vuelven al descansar. Ilario lleva la **llave del foso**: cuando cae, [E]
+    en el rastrillo lo abre (se guarda en 'perrera').
+  - **Lisandro, el Lobo de la Corona** (arena 'foso', `need='pe:foso'`): medio caballero, medio lobo; jubón de la Corona
+    en jirones, collar de oro con el sello del Rey y una cadena al poste del foso. **Fase 1**: encadenado (no se aleja más
+    de `chain`=230 del poste, la cadena se dibuja tensa): zarpazos, mordisco con embestida, saltos, latigazo con la cadena
+    y aullido que te frena. **Fase 2**: arranca la cadena (`jchain`), más rápido, salto doble, frenesí de zarpazos y, cuando
+    está herido, **suplica** de rodillas («¿Hermano? ...hueles a casa»). Dibujo: KF y STYLE propios, cabeza de lobo
+    (`jf_wolf_head`) y cadena (`jf_lis_chain`).
+  - **Lo que deja**: «Collar del Lobo» → **Cadena del Lobo** (`u_cadena`: latigazos, molinete, salto del lobo y el arte
+    «Aullido») o el hechizo **Aullido del foso** (movimiento `howl`). Trofeo para la casa: el collar abierto.
+  - **El primer Don divino** (`dones.py`, `server_dones.py`, `client_dones.py`): el Resquicio de Lisandro no te pudre: te
+    da el **Paso del Alba** ([G]; con mando, LT mantenido + LB): te deshaces en luz y reapareces hasta 330 px más allá,
+    sin que nada te toque, y lo que atraviesas arde con luz sagrada y se tambalea; 12 s de espera. Icono en la cruz junto a
+    Q, R y V. Se guarda (`dones`, `don_eq`). En la historia, [G] deja de ser el aviso «aquí» (quedan T y Z).
+  - **Lo demás**: el Diario («El perro del Rey» con sus entradas y objetivos: entrar en la Perrera, la llave del montero,
+    bajar al foso; condición nueva 'pe:'), lo que dicen en Brezal tras Lisandro y Mirla cuando te ve con un Don dentro.
+  - Prueba nueva `pruebas/t_lisandro.py` (capturas L_*).
 
 - **2026-12-08** — **H4e: el Ciervo de Musgo**, en la linde del Bosque Umbrío (el usuario: «continua»).
   - **Dónde**: el camino del Castillo Gris a las Ruinas de los Primeros entra en el bosque y cruza el **Claro del Ciervo**

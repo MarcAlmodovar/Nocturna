@@ -151,6 +151,8 @@ class JefesMixin:
         need = a.get('need')
         if not need:
             return True
+        if need.startswith('pe:'):                   # puertas de la Perrera Real (perrera.py)
+            return need[3:] in self.pe_opened() if hasattr(self, 'pe_opened') else False
         if need.startswith('cg>='):                  # etapas del castillo (castillo.py)
             import castillo as CG
             return hasattr(self, 'cg') and CG.IDX[self.cg] >= CG.IDX[need[4:]]
@@ -284,6 +286,8 @@ class JefesMixin:
             spd *= 0.75 + 0.45 * abs(math.sin(self.time * 2.6))     # anda a trompicones, como un oso
         elif b.kind == 'ciervo':
             spd *= 0.7 + 0.5 * abs(math.sin(self.time * 4.0))      # trota
+        elif b.kind == 'lisandro' and not b.p2:
+            spd *= 0.8                                              # la cadena le pesa
         ux, uy = dx / dist, dy / dist
         if dist > 150:
             self.j_move(b, ux * spd * dt, uy * spd * dt)
@@ -321,6 +325,9 @@ class JefesMixin:
         d = math.hypot(nx - a['x'], ny - a['y'])
         if d > a['r'] - b.r - 6:
             return True
+        ch = J.DEFS[b.kind].get('chain')
+        if ch and not b.p2 and d > ch and d > math.hypot(b.x - a['x'], b.y - a['y']):
+            return True                 # encadenado al poste: no se aleja más que la cadena
         return self.move_ent(b, mx, my)
 
     def j_choose(self, b, tgt, dist):
@@ -336,6 +343,8 @@ class JefesMixin:
                 return 'vanish' if dist > 200 else 'thrusts'
             if b.kind == 'ciervo':
                 return 'dcharge' if dist > 200 else 'gore'
+            if b.kind == 'lisandro':
+                return 'howl' if dist > 260 else 'bite'
             return 'lunge' if b.kind == 'ulric' else self.rnd.choice(['stab', 'daggers'])
         if b.kind == 'bestia':
             return self.j_choose_bestia(b, tgt, dist, behind)
@@ -343,6 +352,8 @@ class JefesMixin:
             return self.j_choose_corvina(b, tgt, dist, behind)
         if b.kind == 'ciervo':
             return self.j_choose_ciervo(b, tgt, dist, behind)
+        if b.kind == 'lisandro':
+            return self.j_choose_lisandro(b, tgt, dist, behind)
         if dist > 360:
             if b.kind == 'ulric':
                 return 'harvest' if b.p2 and self.rnd.random() < 0.6 else 'lunge'
@@ -447,6 +458,8 @@ class JefesMixin:
         yield self.j_pose_set(b, 'summon', 1.3)
         self.ev('shake', b.x, b.y, 16)
         self.j_slam(b, b.x, b.y, 150, 0.7, kb=520)
+        if b.kind == 'lisandro':
+            self.ev('jchain', int(b.x), int(b.y))       # arranca la cadena del poste
         b.dmg *= 1.12
         b.spd *= 1.1
         b.invuln = False
@@ -535,6 +548,113 @@ class JefesMixin:
             yield from self.jm_reap(b)
         else:
             yield self.j_pose_set(b, 'over_r', 1.0)
+
+    # ================================================================ Lisandro, el Lobo de la Corona (garras, saltos, cadena y aullido)
+    def j_choose_lisandro(self, b, tgt, dist, behind):
+        if b.p2 and b.last_mv not in ('beg', 'phase') and self.rnd.random() < 0.12:
+            return 'beg'
+        if behind and dist < 150 and self.rnd.random() < 0.6:
+            return 'lclaws'
+        if dist > 300:
+            opts = ['whip', 'leap', 'howl'] + (['leap', 'frenzy', 'bite'] if b.p2 else ['whip'])
+        else:
+            opts = ['lclaws', 'lclaws', 'bite', 'whip', 'leap'] + (['frenzy', 'howl', 'lclaws'] if b.p2 else [])
+        opts = [o for o in opts if o != b.last_mv] or opts
+        return self.rnd.choice(opts)
+
+    def jm_lclaws(self, b):
+        """Zarpazos rapidísimos, alternos: de tres a cinco (seis con rabia)."""
+        n = self.rnd.randint(3, 5) + (1 if b.p2 else 0)
+        for i in range(n):
+            last = i == n - 1
+            w, s_ = ('side_w', 'side_s') if i % 2 == 0 else ('back_w', 'back_s')
+            yield self.j_pose_set(b, w, 0.34 if i == 0 else (self.j_delay(b, 0.2) if last else 0.15), 4.0)
+            b.track = 0
+            self.j_pose_set(b, s_, 0.12)
+            self.j_lunge(b, 360, 0.1)
+            yield 0.05
+            self.j_arc(b, 84, 1.0, 0.65 if not last else 1.0, kb=200)
+            yield 0.08
+        yield self.j_pose_set(b, 'over_r', 0.55)
+
+    def jm_bite(self, b):
+        """Embestida a ras de suelo con un mordisco al final. Muy rápida."""
+        yield self.j_pose_set(b, 'stab_w', self.j_delay(b, 0.4), 4.0)
+        b.track = 0.5
+        self.j_pose_set(b, 'stab_s', 0.32)
+        self.j_lunge(b, 900, 0.3, hit=1.3)
+        yield 0.32
+        b.track = 0
+        self.j_arc(b, 70, 0.6, 0.8, kb=300)
+        yield self.j_pose_set(b, 'over_r', 0.6)
+
+    def jm_leap(self, b):
+        """Salta sobre ti y cae con las garras (dos veces seguidas con rabia)."""
+        for i in range(2 if b.p2 else 1):
+            tgt = self.players.get(b.target)
+            yield self.j_pose_set(b, 'jump_w', 0.42 if i == 0 else 0.25, 5.0)
+            b.track = 0
+            tx, ty = (tgt.x, tgt.y) if tgt else self.j_front(b, 220)
+            t = 0.45
+            d = math.hypot(tx - b.x, ty - b.y)
+            b.face = math.atan2(ty - b.y, tx - b.x)
+            self.j_pose_set(b, 'jump_a', t)
+            self.j_lunge(b, min(1000, d / t), t)
+            yield t
+            self.j_pose_set(b, 'jump_s', 0.22)
+            self.j_slam(b, b.x, b.y, 100, 1.2, kb=380)
+            yield 0.25
+        yield self.j_pose_set(b, 'over_r', 0.7)
+
+    def jm_whip(self, b):
+        """La cadena del collar: la agarra y la suelta como un látigo, muy lejos y en línea."""
+        yield self.j_pose_set(b, 'over_w', self.j_delay(b, 0.5), 3.0)
+        b.track = 0
+        self.j_pose_set(b, 'over_s', 0.2)
+        yield 0.06
+        self.j_arc(b, 200 if b.p2 else 180, 0.28, 1.1, kb=360)
+        self.ev('jwhip', int(b.x), int(b.y), round(b.face, 2), 200 if b.p2 else 180)
+        yield 0.15
+        if b.p2 and self.rnd.random() < 0.5:
+            yield self.j_pose_set(b, 'back_w', 0.3, 3.0)
+            self.j_pose_set(b, 'back_s', 0.18)
+            self.j_arc(b, 190, 1.4, 0.9, kb=300)
+            self.ev('jwhip', int(b.x), int(b.y), round(b.face, 2), 190)
+            yield 0.15
+        yield self.j_pose_set(b, 'over_r', 0.6)
+
+    def jm_howl(self, b):
+        """Aúlla: a quien esté cerca le tiemblan las piernas (va más lento un rato). Detrás suele venir un salto."""
+        yield self.j_pose_set(b, 'summon', 0.6, 2.0)
+        b.track = 0
+        self.ev('jroar', int(b.x), int(b.y), 1)
+        self.ev('jhowl', int(b.x), int(b.y))
+        for v in self.victims_of_enemy(b.x, b.y, 430):
+            if hasattr(v, 'status'):
+                v.status['slow'] = [2.6, 0.55]
+        yield self.j_pose_set(b, 'summon', 0.7)
+        if self.rnd.random() < 0.6:
+            yield from self.jm_leap(b)
+            return
+        yield self.j_pose_set(b, 'rise', 0.4)
+
+    def jm_frenzy(self, b):
+        """(Rabia) Gira con la cadena rota: tres vueltas, cada una más ancha, y una embestida al final."""
+        yield self.j_pose_set(b, 'flurry_w', 0.5, 3.0)
+        b.track = 0
+        self.j_pose_set(b, 'flurry_s', 0.8)
+        for i in range(3):
+            r = 110 + i * 24
+            self.j_slam_spin(b, r, 0.7)
+            yield 0.26
+        yield from self.jm_bite(b)
+
+    def jm_beg(self, b):
+        """Se acuerda de algo: se arrodilla, se tapa la cara y suplica. Es tu ventana."""
+        b.lt = 0
+        self.j_say(b, 'beg')
+        yield self.j_pose_set(b, 'kneel', 2.2)
+        yield self.j_pose_set(b, 'rise', 0.45)
 
     # ================================================================ El Ciervo de Musgo (cornamenta y raíces)
     def j_choose_ciervo(self, b, tgt, dist, behind):
@@ -772,7 +892,6 @@ class JefesMixin:
         self.j_pose_set(b, 'flurry_s', 0.75)
         for i in range(3):
             r = 96 + i * 18
-            self.ev('jspin', int(b.x), int(b.y), r, b.kind)
             self.j_slam_spin(b, r, 0.6)
             yield 0.25
         yield self.j_pose_set(b, 'stagger', 0.7)
@@ -1043,5 +1162,6 @@ class JefesMixin:
                 self.give_runes(q, D['runes'], q.x, q.y)
                 q.rs['bosses'] = q.rs.get('bosses', 0) + 1
                 self.mg_give_soul(q, kind)
+                self.dn_from_boss(q, kind)          # el gran Resquicio de uno de los hijos: un Don divino
             self.story_save()
         self.j_reward = keep

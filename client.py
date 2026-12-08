@@ -32,6 +32,8 @@ from client_muerte import MuerteUI  # noqa: E402
 from client_molino import MolinoUI  # noqa: E402
 from client_castillo import CastilloUI  # noqa: E402
 from client_misiones import MisionesUI  # noqa: E402
+from client_perrera import PerreraUI  # noqa: E402
+from client_dones import DonesUI  # noqa: E402
 from mando import PAD  # noqa: E402
 import heroe
 from sfx import ELEM_SFX
@@ -262,7 +264,8 @@ class View:
 
 # =================================================================== cliente
 class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI,
-                 VecinosUI, HogarUI, MuerteUI, MolinoUI, CastilloUI, MisionesUI):
+                 VecinosUI, HogarUI, MuerteUI, MolinoUI, CastilloUI, MisionesUI,
+                 PerreraUI, DonesUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -633,6 +636,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 self.pending_ev.append('cuse')
             elif k == pygame.K_5:
                 self.pending_ev.append('cnext')
+            elif k == pygame.K_g and self.story:
+                self.pending_ev.append('don')            # el Don divino (dones.py)
             elif k in (pygame.K_g, pygame.K_t, pygame.K_z):
                 self.d_ping_key(k)
             elif k == pygame.K_m:
@@ -1048,6 +1053,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.pr_update(dt)
         self.vc_update(dt)
         self.cg_sync()
+        self.pe_sync()
         self.qs_update(dt)
         self.md_update(dt)
         self.mg_update(dt)
@@ -1262,6 +1268,10 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.mol_pev(pe)
         elif k == 'cg':
             self.cg_pev(pe)
+        elif k == 'pe':
+            self.pe_pev(pe)
+        elif k == 'don':
+            self.dn_pev(pe)
         elif k == 'grace':
             self.sfx.play('grace', 0.7)
             self.grace_menu = True
@@ -1410,6 +1420,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             return
         if k == 'cg':
             self.cg_ev(ev)
+            return
+        if k == 'pe':
+            self.pe_ev(ev)
             return
         if k == 'mgfx':
             self.mg_event(ev)
@@ -4443,7 +4456,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                         break
             if not prompt and self.story:
                 prompt = self.pr_prompt(x, y) or self.jf_prompt(x, y) or self.mg_prompt(x, y) or self.ar_prompt(x, y) or \
-                    self.ca_prompt(x, y) or self.mol_prompt(x, y) or self.cg_prompt(x, y) or self.vc_prompt(x, y)
+                    self.ca_prompt(x, y) or self.mol_prompt(x, y) or self.cg_prompt(x, y) or self.pe_prompt(x, y) or \
+                    self.vc_prompt(x, y)
             if not prompt:
                 prompt = self.d_smith_prompt(x, y)
             if not prompt:

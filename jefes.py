@@ -27,6 +27,9 @@ ARENAS = {
     # H4e: el claro donde el camino del Castillo Gris entra en el Bosque Umbrío (planos 'claro_ciervo')
     'claro': dict(name='Claro del Ciervo', boss='ciervo', tx=2370, ty=5056, r=380,
                   story='Un claro redondo en la linde del Bosque Umbrío, con siete piedras de los Primeros comidas por el musgo.'),
+    # H4f: el foso de la Perrera Real (perrera.py); se abre con la llave del montero
+    'foso': dict(name='El Foso de la Perrera', boss='lisandro', tx=2223, ty=4915, r=330, need='pe:foso',
+                 story='El foso de la Perrera Real: un círculo de tierra pisada con un poste en medio y una cadena. Huele a perro y a otra cosa.'),
     'molino': dict(name='Prado del Molino', boss='bestia', tx=2858, ty=6744, r=410, need='prado',
                    story='El prado al norte del molino de Brezal, donde las ovejas ya no pastan. Ahí duerme lo que fue Ruperto.'),
 }
@@ -79,6 +82,19 @@ DEFS = {
              'vanish': ['¿Dónde miras?', 'Aquí.', 'Detrás, querido.'],
              'kill': ['Uno menos que contar.', 'Mis cuervos cenarán bien esta noche.'],
              'die': ['Los cuervos... volverán a la torre... sin mí...']}),
+    # H4f: el hijo pequeño de Manolo (HISTORIA.md 2.3). El Rey lo encadenó en la Perrera con un Resquicio en el pecho y lo
+    # hizo su perro de caza. Ya no recuerda que fue humano, pero te huele «a casa». En la fase 1 está encadenado al poste
+    # (no se aleja de él más que la cadena); en la 2 la arranca. Con rabia a veces se arrodilla y suplica: tu ventana.
+    'lisandro': dict(
+        n='Lisandro, el Lobo de la Corona', t='El perro del Rey', hp=2300, dmg=22, spd=190, r=20, scale=1.7, runes=4000,
+        p2=0.5, retreat=False, chain=230,
+        col=(96, 92, 100), col2=(210, 176, 80),
+        say={'start': ['¡GRRAAAH!', 'El Rey dice... que no pare. Que no pare nunca.'],
+             'p2': ['¡La cadena! ¡Se ha roto la cadena!', '(Arranca la cadena del poste de un tirón.)'],
+             'heal': ['Huele a... medicina. Mamá daba medicina...', '¡Eso no! ¡Eso no se come!'],
+             'beg': ['Para... para, por favor...', 'Duele... el collar duele...', '¿Hermano? No... no puede ser... hueles a casa...'],
+             'kill': ['Perdón... perdón, Majestad...', 'Ya está... ya está... ¿me das la cena?'],
+             'die': ['El collar... quítame el collar... hermano...']}),
     # H4e: el guardián del Bosque Umbrío, puesto por los Primeros. Desde que el Rey levantó la Perrera Real en su bosque, sus
     # cazadores y Lisandro le han matado la manada; ahora embiste a todo el que huela al Rey. No habla: brama.
     'ciervo': dict(
@@ -115,6 +131,15 @@ LORE = {
                (None, 'Me la tragué con la harina. Desde entonces tengo hambre. ¡Vete antes de que me acuerde de que tengo hambre!')],
         lore='Ruperto molía el trigo de Brezal desde los doce años. El Resquicio del pozo de Espigal le llegó en un saco de la Cosecha.',
         epitaph='Al caer, la Bestia vuelve a ser Ruperto: pequeño, calvo, cubierto de harina. Benita lo enterrará junto al molino.'),
+    'lisandro': dict(
+        intro=[(None, '(En el centro del foso, encadenado a un poste, un hombre enorme a cuatro patas. Lleva un collar de oro '
+                      'con el sello del Rey, y la cara le ha crecido hacia delante, como la de un lobo.)'),
+               (None, 'Hambre... hambre. ¿Traes niños? ¿La señora de los cuervos manda niños?'),
+               (None, 'No... tú no eres de comer. Hueles... hueles a casa. ¿Por qué hueles a casa? ¡¿POR QUÉ HUELES A CASA?!')],
+        lore='El perro de caza del Rey, encadenado en la Perrera Real desde hace mil años. Come lo que le manda el Castillo Gris.',
+        epitaph='Al caer, Lisandro se hace pequeño: un muchacho flaco con un collar de oro demasiado grande. Algo sale de su '
+                'pecho, una luz que no se queda en el suelo: busca tu mano. Entra en ti como quien vuelve a casa. No te '
+                'pudre. Te enciende.'),
     'ciervo': dict(
         intro=[(None, '(Un ciervo enorme, cubierto de musgo, te mira desde el centro del claro. Tiene flechas viejas clavadas '
                       'en el costado y un trozo de cadena enredado en la cornamenta.)'),

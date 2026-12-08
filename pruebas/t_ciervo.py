@@ -154,7 +154,7 @@ run(60)
 assert g.jf_epi
 shot('U_epitafio')
 run(30)
-assert g.qs_goal_of(MS.QUEST_BY_KEY['perrera'])[0].startswith('Busca la Perrera')
+assert g.qs_goal_of(MS.QUEST_BY_KEY['perrera'])[0] in ('Entra en la Perrera Real', 'Busca la llave del foso: la lleva el montero')
 # Mirla reconoce el alma
 g.mg_met = True
 g.mg_open_mirla()

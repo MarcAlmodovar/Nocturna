@@ -17,7 +17,7 @@ WORLD = 9216            # casillas de lado
 GCH = 64                # casillas por trozo de generación
 NGC = WORLD // GCH      # trozos por lado (144)
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 10
+VERSION = 11
 
 
 # =================================================================== ruido determinista
@@ -90,6 +90,9 @@ PLACES = [
     dict(k='solmeria', name='Solmeria', x=144 * C, y=136 * C, plan='castillo', grace=True),
     dict(k='puerto', name='Puerto de Limhaven', x=720, y=7525, plan='puerto', grace=True),   # ver pueblos.PUERTO_ORIGIN
     dict(k='puerta_sol', name='Puerta de Solmeria', x=144 * C, y=164 * C, plan='puerta', grace=True),
+    # H4f (perrera.py): el pabellón de caza del Rey en el Bosque Umbrío; su puerta, al este, da a un sendero que sale al
+    # camino del Castillo Gris a las Ruinas (EXTRA_PATHS). Sin gracia propia en el plano: la de su puerta va en EXTRA_GRACES.
+    dict(k='perrera', name='Perrera Real', x=2234, y=4921, plan='perrera', grace=False),
 ]
 PLACE_BY_KEY = {p['k']: p for p in PLACES}
 
@@ -112,6 +115,13 @@ EXTRA_GRACES = [
     # H4e: donde el camino del Castillo Gris entra en el Bosque Umbrío, a la vista del claro del Ciervo de Musgo. Los
     # carreteros de la Cosecha paraban aquí a dar de beber a los caballos antes de meterse en el bosque.
     (2403, 5098, 'Linde del Bosque Umbrío'),
+    # H4f: delante de la puerta de la Perrera Real, donde el sendero sale del camino. Aquí paraba el carro de la Cosecha.
+    (2264, 4927, 'Puerta de la Perrera Real'),
+]
+
+# senderos sueltos (en casillas) que no unen dos lugares y no tienen gracia a media ruta
+EXTRA_PATHS = [
+    [(2259, 4924), (2270, 4926), (2283, 4924)],          # de la puerta de la Perrera Real al camino de las Ruinas
 ]
 
 # caminos entre lugares (se trazan con curvas suaves)
@@ -249,6 +259,8 @@ class Plan:
                 pts.append((ax + (bx - ax) * t + nx * off, ay + (by - ay) * t + ny * off))
             pts.append((bx, by))
             self.roads.append(_catmull(pts, 10))
+        for pts in EXTRA_PATHS:
+            self.roads.append(_catmull([(float(x), float(y)) for x, y in pts], 6))
         self.rivers = []
         for rv in RIVERS:
             pts = [(x * C + r.uniform(-20, 20), y * C + r.uniform(-20, 20)) for x, y in rv]

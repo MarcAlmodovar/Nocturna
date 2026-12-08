@@ -22,7 +22,8 @@ PY = gfx34.PROJ_Y
 _I = {'gaspar': ((0.9, 11, -2, 0.7, -0.35), (-0.9, 10, 0, -0.3, 0.0)),
       'ulric': ((1.0, 12, 0, 0.5, -0.2), (-1.0, 12, 0, -0.5, -0.2)),
       'bestia': ((0.7, 14, -5, 0.5, -0.4), (-0.7, 14, -5, -0.5, -0.4)),     # encorvado, las zarpas colgando delante
-      'corvina': ((0.55, 14, 2, 0.25, -0.1), (-2.5, 6, 4, -2.2, 0.0))}      # en guardia de esgrima: la otra mano a la espalda
+      'corvina': ((0.55, 14, 2, 0.25, -0.1), (-2.5, 6, 4, -2.2, 0.0)),
+      'lisandro': ((0.6, 16, -8, 0.4, -0.6), (-0.6, 16, -8, -0.4, -0.6))}     # agazapado, las manos casi en el suelo      # en guardia de esgrima: la otra mano a la espalda
 KF = {
     'gaspar': {
         'over_w': ((0.25, 5, 24, 0.0, 1.0), (-0.9, 9, 2, -0.4, 0.0), (-3, 0, 0, 0)),
@@ -92,6 +93,16 @@ KF['bestia'] = {
     'kneel': ((0.4, 5, 26, 0.2, 0.9), (-0.4, 5, 26, -0.2, 0.9), (4, 15, 0, 0)),
     'stagger': ((1.3, 14, -6, 1.0, -0.8), (-1.3, 14, -6, -1.0, -0.8), (-6, 9, 0, 0)),
 }
+# Lisandro: se mueve como la Bestia (a medias a cuatro patas), pero gira con la cadena rota cuando tiene rabia
+KF['lisandro'] = dict(KF['bestia'])
+KF['lisandro'].update({
+    'flurry_w': ((1.4, 10, 6, 1.6, 0.0), (-1.4, 10, 6, -1.6, 0.0), (0, 10, 0, 0)),
+    'flurry_s': ((1.6, 22, 6, 1.6, 0.0), (-1.6, 20, 6, -1.6, 0.0), (0, 8, 0, 0)),
+    'over_w': ((0.9, 10, 30, 0.6, 1.0), (-0.6, 13, -4, -0.4, -0.3), (-5, 2, 0, 0)),      # la cadena, como un látigo
+    'over_s': ((0.1, 24, 2, 0.0, 0.0), (-0.6, 13, -4, -0.4, -0.3), (8, 6, 0, 0)),
+    'idle': ((0.6, 16, -8, 0.4, -0.6), (-0.6, 16, -8, -0.4, -0.6), (2, 8, 0, 0)),
+    'over_r': ((0.6, 16, -8, 0.4, -0.6), (-0.6, 16, -8, -0.4, -0.6), (3, 9, 0, 0)),
+})
 _CL = (-2.5, 6, 4, -2.2, 0.0)       # Corvina: la mano libre, a la espalda
 KF['corvina'] = {
     'side_w': ((2.1, 12, 8, 2.5, 0.2), _CL, (-2, 1, 0, -0.4)),
@@ -120,6 +131,10 @@ STYLE = {
     # Ruperto: un oso de pie, enorme y encorvado, con los jirones del delantal de molinero todavía puestos
     'bestia': dict(helm='calvo', head=(88, 62, 42), skin=(88, 62, 42), eyes=(250, 210, 90), bw=1.75, shw=1.2, armw=2.4, armc=(96, 68, 46),
                    handc=(58, 42, 32), legc=(82, 58, 40), bootc=(52, 38, 28), cape=None, sash=(222, 214, 196)),
+    # Lisandro: medio caballero, medio lobo; jubón de la Corona hecho jirones, pelo gris, collar de oro
+    'lisandro': dict(helm='calvo', head=(110, 106, 112), skin=(110, 106, 112), eyes=(250, 200, 60), bw=1.35, shw=1.15, armw=1.7,
+                     armc=(104, 100, 108), handc=(70, 66, 72), legc=(60, 58, 70), bootc=(40, 38, 44), cape=None,
+                     sash=(210, 176, 80), robe=False),
     # Lady Corvina: vestido negro de corte, capa de plumas de cuervo, guantes, el pelo negro recogido y los ojos rojos
     'corvina': dict(head=(226, 212, 204), skin=(226, 212, 204), eyes=(170, 30, 60), bw=0.92, shw=1.05, armw=0.95,
                     armc=(38, 34, 46), handc=(26, 24, 30), legc=(34, 30, 42), bootc=(22, 20, 26), cape=(24, 20, 30),
@@ -229,7 +244,9 @@ class JefesUI:
             from client_prologo import _hair
             STYLE['corvina']['hair_fn'] = _hair((26, 22, 30), braids=False)
             sty = dict(STYLE['corvina'])
-        sty['crouch'] = crouch + (5 if kind == 'bestia' else 0)       # la Bestia nunca se pone del todo derecha
+        sty['crouch'] = crouch + (5 if kind in ('bestia', 'lisandro') else 0)       # la Bestia nunca se pone del todo derecha
+        if kind == 'lisandro':
+            self.jf_lis_chain(s, v, sx, sy, x, y - 30 * k + sty['crouch'] * k, k, p2, face, behind=True)
         if kind == 'bestia':
             sty['extra'] = None
             beast_extra = lambda s_, x_, y_, hy, shy, dx, dy, kk, C: self.jf_beast_extra(s_, x_, hy, shy, dx, dy, kk, C, p2, v, glows)
@@ -265,6 +282,57 @@ class JefesUI:
                             styles={'_jefe': sty}, extra=beast_extra)
         if kind == 'bestia':
             self.jf_beast_head(s, x, y - 35 * k + sty['crouch'] * k, face, k, p2, flash)
+        if kind == 'lisandro':
+            self.jf_wolf_head(s, x, y - 35 * k + sty['crouch'] * k, face, k, p2, flash)
+            self.jf_lis_chain(s, v, sx, sy, x, y - 30 * k + sty['crouch'] * k, k, p2, face, behind=False)
+
+    def jf_wolf_head(self, s, x, hy, face, k, p2, flash):
+        """Lisandro: orejas de lobo, el hocico largo, ojos amarillos y el collar de oro con el sello del Rey."""
+        dx, dy = math.cos(face), math.sin(face)
+        fur = (255, 255, 255) if flash else (118, 112, 120)
+        dark = (255, 255, 255) if flash else (72, 68, 76)
+        hr = 7 * k
+        for sd in (-1, 1):
+            ex = x + sd * hr * 0.75 - dx * 1.5 * k
+            pygame.draw.polygon(s, dark, [(ex - 2.4 * k, hy - hr * 0.5), (ex + 2.4 * k, hy - hr * 0.5), (ex + sd * 0.8 * k, hy - hr * 1.7)])
+            pygame.draw.polygon(s, fur, [(ex - 1.4 * k, hy - hr * 0.6), (ex + 1.4 * k, hy - hr * 0.6), (ex + sd * 0.6 * k, hy - hr * 1.45)])
+        # el collar
+        pygame.draw.ellipse(s, (230, 190, 80) if not flash else fur, (x - 6 * k, hy + 5 * k, 12 * k, 4 * k), max(1, int(1.6 * k)))
+        pygame.draw.circle(s, (250, 220, 120), (int(x + dx * 3 * k), int(hy + 8 * k)), max(1, int(1.3 * k)))
+        if dy < -0.25:
+            return
+        sx, sy = x + dx * 6 * k, hy + 2.5 * k
+        pygame.draw.polygon(s, fur, [(x - 3 * k, hy), (x + 3 * k, hy), (sx + dx * 4 * k + 1.5 * k, sy), (sx + dx * 4 * k - 1.5 * k, sy)])
+        pygame.draw.circle(s, (20, 18, 20), (int(sx + dx * 4 * k), int(sy)), max(1, int(1.4 * k)))
+        for sd in (-1, 1):
+            if abs(dx) > 0.8 and sd * dx < 0:
+                continue
+            pygame.draw.circle(s, (255, 220, 80) if not p2 else (255, 120, 60), (int(x + sd * 2.6 * k + dx * 1.5 * k), int(hy - 1.2 * k)),
+                               max(1, int(1.1 * k)))
+
+    def jf_lis_chain(self, s, v, sx, sy, cx, cy, k, p2, face, behind):
+        """La cadena: en la fase 1 va del collar al poste del foso; en la 2, rota, le cuelga del cuello."""
+        a = J.ARENAS.get('foso')
+        col, dk = (150, 150, 160), (80, 80, 90)
+        if not p2 and a:
+            px_, py_ = sx + (a['x'] - v.x), sy + (a['y'] - v.y) - 26
+            if behind != (py_ < cy):
+                return
+            n = 12
+            L = math.hypot(px_ - cx, py_ - cy)
+            sag = max(0.0, 200 - L) * 0.25 + 8
+            pts = [(cx + (px_ - cx) * i / n, cy + (py_ - cy) * i / n + math.sin(i / n * math.pi) * sag) for i in range(n + 1)]
+            pygame.draw.lines(s, dk, False, pts, 3)
+            for i, q in enumerate(pts[1:-1]):
+                pygame.draw.circle(s, col, (int(q[0]), int(q[1])), 2, 1)
+            return
+        if behind:
+            return
+        sw = math.sin(self.t * 5 + v.x * 0.01) * 6
+        pts = [(cx, cy + 4)] + [(cx - math.cos(face) * 4 * i + sw * i / 4, cy + 4 + i * 6) for i in range(1, 5)]
+        pygame.draw.lines(s, dk, False, pts, 3)
+        for q in pts[1:]:
+            pygame.draw.circle(s, col, (int(q[0]), int(q[1])), 2, 1)
 
     # ---------------------------------------------------------------- el Ciervo de Musgo (cuadrúpedo, dibujo propio)
     DEER_POSE = {
@@ -571,7 +639,7 @@ class JefesUI:
             if p2:
                 pygame.draw.line(s, (220, 40, 70), (hx + ca * 18 * k, hy + sa * 18 * k), tip, max(1, int(k)))
             return
-        if kind == 'bestia':
+        if kind in ('bestia', 'lisandro'):
             # tres garras curvas por zarpa; con rabia, manchadas de rojo
             ca, sa = math.cos(a), math.sin(a)
             for sd in (-2.6, 0, 2.6):
@@ -714,11 +782,27 @@ class JefesUI:
             return True
         if k == 'jsw':
             x, y, ang, rng, half, kind, p2 = ev[1:8]
-            col = (255, 235, 200) if kind == 'gaspar' else (240, 200, 180) if kind == 'bestia' else (220, 200, 230) if kind == 'corvina' else (200, 230, 170) if kind == 'ciervo' else (230, 220, 220)
+            col = (255, 235, 200) if kind == 'gaspar' else (240, 200, 180) if kind == 'bestia' else (220, 200, 230) if kind == 'corvina' else (200, 230, 170) if kind == 'ciervo' else (210, 210, 225) if kind == 'lisandro' else (230, 220, 220)
             if p2:
                 col = (255, 214, 110) if kind == 'gaspar' else (240, 90, 80)
             self.jf_fx.append(['arc', x, y, ang, rng, half, 0.0, 0.22, col])
             self.sfx.play('swing', 0.7)
+            return True
+        if k == 'jdon':
+            return self.dn_ev(ev)
+        if k == 'jchain':
+            # Lisandro arranca la cadena del poste
+            self.parts.burst(ev[1], ev[2] - 20, 26, (150, 150, 160), spd=240, life=0.9, size=3)
+            self.sfx.play('crush', 0.8)
+            self.shake = max(self.shake, 12)
+            return True
+        if k == 'jhowl':
+            self.jf_fx.append(['spin', ev[1], ev[2], 0.0, 430, 0.0, 0.0, 0.7, (200, 210, 240)])
+            return True
+        if k == 'jwhip':
+            x, y, ang, rng = ev[1:5]
+            self.jf_fx.append(['arc', x, y, ang, rng, 0.28, 0.0, 0.25, (190, 190, 200)])
+            self.sfx.play('swing', 0.8)
             return True
         if k == 'jroots':
             # raíces que salen del suelo (el Ciervo de Musgo y lo que deja: el asta y el hechizo)

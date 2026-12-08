@@ -26,6 +26,8 @@ MIRLA_LINES = {
     'nada': 'Tráeme el alma de algo grande que haya caído a tus pies. Cada alma recuerda cómo luchaba su dueño, y yo puedo darle esa forma.',
     'almas': 'Trae, deja que la escuche... Sí. Recuerda cada golpe. Elige qué forma quieres que tome.',
     'hecho': 'Ya está. No le cuentes a nadie de dónde ha salido: en Solmeria queman por menos.',
+    'don': 'Espera. Mírame. Eso que llevas dentro no es un alma... Es un Resquicio, y no te está pudriendo. Eso no puede '
+           'ser. Los Primeros decían que solo la sangre de Manolo... No. Olvida lo que he dicho.',
     'ciervo': 'Esta alma no es de un hombre: es del bosque. Los Primeros dejaron a ese ciervo guardando la linde... Lo siento '
               'por él. Pero ya que la traes, que sirva para algo.',
 }
@@ -432,6 +434,9 @@ class MagiaUI:
         line = 'hola' if first else ('almas' if souls else 'nada')
         if not first and 'ciervo' in souls:
             line = 'ciervo'
+        if (self.me.get('dn') or []) and not getattr(self, 'mg_don_said', False):
+            line = 'don'                # la primera vez que la ves con un Don dentro
+            self.mg_don_said = True
         self.mg_mirla = {'sel': 0, 'opt': 0, 'line': line, 'conf': None}
         self.sfx.play('ui', 0.5)
 

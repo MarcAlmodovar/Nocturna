@@ -58,6 +58,8 @@ FOE = {
     'gris_soldado': 'Te criaste con ellos en el orfanato. Ellos no te han reconocido. O sí, y les ha dado igual.',
     'gris_ballestero': 'Desde las almenas del Castillo Gris se ve todo el camino. También se te veía venir a ti.',
     'gris_lancero': 'Los lanceros escoltan el carro de la Cosecha. Hoy llevarán uno más.',
+    'sabueso_rey': 'Los sabuesos del Rey no muerden para matar. Muerden para llevarte al foso.',
+    'gris_montero': 'Ilario apuntará tu nombre en el libro. Con buena letra.',
     'gris_carcelero': 'Bodo tiene celdas de sobra. Ninguna con tu nombre: no hace falta.',
 }
 

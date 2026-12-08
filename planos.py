@@ -419,6 +419,9 @@ PLANOS.update(PUEBLOS)
 # el Castillo Gris (H4c, castillo.py), con sus marcas propias
 import castillo as _cg
 PLANOS['castillo_gris'] = _cg.PLAN
+# la Perrera Real (H4f, perrera.py)
+import perrera as _pe
+PLANOS['perrera'] = _pe.PLAN
 
 CH_TILE = {'#': T_WALL, '.': T_FLOOR, ',': T_ROAD, '=': T_BRIDGE, '~': T_SHALLOW, 'w': T_DEEP, 'R': T_ROCK,
            'P': T_FLOOR, 'S': T_FLOOR, 'G': T_FLOOR, 'F': None, 't': None, 'T': None, 'B': None, 'x': None, 'f': None, ' ': None,
@@ -449,6 +452,13 @@ LOCAL = {'castillo_gris': {
     'k': (T_FLOOR, D_CRATES), 'u': (T_FLOOR, D_BARREL), 'h': (T_FLOOR, D_HAY), 'c': (T_FLOOR, D_CART), 'l': (T_FLOOR, D_LAMP),
     ';': (T_FLOOR, D_JARS), '&': (T_FLOOR, D_RACK), '$': (T_FLOOR, D_DUMMY), 'n': (T_FLOOR, D_BENCH), 'o': (T_FLOOR, D_WELL),
     'F': (T_FLOOR, D_CAMPFIRE), 'b': (T_FLOOR, D_BONES),
+}, 'perrera': {
+    'R': (T_FLOOR, D_PORTCULLIS),                                         # el rastrillo del foso
+    'V': (T_FLOOR, D_BARS), 'Z': (T_FLOOR, D_BARS),                       # las rejas de las jaulas (Z: la del zapato)
+    'E': (T_FLOOR, D_BED), 't': (T_FLOOR, D_TABLE), 'L': (T_FLOOR, D_TABLE), 'H': (T_FLOOR, D_HEARTH),
+    '1': (T_FLOOR, 0), '2': (T_FLOOR, 0), '3': (T_FLOOR, 0), '4': (T_FLOOR, 0),
+    'k': (T_FLOOR, D_CRATES), 'u': (T_FLOOR, D_BARREL), 'h': (T_FLOOR, D_HAY), 'c': (T_FLOOR, D_CART), 'l': (T_FLOOR, D_LAMP),
+    '&': (T_FLOOR, D_RACK), 'F': (T_FLOOR, D_CAMPFIRE), 'b': (T_FLOOR, D_BONES),
 }}
 
 

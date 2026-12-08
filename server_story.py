@@ -231,6 +231,9 @@ class StoryMixin:
         out.update(self.mol_snap_me(p))
         if hasattr(self, 'cg'):
             out.update(self.cg_snap_me(p))
+        if hasattr(self, 'pe_open'):
+            out.update(self.pe_snap_me(p))
+        out.update(self.dn_snap_me(p))
         # arenas de jefe cercanas: [clave, estado (0 niebla, 1 pelea, 2 vencido), ¿estoy dentro?]
         out['ja'] = [[k, self.j_arena_state(k), 1 if p.id in self.j_fight.get(k, {}).get('ps', ()) else 0]
                      for k, a in jefes.ARENAS.items() if abs(a['x'] - p.x) < 3000 and abs(a['y'] - p.y) < 3000 and self.j_open(a)]
@@ -250,6 +253,7 @@ class StoryMixin:
             x, y = self.free_spot_near(pos[0], pos[1], 16, 60)
             self.tp(p, x, y)
             self.mg_player(p)
+            self.dn_player(p)
             if self.pr_night() and self.pr['st'] == 'intro':
                 self.pr_place(p)
         elif p.sc is not None:
@@ -345,6 +349,8 @@ class StoryMixin:
     def story_enemy_died(self, e):
         if hasattr(self, 'cg'):
             self.cg_enemy_died(e)
+        if hasattr(self, 'pe_open'):
+            self.pe_enemy_died(e)
         sid = getattr(e, 'st_site', None)
         if sid is not None and sid in self.st_site_live:
             live = self.st_site_live[sid]
@@ -375,6 +381,8 @@ class StoryMixin:
         self.st_cleared.clear()
         if hasattr(self, 'cg'):
             self.cg_rest(p)
+        if hasattr(self, 'pe_open'):
+            self.pe_rest(p)
 
     def story_death_screen(self, p, lost):
         """Los datos de la pantalla de muerte (muerte.py): quién, dónde, cuántas runas y dónde despiertas."""

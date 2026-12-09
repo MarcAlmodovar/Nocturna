@@ -1296,6 +1296,10 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.table_menu = True
             self.table_ro = (len(pe) > 1 and self.cfg.get('host') != self.myid)
             self.sfx.play('ui')
+        elif k == 'fl':
+            self.banners = []                    # el aviso de la planta sale ya, no espera a la cola
+            self.banner(pe[1], '', 2.6)          # has cambiado de planta (plantas.py)
+            self.sfx.play('ui', 0.5)
         elif k == 'dungeon':
             self.dg_fade = 1.0
             self.banner(pe[1], 'Has cruzado a otro mundo' if pe[2] else 'Vuelves a Limhaven', 3.0)
@@ -1971,6 +1975,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             return (150, 138, 190)
         if self.gm.dungeons and self.gm.in_dungeon(self.px, self.py):
             return self.dg_ambient(self.gm.in_dungeon(self.px, self.py)) or (92, 84, 118)
+        fl = self.story and self.gm.floor_at(self.px, self.py)
+        if fl:
+            return fl['amb']                     # dentro de una planta: su luz, ni día ni noche
         fa = self.final_ambient() if ph in ('final', 'alba') else None
         if fa:
             return fa
@@ -2055,6 +2062,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
     def update_weather(self, dt):
         b = self.gm.biome_at(self.camx, self.camy)
         wt = BIOMES[b].get('weather')
+        if self.story and self.gm.floor_at(self.camx, self.camy):
+            wt = None                            # dentro de una planta no llueve ni nieva
         ph = self.storm[9]
         if wt == 'luciernagas' and ph not in ('noche', 'final') and self.storm[2] > 1500:
             wt = 'polen'
@@ -2118,7 +2127,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if dg:
             if not self.draw_dg_world(s, ox, oy, dg, lights, glows):
                 self.draw_dungeon_void(s, ox, oy, dg, lights)
-        elif self.gm.h > self.gm.ih and self.gm.ih * TILE - oy < H:
+        elif self.gm.h > self.gm.ih and self.gm.ih * TILE - oy < H and not getattr(self.gm, 'big', False):
             pygame.draw.rect(s, (14, 28, 56), (0, self.gm.ih * TILE - oy, W, H))
         self.alpha.fill((0, 0, 0, 0))
         self.draw_pois(s, ox, oy, lights, glows)

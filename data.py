@@ -15,8 +15,10 @@ VERSION = 1
  T_ASH, T_LAVA, T_CRYSTAL, T_CURSED, T_ROCK, T_ROAD, T_FLOOR, T_WALL, T_BRIDGE) = range(18)
 # 2026-12-09, montañas que se suben (mundo.py): acantilado o reborde de un escalón (macizo) y escalones tallados en la roca
 T_CLIFF, T_STAIRS = 18, 19
+# 2026-12-09, plantas (plantas.py): lo que no es nada, alrededor de los interiores que hay bajo el mundo
+T_VOID = 20
 
-SOLID_TILES = {T_DEEP, T_ROCK, T_WALL, T_CLIFF}
+SOLID_TILES = {T_DEEP, T_ROCK, T_WALL, T_CLIFF, T_VOID}
 TILE_SPEED = {T_SHALLOW: 0.62, T_SWAMP: 0.85, T_SNOW: 0.92, T_LAVA: 0.7, T_ROAD: 1.12, T_BRIDGE: 1.1, T_FLOOR: 1.05, T_STAIRS: 0.8}
 TILE_COLORS = {
     T_DEEP: (20, 44, 86), T_SHALLOW: (44, 96, 138), T_SAND: (204, 186, 134), T_GRASS: (84, 138, 62),
@@ -24,6 +26,7 @@ TILE_COLORS = {
     T_ICE: (168, 208, 232), T_ASH: (70, 60, 58), T_LAVA: (232, 92, 24), T_CRYSTAL: (84, 66, 126),
     T_CURSED: (56, 50, 60), T_ROCK: (104, 98, 92), T_ROAD: (146, 124, 92), T_FLOOR: (118, 112, 104),
     T_WALL: (74, 70, 66), T_BRIDGE: (124, 88, 56), T_CLIFF: (96, 90, 84), T_STAIRS: (134, 126, 114),
+    T_VOID: (6, 6, 9),
 }
 
 # ---------------------------------------------------------------- decor
@@ -42,6 +45,8 @@ D_BED, D_TABLE, D_HEARTH, D_SHELF, D_PEDESTAL, D_ALTAR = 47, 48, 49, 50, 51, 52 
 D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS = 53, 54, 55, 56     # el Castillo Gris (castillo.py): rastrillo, horca, palanca, reja
 # 2026-12-09, el mundo nuevo: árbol gigante (copa de 4–5 casillas, solo el tronco estorba), tronco caído y helechos
 D_GIANTTREE, D_LOG, D_FERN = 57, 58, 59
+# 2026-12-09, plantas: escalera que baja (boca oscura) y que sube (peldaños contra el muro); se pisan para cambiar de planta
+D_STAIR_DN, D_STAIR_UP = 60, 61
 # vida de los elementos destructibles y en qué se convierten al romperse
 DECOR_HP = {D_TREE: 60, D_BIGTREE: 170, D_GIANTTREE: 400, D_LOG: 90, D_PINE: 55, D_SNOWPINE: 55, D_DEADTREE: 25, D_PALM: 45, D_CACTUS: 30, D_BOULDER: 110,
             D_CRYSTAL: 80, D_TOMB: 60, D_ICESPIKE: 45, D_OBSIDIAN: 130, D_TENT: 35, D_PILLAR: 200, D_STATUE: 200, D_BUSH: 4,

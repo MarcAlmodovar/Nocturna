@@ -16,6 +16,9 @@ import planos
 WORLD = 6144            # casillas de lado (2026-12-09, el usuario: «el mundo se siente muy vacío» → de 9216 a 6144)
 GCH = 64                # casillas por trozo de generación
 NGC = WORLD // GCH      # trozos por lado (96)
+import plantas as _plantas
+HWORLD = WORLD + _plantas.BAND     # debajo del mundo, la franja de las plantas (interiores: plantas.py)
+NGC_H = HWORLD // GCH
 SEED = 20261206         # el mundo de la historia es siempre el mismo
 VERSION = 12
 # Las posiciones del diseño se escribieron para un mundo de 9216 casillas: los lugares y los sitios «sueltos» se escalan
@@ -1021,7 +1024,7 @@ class _Layer:
             self.m.mods[(x, y)] = v
 
     def __len__(self):
-        return WORLD * WORLD
+        return WORLD * HWORLD
 
 
 class BigMap(GameMap):
@@ -1029,7 +1032,8 @@ class BigMap(GameMap):
 
     def __init__(self, mods=None):
         super().__init__(1, 1)
-        self.w = self.h = self.ih = WORLD
+        self.w = self.ih = WORLD
+        self.h = HWORLD          # con la franja de las plantas debajo (ih: donde acaba el mundo de arriba)
         self.seed = SEED
         self.mods = dict(mods or {})
         self.over = {}          # casillas cambiadas por la historia (la casa del jugador): (gx, gy) -> [(x, y, casilla, decor)]
@@ -1071,7 +1075,21 @@ class BigMap(GameMap):
         if c is not None:
             self.chunks.move_to_end(k)
             return c
-        if not (0 <= gx < NGC and 0 <= gy < NGC):
+        if 0 <= gx < NGC and NGC <= gy < NGC_H:
+            t, d, b, r, hg = _plantas.gen_chunk(gx, gy, GCH)
+            X0, Y0 = gx * GCH, gy * GCH
+            for (x, y), v in self.mods.items():
+                if X0 <= x < X0 + GCH and Y0 <= y < Y0 + GCH:
+                    d[(y - Y0) * GCH + x - X0] = v
+            for (x, y, tv, dv) in self.over.get(k, ()):
+                t[(y - Y0) * GCH + x - X0] = tv
+                d[(y - Y0) * GCH + x - X0] = dv
+            s = bytearray(GCH * GCH)
+            for i in range(GCH * GCH):
+                if t[i] in SOLID_TILES or d[i] in SOLID_DECOR:
+                    s[i] = 1
+            c = [t, d, b, s, r, hg]
+        elif not (0 <= gx < NGC and 0 <= gy < NGC):
             c = [bytearray([T_DEEP]) * (GCH * GCH), bytearray(GCH * GCH), bytearray(GCH * GCH), bytearray([1]) * (GCH * GCH),
                  bytearray(GCH * GCH), bytearray(GCH * GCH)]
         else:
@@ -1099,29 +1117,36 @@ class BigMap(GameMap):
         return (gx, gy) in self.chunks
 
     def tile(self, tx, ty):
-        if 0 <= tx < WORLD and 0 <= ty < WORLD:
+        if 0 <= tx < WORLD and 0 <= ty < HWORLD:
             return self.chunk(tx >> 6, ty >> 6)[0][((ty & 63) << 6) | (tx & 63)]
         return T_DEEP
 
     def is_solid(self, tx, ty):
-        if 0 <= tx < WORLD and 0 <= ty < WORLD:
+        if 0 <= tx < WORLD and 0 <= ty < HWORLD:
             return self.chunk(tx >> 6, ty >> 6)[3][((ty & 63) << 6) | (tx & 63)]
         return 1
 
     def biome_at(self, x, y):
         tx, ty = int(x // TILE), int(y // TILE)
-        if 0 <= tx < WORLD and 0 <= ty < WORLD:
+        if 0 <= tx < WORLD and 0 <= ty < HWORLD:
             return self.chunk(tx >> 6, ty >> 6)[2][((ty & 63) << 6) | (tx & 63)]
         return B_OCEAN
 
     def region_at(self, x, y):
         tx, ty = int(x // TILE), int(y // TILE)
-        if 0 <= tx < WORLD and 0 <= ty < WORLD:
+        if 0 <= tx < WORLD and 0 <= ty < HWORLD:
             return self.chunk(tx >> 6, ty >> 6)[4][((ty & 63) << 6) | (tx & 63)]
         return 0
 
+    def floor_at(self, x, y):
+        """La planta (interior bajo el mundo, plantas.py) en el punto (x, y) en píxeles, o None."""
+        return _plantas.floor_at(x, y) if y >= WORLD * TILE else None
+
     def region_name(self, x, y):
         tx, ty = x / TILE, y / TILE
+        if ty >= WORLD:
+            f = _plantas.floor_at(x, y)
+            return f['name'] if f else ''
         for p in PLACES:
             bp = planos.PLANOS[p['plan']]
             if abs(tx - p['x']) < len(bp[0]) / 2 + 6 and abs(ty - p['y']) < len(bp) / 2 + 6:

@@ -220,6 +220,19 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-09** — **Paso 4a: las plantas** (`plantas.py`, `server_plantas.py`), la base de los castillos de varias plantas.
+  - Debajo del mundo hay una franja de 512 filas (`mundo.HWORLD`, `BigMap.h`; `ih` sigue siendo donde acaba el mundo de
+    arriba). En ella, cada planta registrada (`plantas.floor`) se coloca sola, separada de las demás por 72 casillas de
+    nada (`T_VOID`, maciza y negra), y se genera de su plano (lo blanco del plano no es nada).
+  - Escaleras (`plantas.stairs` y `link`): un carácter del plano es una escalera que baja (`D_STAIR_DN`, boca oscura) o
+    sube (`D_STAIR_UP`); pisarla te lleva delante de la escalera con la que está unida, en otra planta o en el plano de un
+    lugar de arriba. La escalera por la que llegas no te devuelve hasta que te alejas de ella.
+  - Dentro: la luz de la planta (ni día ni noche), sin lluvia ni bandadas, el eco de la piedra, sin enemigos al azar, su
+    nombre al entrar y en el minimapa. En el mapa del mundo apareces en su lugar de arriba, y al morir vuelves a la gracia
+    más cercana a ese lugar.
+  - Prueba: `pruebas/t_plantas.py` (dos plantas de prueba unidas: se generan, se baja, no rebota, se sube; sin lluvia ni
+    enemigos; la gracia al morir).
+
 - **2026-12-09** — **Paso 3: el contenido recolocado, comprobado.** Los 18 pueblos y lugares y los 9 sitios están en llano,
   sin acantilados dentro ni solapes (el agua honda de los Palafitos, el Puerto, el Salto y el Recodo y la lava de la
   Fragua son de sus planos); capturas de la Puerta de Solmeria, los Palafitos, la Aldea de los Descendientes, la

@@ -579,12 +579,46 @@ class Terrain:
                 blades.append((r.randint(-10, 10), r.randint(0, 10), r.randint(-2, 2), r.randint(5, 10), (70, 120, 55), 1, c))
         live.append((x, y, d, blades))
 
+    def stair_decor(self, s, d, tx, ty, x0, y0):
+        """Escalera a otra planta (plantas.py): la que baja es una boca oscura con peldaños que se hunden hacia el norte; la que
+        sube, peldaños que van aclarándose hacia arriba. Con murete a los lados donde acaba la escalera."""
+        gm = self.gm
+        st = (150, 140, 124)
+        same = lambda ox: gm.decor[ty * gm.w + tx + ox] == d
+        if d == D_STAIR_DN:
+            pygame.draw.rect(s, (8, 7, 10), (x0, y0, TILE, TILE))
+            for k in range(5):                       # de abajo (cerca, claro) a arriba (lejos, a oscuras)
+                f = 1 - k / 5
+                yy = y0 + TILE - (k + 1) * 6
+                pygame.draw.rect(s, shade(st, 0.25 + 0.7 * f), (x0, yy, TILE, 5))
+                pygame.draw.line(s, shade(st, 0.35 + 0.85 * f), (x0, yy), (x0 + TILE - 1, yy), 1)
+            dk = pygame.Surface((TILE, 14), pygame.SRCALPHA)
+            for k in range(14):
+                pygame.draw.line(dk, (0, 0, 0, 220 - k * 15), (0, k), (TILE, k))
+            s.blit(dk, (x0, y0))
+        else:
+            for k in range(5):                       # de abajo (sombra) a arriba (luz)
+                f = k / 4
+                yy = y0 + TILE - (k + 1) * 6 - 2
+                pygame.draw.rect(s, shade(st, 0.7 + 0.45 * f), (x0, yy, TILE, 6))
+                pygame.draw.line(s, shade(st, 0.9 + 0.5 * f), (x0, yy), (x0 + TILE - 1, yy), 1)
+                pygame.draw.line(s, shade(st, 0.45), (x0, yy + 5), (x0 + TILE - 1, yy + 5), 1)
+            pygame.draw.rect(s, shade(st, 0.55), (x0, y0 + TILE - 2, TILE, 2))
+        for side in (-1, 1):
+            if not same(side):
+                xx = x0 if side < 0 else x0 + TILE - 5
+                pygame.draw.rect(s, shade(st, 0.62), (xx, y0, 5, TILE))
+                pygame.draw.line(s, shade(st, 1.15), (xx + (4 if side < 0 else 0), y0), (xx + (4 if side < 0 else 0), y0 + TILE - 1), 1)
+
     def draw_decor(self, s, d, tx, ty, x, y, inside=False):
         if d == D_MILLBASE:
             return
         if d == D_COBBLE:
             import gfx_pueblo
             s.blit(gfx_pueblo.cobble(tx * 7 + ty * 13), (x - TILE // 2, y - TILE // 2))
+            return
+        if d in (D_STAIR_DN, D_STAIR_UP):
+            self.stair_decor(s, d, tx, ty, x - TILE // 2, y - TILE // 2)
             return
         r = self.tile_rand(tx, ty, 7)
         x += r.randint(-5, 5)

@@ -20,6 +20,7 @@ from server_castillo import CastilloMixin
 from server_perrera import PerreraMixin
 from server_dones import DonesMixin
 from server_prologo import PrologoMixin
+from server_plantas import PlantasMixin
 import jefes as _J
 J_POSE_STAG = _J.POSE_ID['stagger']
 import personaje
@@ -235,7 +236,7 @@ class Ent:
 
 # =================================================================== mundo
 class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin, MagiaMixin, ArmasMixin, PrologoMixin, CasasMixin, MolinoMixin, CastilloMixin,
-            PerreraMixin, DonesMixin):
+            PerreraMixin, DonesMixin, PlantasMixin):
     def __init__(self, gm, mode, speed, players, hub=False):
         self.gm = gm
         self.mode = mode
@@ -944,6 +945,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
             self.mg_tick(dt)
             self.ar_tick(dt)
             self.pr_tick(dt)
+            self.fl_tick(dt)
         self.d_update(dt)
         self.check_wipe()
         for k in [k for k, e in self.ents.items() if not e.alive]:

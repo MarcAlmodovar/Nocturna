@@ -100,7 +100,7 @@ class StoryUI:
         for oy in (-1, 0, 1, -2, 2):
             for ox in (-1, 0, 1, -2, 2):
                 k = (gx + ox, gy + oy)
-                if 0 <= k[0] < mundo.NGC and 0 <= k[1] < mundo.NGC and not self.gm.has_chunk(*k):
+                if 0 <= k[0] < mundo.NGC and 0 <= k[1] < mundo.NGC_H and not self.gm.has_chunk(*k):
                     self.gm.chunk(*k)
                     return
 
@@ -110,7 +110,7 @@ class StoryUI:
         im = self.st_mini.get(k)
         if im is not None:
             return im
-        if not (0 <= gx < mundo.NGC and 0 <= gy < mundo.NGC):
+        if not (0 <= gx < mundo.NGC and 0 <= gy < mundo.NGC_H):
             return None
         if not self.gm.has_chunk(gx, gy):
             return None
@@ -139,7 +139,7 @@ class StoryUI:
                 im = self.story_chunk_img(gx, gy)
                 X, Y = gx * N * sc - ox, gy * N * sc - oy
                 if im is None:
-                    pygame.draw.rect(mm, (34, 30, 28), (X, Y, N * sc, N * sc))
+                    pygame.draw.rect(mm, (34, 30, 28) if gy < mundo.NGC else (0, 0, 0), (X, Y, N * sc, N * sc))
                     continue
                 if sc != 1:
                     im = pygame.transform.scale(im, (N * sc, N * sc))
@@ -333,7 +333,9 @@ class StoryUI:
             if (int(x // TILE) // DISC, int(y // TILE) // DISC) in self.st_seen:
                 X, Y = x * fz - ox, y * fz - oy
                 pygame.draw.polygon(mm, (255, 210, 90), [(X, Y - 5), (X + 4, Y), (X, Y + 5), (X - 4, Y)])
-        X, Y = self.px * fz - ox, self.py * fz - oy
+        import plantas
+        spx, spy = plantas.surface_pt(self.px, self.py)      # en una planta: dónde está, arriba
+        X, Y = spx * fz - ox, spy * fz - oy
         a = self.facing
         k = 1.6
         pygame.draw.polygon(mm, (255, 255, 255), [(X + math.cos(a) * 6 * k, Y + math.sin(a) * 6 * k), (X + math.cos(a + 2.5) * 4 * k, Y + math.sin(a + 2.5) * 4 * k),
@@ -529,6 +531,9 @@ class StoryUI:
                 mus = 'noche' if dark > 0.45 else 'dia'
         vol = 0.45 if self.me.get('dead') else (0.85 if mus in ('dia', 'pueblo', 'aldren') else 1.0)
         sf.music(mus, vol)
+        fl = self.gm.floor_at(self.px, self.py)
+        if amb is None and fl:
+            amb = (fl.get('snd', 'necro'), 0.45)          # dentro de una planta: el eco de la piedra
         if amb is None:
             b = self.gm.biome_at(self.px, self.py)
             amb = (self.AMB_BIOME.get(b, 'viento'), 0.8)

@@ -422,8 +422,10 @@ class StoryMixin:
         g = getattr(p, 'st_grace', None)
         if g is None:
             best, bd = None, 1e18
+            import plantas
+            sx, sy = plantas.surface_pt(p.x, p.y)       # en una planta, desde su lugar de arriba
             for gg in self.gm.graces:
-                d = (gg[0] - p.x) ** 2 + (gg[1] - p.y) ** 2
+                d = (gg[0] - sx) ** 2 + (gg[1] - sy) ** 2
                 if d < bd:
                     best, bd = gg, d
             g = best or self.gm.spawn

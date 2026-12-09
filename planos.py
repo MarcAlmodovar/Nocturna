@@ -485,7 +485,8 @@ def grace_pos(key):
 def stamp(key, sx, sy, X0, Y0, N, tiles, decor, biome):
     """Copia el plano `key` con su esquina en (sx, sy) dentro del trozo que empieza en (X0, Y0)."""
     bp = PLANOS[key]
-    loc = LOCAL.get(key, {})
+    import plantas
+    loc = {**LOCAL.get(key, {}), **plantas.local_marks(key)}     # con las escaleras a otras plantas
     for j, row in enumerate(bp):
         y = sy + j
         if not (Y0 <= y < Y0 + N):

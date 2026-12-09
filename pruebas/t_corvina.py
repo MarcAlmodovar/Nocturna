@@ -128,7 +128,7 @@ for i in range(30 * 30):
     if i == 200:
         shot('V_fase2')
 print('corvina fase 2', dict(moves))
-assert moves['murder'] + moves['flurry'] > 0, moves
+assert moves['murder'] + moves['flurry'] + moves['tormenta'] > 0, moves
 # a por ella
 b.invuln = False
 w.hurt_ent(b, b.mhp * 3, '', p)

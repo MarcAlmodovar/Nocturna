@@ -83,6 +83,7 @@ class JefesMixin:
         b.rolls = 0.0
         b.said = {}
         b.hitset = set()
+        b.combo = 0
 
     def j_get(self, k):
         bid = self.j_boss.get(k)
@@ -274,7 +275,7 @@ class JefesMixin:
                     b.gen = None
                     b.track = 0.0
                     b.interrupt = True
-                    b.idle_t = self.rnd.uniform(0.35, 0.9) * (0.7 if b.p2 else 1.0)
+                    b.idle_t = self.rnd.uniform(0.18, 0.6) * (0.6 if b.p2 else 1.0)
             return
         # entre ataques: andar hacia el jugador o rodearlo
         b.track = 0.0
@@ -304,6 +305,7 @@ class JefesMixin:
         if b.idle_t <= 0:
             mv = self.j_choose(b, tgt, dist)
             b.last_mv = mv
+            b.combo = 0
             b.gen = getattr(self, 'jm_' + mv)(b)
             b.wait = 0.0
 
@@ -346,6 +348,11 @@ class JefesMixin:
             if b.kind == 'lisandro':
                 return 'howl' if dist > 260 else 'bite'
             return 'lunge' if b.kind == 'ulric' else self.rnd.choice(['stab', 'daggers'])
+        # con rabia, su ataque propio (jefes.P2_MOVES), no más de una vez cada ocho segundos
+        p2m = J.P2_MOVES.get(b.kind)
+        if b.p2 and p2m and self.time - getattr(b, 'p2mv_t', -99.0) > 8.0 and self.rnd.random() < 0.24:
+            b.p2mv_t = self.time
+            return p2m
         if b.kind == 'bestia':
             return self.j_choose_bestia(b, tgt, dist, behind)
         if b.kind == 'corvina':
@@ -370,6 +377,32 @@ class JefesMixin:
         return self.rnd.choice(opts)
 
     # ================================================================ ayudas de los ataques
+    NOFOLLOW = {'taunt', 'weep', 'beg', 'howl', 'roar', 'thicket', 'stomp', 'roots', 'murder', 'daggers'} | set(J.P2_MOVES.values())
+
+    def j_recover(self, b, dur):
+        """Final de un ataque: a veces no se recupera y enlaza otro (eligiéndolo según dónde estés: si ruedas a su espalda,
+        se gira; si te alejas, te persigue); si no, se queda un momento (más corto con rabia). Hasta dos enlaces seguidos."""
+        tgt = self.players.get(b.target)
+        if tgt is not None and tgt.alive and not getattr(tgt, 'dead', False) and b.combo < (3 if b.p2 else 2):
+            dist = math.hypot(tgt.x - b.x, tgt.y - b.y)
+            pc = (0.55 if b.p2 else 0.35) * (1.25 if dist < 200 else 0.7)
+            if getattr(tgt, 'flask_cd', 0) > 0.3:
+                pc = 0.95                                   # te estás curando: no te deja
+            if self.rnd.random() < pc:
+                mv = None
+                for _ in range(4):
+                    mv = self.j_choose(b, tgt, dist)
+                    if mv not in self.NOFOLLOW and mv != b.last_mv:
+                        break
+                    mv = None
+                if mv is not None:
+                    b.combo += 1
+                    b.last_mv = mv
+                    yield self.j_pose_set(b, 'walk', 0.06 if b.p2 else 0.12)
+                    yield from getattr(self, 'jm_' + mv)(b)
+                    return
+        yield self.j_pose_set(b, 'over_r', dur * (0.6 if b.p2 else 0.78))
+
     def j_pose_set(self, b, name, dur, track=None):
         pid = J.POSE_ID[name]
         if b.pose != pid or name not in ('walk', 'idle'):
@@ -481,7 +514,7 @@ class JefesMixin:
         self.j_arc(b, 100, 0.95, 1.0, off=0.25)
         yield 0.1
         self.j_arc(b, 100, 0.95, 0.8, off=-0.25)
-        yield self.j_pose_set(b, 'over_r', 0.85)
+        yield from self.j_recover(b, 0.85)
 
     def jm_chain(self, b):
         """Cadena de tajos alternos: de dos a cuatro (cinco con rabia), el último retrasado."""
@@ -500,7 +533,7 @@ class JefesMixin:
             yield 0.06
             self.j_arc(b, 104, 1.15, 0.85 if not last else 1.15, off=0.0)
             yield 0.12
-        yield self.j_pose_set(b, 'over_r', 0.75)
+        yield from self.j_recover(b, 0.75)
 
     def jm_reap(self, b):
         """La Siega: se agacha y gira con las dos hoces abiertas."""
@@ -527,7 +560,7 @@ class JefesMixin:
         self.j_lunge(b, 620, 0.34, hit=1.1)
         yield 0.4
         b.track = 0
-        yield self.j_pose_set(b, 'over_r', 0.8)
+        yield from self.j_recover(b, 0.8)
 
     def jm_harvest(self, b):
         """(Rabia) Salta sobre ti y siega al caer."""
@@ -547,7 +580,7 @@ class JefesMixin:
         if self.rnd.random() < 0.5:
             yield from self.jm_reap(b)
         else:
-            yield self.j_pose_set(b, 'over_r', 1.0)
+            yield from self.j_recover(b, 1.0)
 
     # ================================================================ Lisandro, el Lobo de la Corona (garras, saltos, cadena y aullido)
     def j_choose_lisandro(self, b, tgt, dist, behind):
@@ -575,7 +608,7 @@ class JefesMixin:
             yield 0.05
             self.j_arc(b, 84, 1.0, 0.65 if not last else 1.0, kb=200)
             yield 0.08
-        yield self.j_pose_set(b, 'over_r', 0.55)
+        yield from self.j_recover(b, 0.55)
 
     def jm_bite(self, b):
         """Embestida a ras de suelo con un mordisco al final. Muy rápida."""
@@ -586,7 +619,7 @@ class JefesMixin:
         yield 0.32
         b.track = 0
         self.j_arc(b, 70, 0.6, 0.8, kb=300)
-        yield self.j_pose_set(b, 'over_r', 0.6)
+        yield from self.j_recover(b, 0.6)
 
     def jm_leap(self, b):
         """Salta sobre ti y cae con las garras (dos veces seguidas con rabia)."""
@@ -604,7 +637,7 @@ class JefesMixin:
             self.j_pose_set(b, 'jump_s', 0.22)
             self.j_slam(b, b.x, b.y, 100, 1.2, kb=380)
             yield 0.25
-        yield self.j_pose_set(b, 'over_r', 0.7)
+        yield from self.j_recover(b, 0.7)
 
     def jm_whip(self, b):
         """La cadena del collar: la agarra y la suelta como un látigo, muy lejos y en línea."""
@@ -621,7 +654,7 @@ class JefesMixin:
             self.j_arc(b, 190, 1.4, 0.9, kb=300)
             self.ev('jwhip', int(b.x), int(b.y), round(b.face, 2), 190)
             yield 0.15
-        yield self.j_pose_set(b, 'over_r', 0.6)
+        yield from self.j_recover(b, 0.6)
 
     def jm_howl(self, b):
         """Aúlla: a quien esté cerca le tiemblan las piernas (va más lento un rato). Detrás suele venir un salto."""
@@ -682,7 +715,7 @@ class JefesMixin:
         self.j_lunge(b, 520, 0.2, hit=1.2)
         yield 0.2
         self.j_arc(b, 100, 0.7, 0.9, kb=420)
-        yield self.j_pose_set(b, 'over_r', 0.7)
+        yield from self.j_recover(b, 0.7)
 
     def jm_antlers(self, b):
         """Barrido de cornamenta a un lado y, a veces, de vuelta al otro."""
@@ -696,7 +729,7 @@ class JefesMixin:
             yield 0.07
             self.j_arc(b, 124, 1.3, 1.0, kb=380, off=0.4 if i == 0 else -0.4)
             yield 0.15
-        yield self.j_pose_set(b, 'over_r', 0.6)
+        yield from self.j_recover(b, 0.6)
 
     def jm_kick(self, b):
         """Te has puesto detrás: coz con las patas de atrás."""
@@ -704,7 +737,7 @@ class JefesMixin:
         self.j_pose_set(b, 'thr_s', 0.2)
         self.j_arc(b, 100, 1.0, 1.1, kb=560, off=math.pi)
         yield 0.25
-        yield self.j_pose_set(b, 'over_r', 0.5)
+        yield from self.j_recover(b, 0.5)
 
     def jm_dcharge(self, b):
         """Embestida: rasca el suelo, brama y cruza el claro con la cornamenta por delante. Con rabia, vuelve a por ti."""
@@ -716,7 +749,7 @@ class JefesMixin:
             self.j_lunge(b, 720, 0.55, hit=1.35)
             yield 0.6
             b.track = 0
-        yield self.j_pose_set(b, 'over_r', 0.9)
+        yield from self.j_recover(b, 0.9)
 
     def jm_stomp(self, b):
         """Se encabrita y cae con las patas de delante: el suelo tiembla y salen raíces en corro."""
@@ -732,7 +765,7 @@ class JefesMixin:
             a = b.face + i / n * math.tau
             self.j_root(b, b.x + math.cos(a) * 170, b.y + math.sin(a) * 170, 0.5)
         yield 0.15
-        yield self.j_pose_set(b, 'over_r', 0.9)
+        yield from self.j_recover(b, 0.9)
 
     def jm_roots(self, b):
         """Brama y las raíces salen del suelo en fila hacia ti (en abanico, con rabia); la última, donde estás."""
@@ -770,7 +803,7 @@ class JefesMixin:
             a = i / 6 * math.tau + 0.3
             self.j_root(b, b.x + math.cos(a) * 140, b.y + math.sin(a) * 140, 0.45)
         yield 0.3
-        yield self.j_pose_set(b, 'over_r', 0.8)
+        yield from self.j_recover(b, 0.8)
 
     def jm_thicket(self, b):
         """(Rabia) La espesura: tres corros de raíces, cada uno más ancho, con huecos para pasar rodando."""
@@ -816,7 +849,7 @@ class JefesMixin:
             yield 0.05
             self.j_arc(b, 86, 0.85, 0.75 if not last else 1.0, kb=220)
             yield 0.1
-        yield self.j_pose_set(b, 'over_r', 0.55)
+        yield from self.j_recover(b, 0.55)
 
     def jm_thrusts(self, b):
         """Estocadas a fondo: cruza media sala con cada una. Dos o tres (cuatro con rabia)."""
@@ -828,7 +861,7 @@ class JefesMixin:
             self.j_lunge(b, 640, 0.18, hit=0.95)
             yield 0.2
             b.track = 0
-        yield self.j_pose_set(b, 'over_r', 0.6)
+        yield from self.j_recover(b, 0.6)
 
     def j_crow_spot(self, b, tgt):
         """Dónde vuelve a aparecer: a la espalda de quien persigue (del otro lado de donde estaba ella), dentro de la sala."""
@@ -866,7 +899,7 @@ class JefesMixin:
         if b.p2 and self.rnd.random() < 0.6:
             yield from self.jm_fence(b)
             return
-        yield self.j_pose_set(b, 'over_r', 0.5)
+        yield from self.j_recover(b, 0.5)
 
     def jm_murder(self, b):
         """Una bandada: los cuervos esperan en el aire a su alrededor y se lanzan, uno detrás de otro, a por ti."""
@@ -883,7 +916,7 @@ class JefesMixin:
             self.j_dag.append({'pr': pr, 't': pr['frz'], 'tgt': b.target, 'arena': b.arena})
         self.ev('jcrows', int(b.x), int(b.y), 2)
         yield 0.4
-        yield self.j_pose_set(b, 'over_r', 0.5)
+        yield from self.j_recover(b, 0.5)
 
     def jm_flurry(self, b):
         """(Rabia) Remolino de plumas: gira con el estoque y los cuervos alrededor; tres vueltas, cada una más ancha."""
@@ -925,7 +958,7 @@ class JefesMixin:
             yield 0.06
             self.j_arc(b, 96, 1.05, 0.8 if not last else 1.2)
             yield 0.12
-        yield self.j_pose_set(b, 'over_r', 0.8)
+        yield from self.j_recover(b, 0.8)
 
     def jm_charge(self, b):
         """Embestida a cuatro patas: se agacha, rasca el suelo y cruza la pradera. Al final se queda resoplando."""
@@ -936,7 +969,7 @@ class JefesMixin:
         self.j_lunge(b, 660, 0.5, hit=1.3)
         yield 0.55
         b.track = 0
-        yield self.j_pose_set(b, 'over_r', 1.0)
+        yield from self.j_recover(b, 1.0)
 
     def jm_maul(self, b):
         """Se levanta sobre las patas de atrás y cae con las dos zarpas. Espera a que ruedes antes de tiempo."""
@@ -949,7 +982,7 @@ class JefesMixin:
         fx, fy = self.j_front(b, 70)
         self.j_slam(b, fx, fy, 104, 1.5, kb=440)
         yield 0.15
-        yield self.j_pose_set(b, 'over_r', 0.95)
+        yield from self.j_recover(b, 0.95)
 
     def jm_pounce(self, b):
         """(Rabia) Salta sobre ti desde lejos y te aplasta al caer."""
@@ -969,7 +1002,7 @@ class JefesMixin:
         if self.rnd.random() < 0.5:
             yield from self.jm_claws(b)
             return
-        yield self.j_pose_set(b, 'over_r', 0.9)
+        yield from self.j_recover(b, 0.9)
 
     def jm_roar(self, b):
         """(Rabia) Ruge: empuja a todos y les quita el equilibrio. Lo que viene detrás suele ser una embestida."""
@@ -998,7 +1031,7 @@ class JefesMixin:
         self.j_pose_set(b, 'back_s', 0.2)
         self.j_arc(b, 104, 2.4, 1.0)
         yield 0.2
-        yield self.j_pose_set(b, 'over_r', 0.6)
+        yield from self.j_recover(b, 0.6)
 
     # ================================================================ Sir Gaspar, el Heraldo Cojo (martillo y daga)
     def jm_overhead(self, b):
@@ -1017,7 +1050,7 @@ class JefesMixin:
         if self.rnd.random() < 0.3 + (0.2 if b.p2 else 0):
             yield from self.jm_stab(b)
             return
-        yield self.j_pose_set(b, 'over_r', 0.95)
+        yield from self.j_recover(b, 0.95)
 
     def jm_sweep(self, b):
         """Barridos con el martillo: ida, vuelta y, a veces, un martillazo para rematar."""
@@ -1036,7 +1069,7 @@ class JefesMixin:
         if self.rnd.random() < 0.45:
             yield from self.jm_overhead(b)
             return
-        yield self.j_pose_set(b, 'over_r', 0.85)
+        yield from self.j_recover(b, 0.85)
 
     def jm_stab(self, b):
         """Puñalada rápida con la daga: castiga al que se queda pegado."""
@@ -1045,7 +1078,7 @@ class JefesMixin:
         self.j_pose_set(b, 'stab_s', 0.25)
         self.j_lunge(b, 640, 0.2, hit=0.95)
         yield 0.3
-        yield self.j_pose_set(b, 'over_r', 0.6)
+        yield from self.j_recover(b, 0.6)
 
     def jm_daggers(self, b):
         """Dagas de luz: aparecen en el aire y se lanzan a destiempo, para cortarte la voltereta."""
@@ -1063,7 +1096,7 @@ class JefesMixin:
             self.projs.append(pr)
             self.j_dag.append({'pr': pr, 't': pr['frz'], 'tgt': b.target, 'arena': b.arena})
         yield 0.3
-        yield self.j_pose_set(b, 'over_r', 0.5)
+        yield from self.j_recover(b, 0.5)
 
     def jm_leap(self, b):
         """Salta con el martillo en alto y aplasta donde estabas."""
@@ -1080,7 +1113,7 @@ class JefesMixin:
         self.j_pose_set(b, 'jump_s', 0.3)
         self.j_slam(b, b.x + math.cos(b.face) * 30, b.y + math.sin(b.face) * 30, 125, 1.5)
         yield 0.3
-        yield self.j_pose_set(b, 'over_r', 1.05)
+        yield from self.j_recover(b, 1.05)
 
     def jm_turn(self, b):
         """Si te pones a su espalda: se gira con un barrido de martillo."""
@@ -1089,7 +1122,7 @@ class JefesMixin:
         self.j_pose_set(b, 'back_s', 0.18)
         yield 0.06
         self.j_arc(b, 110, 1.4, 0.9)
-        yield self.j_pose_set(b, 'over_r', 0.6)
+        yield from self.j_recover(b, 0.6)
 
     def jm_gold(self, b):
         """(Luz del Heraldo) Martillo de luz: golpe enorme y, tras él, una onda de luz más grande."""
@@ -1102,7 +1135,7 @@ class JefesMixin:
         self.j_arc(b, 120, 0.6, 1.5, kb=460)
         self.j_slam(b, fx, fy, 95, 1.0)
         self.circle(fx, fy, 230, 0.55, b.dmg * 0.8, 'sagrado', owner=b.id)
-        yield self.j_pose_set(b, 'over_r', 1.1)
+        yield from self.j_recover(b, 1.1)
 
     def jm_light(self, b):
         """(Luz del Heraldo) Cadena larga alternando martillo y martillo de luz."""
@@ -1124,7 +1157,118 @@ class JefesMixin:
             else:
                 self.j_arc(b, 114, 1.2, 1.0)
             yield 0.12
-        yield self.j_pose_set(b, 'over_r', 1.0)
+        yield from self.j_recover(b, 1.0)
+
+    # ================================================================ los ataques de la fase 2 (jefes.P2_MOVES)
+    def jm_gransiega(self, b):
+        """Ulric: la Gran Siega. Tres embestidas seguidas, girando con las hoces al final de cada una, y un corte en cruz."""
+        self.j_say(b, 'p2', 0.3)
+        yield self.j_pose_set(b, 'summon', 0.45, 2.0)
+        for i in range(3):
+            yield self.j_pose_set(b, 'hook_w', 0.42 if i == 0 else self.j_delay(b, 0.22), 5.0)
+            b.track = 0.9
+            self.j_pose_set(b, 'hook_s', 0.32)
+            self.j_lunge(b, 700, 0.3, hit=1.0)
+            yield 0.32
+            b.track = 0
+            self.j_slam_spin(b, 118, 0.75)
+            yield 0.14
+        yield from self.jm_cross(b)
+
+    def jm_juicio(self, b):
+        """Gaspar: el Juicio del Heraldo. Alza el martillo y caen columnas de luz donde estás, una tras otra (cinco), y
+        remata con el martillo de luz."""
+        yield self.j_pose_set(b, 'gold_w', 0.6, 2.0)
+        self.j_pose_set(b, 'summon', 2.3)
+        b.track = 0
+        for i in range(5):
+            tgt = self.players.get(b.target)
+            if tgt is not None and tgt.alive:
+                lead = 0.22 if i % 2 else 0.0                    # una de cada dos, adelantada a donde vas
+                self.circle(tgt.x + getattr(tgt, 'vx', 0) * lead, tgt.y + getattr(tgt, 'vy', 0) * lead, 74, 0.7,
+                            b.dmg * 0.85, 'sagrado', owner=b.id, pillar=1)
+            yield 0.36 if not b.p2 else 0.32
+        yield 0.3
+        yield from self.jm_gold(b)
+
+    def jm_hambre(self, b):
+        """La Bestia: hambre. Ruge bajito y se lanza a zarpazos sin parar (seis o siete, cada vez más rápidos), avanzando,
+        y acaba cayendo con las dos zarpas."""
+        self.j_say(b, 'p2', 0.3)
+        self.ev('jroar', int(b.x), int(b.y), 0)
+        n = self.rnd.randint(6, 7)
+        for i in range(n):
+            w, s_ = ('side_w', 'side_s') if i % 2 == 0 else ('back_w', 'back_s')
+            yield self.j_pose_set(b, w, max(0.12, 0.4 - i * 0.05), 4.0)
+            b.track = 0
+            self.j_pose_set(b, s_, 0.13)
+            self.j_lunge(b, 380, 0.12)
+            yield 0.05
+            self.j_arc(b, 98, 1.05, 0.7)
+            yield 0.07
+        yield from self.jm_maul(b)
+
+    def jm_tormenta(self, b):
+        """Corvina: la tormenta de plumas. Se deshace en cuervos tres veces seguidas, cada vez a tu espalda con una
+        estocada, y suelta la bandada al final."""
+        for i in range(3):
+            yield self.j_pose_set(b, 'vanish', 0.3 if i else 0.4, 2.0)
+            self.ev('jcrows', int(b.x), int(b.y), 0)
+            b.invuln = True
+            b.track = 0
+            self.j_pose_set(b, 'gone', 0.4)
+            yield 0.4 + self.rnd.uniform(0, 0.25)
+            tgt = self.players.get(b.target)
+            if tgt is not None and tgt.alive:
+                b.x, b.y = self.j_crow_spot(b, tgt)
+                b.face = math.atan2(tgt.y - b.y, tgt.x - b.x)
+            self.ev('jcrows', int(b.x), int(b.y), 1)
+            yield self.j_pose_set(b, 'appear', 0.24)
+            b.invuln = False
+            self.j_pose_set(b, 'stab_s', 0.18)
+            self.j_lunge(b, 460, 0.14, hit=1.0)
+            yield 0.2
+        yield from self.jm_murder(b)
+
+    def jm_estampida(self, b):
+        """El Ciervo: estampida. Cruza el claro tres veces, y por donde pasa salen raíces detrás de él."""
+        for i in range(3):
+            yield self.j_pose_set(b, 'stab_w', 0.7 if i == 0 else 0.38, 5.0)
+            self.ev('jroar', int(b.x), int(b.y), 0)
+            x0, y0 = b.x, b.y
+            b.track = 0.5
+            self.j_pose_set(b, 'stab_s', 0.55)
+            self.j_lunge(b, 760, 0.5, hit=1.3)
+            yield 0.52
+            b.track = 0
+            for k in range(6):
+                u = (k + 0.5) / 6
+                self.j_root(b, x0 + (b.x - x0) * u, y0 + (b.y - y0) * u, 0.3 + k * 0.06, r=38, mult=0.8)
+        yield from self.jm_stomp(b)
+
+    def jm_caceria(self, b):
+        """Lisandro: la cacería. Aúlla (te tiemblan las piernas), salta sobre ti tres veces y remata con un mordisco."""
+        yield self.j_pose_set(b, 'summon', 0.5, 2.0)
+        self.ev('jroar', int(b.x), int(b.y), 1)
+        self.ev('jhowl', int(b.x), int(b.y))
+        for v in self.victims_of_enemy(b.x, b.y, 430):
+            if hasattr(v, 'status'):
+                v.status['slow'] = [2.0, 0.6]
+        for i in range(3):
+            tgt = self.players.get(b.target)
+            yield self.j_pose_set(b, 'jump_w', 0.34 if i == 0 else 0.2, 5.0)
+            b.track = 0
+            tx, ty = (tgt.x, tgt.y) if tgt else self.j_front(b, 220)
+            t = 0.42
+            d = math.hypot(tx - b.x, ty - b.y)
+            b.face = math.atan2(ty - b.y, tx - b.x)
+            self.j_pose_set(b, 'jump_a', t)
+            self.j_lunge(b, min(1000, d / t), t)
+            yield t
+            self.j_pose_set(b, 'jump_s', 0.2)
+            self.j_slam(b, b.x, b.y, 100, 1.1, kb=360)
+            yield 0.18
+        yield from self.jm_bite(b)
 
     # ================================================================ muerte
     def j_death(self, e, p):

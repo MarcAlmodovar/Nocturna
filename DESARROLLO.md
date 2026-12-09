@@ -221,6 +221,18 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-09** — **Jefes más duros (parte A del pedido del usuario: «quitan poco, y sus patrones son simples»).**
+  Decisión del usuario: dificultad «tipo Margit».
+  - Doble de daño y +40% de vida (Ulric, jefe del prólogo, ×1,6 y +20%).
+  - Combos que enlazan: todos los ataques acaban en `server_jefes.j_recover`, que a veces no se recupera y sigue con otro
+    elegido según dónde estés (hasta 2 enlaces, 3 con rabia; casi siempre si te curas). Recuperaciones más cortas (×0,78,
+    ×0,6 con rabia) y menos respiro entre ataques.
+  - Fase 2 con un ataque propio de cada jefe (`jefes.P2_MOVES`, como mucho cada 8 s): la Gran Siega de Ulric (tres
+    embestidas con giro y cruz), el Juicio del Heraldo de Gaspar (cinco columnas de luz donde estás y martillo de luz),
+    el Hambre de la Bestia (6–7 zarpazos cada vez más rápidos y caída), la Tormenta de plumas de Corvina (tres veces a tu
+    espalda y la bandada), la Estampida del Ciervo (tres cruces dejando raíces y pisotón) y la Cacería de Lisandro
+    (aullido, tres saltos y mordisco).
+
 - **2026-12-09** — **Paso 4d: pulido del castillo.** El Salón de los Cuervos ya no está vacío: la alfombra roja de la
   Castellana de la escalera a la estatua del cuervo (`D_RUG`, pieza de suelo con orla y el cuervo bordado,
   `gfx_pueblo.rug`) y seis perchas de hierro con sus cuervos contra los muros (`D_PERCH`, `gfx_pueblo._perch`), con el

@@ -43,7 +43,7 @@ for _k, _a in ARENAS.items():
 # jefes: vida, daño, velocidad, radio, tamaño de dibujo, runas, fase 2 (fracción de vida); al caer dan su alma (magia.SOULS)
 DEFS = {
     'ulric': dict(
-        n='Ulric, el Cosechador', t='Verdugo de la Guardia Gris', hp=1150, dmg=17, spd=118, r=20, scale=1.55, runes=900,
+        n='Ulric, el Cosechador', t='Verdugo de la Guardia Gris', hp=1380, dmg=28, spd=118, r=20, scale=1.55, runes=900,
         p2=0.5, retreat=False,
         col=(58, 52, 56), col2=(170, 40, 40),
         say={'start': ['Otro para la Cosecha. Arrodíllate y no dolerá.', 'Te escapaste del carro... el Rey odia que le falte grano.'],
@@ -52,7 +52,7 @@ DEFS = {
              'kill': ['Uno más para el granero.'],
              'die': ['Las hoces... no eran... para mí...']}),
     'gaspar': dict(
-        n='Sir Gaspar, el Heraldo Cojo', t='Comandante de la Guardia Gris', hp=2050, dmg=24, spd=104, r=21, scale=1.7, runes=2400,
+        n='Sir Gaspar, el Heraldo Cojo', t='Comandante de la Guardia Gris', hp=2870, dmg=48, spd=104, r=21, scale=1.7, runes=2400,
         p2=0.55, retreat=True,
         col=(112, 116, 128), col2=(230, 196, 90),
         say={'start': ['Así que eres tú. Esperaba algo más... alto.', 'El Rey me pidió tu cabeza. No te la pediré dos veces.'],
@@ -63,7 +63,7 @@ DEFS = {
              'die': ['Bien... muy bien. Ya sabes lo que eres. Nos veremos en Solmeria.']}),
     # H4b: Ruperto, el molinero de Brezal. Se tragó con la harina un Resquicio que venía en el trigo de la Cosecha de Espigal.
     'bestia': dict(
-        n='Ruperto, la Bestia del Molino', t='El molinero de Brezal', hp=1500, dmg=20, spd=132, r=26, scale=2.05, runes=1500,
+        n='Ruperto, la Bestia del Molino', t='El molinero de Brezal', hp=2100, dmg=40, spd=132, r=26, scale=2.05, runes=1500,
         p2=0.5, retreat=False,
         col=(96, 68, 46), col2=(150, 40, 30),
         say={'start': ['¡FUERA! ¡Fuera de mi molino!', 'Be... ¿Benita? No... tú no hueles a harina.'],
@@ -75,7 +75,7 @@ DEFS = {
     # H4d: Lady Corvina, la castellana del Castillo Gris. Cría los cuervos que llevan los mensajes del Rey y manda a los niños de
     # la Cosecha a la Perrera Real, a dar de comer a Lisandro. Esgrima rápida; se deshace en cuervos y vuelve a tu espalda.
     'corvina': dict(
-        n='Lady Corvina, la Castellana Cuervo', t='Señora del Castillo Gris', hp=1750, dmg=19, spd=150, r=18, scale=1.6, runes=2800,
+        n='Lady Corvina, la Castellana Cuervo', t='Señora del Castillo Gris', hp=2450, dmg=38, spd=150, r=18, scale=1.6, runes=2800,
         p2=0.5, retreat=False,
         col=(40, 36, 48), col2=(150, 30, 60),
         say={'start': ['Has dejado sin cena al perro del Rey. Alguien tendrá que ocupar su plato.', 'Mis cuervos me lo cuentan todo. De ti, poco bueno.'],
@@ -89,7 +89,7 @@ DEFS = {
     # hizo su perro de caza. Ya no recuerda que fue humano, pero te huele «a casa». En la fase 1 está encadenado al poste
     # (no se aleja de él más que la cadena); en la 2 la arranca. Con rabia a veces se arrodilla y suplica: tu ventana.
     'lisandro': dict(
-        n='Lisandro, el Lobo de la Corona', t='El perro del Rey', hp=2300, dmg=22, spd=190, r=20, scale=1.7, runes=4000,
+        n='Lisandro, el Lobo de la Corona', t='El perro del Rey', hp=3220, dmg=44, spd=190, r=20, scale=1.7, runes=4000,
         p2=0.5, retreat=False, chain=230,
         col=(96, 92, 100), col2=(210, 176, 80),
         say={'start': ['¡GRRAAAH!', 'El Rey dice... que no pare. Que no pare nunca.'],
@@ -101,7 +101,7 @@ DEFS = {
     # H4e: el guardián del Bosque Umbrío, puesto por los Primeros. Desde que el Rey levantó la Perrera Real en su bosque, sus
     # cazadores y Lisandro le han matado la manada; ahora embiste a todo el que huela al Rey. No habla: brama.
     'ciervo': dict(
-        n='El Ciervo de Musgo', t='Guardián del Bosque Umbrío', hp=1900, dmg=21, spd=170, r=30, scale=1.0, runes=3000,
+        n='El Ciervo de Musgo', t='Guardián del Bosque Umbrío', hp=2660, dmg=42, spd=170, r=30, scale=1.0, runes=3000,
         p2=0.5, retreat=False,
         col=(70, 92, 52), col2=(150, 200, 110),
         say={'start': ['(Baja la cornamenta. El musgo se le eriza como el pelo de un perro.)', '(Brama. El bosque entero brama con él.)'],
@@ -110,6 +110,11 @@ DEFS = {
              'kill': ['(Te huele un momento. Luego vuelve al centro del claro, cojeando.)'],
              'die': ['(Se arrodilla despacio, como si fuera a dormir.)']}),
 }
+
+# 2026-12-09 (usuario: «quitan poco, y sus patrones son simples»): el doble de daño y un 40% más de vida, combos que
+# enlazan (server_jefes.j_recover) y, con rabia, un ataque propio de cada jefe que solo sale en la fase 2:
+P2_MOVES = {'ulric': 'gransiega', 'gaspar': 'juicio', 'bestia': 'hambre', 'corvina': 'tormenta', 'ciervo': 'estampida',
+            'lisandro': 'caceria'}
 
 DEATH_T = 3.2      # lo que dura la caída del jefe antes de darte su alma
 

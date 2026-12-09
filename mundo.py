@@ -446,6 +446,17 @@ class Plan:
             for gx in range(int(x0) // GCH, int(x1) // GCH + 1):
                 for gy in range(int(y0) // GCH, int(y1) // GCH + 1):
                     self.flat_idx.setdefault((gx, gy), []).append(self.flats[fi])
+        # estructuras con alturas propias (planos.HEIGHTS: patios, adarves, terrazas de un castillo): su suelo es el de la
+        # zona llana más lo que diga su capa de alturas
+        self.hstructs = []
+        self.hstruct_idx = {}
+        for (sx, sy, w, h, bp, key), f in zip(self.structs, self.flats):
+            if bp in planos.HEIGHTS:
+                hs = (sx, sy, w, h, bp, f[-1])
+                self.hstructs.append(hs)
+                for gx in range((sx - 12) // GCH, (sx + w + 12) // GCH + 1):
+                    for gy in range((sy - 12) // GCH, (sy + h + 12) // GCH + 1):
+                        self.hstruct_idx.setdefault((gx, gy), []).append(hs)
         self.site_idx = {}
         for st in self.sites:
             self.site_idx.setdefault((st['x'] // GCH, st['y'] // GCH), []).append(st)
@@ -520,6 +531,13 @@ class Plan:
         a = math.atan2(dy, dx)
         rr = 0.905 + 0.05 * math.sin(a * 3 + 1.3) + 0.035 * math.sin(a * 7 + 0.4) + 0.05 * (fbm(x / SC, y / SC, 900, 7, 2) - 0.5)
         return (rr - d) * WORLD / 2
+
+    def hstruct_at(self, tx, ty, m=0):
+        """La estructura con alturas propias que cubre la casilla (tx, ty) (con m casillas de margen), o None."""
+        for hs in self.hstruct_idx.get((int(tx) // GCH, int(ty) // GCH), ()):
+            if hs[0] - m <= tx < hs[0] + hs[2] + m and hs[1] - m <= ty < hs[1] + hs[3] + m:
+                return hs
+        return None
 
     def base_level(self, x, y):
         """Altura (entera) del terreno en (x, y) como la calcula la generación, sin las zonas llanas."""
@@ -753,6 +771,7 @@ def _gen_iter(gx, gy):
     rivers = P.river_idx.get(k, ())
     lakes = [(c, rr) for c, rr in P.lakes if abs(c[0] - X0 - N / 2) < rr + N + 20 and abs(c[1] - Y0 - N / 2) < rr + N + 20]
     flats = P.flat_idx.get(k, ())
+    hsl = P.hstruct_idx.get(k, ())
     scx, scy = SOL_C
     sol_mid = (SOL_R0 + SOL_R1) / 2
 
@@ -826,6 +845,11 @@ def _gen_iter(gx, gy):
                 if d_ < 8:
                     u = d_ / 8
                     m = (f[-1] + 0.5) * (1 - u) + m * u
+            for (sx_, sy_, w_, h_, bp_, blv) in hsl:
+                if sx_ <= tx < sx_ + w_ and sy_ <= ty < sy_ + h_:
+                    c_ = planos.HEIGHTS[bp_][ty - sy_][tx - sx_]
+                    m = blv + (int(c_) if c_.isdigit() else 0) + 0.5
+                    break
             lvl[e] = max(0, min(MAXL, int(m)))
 
     def L_(x, y):
@@ -886,12 +910,15 @@ def _gen_iter(gx, gy):
             hsh = _h(tx, ty, 5)
             road = rd < 1.7 + (hsh - 0.5) * 0.8
             inner_sol = SOL_R0 - 30 < ds < sol_mid + 4        # la cara de dentro del anillo de Solmeria: sin escaleras
+            inh = bool(hsl) and any(sx_ - 1 <= tx < sx_ + w_ + 1 and sy_ - 1 <= ty < sy_ + h_ + 1 for (sx_, sy_, w_, h_, bp_, blv) in hsl)
+            if inh:
+                inner_sol = True                               # un castillo: solo las escaleras de su plano
             # acantilado (al sur de un escalón) o reborde (a los lados y detrás)
             cliff = 0
             top = is_face(i, j)
             if top:
                 cliff = 1
-                if road or rd < 2.4:
+                if (road or rd < 2.4) and not inh:
                     cliff = 2
                 elif not inner_sol:
                     col = tx // 23
@@ -903,7 +930,7 @@ def _gen_iter(gx, gy):
                     hn = L_(i + ox, j + oy)
                     if hn < lv and (oy != 1 or W_(i + ox, j + oy)) and not is_face(i + ox, j + oy):
                         cliff = 1
-                        if road or rd < 2.4:
+                        if (road or rd < 2.4) and not inh:
                             cliff = 2
                         elif not inner_sol:
                             along = ty if ox else tx
@@ -980,7 +1007,16 @@ def _gen_iter(gx, gy):
     for (sx, sy, w, h, bp, key) in P.struct_idx.get(k, ()):
         if sx + w < X0 or sx >= X0 + N or sy + h < Y0 or sy >= Y0 + N:
             continue
-        planos.stamp(bp, sx, sy, X0, Y0, N, tiles, decor, biome)
+        if bp in planos.HEIGHTS:
+            keep = {ii: tiles[ii] for ii in range(N * N) if tiles[ii] == T_CLIFF and
+                    sx <= X0 + ii % N < sx + w and sy <= Y0 + ii // N < sy + h}
+            planos.stamp(bp, sx, sy, X0, Y0, N, tiles, decor, biome)
+            for ii in keep:
+                # el muro de contención de un patio más alto se queda, salvo que el plano ponga ahí un muro o una escalera
+                if tiles[ii] not in (T_WALL, T_STAIRS):
+                    tiles[ii], decor[ii] = T_CLIFF, 0
+        else:
+            planos.stamp(bp, sx, sy, X0, Y0, N, tiles, decor, biome)
     # claros alrededor de las gracias
     for (gx_, gy_) in P.graces:
         cx, cy = gx_ // TILE, gy_ // TILE

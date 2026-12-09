@@ -181,7 +181,16 @@ class Terrain:
     def is_face(self, tx, ty):
         return self.gm.tile(tx, ty) in (T_CLIFF, T_STAIRS) and self.face_top(tx, ty) > 0
 
+    def masonry(self, tx, ty):
+        """¿Es (tx, ty) parte de un castillo con alturas propias (planos.HEIGHTS)? Sus escalones son muros de sillería."""
+        if not getattr(self.gm, 'big', False):
+            return False
+        import mundo
+        return mundo.plan().hstruct_at(tx, ty, 1) is not None
+
     def cliff_rock(self, tx, ty):
+        if self.masonry(tx, ty):
+            return (126, 121, 114)
         b = self.gm.biome[ty * self.gm.w + tx] if 0 <= tx < self.gm.w and 0 <= ty < self.gm.h else B_PLAINS
         return {B_SNOW: (150, 154, 164), B_VOLCANO: (72, 62, 60), B_DESERT: (164, 128, 92), B_CRYSTAL: (98, 88, 118),
                 B_CURSED: (88, 82, 92), B_BEACH: (150, 136, 112), B_SWAMP: (92, 88, 74)}.get(b, (112, 104, 94))
@@ -196,6 +205,8 @@ class Terrain:
             else:
                 b = gm.biome[ty * gm.w + tx] if 0 <= tx < gm.w and 0 <= ty < gm.h else B_PLAINS
                 c = TILE_COLORS[BIOMES[b]['ground']] if t == T_CLIFF else TILE_COLORS[T_STAIRS]
+                if t == T_CLIFF and self.masonry(tx, ty):
+                    c = TILE_COLORS[T_FLOOR]             # el adarve de un castillo: losas
         h = ((tx * 92837111) ^ (ty * 689287499)) & 255
         k = 0.93 + (h / 255) * 0.12
         lv = self.H(tx, ty)
@@ -329,6 +340,9 @@ class Terrain:
             n = up + dn + 1
             f0, f1 = up / n, (up + 1) / n                  # qué trozo del acantilado es esta casilla (0 arriba, 1 abajo)
             rc = self.cliff_rock(tx, ty)
+            if t == T_CLIFF and self.masonry(tx, ty):
+                self.ashlar(s, tx, ty, x0, y0, rc, up, dn, f0)
+                return
             if t == T_STAIRS:
                 # escalones tallados en la roca
                 pygame.draw.rect(s, shade(rc, 0.62), (x0, y0, TILE, TILE))
@@ -389,6 +403,27 @@ class Terrain:
         h0 = self.H(tx, ty)
         rc = self.cliff_rock(tx, ty)
         sides = [(ox, oy) for (ox, oy) in ((-1, 0), (1, 0), (0, -1), (0, 1)) if self.H(tx + ox, ty + oy) < h0]
+        if t == T_CLIFF and self.masonry(tx, ty):
+            # el pretil del adarve o de la terraza: un murete con almenas hacia el lado que baja
+            gc = self.base_color(tx, ty)
+            for (ox, oy) in sides:
+                if ox:
+                    xs = x0 + TILE - 9 if ox > 0 else x0
+                    pygame.draw.rect(s, shade(rc, 0.8), (xs, y0, 9, TILE))
+                    pygame.draw.line(s, shade(rc, 1.2), (xs + (0 if ox > 0 else 8), y0), (xs + (0 if ox > 0 else 8), y0 + TILE - 1), 1)
+                    for k in range(0, TILE, 12):
+                        pygame.draw.rect(s, shade(rc, 1.05), (xs + 1, y0 + k + 1, 7, 7))
+                        pygame.draw.rect(s, shade(rc, 0.6), (xs + 1, y0 + k + 1, 7, 7), 1)
+                elif oy < 0:
+                    pygame.draw.rect(s, shade(rc, 0.8), (x0, y0, TILE, 9))
+                    pygame.draw.line(s, shade(rc, 1.2), (x0, y0 + 8), (x0 + TILE - 1, y0 + 8), 1)
+                    for k in range(0, TILE, 12):
+                        pygame.draw.rect(s, shade(rc, 1.05), (x0 + k + 1, y0 + 1, 7, 7))
+                        pygame.draw.rect(s, shade(rc, 0.6), (x0 + k + 1, y0 + 1, 7, 7), 1)
+                else:
+                    pygame.draw.rect(s, shade(rc, 0.85), (x0, y0 + TILE - 10, TILE, 10))
+                    pygame.draw.line(s, shade(gc, 1.2), (x0, y0 + TILE - 11), (x0 + TILE, y0 + TILE - 11), 2)
+            return
         if t == T_STAIRS:
             sc = TILE_COLORS[T_STAIRS]
             pygame.draw.rect(s, shade(sc, 0.9), (x0, y0, TILE, TILE))
@@ -428,6 +463,44 @@ class Terrain:
         if r.random() < 0.3:
             xx, yy = x0 + r.randint(8, 24), y0 + r.randint(8, 24)
             pygame.draw.ellipse(s, shade(rc, 0.9), (xx - 4, yy - 3, 8, 6))
+
+    def ashlar(self, s, tx, ty, x0, y0, rc, up, dn, f0):
+        """Muro de sillería (la cara de un escalón dentro de un castillo): hiladas de sillares a matajunta, más oscuro abajo;
+        arriba, el parapeto con sus almenas; abajo, el zócalo."""
+        r = self.tile_rand(tx, ty, 43)
+        n = up + dn + 1
+        for k in range(4):
+            fk = (up + (k + 0.5) / 4) / n
+            yy = y0 + k * 8
+            row = (ty * 4 + k)
+            pygame.draw.rect(s, shade(rc, 1.04 - 0.38 * fk), (x0, yy, TILE, 8))
+            pygame.draw.line(s, shade(rc, 0.55 - 0.15 * fk), (x0, yy + 7), (x0 + TILE - 1, yy + 7), 1)
+            off = 0 if row % 2 else 8
+            for xx in range(x0 - 16 + off + (tx * 32) % 16, x0 + TILE, 16):
+                if x0 <= xx < x0 + TILE:
+                    pygame.draw.line(s, shade(rc, 0.55 - 0.15 * fk), (xx, yy), (xx, yy + 7), 1)
+                    if xx + 1 < x0 + TILE:
+                        pygame.draw.line(s, shade(rc, 1.18 - 0.3 * fk), (xx + 1, yy), (xx + 1, yy + 6), 1)
+            if r.random() < 0.12:
+                xx = x0 + r.randint(2, 22)
+                pygame.draw.rect(s, shade(rc, 0.85 - 0.2 * fk), (xx, yy + 1, r.randint(5, 9), 5))      # un sillar más oscuro
+        if r.random() < 0.08 and dn > 0:
+            pygame.draw.line(s, (78, 108, 60), (x0 + r.randint(4, 28), y0), (x0 + r.randint(4, 28), y0 + TILE), 2)   # hiedra
+        if up == 0:
+            # el parapeto: almenas y troneras
+            pygame.draw.rect(s, shade(rc, 1.12), (x0, y0, TILE, 6))
+            for k in range(0, TILE, 16):
+                xx = x0 + k + (tx * 32) % 16 // 2
+                pygame.draw.rect(s, shade(rc, 0.35), (xx + 5, y0, 6, 4))
+            pygame.draw.line(s, shade(rc, 1.35), (x0, y0), (x0 + TILE - 1, y0), 1)
+            pygame.draw.line(s, shade(rc, 0.6), (x0, y0 + 6), (x0 + TILE - 1, y0 + 6), 1)
+        if dn == 0:
+            pygame.draw.rect(s, shade(rc, 0.45), (x0, y0 + TILE - 5, TILE, 5))           # el zócalo
+            pygame.draw.line(s, shade(rc, 0.75), (x0, y0 + TILE - 5), (x0 + TILE - 1, y0 + TILE - 5), 1)
+        for side in (-1, 1):
+            if not self.is_face(tx + side, ty) and self.H(tx + side, ty) < self.face_top(tx, ty):
+                xx = x0 if side < 0 else x0 + TILE - 5
+                pygame.draw.rect(s, shade(rc, 0.7 if side > 0 else 0.92), (xx, y0, 5, TILE))     # la esquina del muro
 
     def tile_detail(self, s, t, tx, ty, x0, y0):
         gm = self.gm

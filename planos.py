@@ -442,6 +442,11 @@ CH_DECOR = {'P': D_PILLAR, 'S': D_STATUE, 'T': D_TREE, 't': D_TENT, 'F': D_CAMPF
             '*': D_PALM, '$': D_DUMMY, '&': D_RACK, ';': D_JARS}
 
 
+# Alturas propias de un plano (2026-12-09, castillos con patios a distintos niveles y adarves): {plano: [filas]} del mismo
+# tamaño que el plano; cada carácter es la altura de esa casilla sobre el suelo del sitio ('0'–'4'; lo demás, 0). Donde
+# cambia, salen solos los muros de contención (acantilados de sillería); solo se sube por las escaleras del plano.
+HEIGHTS = {}
+
 # Marcas que solo valen en un plano: {plano: {carácter: (casilla, decoración)}} (se miran antes que CH_TILE y CH_DECOR)
 LOCAL = {'castillo_gris': {
     'R': (T_FLOOR, D_PORTCULLIS), 'K': (T_FLOOR, D_PORTCULLIS),          # rastrillos: el de la puerta y el de la torre

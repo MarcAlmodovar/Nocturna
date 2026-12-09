@@ -4253,7 +4253,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
             dead = pr['life'] <= 0
             if pr.get('big') and self.tick_n % 3 == 0:
                 self.break_area(pr['x'], pr['y'], pr['r'] * 0.6, pr['dmg'] * 2)
-            if not dead and not pr.get('big') and self.gm.is_solid(int(pr['x'] // TILE), int(pr['y'] // TILE)):
+            if not dead and not pr.get('big') and self.gm.is_solid(int(pr['x'] // TILE), int(pr['y'] // TILE)) \
+                    and self.gm.tile(int(pr['x'] // TILE), int(pr['y'] // TILE)) != T_CLIFF:     # por encima de los escalones, sí
                 t = self.gm.tile(int(pr['x'] // TILE), int(pr['y'] // TILE))
                 if pr['team'] == 'p':
                     self.break_area(pr['x'], pr['y'], 6, pr['dmg'])

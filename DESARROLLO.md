@@ -220,6 +220,16 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-09** — **Paso 4b: alturas dentro de los planos** (para patios a distintos niveles y adarves).
+  - `planos.HEIGHTS[plano]`: una capa del tamaño del plano con la altura de cada casilla sobre el suelo del sitio. La
+    generación la suma al nivel de la zona llana (`Plan.hstructs`, `hstruct_at`); dentro no salen escaleras automáticas
+    (solo las del plano) y, al estampar el plano, los escalones que salen de las alturas se quedan (salvo donde el plano
+    pone muro o escalera).
+  - En un castillo los escalones se dibujan como muros de sillería (`gfx.Terrain.ashlar`: hiladas a matajunta, parapeto
+    almenado arriba, zócalo abajo, esquinas) y los rebordes como adarve enlosado con pretil almenado.
+  - Las flechas, virotes y hechizos pasan por encima de los escalones, y desde lo alto se ve lo de abajo
+    (`worldgen.line_clear`): los ballesteros del adarve pueden disparar al patio.
+
 - **2026-12-09** — **Paso 4a: las plantas** (`plantas.py`, `server_plantas.py`), la base de los castillos de varias plantas.
   - Debajo del mundo hay una franja de 512 filas (`mundo.HWORLD`, `BigMap.h`; `ih` sigue siendo donde acaba el mundo de
     arriba). En ella, cada planta registrada (`plantas.floor`) se coloca sola, separada de las demás por 72 casillas de

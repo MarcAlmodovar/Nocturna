@@ -171,7 +171,8 @@ def line_clear(gm, x1, y1, x2, y2, step=16):
     n = max(1, int(d / step))
     for i in range(1, n):
         t = i / n
-        if gm.is_solid(int((x1 + (x2 - x1) * t) // TILE), int((y1 + (y2 - y1) * t) // TILE)):
+        tx, ty = int((x1 + (x2 - x1) * t) // TILE), int((y1 + (y2 - y1) * t) // TILE)
+        if gm.is_solid(tx, ty) and gm.tile(tx, ty) != T_CLIFF:      # desde lo alto de un escalón se ve (y se dispara) abajo
             return False
     return True
 

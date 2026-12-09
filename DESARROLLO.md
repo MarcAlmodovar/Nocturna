@@ -58,7 +58,7 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   2. ✔ Mapa nuevo de 6.144 (biomas por clima, red de caminos, montañas con alturas y escaleras, árboles grandes y menos).
   3. ✔ Comprobar todo el contenido recolocado.
   4. ✔ (falta que lo pruebe el usuario) El Castillo Gris enorme (150×126 casillas, 4 niveles de altura) con 4 plantas
-     unidas por escaleras: calabozos, Archivo, aposentos y el Salón de los Cuervos. Queda pulirlo con capturas.
+     unidas por escaleras: calabozos, Archivo, aposentos y el Salón de los Cuervos (pulido con capturas).
   5. Llenar el Acto I de sitios pequeños con historia y de vida (animales, viajeros, patrullas, naturaleza).
   6. Ecos, murales y libros.
 
@@ -220,6 +220,12 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-09** — **Paso 4d: pulido del castillo.** El Salón de los Cuervos ya no está vacío: la alfombra roja de la
+  Castellana de la escalera a la estatua del cuervo (`D_RUG`, pieza de suelo con orla y el cuervo bordado,
+  `gfx_pueblo.rug`) y seis perchas de hierro con sus cuervos contra los muros (`D_PERCH`, `gfx_pueblo._perch`), con el
+  centro libre para el duelo. La terraza del Gran Salón sube a nivel 3 y la torre del homenaje y las torres de la
+  muralla a nivel 4, con escalinatas. `mundo.VERSION` 14.
 
 - **2026-12-09** — **Paso 4c: el Castillo Gris nuevo** (`castillo.py` rehecho, 150×126 casillas arriba y 4 plantas).
   - Arriba, tres patios a tres alturas unidos por escalinatas: el **Patio de los Carros** (nivel 0: los carros de la

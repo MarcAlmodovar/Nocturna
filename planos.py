@@ -473,7 +473,8 @@ LOCAL = {'castillo_gris': {
 # el castillo nuevo (2026-12-09): escalinatas, la poterna, las estanterías del Archivo, el atril y la mesa de las cartas,
 # el carro de la tablilla y dónde están las cosas de la historia (5: la espada de Aldric; 6 y 7: el sello y el misal)
 LOCAL['castillo_gris'].update({'/': (T_STAIRS, 0), 'Q': (T_FLOOR, D_PORTCULLIS), 'B': (T_FLOOR, D_SHELF), 'J': (T_FLOOR, D_TABLE),
-                               'L': (T_FLOOR, D_CART), '5': (T_FLOOR, 0), '6': (T_FLOOR, 0), '7': (T_FLOOR, 0)})
+                               'L': (T_FLOOR, D_CART), '5': (T_FLOOR, 0), '6': (T_FLOOR, 0), '7': (T_FLOOR, 0),
+                               '=': (T_FLOOR, D_RUG), 'w': (T_FLOOR, D_PERCH)})
 for _k in _cg.FLOOR_PLANS:
     LOCAL[_k] = LOCAL['castillo_gris']
 HEIGHTS['castillo_gris'] = _cg.HEIGHT

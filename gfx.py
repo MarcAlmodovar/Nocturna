@@ -693,6 +693,12 @@ class Terrain:
         if d in (D_STAIR_DN, D_STAIR_UP):
             self.stair_decor(s, d, tx, ty, x - TILE // 2, y - TILE // 2)
             return
+        if d == D_RUG:
+            import gfx_pueblo
+            gm = self.gm
+            no = lambda dx, dy: gm.decor[(ty + dy) * gm.w + tx + dx] != D_RUG
+            s.blit(gfx_pueblo.rug((no(0, -1), no(0, 1), no(-1, 0), no(1, 0))), (x - TILE // 2, y - TILE // 2))
+            return
         r = self.tile_rand(tx, ty, 7)
         x += r.randint(-5, 5)
         y += r.randint(-5, 5)

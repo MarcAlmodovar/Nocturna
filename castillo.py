@@ -332,12 +332,18 @@ def _salon():
     c.house(0, 0, 29, 25)
     c.put(14, 24, '>')
     c.put(15, 24, '>')
+    # la alfombra de la Castellana, de la escalera a su sitial, bajo la estatua del cuervo de la casa
+    c.fill(13, 3, 16, 23, '=')
     c.put(15, 2, 'S')
     for (x, y) in ((5, 5), (24, 5), (5, 19), (24, 19)):
         c.put(x, y, 'P')
     for (x, y) in ((2, 2), (27, 2), (2, 22), (27, 22)):
         c.put(x, y, 'l')
-    for (x, y) in ((9, 8), (20, 15), (12, 18), (18, 6)):
+    # las perchas de sus cuervos, contra los muros (el centro queda libre para el duelo)
+    for (x, y) in ((9, 2), (21, 2), (2, 9), (27, 9), (2, 15), (27, 15)):
+        c.put(x, y, 'w')
+    # los que subieron antes
+    for (x, y) in ((9, 8), (20, 15), (11, 18), (19, 6)):
         c.put(x, y, 'b')
     return c.rows()
 

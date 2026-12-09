@@ -4,7 +4,7 @@ tablones, yunques, huertos de hierbas y bancales. Se dibujan como la decoración
 import pygame
 from data import (D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_BENCH, D_SIGN,
                   D_ANVIL, D_HERBS, D_CROPS, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS, D_BED, D_TABLE, D_HEARTH, D_SHELF,
-                  D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS)
+                  D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH)
 import math
 import random
 from gfx import shade
@@ -30,7 +30,7 @@ def prop(d, r, v):
          D_HAY: _hay, D_CART: _cart, D_LAMP: _lamp, D_BENCH: _bench, D_SIGN: _sign, D_ANVIL: _anvil, D_HERBS: _herbs,
          D_CROPS: _crops, D_FOUNTAIN: _fountain, D_DUMMY: _dummy, D_RACK: _rack, D_JARS: _jars,
          D_BED: _bed, D_TABLE: _table, D_HEARTH: _hearth, D_SHELF: _shelf, D_PEDESTAL: _pedestal, D_ALTAR: _altar,
-         D_PORTCULLIS: _portcullis, D_GALLOWS: _gallows, D_LEVER: _lever, D_BARS: _bars}[d]
+         D_PORTCULLIS: _portcullis, D_GALLOWS: _gallows, D_LEVER: _lever, D_BARS: _bars, D_PERCH: _perch}[d]
     return f(r, v)
 
 
@@ -386,6 +386,68 @@ def _gallows(r, v):
     pygame.draw.line(s, (170, 150, 110), (ax + 2, ay - 101), (ax + 4, ay - 66), 2)   # la soga, vacía
     pygame.draw.ellipse(s, (170, 150, 110), (ax - 2, ay - 68, 12, 12), 2)
     return ([(s, False)], ax, ay)
+
+
+def _raven(s, x, y, face, r):
+    """Un cuervo posado (de lado): cuerpo, cola, cabeza y pico; face = 1 mira a la derecha, -1 a la izquierda."""
+    bk, hi = (22, 20, 28), (64, 62, 84)
+    pygame.draw.ellipse(s, bk, (x - 7, y - 9, 14, 10))
+    pygame.draw.polygon(s, bk, [(x - 5 * face, y - 5), (x - 12 * face, y - 1), (x - 11 * face, y + 1), (x - 4 * face, y - 2)])
+    pygame.draw.circle(s, bk, (x + 5 * face, y - 10), 4)
+    pygame.draw.polygon(s, (50, 46, 40), [(x + 8 * face, y - 11), (x + 13 * face, y - 9), (x + 8 * face, y - 8)])
+    pygame.draw.line(s, hi, (x - 4, y - 8), (x + 3, y - 8), 1)
+    pygame.draw.circle(s, (200, 190, 150), (x + 6 * face, y - 11), 1)
+    pygame.draw.line(s, (60, 50, 40), (x - 1, y), (x - 1, y + 2), 1)
+    pygame.draw.line(s, (60, 50, 40), (x + 2, y), (x + 2, y + 2), 1)
+
+
+def _perch(r, v):
+    """Percha de los cuervos de Lady Corvina: un poste de hierro con dos brazos y dos o tres cuervos que miran a la
+    escalera. Debajo, plumas y excrementos."""
+    W_, H_ = 70, 110
+    ax, ay = 35, 100
+    s = _surf(W_, H_)
+    rr = random.Random(v * 31 + 7)
+    _shadow(s, ax + 4, ay, 40, 10)
+    for i in range(6):                                                              # lo que cae de arriba
+        pygame.draw.circle(s, (196, 192, 180), (ax + rr.randint(-16, 16), ay + rr.randint(-4, 3)), 1)
+    for i in range(3):                                                              # plumas
+        fx, fy = ax + rr.randint(-18, 18), ay + rr.randint(-3, 4)
+        pygame.draw.line(s, (30, 28, 36), (fx - 3, fy), (fx + 3, fy - 1), 2)
+    iron = (62, 60, 66)
+    pygame.draw.rect(s, shade(iron, 0.8), (ax - 9, ay - 6, 18, 6))                   # pie
+    pygame.draw.rect(s, iron, (ax - 2, ay - 92, 4, 88))                             # poste
+    pygame.draw.line(s, shade(iron, 1.5), (ax - 2, ay - 92), (ax - 2, ay - 6), 1)
+    pygame.draw.rect(s, iron, (ax - 26, ay - 80, 52, 4))                            # brazo alto
+    pygame.draw.rect(s, iron, (ax - 18, ay - 52, 36, 3))                            # brazo bajo
+    pygame.draw.circle(s, shade(iron, 1.3), (ax, ay - 94), 4)
+    spots = [(ax - 20, ay - 80), (ax + 18, ay - 80), (ax - 12, ay - 52), (ax + 12, ay - 52)]
+    rr.shuffle(spots)
+    for (x, y) in spots[:rr.randint(2, 3)]:
+        _raven(s, x, y, 1 if x < ax else -1, rr)
+    return ([(s, False)], ax, ay)
+
+
+def rug(edges):
+    """Una casilla de 32×32 de la alfombra de la Castellana: roja con orla dorada en los lados donde acaba.
+    edges = (norte, sur, oeste, este) True donde no sigue."""
+    s = pygame.Surface((32, 32), pygame.SRCALPHA)
+    red, dark, gold = (118, 30, 36), (84, 20, 26), (176, 140, 70)
+    s.fill(red)
+    for y in range(0, 32, 4):
+        pygame.draw.line(s, shade(red, 0.92 if (y // 4) % 2 else 1.04), (0, y), (31, y), 1)
+    n, so, w, e = edges
+    if w:
+        pygame.draw.rect(s, dark, (0, 0, 5, 32)); pygame.draw.line(s, gold, (3, 0), (3, 31), 1)
+    if e:
+        pygame.draw.rect(s, dark, (27, 0, 5, 32)); pygame.draw.line(s, gold, (28, 0), (28, 31), 1)
+    if n:
+        pygame.draw.rect(s, dark, (0, 0, 32, 5)); pygame.draw.line(s, gold, (0, 3), (31, 3), 1)
+    if so:
+        pygame.draw.rect(s, dark, (0, 27, 32, 5)); pygame.draw.line(s, gold, (0, 28), (31, 28), 1)
+    if not (w or e):                                                                # el cuervo bordado, en el centro
+        pygame.draw.polygon(s, shade(gold, 0.8), [(16, 11), (22, 16), (16, 21), (10, 16)], 1)
+    return s
 
 
 _COBBLE = {}

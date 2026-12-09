@@ -47,6 +47,9 @@ D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS = 53, 54, 55, 56     # el Castillo Gris
 D_GIANTTREE, D_LOG, D_FERN = 57, 58, 59
 # 2026-12-09, plantas: escalera que baja (boca oscura) y que sube (peldaños contra el muro); se pisan para cambiar de planta
 D_STAIR_DN, D_STAIR_UP = 60, 61
+# el Salón de los Cuervos (castillo.py): la alfombra de la Castellana (suelo, se pisa) y las perchas de sus cuervos
+D_RUG, D_PERCH = 62, 63
+VILLAGE_DECOR |= {D_PERCH}
 # vida de los elementos destructibles y en qué se convierten al romperse
 DECOR_HP = {D_TREE: 60, D_BIGTREE: 170, D_GIANTTREE: 400, D_LOG: 90, D_PINE: 55, D_SNOWPINE: 55, D_DEADTREE: 25, D_PALM: 45, D_CACTUS: 30, D_BOULDER: 110,
             D_CRYSTAL: 80, D_TOMB: 60, D_ICESPIKE: 45, D_OBSIDIAN: 130, D_TENT: 35, D_PILLAR: 200, D_STATUE: 200, D_BUSH: 4,
@@ -60,7 +63,7 @@ DECOR_MAT = {D_TREE: 'madera', D_BIGTREE: 'madera', D_GIANTTREE: 'madera', D_LOG
 SOLID_DECOR = {D_TREE, D_PINE, D_DEADTREE, D_PALM, D_CACTUS, D_BOULDER, D_CRYSTAL, D_TOMB, D_ICESPIKE,
                D_OBSIDIAN, D_TENT, D_PILLAR, D_STATUE, D_BIGTREE, D_SNOWPINE, D_GIANTTREE, D_LOG,
                D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_SIGN, D_ANVIL, D_MILLBASE, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS,
-               D_BED, D_TABLE, D_HEARTH, D_SHELF, D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS}
+               D_BED, D_TABLE, D_HEARTH, D_SHELF, D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH}
 
 # ---------------------------------------------------------------- biomas
 (B_OCEAN, B_BEACH, B_PLAINS, B_FOREST, B_SWAMP, B_DESERT, B_SNOW, B_VOLCANO, B_CRYSTAL, B_CURSED,

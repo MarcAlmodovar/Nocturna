@@ -4,6 +4,7 @@
 Cada jefe pelea en su arena, cerrada con un muro de niebla. Sus ataques son poses animadas (preparación, golpe y
 recuperación), con golpes retrasados y cadenas que cambian cada vez. Hablan al empezar, al cambiar de fase y al caer.
 """
+import math
 import mundo
 from data import TILE
 
@@ -14,23 +15,30 @@ POSES = ['idle', 'walk', 'over_w', 'over_h', 'over_s', 'over_r', 'side_w', 'side
          'vanish', 'gone', 'appear', 'flurry_w', 'flurry_s', 'guard']
 POSE_ID = {n: i for i, n in enumerate(POSES)}
 
-# arenas: centro en casillas, radio en píxeles; el jefe espera en el centro y la niebla cierra el círculo
+# Arenas: centro en casillas y radio en píxeles (o `rect`: la sala, en casillas desde el centro). Cada una con la forma de
+# su sitio y su cierre (`close`, 2026-12-09, a petición del usuario: «no me gusta que las arenas sean un círculo blanco»):
+# se entra andando y, cuando el jefe te ve, la pelea se cierra con algo de su historia, solo donde el sitio tiene huecos
+# (entre los árboles del claro, la entrada del foso, la escalera del salón...). 'niebla' es la de siempre: se cruza con [E].
+#   carros: los Grises cierran la plaza con carros de la Cosecha y estacas   lanzas: lanzas de luz del Heraldo
+#   cuervos: un remolino de cuervos tapa la escalera   raices: raíces y zarzas entre los árboles
+#   reja: una reja cae en la entrada del foso   niebla: niebla de harina en los huecos del matorral (con [E])
 ARENAS = {
-    'cosecha': dict(name='Plaza de la Cosecha', boss='ulric', at=('arena_cosecha', 0, 0), r=440,
+    'cosecha': dict(name='Plaza de la Cosecha', boss='ulric', at=('arena_cosecha', 0, 0), r=440, close='carros',
                     story='La plaza donde la Guardia Gris reúne cada año a los elegidos para la Cosecha. Ulric los espera con sus hoces.'),
-    'puerta_gris': dict(name='Patio del Heraldo', boss='gaspar', at=('arena_heraldo', 0, 0), r=470,
+    'puerta_gris': dict(name='Patio del Heraldo', boss='gaspar', at=('arena_heraldo', 0, 0), r=470, close='lanzas',
                         story='Explanada ante la Puerta del Castillo Gris. Sir Gaspar la guarda desde que el Rey le encargó encontrarte.'),
     # H4b: no aparece hasta que la Bestia sale del molino (molino.py, etapa 'prado')
     # H4d: el salón de la torre del homenaje del Castillo Gris (castillo.py); se abre cuando vuelves a Brezal con los niños
     'torre': dict(name='Salón de los Cuervos', boss='corvina', at=('cg_salon', 0, -1), r=290, need='cg>=vuelta',
+                  close='cuervos', rect=(-14, -11, 13, 11), gates=[(-1, 12), (0, 12)],
                   story='El salón de la torre del homenaje del Castillo Gris. Huele a pluma y a cera. Lady Corvina recibe aquí.'),
     # H4e: el claro donde el camino del Castillo Gris entra en el Bosque Umbrío (planos 'claro_ciervo')
-    'claro': dict(name='Claro del Ciervo', boss='ciervo', at=('claro_ciervo', 0, 0), r=380,
+    'claro': dict(name='Claro del Ciervo', boss='ciervo', at=('claro_ciervo', 0, 0), r=470, close='raices',
                   story='Un claro redondo en la linde del Bosque Umbrío, con siete piedras de los Primeros comidas por el musgo.'),
     # H4f: el foso de la Perrera Real (perrera.py); se abre con la llave del montero
-    'foso': dict(name='El Foso de la Perrera', boss='lisandro', at=('perrera', -11, -6), r=330, need='pe:foso',
+    'foso': dict(name='El Foso de la Perrera', boss='lisandro', at=('perrera', -11, -6), r=360, need='pe:foso', close='reja',
                  story='El foso de la Perrera Real: un círculo de tierra pisada con un poste en medio y una cadena. Huele a perro y a otra cosa.'),
-    'molino': dict(name='Prado del Molino', boss='bestia', at=('arena_molino', 0, 0), r=410, need='prado',
+    'molino': dict(name='Prado del Molino', boss='bestia', at=('arena_molino', 0, 0), r=470, need='prado', close='niebla',
                    story='El prado al norte del molino de Brezal, donde las ovejas ya no pastan. Ahí duerme lo que fue Ruperto.'),
 }
 for _k, _a in ARENAS.items():
@@ -39,6 +47,69 @@ for _k, _a in ARENAS.items():
     _a['tx'], _a['ty'] = _ax + _a['at'][1], _ay + _a['at'][2]
     _a['x'] = _a['tx'] * TILE + TILE // 2
     _a['y'] = _a['ty'] * TILE + TILE // 2
+    if _a.get('rect'):
+        _x0, _y0, _x1, _y1 = _a['rect']
+        _a['box'] = ((_a['tx'] + _x0) * TILE, (_a['ty'] + _y0) * TILE, (_a['tx'] + _x1 + 1) * TILE, (_a['ty'] + _y1 + 1) * TILE)
+
+
+# ---------------------------------------------------------------- forma de las arenas
+def edge(a, x, y):
+    """Distancia (en píxeles) de (x, y) al borde de la arena: positiva dentro, negativa fuera."""
+    b = a.get('box')
+    if b:
+        x0, y0, x1, y1 = b
+        if x0 <= x <= x1 and y0 <= y <= y1:
+            return min(x - x0, x1 - x, y - y0, y1 - y)
+        return -max(x0 - x, x - x1, y0 - y, y - y1)
+    return a['r'] - math.hypot(x - a['x'], y - a['y'])
+
+
+def inside(a, x, y, m=0.0):
+    """¿Está (x, y) dentro de la arena, a más de m píxeles del borde?"""
+    return edge(a, x, y) >= m
+
+
+def clamp_in(a, x, y, m):
+    """El punto más cercano a (x, y) que queda dentro de la arena, a m píxeles del borde."""
+    b = a.get('box')
+    if b:
+        return min(max(x, b[0] + m), b[2] - m), min(max(y, b[1] + m), b[3] - m)
+    dx, dy = x - a['x'], y - a['y']
+    d = math.hypot(dx, dy) or 1
+    if d <= a['r'] - m:
+        return x, y
+    return a['x'] + dx / d * (a['r'] - m), a['y'] + dy / d * (a['r'] - m)
+
+
+def push_out(a, x, y, m):
+    """El punto más cercano a (x, y) que queda fuera de la arena, a m píxeles del borde."""
+    b = a.get('box')
+    if b:
+        x0, y0, x1, y1 = b
+        opts = [(x0 - m - x, 0), (x1 + m - x, 0), (0, y0 - m - y), (0, y1 + m - y)]
+        dx, dy = min(opts, key=lambda o: abs(o[0]) + abs(o[1]))
+        return x + dx, y + dy
+    dx, dy = x - a['x'], y - a['y']
+    d = math.hypot(dx, dy) or 1
+    return a['x'] + dx / d * (a['r'] + m), a['y'] + dy / d * (a['r'] + m)
+
+
+def gate_pts(a, solid, step=26):
+    """Dónde se levanta el cierre: [(x, y, ángulo hacia fuera)]. En una sala, sus puertas (gates); en un círculo, los
+    puntos del borde por donde se podría salir (lo de fuera no es macizo: los huecos entre árboles, la entrada del foso).
+    solid(tx, ty) dice si una casilla es maciza."""
+    if a.get('gates'):
+        return [((a['tx'] + gx) * TILE + TILE // 2, (a['ty'] + gy) * TILE + TILE // 2, math.pi / 2) for gx, gy in a['gates']]
+    out = []
+    R = a['r']
+    n = max(12, int(R * math.tau / step))
+    for i in range(n):
+        ang = i / n * math.tau
+        x, y = a['x'] + math.cos(ang) * R, a['y'] + math.sin(ang) * R
+        ox, oy = a['x'] + math.cos(ang) * (R + 22), a['y'] + math.sin(ang) * (R + 22)
+        if not solid(int(ox // TILE), int(oy // TILE)) and not solid(int(x // TILE), int(y // TILE)):
+            out.append((x, y, ang))
+    return out
 
 # jefes: vida, daño, velocidad, radio, tamaño de dibujo, runas, fase 2 (fracción de vida); al caer dan su alma (magia.SOULS)
 DEFS = {

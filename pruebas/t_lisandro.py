@@ -124,8 +124,8 @@ w.tp(p, a['x'] + a['r'] + 30, a['y']); run(40)
 b = w.j_get('foso')
 assert b is not None and b.kind == 'lisandro'
 shot('L_foso')
-assert g.jf_prompt(p.x, p.y)
-w.interact(p); run(10)
+w.tp(p, a['x'] + a['r'] - 120, a['y']); run(10)      # se entra andando: cae la reja
+assert 'foso' in w.j_fight
 assert g.jf_intro
 run(int((J.line_time(J.LORE['lisandro']['intro'][0][1]) + J.line_time(J.LORE['lisandro']['intro'][1][1]) + 1) * 30))
 shot('L_presenta')

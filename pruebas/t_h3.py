@@ -47,13 +47,10 @@ for key in ('cosecha', 'puerta_gris'):
     b = w.j_get(key)
     assert b is not None and b.kind == a['boss'], 'el jefe no aparece al acercarse'
     assert b.invuln and not b.awake
-    # la niebla no deja pasar andando
-    w.tp(p, a['x'], a['y'] + a['r'] - 40); run(3)
-    assert math.hypot(p.x - a['x'], p.y - a['y']) > a['r'], 'se cuela por la niebla'
+    # sin niebla: se entra andando, el jefe te ve y la arena se cierra (jefes.ARENAS close)
     w.tp(p, a['x'], a['y'] + a['r'] + 20); run(3)
-    assert g.jf_prompt(p.x, p.y), 'no sale el aviso de la niebla'
-    shot(f'H3_{key}_niebla')
-    w.interact(p)
+    assert not g.jf_prompt(p.x, p.y) and key not in w.j_fight
+    w.tp(p, a['x'], a['y'] + a['r'] - 120)
     run(10)
     assert key in w.j_fight and b.awake and b.invuln, 'la primera vez hay presentación (el jefe no se puede herir)'
     assert g.jf_intro and g.pr_blocking(), 'no sale la presentación'
@@ -72,6 +69,11 @@ for key in ('cosecha', 'puerta_gris'):
         p.hp = p.mhp
         g.frame(1 / 30, [])
     assert not g.jf_intro, 'la presentación no termina'
+    # ya no se sale: lo que cierra la arena no deja
+    w.tp(p, a['x'], a['y'] + a['r'] + 90); run(4)
+    assert J.inside(a, p.x, p.y), 'se sale de la arena cerrada'
+    w.tp(p, a['x'], a['y'] + a['r'] - 30); run(10)
+    shot(f'H3_{key}_cierre')
     shot(f'H3_{key}_entrada')
     assert a['boss'] in hg.load().get('jseen', []) or True
     # no se puede salir
@@ -114,8 +116,7 @@ for key in ('cosecha', 'puerta_gris'):
     assert key not in w.j_fight and b.hp == b.mhp and not b.p2, 'el jefe no se reinicia'
     p.dead = False; p.downed = False; p.hp = p.mhp
     # otra vez dentro y a por él
-    w.tp(p, a['x'], a['y'] + a['r'] + 20); run(3)
-    w.interact(p); run(5)
+    w.tp(p, a['x'], a['y'] + a['r'] - 120); run(5)
     b = w.j_get(key)
     assert b.awake and not b.invuln and not g.jf_intro, 'la segunda vez no hay presentación'
     assert g.jf_sub, 'no dice su frase al empezar'

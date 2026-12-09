@@ -221,6 +221,16 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-09** — **Arenas con personalidad (parte B; usuario: «no me gusta que las arenas sean un círculo blanco»).**
+  Cada arena tiene la forma de su sitio (`jefes.ARENAS`: círculo ajustado a sus árboles o muros, o `rect` para el salón de
+  Corvina) y su cierre (`close`). Se entra andando: cuando estás bien dentro, el jefe te ve y la arena se cierra con algo
+  de su historia, solo en los huecos del sitio (`jefes.gate_pts`): los Grises cierran la plaza de Ulric con carros de la
+  Cosecha y estacas con gavillas; caen lanzas de luz alrededor del patio de Gaspar; un remolino de cuervos tapa la
+  escalera del salón (y en pelea no se huye por la escalera); raíces y zarzas cierran los huecos entre los árboles del
+  claro y el camino; cae una reja en la entrada del foso. Solo el prado del Molino conserva la niebla clásica (de harina,
+  en los huecos del matorral, con [E]). Si la pelea ya ha empezado, [E] en el borde para unirse (cooperativo).
+  Geometría en `jefes.edge/inside/clamp_in/push_out`; los jefes rodean lo que les corta el paso (rocas, carros).
+
 - **2026-12-09** — **Jefes más duros (parte A del pedido del usuario: «quitan poco, y sus patrones son simples»).**
   Decisión del usuario: dificultad «tipo Margit».
   - Doble de daño y +40% de vida (Ulric, jefe del prólogo, ×1,6 y +20%).

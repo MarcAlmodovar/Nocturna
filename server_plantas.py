@@ -10,8 +10,9 @@ class PlantasMixin:
         pc = plantas.portals()
         if not pc:
             return
+        fighting = {i for F in getattr(self, 'j_fight', {}).values() for i in F['ps']}
         for p in self.plist():
-            if not p.alive or getattr(p, 'dead', False):
+            if not p.alive or getattr(p, 'dead', False) or p.id in fighting:     # en una pelea de jefe no se huye por la escalera
                 continue
             cell = (int(p.x // TILE), int(p.y // TILE))
             lock = getattr(p, 'fl_lock', None)

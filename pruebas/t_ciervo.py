@@ -81,9 +81,8 @@ w.tp(p, goal[1][0], goal[1][1]); run(40)
 shot('U_linde')
 b = w.j_get('claro')
 assert b is not None and b.kind == 'ciervo', 'el Ciervo no aparece'
-w.tp(p, a['x'], a['y'] + a['r'] + 30); run(10)
-assert g.jf_prompt(p.x, p.y), 'no sale el aviso de la niebla'
-w.interact(p); run(10)
+w.tp(p, a['x'], a['y'] + a['r'] - 120); run(10)      # se entra andando: las raíces cierran el claro
+assert 'claro' in w.j_fight
 assert g.jf_intro
 run(int(J.line_time(J.LORE['ciervo']['intro'][0][1]) * 30))
 shot('U_presenta')

@@ -117,11 +117,16 @@ class JefesMixin:
                 continue
             b.active = True
             if F is None:
-                # nadie dentro: la niebla no deja pasar sin [E]
-                for p in pl:
-                    d = math.hypot(p.x - ax, p.y - ay)
-                    if d < R + 4:
-                        self.j_push(p, ax, ay, R + 6, out=True)
+                if a.get('close') == 'niebla':
+                    # nadie dentro: la niebla no deja pasar sin [E]
+                    for p in pl:
+                        if J.inside(a, p.x, p.y, -4):
+                            self.j_place(p, *J.push_out(a, p.x, p.y, 6))
+                else:
+                    # se entra andando: cuando alguien está bien dentro, el jefe lo ve y la pelea se cierra
+                    ins = [p for p in pl if J.inside(a, p.x, p.y, 48)]
+                    if ins and not self.j_hold(k):
+                        self.j_begin(k, b, ins)
                 continue
             # pelea: los de dentro no salen, los de fuera no entran
             F['ps'] = [pid for pid in F['ps'] if pid in self.players and self.players[pid].alive and not self.players[pid].dead]
@@ -129,19 +134,16 @@ class JefesMixin:
                 self.j_end(k, b, won=False)
                 continue
             for p in pl:
-                d = math.hypot(p.x - ax, p.y - ay)
                 if p.id in F['ps']:
-                    if d > R - 10:
-                        self.j_push(p, ax, ay, R - 12, out=False)
-                elif d < R + 4:
-                    self.j_push(p, ax, ay, R + 6, out=True)
+                    if not J.inside(a, p.x, p.y, 10):
+                        self.j_place(p, *J.clamp_in(a, p.x, p.y, 12))
+                elif J.inside(a, p.x, p.y, -4):
+                    self.j_place(p, *J.push_out(a, p.x, p.y, 6))
         self.j_daggers(dt)
         if self.j_reward:
             self.j_rewards()
 
-    def j_push(self, p, ax, ay, rr, out):
-        d = math.hypot(p.x - ax, p.y - ay) or 1
-        nx, ny = ax + (p.x - ax) / d * rr, ay + (p.y - ay) / d * rr
+    def j_place(self, p, nx, ny):
         if math.hypot(nx - p.x, ny - p.y) > 24:
             self.tp(p, nx, ny)          # el cliente manda su posición: si se ha colado del todo, se le recoloca
         else:
@@ -159,12 +161,22 @@ class JefesMixin:
             return hasattr(self, 'cg') and CG.IDX[self.cg] >= CG.IDX[need[4:]]
         return self.mol_reached(need) if hasattr(self, 'mol_reached') else False
 
+    def j_hold(self, k):
+        """¿Hay que esperar para empezar aunque haya alguien dentro? (en el prólogo, Ulric habla antes)"""
+        if k == 'cosecha' and self.pr_on():
+            import prologo as PR
+            pr = self.pr
+            return 'ulric_pre' not in pr['flags'] or pr['t'] < PR.dlg_time('plaza') + PR.dlg_time('ulric_pre') + 1.0
+        return False
+
     def j_near_fog(self, x, y):
+        """La arena en cuyo borde estás, si [E] sirve ahí: cruzar la niebla, o unirte a una pelea que ya ha empezado."""
         for k, a in J.ARENAS.items():
             if a['boss'] in self.j_done or not self.j_open(a):
                 continue
-            d = math.hypot(x - a['x'], y - a['y'])
-            if a['r'] - 30 < d < a['r'] + 70:
+            if a.get('close') != 'niebla' and k not in self.j_fight:
+                continue
+            if -70 < J.edge(a, x, y) < 30:
                 return k
         return None
 
@@ -178,30 +190,38 @@ class JefesMixin:
         F = self.j_fight.get(k)
         if F and p.id in F['ps']:
             return False
-        d = math.hypot(p.x - a['x'], p.y - a['y']) or 1
-        self.tp(p, a['x'] + (p.x - a['x']) / d * (a['r'] - 70), a['y'] + (p.y - a['y']) / d * (a['r'] - 70))
-        self.ev('jfogin', int(p.x), int(p.y))
+        self.tp(p, *J.clamp_in(a, p.x, p.y, 70))
+        self.ev('jfogin', int(p.x), int(p.y), a.get('close', 'niebla'))
         if F is None:
-            self.j_fight[k] = {'ps': [p.id], 't': self.time}
-            b.awake = True
-            b.invuln = False
-            b.target = p.id
-            self.ev('jfight', k, b.id, 1)
-            if b.kind not in self.j_seen and b.kind in J.LORE:
-                # la primera vez: presentación (en el prólogo, Ulric ya ha hablado antes de la niebla)
-                self.j_seen.add(b.kind)
-                lines = not (b.kind == 'ulric' and self.pr_on())
-                dur = J.intro_time(b.kind, lines)
-                self.ev('jintro', k, b.id, 1 if lines else 0)
-                p.iframe = max(p.iframe, dur)
-                b.gen = self.jm_cine(b, dur)
-            else:
-                self.j_say(b, 'start')
-                b.gen = self.jm_intro(b)
-            b.wait = 0.0
+            self.j_begin(k, b, [p])
         else:
             F['ps'].append(p.id)
         return True
+
+    def j_begin(self, k, b, ps):
+        """Empieza la pelea con los que están dentro: se cierra la arena y, la primera vez, el jefe se presenta."""
+        a = J.ARENAS[k]
+        p = ps[0]
+        self.j_fight[k] = {'ps': [q.id for q in ps], 't': self.time}
+        if a.get('close') != 'niebla':
+            self.ev('jclose', k)
+        b.awake = True
+        b.invuln = False
+        b.target = p.id
+        self.ev('jfight', k, b.id, 1)
+        if b.kind not in self.j_seen and b.kind in J.LORE:
+            # la primera vez: presentación (en el prólogo, Ulric ya ha hablado antes)
+            self.j_seen.add(b.kind)
+            lines = not (b.kind == 'ulric' and self.pr_on())
+            dur = J.intro_time(b.kind, lines)
+            self.ev('jintro', k, b.id, 1 if lines else 0)
+            for q in ps:
+                q.iframe = max(q.iframe, dur)
+            b.gen = self.jm_cine(b, dur)
+        else:
+            self.j_say(b, 'start')
+            b.gen = self.jm_intro(b)
+        b.wait = 0.0
 
     def j_end(self, k, b, won):
         self.j_fight.pop(k, None)
@@ -325,12 +345,18 @@ class JefesMixin:
         a = J.ARENAS[b.arena]
         nx, ny = b.x + mx, b.y + my
         d = math.hypot(nx - a['x'], ny - a['y'])
-        if d > a['r'] - b.r - 6:
+        if not J.inside(a, nx, ny, b.r + 6):
             return True
         ch = J.DEFS[b.kind].get('chain')
         if ch and not b.p2 and d > ch and d > math.hypot(b.x - a['x'], b.y - a['y']):
             return True                 # encadenado al poste: no se aleja más que la cadena
-        return self.move_ent(b, mx, my)
+        x0, y0 = b.x, b.y
+        hit = self.move_ent(b, mx, my)
+        if hit and math.hypot(b.x - x0, b.y - y0) < 0.4 * math.hypot(mx, my):
+            # algo le corta el paso (una roca, un carro): lo rodea por un lado
+            sd = getattr(b, 'strafe', 1) or 1
+            self.move_ent(b, -my * sd, mx * sd)
+        return hit
 
     def j_choose(self, b, tgt, dist):
         """Qué ataque toca: lee al jugador."""
@@ -703,7 +729,7 @@ class JefesMixin:
     def j_root(self, b, x, y, t, r=40, mult=0.9):
         """Una raíz que sale del suelo en (x, y) al cabo de t segundos (dentro de la arena)."""
         a = J.ARENAS.get(b.arena)
-        if a and math.hypot(x - a['x'], y - a['y']) > a['r'] - 10:
+        if a and not J.inside(a, x, y, 10):
             return
         self.circle(x, y, r, t, b.dmg * mult, '', owner=b.id, root=1)
 
@@ -869,10 +895,7 @@ class JefesMixin:
         x, y = tgt.x + math.cos(a) * 84, tgt.y + math.sin(a) * 84
         ar = J.ARENAS.get(b.arena)
         if ar:
-            dx, dy = x - ar['x'], y - ar['y']
-            d = math.hypot(dx, dy)
-            if d > ar['r'] - 40:
-                x, y = ar['x'] + dx / d * (ar['r'] - 40), ar['y'] + dy / d * (ar['r'] - 40)
+            x, y = J.clamp_in(ar, x, y, 40)
         return self.free_spot_near(x, y, b.r, 60)
 
     def jm_vanish(self, b):

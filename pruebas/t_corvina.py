@@ -76,9 +76,8 @@ shot('V_torre_abierta')
 w.tp(p, a['x'], a['y'] + a['r'] + 30); run(40)
 b = w.j_get('torre')
 assert b is not None and b.kind == 'corvina', 'Corvina no aparece'
-assert g.jf_prompt(p.x, p.y), 'no sale el aviso de la niebla'
-shot('V_niebla')
-w.interact(p); run(10)
+w.tp(p, a['x'], a['y'] + 120); run(10)                # se entra andando: los cuervos tapan la escalera
+assert 'torre' in w.j_fight
 assert g.jf_intro
 run(int(J.line_time(J.LORE['corvina']['intro'][1][1]) * 30))
 shot('V_presenta')

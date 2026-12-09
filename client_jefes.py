@@ -722,44 +722,148 @@ class JefesUI:
             cache[key] = sp
         return cache[key]
 
+    def jf_gates(self, k):
+        """Los puntos del cierre de la arena k (jefes.gate_pts), calculados una vez."""
+        c = self.__dict__.setdefault('jf_gatec', {})
+        if k not in c:
+            c[k] = J.gate_pts(J.ARENAS[k], self.gm.is_solid)
+        return c[k]
+
     def jf_draw_fog(self, s, ox, oy, front):
-        """Muro de niebla de cada arena sin vencer (más denso y dorado durante la pelea)."""
+        """El cierre de cada arena (jefes.ARENAS close): niebla de harina antes y durante la pelea, o lo que se levanta al
+        empezar (carros, lanzas de luz, cuervos, raíces, reja), solo en los huecos del sitio."""
         ja = self.me.get('ja') or []
+        closed = self.__dict__.setdefault('jf_closed', {})
         for k, state, inside in ja:
             if state == 2 or k not in J.ARENAS:
+                closed.pop(k, None)
                 continue
             a = J.ARENAS[k]
-            R = a['r']
-            if not (-R - 200 < a['x'] - ox < W + R + 200 and -R - 200 < a['y'] - oy < H + R + 200):
+            kind = a.get('close', 'niebla')
+            if state == 0:
+                closed.pop(k, None)
+                if kind != 'niebla':
+                    continue
+            R = a['r'] + 200
+            if not (-R < a['x'] - ox < W + R and -R < a['y'] - oy < H + R):
                 continue
-            n = int(R * math.tau / 22)
-            sp = self.jf_fog_sprite((250, 226, 170) if state == 1 else None)
-            for i in range(n):
-                ang = i / n * math.tau + math.sin(self.t * 0.3 + i) * 0.01
+            h = 1.0
+            if state == 1 and kind != 'niebla':
+                t0 = closed.setdefault(k, self.t - 9.0)
+                h = max(0.0, min(1.0, (self.t - t0) / 0.9))
+            for i, (wx, wy, ang) in enumerate(self.jf_gates(k)):
                 if (math.sin(ang) > 0) != front:
                     continue
-                wx = a['x'] + math.cos(ang) * R
-                wy = a['y'] + math.sin(ang) * R
                 sx, sy = wx - ox, wy - oy
-                if not (-60 < sx < W + 60 and -100 < sy < H + 100):
+                if not (-80 < sx < W + 80 and -140 < sy < H + 120):
                     continue
-                bob = math.sin(self.t * 1.3 + i * 0.7) * 6
-                al = 185 + 60 * math.sin(self.t * 0.9 + i * 1.3)
-                sp.set_alpha(int(al))
-                s.blit(sp, (sx - sp.get_width() / 2, sy - sp.get_height() + 14 + bob))
+                hi = max(0.0, min(1.0, h * 1.6 - (i % 7) * 0.08))      # no todo a la vez
+                self.jf_barrier(s, kind, sx, sy, ang, i, hi, state)
+
+    def jf_barrier(self, s, kind, sx, sy, ang, i, h, state):
+        """Una pieza del cierre en (sx, sy) de pantalla (pies); h: cuánto se ha levantado (0..1)."""
+        t = self.t
+        if kind == 'niebla':
+            sp = self.jf_fog_sprite((250, 226, 170) if state == 1 else (236, 226, 204))
+            sp.set_alpha(int(185 + 60 * math.sin(t * 0.9 + i * 1.3)))
+            s.blit(sp, (sx - sp.get_width() / 2, sy - sp.get_height() + 14 + math.sin(t * 1.3 + i * 0.7) * 6))
+            return
+        if h <= 0:
+            return
+        if kind == 'carros':
+            # los carros de la Cosecha, empujados desde fuera, y entre ellos estacas con gavillas
+            push = (1 - h) * 70
+            x, y = sx + math.cos(ang) * push, sy + math.sin(ang) * push * 0.6
+            if i % 3 == 0:
+                import gfx_pueblo
+                from data import D_CART
+                c = self.__dict__.setdefault('jf_cartc', {})
+                if i % 4 not in c:
+                    c[i % 4] = gfx_pueblo.prop(D_CART, random.Random(i % 4), i % 4)
+                layers, ax, ay = c[i % 4]
+                for img, _ in layers:
+                    s.blit(img, (x - ax, y - ay))
+            else:
+                wood, dark = (118, 84, 52), (70, 48, 30)
+                for dx, lean in ((-5, -0.35), (5, 0.35)):
+                    top = (x + dx + lean * 30, y - 38 * h)
+                    pygame.draw.line(s, dark, (x + dx, y + 2), top, 4)
+                    pygame.draw.line(s, wood, (x + dx, y + 1), top, 2)
+                    pygame.draw.polygon(s, (196, 172, 130), [top, (top[0] - 2, top[1] + 6), (top[0] + 2, top[1] + 6)])
+                if i % 3 == 1:
+                    pygame.draw.ellipse(s, (196, 160, 70), (x - 6, y - 22 * h, 12, 16))
+                    pygame.draw.line(s, (150, 110, 50), (x - 6, y - 16 * h), (x + 6, y - 16 * h), 2)
+        elif kind == 'lanzas':
+            # lanzas de luz que caen del cielo y se clavan alrededor del patio
+            fall = (1 - h) ** 2 * 520
+            y = sy - fall
+            g = gfx34_glow(26, int(120 + 60 * math.sin(t * 3 + i)))
+            s.blit(g, (sx - g.get_width() / 2, y - 40 - g.get_height() / 2), special_flags=pygame.BLEND_RGB_ADD)
+            pygame.draw.line(s, (255, 236, 170), (sx, y + 4), (sx, y - 70), 3)
+            pygame.draw.line(s, (255, 255, 235), (sx, y + 2), (sx, y - 70), 1)
+            pygame.draw.polygon(s, (255, 248, 210), [(sx, y - 84), (sx - 5, y - 70), (sx + 5, y - 70)])
+            if h < 1:
+                pygame.draw.line(s, (255, 236, 170), (sx, y - 84), (sx, y - 84 - 120 * (1 - h)), 1)
+            elif i % 2 == 0:
+                pygame.draw.ellipse(s, (255, 230, 150), (sx - 10, sy - 3, 20, 6), 1)
+        elif kind == 'cuervos':
+            # un remolino de cuervos encima de la escalera
+            rr = random.Random(i)
+            for k in range(int(22 * h)):
+                ph = rr.uniform(0, math.tau)
+                sp_ = rr.uniform(1.6, 3.2) * (1 if k % 2 else -1)
+                R = rr.uniform(10, 34)
+                hh = rr.uniform(6, 70)
+                a = ph + t * sp_
+                x, y = sx + math.cos(a) * R, sy - hh + math.sin(a) * R * 0.35
+                fl = math.sin(t * 18 + k) * 4
+                pygame.draw.polygon(s, (18, 16, 24), [(x - 6, y - fl), (x, y + 1), (x + 6, y - fl), (x, y - 2)])
+            if h > 0.5 and i == 0:
+                g = gfx34_glow(40, 60)
+                s.blit(g, (sx - g.get_width() / 2 + 16, sy - 40 - g.get_height() / 2), special_flags=pygame.BLEND_RGB_SUB)
+        elif kind == 'raices':
+            # raíces y zarzas que salen del suelo entre los árboles
+            rr = random.Random(i * 7 + 3)
+            for k in range(3):
+                ox_ = rr.uniform(-12, 12)
+                L = (40 + rr.uniform(0, 34)) * h
+                lean_ = rr.uniform(-0.45, 0.45)
+                bx, by = sx + ox_, sy + rr.uniform(-4, 4)
+                mid = (bx + lean_ * L * 0.4, by - L * 0.5)
+                tip = (bx + lean_ * L, by - L)
+                poly = [(bx - 6, by), (mid[0] - 4, mid[1]), tip, (mid[0] + 4, mid[1]), (bx + 6, by)]
+                pygame.draw.polygon(s, (92, 70, 48), poly)
+                pygame.draw.polygon(s, (40, 30, 22), poly, 2)
+                for q in range(3):                             # espinas
+                    u = 0.25 + q * 0.22
+                    px_, py_ = bx + (tip[0] - bx) * u, by + (tip[1] - by) * u
+                    side = 1 if q % 2 else -1
+                    pygame.draw.polygon(s, (54, 40, 30), [(px_, py_), (px_ + 7 * side, py_ - 2), (px_, py_ - 4)])
+                if L > 30:
+                    pygame.draw.circle(s, (96, 146, 70), (int(mid[0]), int(mid[1])), 3)
+        elif kind == 'reja':
+            # la reja del foso, que cae de golpe
+            import gfx_pueblo
+            from data import D_BARS
+            c = self.__dict__.setdefault('jf_barc', None)
+            if c is None:
+                c = self.jf_barc = gfx_pueblo.prop(D_BARS, random.Random(1), 0)
+            layers, ax, ay = c
+            drop = (1 - h) ** 2 * 90
+            for img, _ in layers:
+                s.blit(img, (sx - ax, sy - ay - drop))
 
     def jf_clamp(self, x, y):
-        """El muro de niebla no deja pasar: dentro de la pelea no se sale, desde fuera solo se entra con [E]."""
+        """No se sale de una pelea; desde fuera, a una pelea empezada (o a la niebla) solo se entra con [E]."""
         for k, state, inside in self.me.get('ja') or []:
             if state == 2 or k not in J.ARENAS:
                 continue
             a = J.ARENAS[k]
-            dx, dy = x - a['x'], y - a['y']
-            d = math.hypot(dx, dy) or 1
-            if inside and d > a['r'] - 14:
-                return a['x'] + dx / d * (a['r'] - 14), a['y'] + dy / d * (a['r'] - 14)
-            if not inside and d < a['r'] + 8:
-                return a['x'] + dx / d * (a['r'] + 8), a['y'] + dy / d * (a['r'] + 8)
+            if inside:
+                if not J.inside(a, x, y, 14):
+                    return J.clamp_in(a, x, y, 14)
+            elif (state == 1 or a.get('close') == 'niebla') and J.inside(a, x, y, -8):
+                return J.push_out(a, x, y, 8)
         return x, y
 
     def jf_prompt(self, x, y):
@@ -767,9 +871,11 @@ class JefesUI:
             if state == 2 or inside or k not in J.ARENAS:
                 continue
             a = J.ARENAS[k]
-            d = math.hypot(x - a['x'], y - a['y'])
-            if a['r'] - 30 < d < a['r'] + 70:
-                return '[E] Atravesar la niebla'
+            if -70 < J.edge(a, x, y) < 30:
+                if a.get('close') == 'niebla' and state == 0:
+                    return '[E] Atravesar la niebla'
+                if state == 1:
+                    return '[E] Entrar en la pelea'
         return ''
 
     # ---------------------------------------------------------------- sucesos
@@ -850,6 +956,14 @@ class JefesUI:
         if k == 'jfogin':
             self.sfx.play('grace', 0.35)
             self.parts.burst(ev[1], ev[2] - 20, 24, (240, 235, 220), spd=120, life=0.9, size=4)
+            return True
+        if k == 'jclose':
+            # la arena se cierra (jefes.ARENAS close): el ruido de lo que se levanta
+            kind = J.ARENAS[ev[1]].get('close')
+            self.__dict__.setdefault('jf_closed', {})[ev[1]] = self.t
+            self.sfx.play({'carros': 'crush', 'lanzas': 'magic', 'cuervos': 'swing', 'raices': 'crush', 'reja': 'crush'}.get(kind, 'bell'),
+                          0.7)
+            self.shake = max(self.shake, 5)
             return True
         if k == 'jdag':
             self.sfx.play('swing', 0.35)

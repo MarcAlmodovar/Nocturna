@@ -61,7 +61,7 @@ for k, st in sts.items():
     # cada cosa que se mira está a mano (no dentro de algo sólido) y se lee con [E]
     pts = [q for q in cl.si_pts() if abs(q[0] - cx) < 900 and abs(q[1] - cy) < 600]
     assert pts and len(pts) == sum(len(planos_find) for planos_find in [__import__('planos').find(st['plan'], c) for c in SI.LOOKS[k]]), k
-    for (x, y, title, text) in pts:
+    for (x, y, title, text, _sk, _mk) in pts:
         assert not blocked(w.gm, x, y, 10), (k, title)
         cl.vc_dlg = None
         for dy in (20, -20, 0):

@@ -323,6 +323,61 @@ VECINOS = {
     ],
 }
 
+# ------------------------------------------------------------------------------------------------ viajeros (paso 5b)
+# 2026-12-09: gente que va de un sitio a otro por los caminos del Acto I, cada uno con su razón. road=(a, b): el camino
+# de mundo.ROADS que recorren de punta a punta (de ida y vuelta, parándose `wait` segundos al llegar a cada pueblo).
+# Empiezan en `at` (0 = en a, 1 = en b). Las patrullas hostiles de esos caminos son del servidor (server_caminos.py).
+VIAJEROS = [
+    dict(k='ondina', name='Ondina, arriera del Gremio', road=('brezal', 'puerto'), at=0.35, wait=(25, 50), speed=58,
+         look=_look(S2, (70, 96, 84), (80, 66, 52), hair=(60, 40, 30), kerchief=(196, 160, 70), carry=True),
+         amb=['¡Arre, que la sal no se vende sola!', 'Sal del Puerto, agujas, hilo... y noticias, que no pesan.'],
+         lines=['¿Vas al Puerto? En el Puerto de Limhaven no entra la Guardia Gris. El Gremio de la Bolsa le paga al Rey '
+                'para que no entre. Bien pagado, oye.',
+                'Llevo sal a Brezal y me traigo lana. A la ida me paran los de gris y me miran la carga. A la vuelta, '
+                'también. Nunca se llevan nada: buscan a alguien.',
+                'Si ves a un buhonero bajito que se llama Pim, dile que en el Gremio le esperan. Con los brazos abiertos. '
+                'Y con un mazo.']),
+    dict(k='fermin', name='Fermín, el pegacarteles', road=('arena_eterna', 'brezal'), at=0.8, wait=(20, 40), speed=50,
+         look=_look(S1, (150, 132, 90), (90, 80, 60), hair=(170, 120, 60), helm='capucha', head=(120, 50, 40)),
+         amb=['¡Se busca! ¡Cien coronas!', 'Un martillo, cuatro clavos y un cartel. Así se sirve al Rey.'],
+         lines=['¡Buenas! Voy pegando estos por los árboles del camino. «Se busca: desertor de la Guardia Gris, por '
+                'traición en la Cosecha de Espigal». Cien coronas, mira tú.',
+                'El dibujo no se parece a nadie, la verdad. El pintor del castillo dibuja a todo el mundo con la misma '
+                'cara. Tú, por ejemplo, podrías ser tú.',
+                'Me pagan por cartel pegado, no por desertor cogido. Así que a mí, que lo cojan o no, me da lo mismo.']),
+    dict(k='brigida', name='Sor Brígida, de la Llama Velada', road=('castillo_gris', 'puerta_sol'), at=0.5, wait=(30, 60),
+         speed=40, look=_look(S1, (220, 214, 196), (200, 194, 176), hair=(90, 70, 50), robe=True, helm='capucha',
+                              head=(230, 226, 210), sash=(200, 120, 50)),
+         amb=['Manolo se dio para que tuviéramos la Noche. Bendita sea la Noche.', 'Un paso, una oración.'],
+         lines=['Vamos a pie hasta Solmeria, a ver el Palacio de la Aurora aunque sea desde la puerta. Es la promesa de '
+                'la novicia. La mía es acompañarla.',
+                'La Iglesia enseña que el Dios Manolo murió porque quiso, para darnos la Noche y el descanso. No hay que '
+                'llorarlo: hay que agradecérselo.',
+                'Antes los peregrinos parábamos en Espigal a comer pan del trigo de Solmeria. Ahora en Espigal no queda '
+                'nadie. Dicen que el pozo... no, mejor no lo digo.']),
+    dict(k='ines', name='Inés, la novicia', road=('castillo_gris', 'puerta_sol'), at=0.52, wait=(30, 60), speed=40,
+         look=_look(S2, (226, 222, 206), (200, 194, 176), hair=(60, 40, 30), robe=True, scale=0.9),
+         amb=['Sor Brígida, ¿falta mucho?', 'Me duelen los pies, pero no lo digo.'],
+         lines=['¿Tú también vas a Solmeria? Dicen que allí siempre es de día. A mí la Noche me da miedo, aunque la '
+                'Iglesia diga que es un regalo.',
+                'Sor Brígida no lo sabe, pero en el Castillo vi a un señor muy viejo con corona que no se movía. Igual era '
+                'una estatua. Igual no.']),
+    dict(k='junco', name='Junco, herbolario de los Descendientes', road=('ruinas_primeros', 'aldea_desc'), at=0.4,
+         wait=(15, 35), speed=46, look=_look(S3, (96, 110, 70), (80, 74, 56), hair=(50, 60, 40), braids=True, carry=True),
+         amb=['Esta no. Esta tampoco. Esta... esta sí.', 'Las Ruinas cantan cuando llueve. Nadie me cree.'],
+         lines=['¿Vienes de Brezal? ¿Conoces a Mirla? Es de los nuestros, aunque viva fuera. Es la única que aún lee '
+                'lo que escribieron los Primeros.',
+                'Recojo raíz de ceniza junto a las Ruinas. Solo crece donde los Primeros enterraban algo. Nadie sabe qué.',
+                'Los cazadores del Rey sueltan a los perros por el bosque. A mí me conocen. A ti no te conocen: ten '
+                'cuidado.']),
+    dict(k='tadeo', name='Tadeo, el pescador del río', road=('brezal', 'recodo'), at=0.6, wait=(30, 60), speed=44,
+         look=_look(S4, (90, 84, 70), (70, 66, 58), hair=(160, 150, 140), helm='capucha', head=(110, 96, 70)),
+         amb=['Hoy pican. Lo noto en la rodilla.', 'El río trae de todo. Algunas cosas, mejor que siga llevándoselas.'],
+         lines=['Bajo al Recodo a echar la red. La noche de la Cosecha vi una hoguera allí, en la orilla, y a nadie '
+                'al lado. Una hoguera muy bien hecha. De soldado.',
+                'Al día siguiente el río bajaba rojo y con trigo. Trigo de Espigal. No pesqué nada en una semana: no '
+                'tenía estómago.']),
+]
 
 for _v in VECINOS['brezal']:
     if _v['k'] in BY_BREZAL:

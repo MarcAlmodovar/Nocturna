@@ -62,7 +62,7 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   5. Llenar el Acto I de sitios pequeños con historia y de vida (animales, viajeros, patrullas, naturaleza).
      El usuario eligió las cuatro cosas: animales que huyen, animales que atacan, viajeros y patrullas, sitios con historia.
      - 5a ✔ La fauna que huye (`server_fauna.py`) y los grupos sueltos con su razón (`server_story.PACKS`).
-     - 5b Viajeros y patrullas por los caminos.
+     - 5b ✔ Viajeros y patrullas por los caminos (`server_caminos.py`, `vecinos.VIAJEROS`).
      - 5c Muchos sitios pequeños con historia en Limhaven y el Umbrío.
   6. Ecos, murales y libros.
 
@@ -225,6 +225,18 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-09** — **Paso 5b: patrullas y viajeros por los caminos.** `server_caminos.py` (CaminosMixin): tres patrullas
+  de la Guardia Gris que buscan al desertor (tú) desde la Cosecha: la del camino real (Brezal–Castillo Gris), la escolta
+  del camino del Sol (Castillo–Puerta de Solmeria, con ballestero) y la ronda del bosque (Castillo–Ruinas, con un
+  sabueso). Recorren su tramo de ida y vuelta en formación (el jefe delante, los demás de dos en dos) y se dan la vuelta
+  antes de los pueblos. Su sitio depende solo del reloj, así que siguen andando aunque nadie las vea; los soldados
+  aparecen al acercarte (2000 px) y se retiran al alejarte. Si te ven (430 px) o les pegas, rompen la formación, gritan
+  («¡Ahí va quien bajó el arma en Espigal!») y pelean; si te pierden (1300 px), vuelven a formar. Si las acabas, tardan
+  7 minutos en volver a salir. Viajeros amistosos (del cliente, `vecinos.VIAJEROS`, como los vecinos pero por un camino
+  entero y andando aunque estén lejos): **Ondina**, arriera del Gremio (Brezal–Puerto: la Guardia no entra en el Puerto
+  porque el Gremio paga), **Fermín**, el pegacarteles (que pega tu «Se busca» y no te reconoce), **Sor Brígida** y la
+  novicia **Inés**, peregrinas de la Llama Velada a Solmeria, **Junco**, herbolario de los Descendientes (conoce a
+  Mirla) y **Tadeo**, el pescador que vio la hoguera del Recodo la noche de la Cosecha. Prueba nueva `pruebas/t_caminos.py`.
 - **2026-12-09** — **Paso 5a: la fauna y los grupos con su razón.** `server_fauna.py` (FaunaMixin): ciervos (con cuerna)
   y ciervas, conejos y zorros en las praderas y el Umbrío, cabras monteses en la montaña (altura ≥ 2) y el rebaño de
   ovejas de Brezal al sur del pueblo. Aparecen por grupos fuera de la vista (hasta ~10 animales cerca de cada jugador,

@@ -330,6 +330,7 @@ class StoryMixin:
         self.story_sites(pl)
         self.story_shouts(pl)
         self.fauna_tick(1.0, pl)
+        self.pt_tick(pl)
         # poblar alrededor de cada jugador (los animales que huyen no cuentan)
         for p in pl:
             n = sum(1 for e in self.ents.values() if e.team == 'e' and e.alive and e.d.get('ai') != 'flee' and

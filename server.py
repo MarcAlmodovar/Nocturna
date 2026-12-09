@@ -22,6 +22,7 @@ from server_dones import DonesMixin
 from server_prologo import PrologoMixin
 from server_plantas import PlantasMixin
 from server_fauna import FaunaMixin
+from server_caminos import CaminosMixin
 import jefes as _J
 J_POSE_STAG = _J.POSE_ID['stagger']
 import personaje
@@ -237,7 +238,7 @@ class Ent:
 
 # =================================================================== mundo
 class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin, MagiaMixin, ArmasMixin, PrologoMixin, CasasMixin, MolinoMixin, CastilloMixin,
-            PerreraMixin, DonesMixin, PlantasMixin, FaunaMixin):
+            PerreraMixin, DonesMixin, PlantasMixin, FaunaMixin, CaminosMixin):
     def __init__(self, gm, mode, speed, players, hub=False):
         self.gm = gm
         self.mode = mode
@@ -2858,6 +2859,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
             return
         if 'stun' in e.status:
             return
+        if getattr(e, 'pt', None) is not None and self.pt_walk(e, dt):
+            return                      # patrulla de la Guardia Gris en formación (server_caminos.py)
         if e.boss:
             self.update_boss(e, dt)
             return
@@ -2881,6 +2884,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
             return
         if ai == 'flee':
             self.fauna_update(e, dt * slow)
+            e.face = e.aim
             return
         st = e.state
         if st == 'windup':

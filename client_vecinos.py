@@ -55,6 +55,39 @@ def build():
                 st['hair_fn'] = _hair(hair, kerchief=st.get('kerchief'), braids=st.get('braids', False))
             n['style'] = st
             out.append(n)
+    for d in VC.VIAJEROS:                    # los viajeros de los caminos (paso 5b)
+        pts = _road_pts(*d['road'])
+        if not pts:
+            continue
+        r = random.Random(hash(d['k']) & 0xffff)
+        i = max(0, min(len(pts) - 2, int(d.get('at', 0) * (len(pts) - 1))))
+        n = dict(d, place=None, pts=pts, i=i, dirn=1, seg_t=0.0, wait_t=0.0, x=pts[i][0], y=pts[i][1], face=0.0, moving=False,
+                 hold=0.0, talks=0, bub=None, bub_t=r.uniform(3, 12), r=r, wait_mid=(0, 0))
+        st = dict(d['look'])
+        hair = st.pop('hair', None)
+        if hair is not None and not st.get('helm'):
+            st['hair_fn'] = _hair(hair, kerchief=st.get('kerchief'), braids=st.get('braids', False))
+        n['style'] = st
+        out.append(n)
+    return out
+
+
+def _road_pts(a, b):
+    """El camino a–b de mundo.ROADS en píxeles, partido en tramos cortos (para que anden por encima de él)."""
+    P = mundo.plan()
+    for (ra, rb, _), pts in zip(P.road_info, P.roads):
+        if {ra, rb} == {a, b}:
+            break
+    else:
+        return None
+    if ra != a:
+        pts = pts[::-1]
+    out = []
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        n = max(1, int(math.hypot(x1 - x0, y1 - y0) / 6))
+        for k in range(n):
+            out.append(((x0 + (x1 - x0) * k / n) * TILE + TILE // 2, (y0 + (y1 - y0) * k / n) * TILE + TILE // 2))
+    out.append((pts[-1][0] * TILE + TILE // 2, pts[-1][1] * TILE + TILE // 2))
     return out
 
 
@@ -79,8 +112,8 @@ class VecinosUI:
             return
         px, py = self.px, self.py
         for n in self.vc_all():
-            # los lejanos no se mueven (no se ven); así no cuesta nada tener muchos
-            if abs(n['x'] - px) > 2200 or abs(n['y'] - py) > 1600:
+            # los lejanos no se mueven (no se ven); así no cuesta nada tener muchos. Los viajeros sí: van de camino
+            if (abs(n['x'] - px) > 2200 or abs(n['y'] - py) > 1600) and not n.get('road'):
                 continue
             if n['hold'] > 0:
                 n['hold'] -= dt
@@ -111,7 +144,7 @@ class VecinosUI:
             if dist <= step:
                 n['x'], n['y'] = tx, ty
                 n['i'] = j
-                w0, w1 = n.get('wait', (1, 3))
+                w0, w1 = n.get('wait', (1, 3)) if 'wait_mid' not in n or j in (0, len(pts) - 1) else n['wait_mid']
                 n['wait_t'] = n['r'].uniform(w0, w1)
             else:
                 n['x'] += dx / dist * step

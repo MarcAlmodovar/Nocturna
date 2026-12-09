@@ -57,6 +57,14 @@ for key in ('cosecha', 'puerta_gris'):
     dur = J.intro_time(a['boss'])
     run(int(J.line_time(J.LORE[a['boss']]['intro'][0][1]) * 30))
     shot(f'H3_{key}_presenta')
+    if key == 'puerta_gris':
+        # [E] salta la escena: sale ya el nombre y el jefe está donde acaba la escena
+        g.frame(1 / 30, [pygame.event.Event(pygame.KEYDOWN, key=pygame.K_e, mod=0, unicode='', scancode=0)])
+        g.frame(1 / 30, [pygame.event.Event(pygame.KEYUP, key=pygame.K_e, mod=0, unicode='', scancode=0)])
+        run(6)
+        assert g.jf_intro and g.jf_intro['t'] >= g.jf_intro['lt'], 'no se salta la escena'
+        assert not b.in_scene and b.skip, 'el jefe sigue en la escena'
+        dur = 6.0
     for _ in range(int(dur * 30)):
         g.frame(1 / 30, [])
         p.hp = p.mhp

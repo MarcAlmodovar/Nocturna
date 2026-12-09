@@ -84,6 +84,8 @@ class JefesMixin:
         b.said = {}
         b.hitset = set()
         b.combo = 0
+        b.skip = False
+        b.in_scene = False
 
     def j_get(self, k):
         bid = self.j_boss.get(k)
@@ -217,7 +219,8 @@ class JefesMixin:
             self.ev('jintro', k, b.id, 1 if lines else 0)
             for q in ps:
                 q.iframe = max(q.iframe, dur)
-            b.gen = self.jm_cine(b, dur)
+            b.gen = self.jm_scene(b, J.scene(b.kind, lines))
+            b.skip = False
         else:
             self.j_say(b, 'start')
             b.gen = self.jm_intro(b)
@@ -489,11 +492,83 @@ class JefesMixin:
         self.j_dag = keep
 
     # ================================================================ ataques comunes
-    def jm_cine(self, b, dur):
-        """Presentación: quieto mientras habla; al salir su nombre, se burla y se levanta."""
+    def j_action(self, p, a):
+        """['jskip']: saltar la escena de presentación del jefe (cualquiera de los que están dentro)."""
+        if not (isinstance(a, list) and a and a[0] == 'jskip'):
+            return False
+        for k, F in self.j_fight.items():
+            b = self.j_get(k)
+            if p.id in F['ps'] and b is not None and getattr(b, 'in_scene', False):
+                b.skip = True
+                self.ev('jskip', k)
+        return True
+
+    def j_face(self, b, face):
+        a = J.ARENAS[b.arena]
+        tgt = self.players.get(b.target)
+        if face == 'player' and tgt is not None:
+            b.face = math.atan2(tgt.y - b.y, tgt.x - b.x)
+        elif face == 'away' and tgt is not None:
+            b.face = math.atan2(b.y - tgt.y, b.x - tgt.x)
+        elif isinstance(face, (int, float)):
+            b.face = float(face)
+
+    def jm_scene(self, b, beats):
+        """Presentación (jefes.SCENES): el jefe aparece, anda, se gira y hace sus poses mientras habla; al salir su nombre,
+        se burla y se levanta. Con [E] (j_action) se salta: va adonde acaba la escena y sale el nombre."""
         b.interrupt = False
         b.invuln = True
-        yield self.j_pose_set(b, 'idle', max(0.5, dur - 2.7))
+        b.in_scene = True
+        a = J.ARENAS[b.arena]
+        end = None
+        for bt in beats:
+            if bt.get('at'):
+                end = bt['at']
+            if bt.get('walk'):
+                end = bt['walk']
+        for bt in beats:
+            if b.skip:
+                break
+            if bt.get('at'):
+                b.x, b.y = a['x'] + bt['at'][0], a['y'] + bt['at'][1]
+            if bt.get('face') is not None:
+                self.j_face(b, bt['face'])
+            dur = bt['t']
+            if bt.get('walk'):
+                tx, ty = a['x'] + bt['walk'][0], a['y'] + bt['walk'][1]
+                n = max(1, int(dur / 0.05))
+                x0, y0 = b.x, b.y
+                walk_n = max(1, int(n * 0.7))                # anda la primera parte del plano y se para
+                for i in range(n):
+                    if b.skip:
+                        break
+                    if i < walk_n:
+                        u = (i + 1) / walk_n
+                        b.x, b.y = x0 + (tx - x0) * u, y0 + (ty - y0) * u
+                        self.j_pose_set(b, 'walk', 0.6)
+                        if bt.get('face') == 'player':
+                            self.j_face(b, 'player')
+                    else:
+                        self.j_pose_set(b, 'idle' if bt.get('pose', 'walk') == 'walk' else bt['pose'], dur)
+                    yield 0.05
+                continue
+            self.j_pose_set(b, bt.get('pose', 'idle'), dur)
+            t = 0.0
+            while t < dur and not b.skip:
+                yield 0.05
+                t += 0.05
+        if b.skip:
+            if end is not None:
+                b.x, b.y = a['x'] + end[0], a['y'] + end[1]
+            self.j_face(b, 'player')
+            for pid in self.j_fight.get(b.arena, {}).get('ps', ()):
+                q = self.players.get(pid)
+                if q is not None:
+                    q.iframe = max(q.iframe, 4.6)
+        b.in_scene = False
+        self.j_face(b, 'player')
+        # su nombre (el cliente lo pone): se burla y se levanta
+        yield self.j_pose_set(b, 'idle', 1.7)
         yield self.j_pose_set(b, 'taunt', 2.2, 1.0)
         b.invuln = False
         yield self.j_pose_set(b, 'rise', 0.5)

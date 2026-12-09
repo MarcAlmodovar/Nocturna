@@ -221,6 +221,16 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-09** — **Escenas de presentación animadas (parte C; usuario: «que si los jefes hablan, que sea animación larga,
+  no pantalla de cine y punto»).** `jefes.SCENES`: cada jefe tiene una escena de 27–32 s por planos (cámara que va del
+  jefe a la arena o entre los dos, zoom por plano, el jefe aparece, anda, se gira y hace sus poses mientras dice sus
+  frases, con efectos: Ulric afila las hoces y las hace girar; Gaspar mira al castillo, cojea hacia ti y se enciende con
+  la luz del Rey; la Bestia, agachada entre harina, se levanta y ruge; Corvina, junto a la estatua con sus cuervos, baja
+  por la alfombra y se pone en guardia; el Ciervo pace, olfatea, brama y le florece la cornamenta; Lisandro roe un hueso
+  junto al poste, tira de la cadena y aúlla). Se salta con [E] (`['jskip']`: el jefe va a donde acaba la escena y sale su
+  nombre). Las frases largas se parten en líneas; los avisos esperan a que acabe. `server_jefes.jm_scene`,
+  `client_jefes.jf_beat/jf_camera/jf_zoom/jf_scene_fx`.
+
 - **2026-12-09** — **Arenas con personalidad (parte B; usuario: «no me gusta que las arenas sean un círculo blanco»).**
   Cada arena tiene la forma de su sitio (`jefes.ARENAS`: círculo ajustado a sus árboles o muros, o `rect` para el salón de
   Corvina) y su cierre (`close`). Se entra andando: cuando estás bien dentro, el jefe te ve y la arena se cierra con algo

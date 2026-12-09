@@ -243,10 +243,78 @@ def line_time(text):
     return 2.4 + len(text) * 0.045
 
 
+# Escenas de presentación (2026-12-09, usuario: «si los jefes hablan, que sea animación larga, no pantalla de cine y
+# punto»): la primera vez, el jefe hace cosas mientras habla y la cámara se mueve; se salta con [E]. Cada plano:
+#   say: qué frase de LORE[jefe]['intro'] se dice (el plano dura lo que la frase) · t: duración si no se dice nada
+#   cam: (a quién mira: 'boss', 'arena', 'player' o 'mid' (entre los dos), zoom) · off: desplazamiento de la cámara
+#   at: dónde aparece el jefe al empezar el plano · walk: adónde anda durante el plano (píxeles desde el centro)
+#   face: 'player', 'away' o un ángulo · pose: la pose que hace · fx: efectos del cliente (client_jefes.jf_scene_fx)
+SCENES = {
+    'ulric': [
+        dict(t=2.6, cam=('boss', 1.35), at=(0, -150), face=-1.57, pose='reap_w', fx=['afilar']),
+        dict(say=0, cam=('boss', 1.3), walk=(0, -90), face='player', pose='walk'),
+        dict(t=1.8, cam=('boss', 1.5), pose='reap_s', fx=['giro']),
+        dict(say=1, cam=('mid', 1.2), walk=(0, -40), face='player', pose='walk'),
+        dict(say=2, cam=('boss', 1.45), pose='taunt', fx=['risa']),
+    ],
+    'gaspar': [
+        dict(t=2.8, cam=('arena', 1.1), off=(0, -260), at=(0, -60), face=-1.57, pose='idle', fx=['campana']),
+        dict(say=0, cam=('boss', 1.3), face='player', pose='idle'),
+        dict(say=1, cam=('boss', 1.35), walk=(0, 10), face='player', pose='walk', fx=['cojo']),
+        dict(t=2.2, cam=('boss', 1.5), pose='gold_w', fx=['luz']),
+        dict(say=2, cam=('mid', 1.25), face='player', pose='over_h'),
+    ],
+    'bestia': [
+        dict(t=2.6, cam=('boss', 1.35), at=(-40, -80), face='away', pose='kneel', fx=['harina', 'mascar']),
+        dict(say=0, cam=('boss', 1.4), face='player', pose='rise'),
+        dict(say=1, cam=('boss', 1.3), walk=(-10, -30), face='player', pose='walk', fx=['harina']),
+        dict(t=2.0, cam=('boss', 1.55), pose='summon', fx=['rugido']),
+        dict(say=2, cam=('mid', 1.2), face='player', pose='stab_w'),
+    ],
+    'corvina': [
+        dict(t=3.0, cam=('boss', 1.3), at=(0, -280), face=-1.57, pose='idle', fx=['cuervos_posan']),
+        dict(say=0, cam=('boss', 1.35), face='player', pose='taunt', fx=['cuervos']),
+        dict(say=1, cam=('boss', 1.25), walk=(0, -110), face='player', pose='walk'),
+        dict(t=1.8, cam=('boss', 1.5), pose='guard', fx=['cuervos']),
+        dict(say=2, cam=('mid', 1.2), face='player', pose='stab_w'),
+    ],
+    'ciervo': [
+        dict(t=3.0, cam=('boss', 1.25), at=(60, -90), face=3.1, pose='kneel', fx=['hojas']),
+        dict(say=0, cam=('boss', 1.35), face=3.1, pose='idle'),
+        dict(say=1, cam=('boss', 1.4), walk=(20, -70), face='player', pose='walk', fx=['olfatea']),
+        dict(t=2.2, cam=('boss', 1.5), pose='summon', fx=['brama', 'flores']),
+        dict(say=2, cam=('mid', 1.2), face='player', pose='stab_w', fx=['raices']),
+    ],
+    'lisandro': [
+        dict(t=3.0, cam=('boss', 1.35), at=(40, -40), face='away', pose='kneel', fx=['roer']),
+        dict(say=0, cam=('boss', 1.25), face='away', pose='kneel'),
+        dict(say=1, cam=('boss', 1.35), walk=(110, 20), face='player', pose='walk', fx=['cadena']),
+        dict(t=1.6, cam=('boss', 1.55), pose='stab_w', fx=['cadena', 'tension']),
+        dict(say=2, cam=('boss', 1.5), face='player', pose='summon', fx=['aullido']),
+    ],
+}
+
+
+def scene(kind, lines=True):
+    """Los planos de la presentación con su duración (sin frases si lines=False: en el prólogo, Ulric ya ha hablado)."""
+    intro = LORE.get(kind, {}).get('intro', ())
+    out = []
+    for bt in SCENES.get(kind, ()):
+        if 'say' in bt and not lines:
+            continue
+        d = dict(bt)
+        if 'say' in d:
+            d['who'], d['text'] = intro[d['say']]
+            d['t'] = line_time(d['text'])
+        out.append(d)
+    if not out and lines:                     # un jefe sin escena: sus frases, quieto
+        out = [dict(cam=('boss', 1.3), who=w, text=t, t=line_time(t)) for w, t in intro]
+    return out
+
+
 def intro_time(kind, lines=True):
-    """Lo que dura la presentación: las frases (si se dicen) y el nombre (4,4 s)."""
-    L = LORE.get(kind, {})
-    return (sum(line_time(t) for _, t in L.get('intro', ())) if lines else 0.0) + 4.4
+    """Lo que dura la presentación: los planos de la escena y el nombre (4,4 s)."""
+    return sum(b['t'] for b in scene(kind, lines)) + 4.4
 
 def arena_of(boss):
     for k, a in ARENAS.items():

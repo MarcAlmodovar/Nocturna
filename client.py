@@ -617,7 +617,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             elif k == pygame.K_f:
                 self.pending_ev.append('f')
             elif k == pygame.K_e:
-                if not (self.ca_key_e() or self.vc_talk()):          # libros, trofeos y vecinos se atienden en el cliente
+                if self.story and self.jf_skip():                 # saltar la escena de presentación de un jefe
+                    pass
+                elif not (self.ca_key_e() or self.vc_talk()):          # libros, trofeos y vecinos se atienden en el cliente
                     self.pending_ev.append('e')
             elif k in (pygame.K_1, pygame.K_c) and self.story and self.vc_dlg and self.vc_dlg.get('opt') and \
                     (k == pygame.K_1 or PAD.used):
@@ -2049,7 +2051,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         for n in self.notes:
             n[2] -= dt
         self.notes = [n for n in self.notes if n[2] > 0]
-        if self.banners:
+        if self.banners and not (self.story and self.jf_beat()):     # durante la escena de un jefe, los avisos esperan
             self.banners[0][2] -= dt
             if self.banners[0][2] <= 0:
                 self.banners.pop(0)
@@ -3812,7 +3814,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 self.mol_draw_hud(s, self.ox, self.oy)
         # --- banners
         cine_on = bool(self.cine) and self.cine['kind'] != 'intro'
-        if self.banners and not (self.show_help or self.show_inv or self.show_map or cine_on):
+        if self.banners and not (self.show_help or self.show_inv or self.show_map or cine_on or (self.story and self.jf_beat())):
             title, sub, tl, tt = self.banners[0]
             p = 1 - tl / tt
             a = min(1.0, p * 4, tl * 1.5)

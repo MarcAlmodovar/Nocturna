@@ -1201,7 +1201,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
 
     def do_action(self, p, a):
         if self.story and (self.pr_action(p, a) or self.mg_action(p, a) or self.ar_action(p, a) or self.ca_action(p, a) or
-                           self.mol_action(p, a)):
+                           self.mol_action(p, a) or self.j_action(p, a)):
             return
         if self.story and a in ('roll', 'f'):
             self.pr_note(p, a)

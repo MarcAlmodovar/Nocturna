@@ -940,10 +940,17 @@ class JefesUI:
             return True
         if k == 'jintro':
             kind = J.ARENAS[ev[1]]['boss']
-            lines = list(J.LORE[kind]['intro']) if ev[3] else []
-            self.jf_intro = {'kind': kind, 'bid': ev[2], 't': 0.0, 'lines': lines,
-                             'lt': sum(J.line_time(t) for _, t in lines), 'dur': J.intro_time(kind, bool(ev[3])), 'card': False}
+            beats = J.scene(kind, bool(ev[3]))
+            self.jf_intro = {'kind': kind, 'k': ev[1], 'bid': ev[2], 't': 0.0, 'beats': beats, 'bi': -1,
+                             'lt': sum(b['t'] for b in beats), 'dur': J.intro_time(kind, bool(ev[3])), 'card': False}
             self.jf_sub = None
+            return True
+        if k == 'jskip':
+            ji = getattr(self, 'jf_intro', None)
+            if ji and ji['k'] == ev[1] and ji['t'] < ji['lt']:
+                ji['dur'] = 4.4                 # solo queda su nombre
+                ji['t'] = ji['lt'] = 0.0
+                ji['bi'] = len(ji['beats'])
             return True
         if k == 'jepi':
             self.jf_epi = [J.LORE[ev[1]]['epitaph'], 0.0]
@@ -984,19 +991,115 @@ class JefesUI:
                 return v.x, v.y
         return None
 
-    def jf_camera(self):
+    def jf_beat(self):
+        """El plano de la escena de presentación que toca ahora (o None)."""
         ji = getattr(self, 'jf_intro', None)
-        if ji and ji['t'] < ji['lt']:
-            p = self.jf_boss_pos(ji['bid'])
-            if p:
-                return p[0], p[1] - 40
+        if not ji or ji['t'] >= ji['lt'] or not ji['beats']:
+            return None
+        t0 = 0.0
+        for b in ji['beats']:
+            if ji['t'] < t0 + b['t']:
+                return b
+            t0 += b['t']
         return None
+
+    def jf_camera(self):
+        b = self.jf_beat()
+        if b is None:
+            return None
+        ji = self.jf_intro
+        a = J.ARENAS[ji['k']]
+        who = b.get('cam', ('boss', 1.3))[0]
+        bp = self.jf_boss_pos(ji['bid']) or (a['x'], a['y'])
+        if who == 'arena':
+            x, y = a['x'], a['y']
+        elif who == 'player':
+            x, y = self.px, self.py
+        elif who == 'mid':
+            x, y = (bp[0] + self.px) / 2, (bp[1] + self.py) / 2
+        else:
+            x, y = bp
+        ox, oy = b.get('off', (0, 0))
+        return x + ox, y + oy - 40
+
+    def jf_zoom(self):
+        b = self.jf_beat()
+        return b.get('cam', ('boss', 1.3))[1] if b else None
+
+    def jf_skip(self):
+        """[E] durante la escena de presentación: se salta (el servidor lleva al jefe a su sitio)."""
+        ji = getattr(self, 'jf_intro', None)
+        if not ji or ji['t'] >= ji['lt'] or ji['t'] < 0.6:
+            return False
+        self.pending_ev.append(['jskip'])
+        return True
+
+    def jf_scene_fx(self, names):
+        """Los efectos de un plano de la escena (jefes.SCENES fx), alrededor del jefe."""
+        ji = self.jf_intro
+        x, y = self.jf_boss_pos(ji['bid']) or (J.ARENAS[ji['k']]['x'], J.ARENAS[ji['k']]['y'])
+        P = self.parts
+        for n in names:
+            if n == 'afilar':                                   # chispas de las hoces al afilarse
+                P.burst(x + 16, y - 40, 14, (255, 220, 150), spd=160, life=0.45, size=2)
+                self.sfx.play('swing', 0.5)
+            elif n == 'giro':
+                self.jf_fx.append(['spin', x, y, 0.0, 120, 0.0, 0.0, 0.5, (230, 210, 210)])
+                self.sfx.play('swing', 0.8)
+            elif n in ('risa', 'campana'):
+                self.sfx.play('bell', 0.5)
+            elif n == 'cojo':                                   # arrastra la pierna: polvo a cada paso
+                P.burst(x - 8, y, 8, (170, 160, 140), spd=50, life=0.8, size=2)
+            elif n == 'luz':                                    # la luz que el Rey le prestó
+                self.jf_fx.append(['pillar', x, y, 0.0, 0, 0, 0.0, 1.6, (255, 220, 140)])
+                self.sfx.play('magic', 0.8)
+            elif n == 'harina':
+                P.burst(x, y - 30, 30, (236, 228, 210), spd=110, life=1.4, size=4)
+            elif n == 'mascar':
+                self.sfx.play('crush', 0.3)
+            elif n in ('rugido', 'brama', 'aullido'):
+                self.sfx.play('roar_big' if n != 'brama' else 'roar', 1.0)
+                self.shake = max(self.shake, 12 if n != 'brama' else 7)
+                self.jf_fx.append(['spin', x, y, 0.0, 220, 0.0, 0.0, 0.6, (240, 220, 200)])
+            elif n in ('cuervos', 'cuervos_posan'):
+                P.burst(x, y - 50, 26 if n == 'cuervos' else 10, (22, 18, 28), spd=210 if n == 'cuervos' else 70, life=1.1, size=4)
+                P.burst(x, y - 50, 6, (150, 30, 60), spd=120, life=0.6, size=2)
+                self.sfx.play('swing', 0.5)
+            elif n == 'hojas':
+                P.burst(x, y - 60, 16, (110, 150, 70), spd=60, life=2.0, size=3)
+            elif n == 'olfatea':
+                P.burst(x + 20, y - 40, 6, (220, 220, 220), spd=40, life=0.8, size=2)
+            elif n == 'flores':
+                P.burst(x, y - 70, 20, (200, 230, 140), spd=90, life=1.6, size=3)
+                P.burst(x, y - 70, 10, (240, 200, 220), spd=70, life=1.6, size=2)
+            elif n == 'raices':
+                for i in range(5):
+                    a_ = i / 5 * math.tau
+                    self.jf_fx.append(['roots', x + math.cos(a_) * 90, y + math.sin(a_) * 60, 0.0, 30, 0.0, 0.0, 1.4, (110, 84, 56)])
+                self.sfx.play('crush', 0.4)
+            elif n == 'roer':
+                self.sfx.play('crush', 0.25)
+                P.burst(x, y - 10, 6, (230, 226, 210), spd=60, life=0.7, size=2)
+            elif n == 'cadena':
+                P.burst(x, y - 20, 12, (150, 150, 160), spd=120, life=0.6, size=2)
+                self.sfx.play('crush', 0.5)
+            elif n == 'tension':
+                self.shake = max(self.shake, 6)
 
     def jf_update(self, dt):
         self.jf_dt = dt
         ji = getattr(self, 'jf_intro', None)
         if ji:
             ji['t'] += dt
+            t0 = 0.0
+            for i, b in enumerate(ji['beats']):
+                if ji['t'] < t0 + b['t']:
+                    if i > ji['bi']:
+                        ji['bi'] = i
+                        if b.get('fx'):
+                            self.jf_scene_fx(b['fx'])
+                    break
+                t0 += b['t']
             if ji['t'] >= ji['lt'] and not ji['card']:
                 # su nombre, con la cámara en él (la cinemática de jefe de siempre, con una línea de su historia)
                 ji['card'] = True
@@ -1108,15 +1211,23 @@ class JefesUI:
             pygame.draw.rect(s, (0, 0, 0), (0, 0, W, bh))
             pygame.draw.rect(s, (0, 0, 0), (0, H - bh, W, bh))
             t0 = 0.0
-            for who, text in ji['lines']:
-                d = J.line_time(text)
+            for b in ji['beats']:
+                d = b['t']
                 if t0 <= t < t0 + d:
-                    la = min(1.0, (t - t0) / 0.35, (t0 + d - t) / 0.35)
-                    name = J.DEFS[ji['kind']]['n'].split(',')[0] if who is None else who
-                    F.blit(s, 'small', name, W / 2, H - 150, (230, 196, 120), 'tc', alpha=255 * la)
-                    F.blit(s, 'sub', text if text.startswith('(') else f'«{text}»', W / 2, H - 128, (240, 236, 226), 'tc', alpha=255 * la)
+                    if b.get('text'):
+                        text, who = b['text'], b.get('who')
+                        la = min(1.0, (t - t0) / 0.35, (t0 + d - t) / 0.35)
+                        name = J.DEFS[ji['kind']]['n'].split(',')[0] if who is None else who
+                        from client import wrap
+                        lns = wrap(text if text.startswith('(') else f'«{text}»', F.f['sub'], W - 220)
+                        y0 = H - 128 - 26 * (len(lns) - 1)
+                        F.blit(s, 'small', name, W / 2, y0 - 22, (230, 196, 120), 'tc', alpha=255 * la)
+                        for i_, ln in enumerate(lns):
+                            F.blit(s, 'sub', ln, W / 2, y0 + i_ * 26, (240, 236, 226), 'tc', alpha=255 * la)
                     break
                 t0 += d
+            if t > 0.6:
+                F.blit(s, 'tiny', '[E] Saltar', W - 24, H - 30, (170, 160, 140), 'tr', alpha=200 * a)
         epi = getattr(self, 'jf_epi', None)
         if epi and not (self.show_inv or self.show_map or getattr(self, 'show_quest', False)):
             t = epi[1]

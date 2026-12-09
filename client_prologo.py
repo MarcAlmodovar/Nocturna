@@ -506,7 +506,8 @@ class PrologoUI:
         """Zoom de la cámara: en la escena de Marta y Nela se acerca poco a poco; si no, 1."""
         sc = self.pr_scene
         if not sc or sc['t'] > sc['end']:
-            return 1.0
+            z = self.jf_zoom() if hasattr(self, 'jf_zoom') else None     # la escena de presentación de un jefe
+            return z or 1.0
         return 1.0 + 0.8 * min(1.0, sc['t'] / 7.0)
 
     def pr_scene_camera(self):

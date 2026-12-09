@@ -872,8 +872,109 @@ def _dir(face):
     return d, dx, dy, lf
 
 
+CRITTERS = ('ciervo', 'conejo', 'zorro', 'oveja', 'cabra')
+
+
+def draw_critter(s, x, y, face, col, col2, style, t, k=1.0, fl=False, moving=True):
+    """La fauna que huye (2026-12-09): ciervo, conejo, zorro, oveja y cabra, de perfil, con la base en (x, y)."""
+    C = (lambda c: WHITE) if fl else (lambda c: c)
+    d, dx, dy, lf = _dir(face)
+    ph = t * (14 if style != 'oveja' else 8) if moving else 0
+    dims = {'ciervo': (30, 12, 17), 'conejo': (12, 8, 3), 'zorro': (24, 9, 7), 'oveja': (24, 16, 7), 'cabra': (24, 12, 11)}
+    L, Hb, leg = (v * k for v in dims[style])
+    L *= lf
+    hop = abs(math.sin(t * 9)) * 5 * k if style == 'conejo' and moving else 0
+    by = y - leg - Hb * 0.5 - hop
+    shadow(s, x, y + 1 * k, L * 0.6, 4 * k, 70)
+    dark = C(shade(col, 0.6))
+    back = dy < -0.35
+    grazing = not moving and style in ('ciervo', 'oveja', 'cabra') and math.sin(t * 0.7 + x * 0.01) > 0.2
+
+    def legs(side):
+        if style == 'conejo':
+            pygame.draw.ellipse(s, C(shade(col, 0.8 if side > 0 else 0.6)), (x - d * L * 0.4 - 5 * k, y - 4 * k - hop, 10 * k, 4 * k))
+            return
+        for fx_ in (-0.33, 0.33):
+            sw = math.sin(ph + (fx_ > 0) * math.pi + (side > 0) * math.pi) * (5 if style == 'ciervo' else 3) * k
+            lx = x + d * fx_ * L + side * 1.5 * k
+            top = (lx, by + Hb * 0.25)
+            foot = (lx + d * sw, y)
+            c = dark if side < 0 else C(shade(col, 0.78))
+            pygame.draw.line(s, c, top, foot, max(1, int((2.4 if style in ('ciervo', 'cabra') else 3) * k)))
+            pygame.draw.circle(s, C((40, 32, 28)), foot, max(1, int(1.4 * k)))
+
+    def head():
+        neck = {'ciervo': 13, 'cabra': 8, 'oveja': 3, 'zorro': 3, 'conejo': 2}[style] * k
+        hx = x + d * L * 0.5
+        hy = by - Hb * 0.3 - neck
+        if grazing:
+            hx, hy = x + d * L * 0.62, y - 5 * k
+        if style in ('ciervo', 'cabra'):                     # cuello
+            pygame.draw.line(s, C(shade(col, 0.9)), (x + d * L * 0.34, by - Hb * 0.2), (hx, hy + 2 * k), max(2, int(5 * k)))
+        hr = {'ciervo': 5, 'cabra': 5, 'oveja': 5.5, 'zorro': 5.5, 'conejo': 4.5}[style] * k
+        hc = C((44, 40, 40)) if style == 'oveja' else C(shade(col, 1.0))
+        pygame.draw.circle(s, hc, (hx, hy), hr)
+        sn = (hx + d * hr * 1.0, hy + 1.5 * k)
+        if style in ('zorro', 'ciervo', 'cabra'):
+            pygame.draw.ellipse(s, hc, (sn[0] - 4 * k, sn[1] - 2 * k, 8 * k, 4 * k))
+        pygame.draw.circle(s, C((20, 16, 16)), (sn[0] + d * 3 * k, sn[1] - 0.5 * k), max(1, int(1.2 * k)))
+        if not back:
+            pygame.draw.circle(s, C((16, 12, 12)), (hx + d * 2 * k, hy - 1.5 * k), max(1, int(1.2 * k)))
+        if style == 'ciervo' and col2 != col:                # cuerna (solo los machos: las ciervas no llevan col2)
+            for sd in (-1, 1):
+                bx = hx - d * 1 * k + sd * 2 * k
+                pts = [(bx, hy - hr), (bx - d * 3 * k + sd * 2 * k, hy - hr - 9 * k), (bx - d * 1 * k + sd * 5 * k, hy - hr - 16 * k)]
+                pygame.draw.lines(s, C(col2), False, pts, max(1, int(1.6 * k)))
+                pygame.draw.line(s, C(col2), pts[1], (pts[1][0] + d * 4 * k, pts[1][1] - 4 * k), max(1, int(1.2 * k)))
+        elif style == 'cabra':                              # cuernos curvos y barba
+            pygame.draw.arc(s, C((90, 80, 66)), (hx - d * 6 * k - 4 * k, hy - hr - 8 * k, 10 * k, 12 * k),
+                            0.6 if d > 0 else 1.6, 2.6 if d > 0 else 3.6, max(1, int(2 * k)))
+            pygame.draw.line(s, C(shade(col, 0.7)), (sn[0] - d * 2 * k, sn[1] + 2 * k), (sn[0] - d * 3 * k, sn[1] + 6 * k), max(1, int(1.5 * k)))
+        elif style in ('zorro',):
+            for sd in (-1, 1):
+                ex = hx - d * 1 * k + sd * 2 * k
+                pygame.draw.polygon(s, hc, [(ex - 2.5 * k, hy - hr * 0.5), (ex + 2.5 * k, hy - hr * 0.5), (ex, hy - hr - 6 * k)])
+        elif style == 'conejo':
+            for sd in (0, 1):
+                ex = hx - d * (1 + sd * 2) * k
+                pygame.draw.ellipse(s, hc, (ex - 1.5 * k, hy - hr - 9 * k, 3.5 * k, 11 * k))
+        elif style == 'oveja':
+            pygame.draw.ellipse(s, C((44, 40, 40)), (hx - d * 3 * k - 3 * k, hy - 2 * k, 6 * k, 3 * k))
+
+    if back:
+        head()
+    legs(-1)
+    # cola
+    tb = (x - d * L * 0.48, by - Hb * 0.2)
+    if style == 'zorro':
+        wag = math.sin(t * 6) * 2 * k
+        te = (tb[0] - d * 12 * k, tb[1] + 2 * k + wag)
+        pygame.draw.line(s, C(col), tb, te, max(3, int(6 * k)))
+        pygame.draw.circle(s, C((236, 230, 220)), te, max(2, int(3 * k)))
+    elif style in ('ciervo', 'conejo', 'cabra'):
+        pygame.draw.circle(s, C((236, 232, 222)), tb, max(1, int((2.5 if style != 'conejo' else 3) * k)))
+    # cuerpo
+    if style == 'oveja':
+        for i in range(6):                                  # lana: bolas
+            bx_ = x - L * 0.38 + i * L * 0.15
+            pygame.draw.circle(s, C(shade(col, 0.85 + 0.05 * (i % 2))), (bx_, by + (i % 2) * 2 * k), Hb * 0.48)
+        pygame.draw.ellipse(s, C(shade(col, 1.05)), (x - L / 2 + 2 * k, by - Hb / 2, L - 4 * k, Hb * 0.7))
+    else:
+        pygame.draw.ellipse(s, C(shade(col, 0.75)), (x - L / 2, by - Hb / 2, L, Hb))
+        pygame.draw.ellipse(s, C(col), (x - L / 2 + 1 * k, by - Hb / 2, L - 2 * k, Hb * 0.7))
+        if style in ('ciervo',):                            # vientre claro y manchas de cría
+            pygame.draw.ellipse(s, C(shade(col, 1.35)), (x - L * 0.3, by + Hb * 0.05, L * 0.6, Hb * 0.4))
+        if style == 'zorro':
+            pygame.draw.ellipse(s, C((236, 230, 220)), (x - L * 0.1 + d * L * 0.2, by, L * 0.3, Hb * 0.45))
+    legs(1)
+    if not back:
+        head()
+
+
 def draw_quad(s, x, y, face, col, col2, style, t, k=1.0, fl=False, moving=True):
     """Lobo, jabalí, oso, sapo, salamandra... de perfil, con la base en (x, y)."""
+    if style in CRITTERS:
+        return draw_critter(s, x, y, face, col, col2, style, t, k, fl, moving)
     C = (lambda c: WHITE) if fl else (lambda c: c)
     d, dx, dy, lf = _dir(face)
     L, Hb, leg = 30 * k, 12 * k, 9 * k

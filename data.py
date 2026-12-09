@@ -872,5 +872,21 @@ ENEMIES['gris_lancero'] = _gris('lancero', n='Lancero de la Guardia Gris', col=(
 ENEMIES['sabueso_rey'] = _gris('lobo', n='Sabueso del Rey', col=(70, 62, 58), col2=(210, 176, 80), hp=60, dmg=11, spd=225, runes=30)
 ENEMIES['gris_montero'] = _gris('ballestero', n='Ilario, el montero mayor', col=(92, 84, 60), col2=(60, 70, 44), hp=280, dmg=20,
                                 runes=170, elite=True)
+# 2026-12-09, paso 5: los cazarrecompensas del Acto I (server_story.PACKS): el Rey paga por tu cabeza desde la Cosecha
+ENEMIES['cazarrecompensas'] = _gris('espadachin', n='Cazarrecompensas', col=(110, 84, 62), col2=(170, 60, 50), runes=34)
+ENEMIES['cazarrecompensas_arco'] = _gris('arquero', n='Cazarrecompensas con arco', col=(96, 88, 64), col2=(170, 60, 50), runes=26)
+# 2026-12-09, paso 5: la fauna que huye (server_fauna.py). ai 'flee': no atacan; fear = a qué distancia se asustan;
+# meat = carne que dejan al cazarlos. Dibujo: gfx34.draw_critter (style). La cierva no lleva cuerna: col2 = col.
+_FAUNA = dict(dmg=0, ai='flee', shape='quad', rng=0, cd=99.0, wu=0.0)
+ENEMIES['ciervo'] = dict(_FAUNA, n='Ciervo', hp=44, spd=290, r=14, style='ciervo', col=(146, 96, 58), col2=(214, 200, 170),
+                         runes=8, fear=340, meat=2)
+ENEMIES['cierva'] = dict(_FAUNA, n='Cierva', hp=34, spd=300, r=13, style='ciervo', col=(156, 108, 68), col2=(156, 108, 68),
+                         runes=6, fear=320, meat=1)
+ENEMIES['conejo'] = dict(_FAUNA, n='Conejo', hp=6, spd=300, r=9, style='conejo', col=(150, 128, 104), runes=2, fear=200, meat=1)
+ENEMIES['zorro'] = dict(_FAUNA, n='Zorro', hp=16, spd=290, r=11, style='zorro', col=(196, 104, 46), runes=4, fear=240)
+ENEMIES['cabra'] = dict(_FAUNA, n='Cabra montés', hp=30, spd=260, r=13, style='cabra', col=(152, 140, 118), runes=5, fear=300,
+                        meat=1)
+ENEMIES['oveja'] = dict(_FAUNA, n='Oveja de Brezal', hp=22, spd=130, r=13, style='oveja', col=(226, 222, 208), runes=0,
+                        fear=130, meat=1)
 ENEMIES['gris_carcelero'] = _gris('capitan', n='Bodo, el carcelero', col=(86, 82, 78), col2=(54, 50, 48), hp=300, dmg=24,
                                   runes=160, elite=True)

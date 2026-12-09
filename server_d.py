@@ -627,7 +627,7 @@ class DMixin:
         return {'t': 'c', 'k': k, 'n': c[0], 'r': c[4], 'q': q}
 
     def d_random_cons(self):
-        ks = [k for k in CONS_ORDER if not CONSUMABLES[k][5]]
+        ks = [k for k in CONS_ORDER if not CONSUMABLES[k][5] and k != 'carne']
         k = self.rnd.choice(ks)
         return self.d_cons_item(k, 1 if CONSUMABLES[k][3] <= 4 else self.rnd.randint(1, 3))
 
@@ -686,6 +686,8 @@ class DMixin:
             p.buffs['piedra'] = 15.0
         elif k == 'viento':
             p.buffs['viento'] = 15.0
+        elif k == 'carne':
+            p.buffs['carne'] = 10.0
         elif k in SUMMONS:
             kind, n, life, cd = SUMMONS[k]
             if kind not in ENEMIES:

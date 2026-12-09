@@ -190,7 +190,7 @@ def bestiary_pages():
         if ks:
             seen.update(ks)
             pages.append((BIOMES[b]['name'], ks))
-    rest = [k for k, e in ENEMIES.items() if k not in seen and k not in BESTIARY_SKIP and e['ai'] not in ('minion', 'dummy')]
+    rest = [k for k, e in ENEMIES.items() if k not in seen and k not in BESTIARY_SKIP and e['ai'] not in ('minion', 'dummy', 'flee')]
     if rest:
         pages.append(('Errantes', rest))
     return pages
@@ -217,6 +217,8 @@ CONSUMABLES = {
     'furia': ('Poción de furia', '+25 % de daño durante 20 s.', (230, 60, 60), 3, 2, False),
     'piedra': ('Poción de piedra', 'Reduce el daño recibido un 30 % durante 15 s.', (170, 160, 140), 3, 2, False),
     'viento': ('Poción de viento', '+30 % de velocidad durante 15 s.', (150, 255, 200), 3, 2, False),
+    # modo historia (server_fauna.py): lo que dejan los animales que cazas
+    'carne': ('Carne de caza', 'Recuperas un 30 % de la vida poco a poco durante 10 s.', (196, 110, 90), 8, 1, False),
     'ceniza_lobos': ('Cenizas de la manada', 'Invoca tres lobos espectrales (35 s). Recarga 90 s.', (120, 220, 255), 1, 3, True),
     'ceniza_caballero': ('Cenizas del caballero', 'Invoca a un caballero espectral (45 s). Recarga 100 s.', (180, 200, 255), 1, 3, True),
     'ceniza_titere': ('Cenizas del gran títere', 'Invoca al gran títere (30 s). Recarga 120 s.', (230, 180, 255), 1, 4, True),
@@ -438,6 +440,8 @@ ENEMY_LORE.update({
     'gris_soldado': 'Se criaron en el orfanato de la Guardia, como tú. A ellos nadie les dijo que podían bajar el arma.',
     'gris_ballestero': 'Desde las almenas del Castillo Gris se ve todo el camino de Brezal. Ellos lo miran todo el día.',
     'gris_lancero': 'Escoltan los carros de la Cosecha hasta Solmeria. Nunca miran dentro.',
+    'cazarrecompensas': 'Llevan tu cartel doblado en el cinto. Cien coronas: el Rey paga bien y no pregunta.',
+    'cazarrecompensas_arco': 'Prefieren no acercarse. El cartel no dice si te quieren entero.',
     'sabueso_rey': 'Perros de caza de la Perrera Real, con collar de oro. Comen lo que sobra en el foso. Siempre sobra algo.',
     'gris_montero': 'Ilario lleva la Perrera desde hace treinta Cosechas. Apunta en un libro lo que come el perro del Rey. Tiene buena letra.',
     'gris_carcelero': 'Bodo guarda las llaves de los calabozos desde hace veinte Cosechas. Le gusta oír llorar a los niños: dice que así sabe que siguen vivos.',

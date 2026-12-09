@@ -60,6 +60,10 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   4. ✔ (falta que lo pruebe el usuario) El Castillo Gris enorme (150×126 casillas, 4 niveles de altura) con 4 plantas
      unidas por escaleras: calabozos, Archivo, aposentos y el Salón de los Cuervos (pulido con capturas).
   5. Llenar el Acto I de sitios pequeños con historia y de vida (animales, viajeros, patrullas, naturaleza).
+     El usuario eligió las cuatro cosas: animales que huyen, animales que atacan, viajeros y patrullas, sitios con historia.
+     - 5a ✔ La fauna que huye (`server_fauna.py`) y los grupos sueltos con su razón (`server_story.PACKS`).
+     - 5b Viajeros y patrullas por los caminos.
+     - 5c Muchos sitios pequeños con historia en Limhaven y el Umbrío.
   6. Ecos, murales y libros.
 
 ## Decisiones del usuario
@@ -221,6 +225,19 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-09** — **Paso 5a: la fauna y los grupos con su razón.** `server_fauna.py` (FaunaMixin): ciervos (con cuerna)
+  y ciervas, conejos y zorros en las praderas y el Umbrío, cabras monteses en la montaña (altura ≥ 2) y el rebaño de
+  ovejas de Brezal al sur del pueblo. Aparecen por grupos fuera de la vista (hasta ~10 animales cerca de cada jugador,
+  nunca dentro de los pueblos), pastan, dan unos pasos por su sitio y huyen todos juntos cuando te acercas (antes si vas a
+  caballo) o cuando a uno le pegan; no atacan y se retiran como los enemigos. Al cazarlos dejan **carne de caza**
+  (consumible nuevo: recupera un 30 % de vida en 10 s; solo de los animales, no sale en el botín al azar).
+  Dibujo nuevo `gfx34.draw_critter` (ciervo, cierva, conejo, zorro, oveja y cabra, que pastan agachando la cabeza).
+  Los grupos sueltos del Acto I ya no mezclan al azar todo el bioma (lobo + bandido + arquero): `server_story.PACKS` da
+  grupos con su razón: en las praderas manadas de lobos, jabalíes, **los cuervos de la Castellana** y **cazarrecompensas**
+  (nuevos: el Rey paga por tu cabeza desde la Cosecha); en el Umbrío lobos, osos, arañas, duendes, rincones podridos
+  (hongos y enredaderas), entes jóvenes y **la partida de caza del Rey** (sabuesos y un ballestero de la Perrera Real).
+  Fuera del Acto I sigue la tabla del bioma de momento. Los grupos que tienen algo que decir lo gritan una vez al verte,
+  en un globo sobre la cabeza (evento `say`). Prueba nueva `pruebas/t_fauna.py` (también en `todas.sh`).
 - **2026-12-09** — **Escenas de presentación animadas (parte C; usuario: «que si los jefes hablan, que sea animación larga,
   no pantalla de cine y punto»).** `jefes.SCENES`: cada jefe tiene una escena de 27–32 s por planos (cámara que va del
   jefe a la arena o entre los dos, zoom por plano, el jefe aparece, anda, se gira y hace sus poses mientras dice sus

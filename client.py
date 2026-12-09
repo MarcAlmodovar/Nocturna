@@ -1823,6 +1823,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 self.sfx.play('hit', 0.6)
         elif k == 'txt':
             self.float_text(ev[1], ev[2], ev[3], (ev[4], ev[5], ev[6]), 'uib', -30, 1.8)
+        elif k == 'say':                    # un enemigo grita algo al verte (server_story.story_shouts)
+            self.__dict__.setdefault('e_says', {})[ev[1]] = (ev[2], self.t + 3.8)
         elif k == 'note':
             self.notify(ev[1], (ev[2], ev[3], ev[4]))
         elif k == 'banner':
@@ -3137,6 +3139,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             pygame.draw.rect(s, (200, 40, 40) if not fl & 1 else (230, 180, 60), (sx - bw / 2, by, bw * max(0, hp / mhp), 3))
             if fl & 1 and not self.d_extra(d)[1]:
                 self.F.blit(s, 'tiny', ENEMIES[kind]['n'], sx, by - 15, (240, 210, 130), 'tc')
+        say = getattr(self, 'e_says', {}).get(eid)
+        if say and self.t < say[1]:
+            self.vc_bubble(s, say[0], sx, top_y - 14, min(1.0, (say[1] - self.t) * 2))
         self.draw_enemy_d(s, d, sx, sy, r, boss, ally, hp, mhp, shape, glows)
 
     def draw_player(self, s, v, ox, oy, lights, glows):

@@ -21,6 +21,7 @@ from server_perrera import PerreraMixin
 from server_dones import DonesMixin
 from server_prologo import PrologoMixin
 from server_plantas import PlantasMixin
+from server_fauna import FaunaMixin
 import jefes as _J
 J_POSE_STAG = _J.POSE_ID['stagger']
 import personaje
@@ -236,7 +237,7 @@ class Ent:
 
 # =================================================================== mundo
 class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin, MagiaMixin, ArmasMixin, PrologoMixin, CasasMixin, MolinoMixin, CastilloMixin,
-            PerreraMixin, DonesMixin, PlantasMixin):
+            PerreraMixin, DonesMixin, PlantasMixin, FaunaMixin):
     def __init__(self, gm, mode, speed, players, hub=False):
         self.gm = gm
         self.mode = mode
@@ -1029,6 +1030,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
             v = getattr(p, k)
             if v > 0:
                 setattr(p, k, max(0.0, v - dt))
+        if 'carne' in p.buffs and not p.downed:            # carne de caza (server_fauna.py): 30 % en 10 s
+            p.hp = min(p.mhp, p.hp + p.mhp * 0.03 * dt)
         for k in list(p.buffs):
             p.buffs[k] -= dt
             if p.buffs[k] <= 0:
@@ -2697,7 +2700,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
         tier = max(1, min(3, (e.lvl + 1) // 2))
         chance = 0.45 if e.elite else 0.055
         if self.story:
-            self.ar_enemy_drop(e, p)        # su arma (a veces), esquirlas y otras cosas; nunca armas al azar
+            if d.get('ai') != 'flee':       # los animales que huyen solo dejan su carne (server_fauna.py)
+                self.ar_enemy_drop(e, p)    # su arma (a veces), esquirlas y otras cosas; nunca armas al azar
         elif self.rnd.random() < chance:
             it = make_loot(self.rnd, tier, 0.6 if e.elite else 0, 1 + 0.1 * (self.day - 1))
             self.add_loot(e.x, e.y, it)
@@ -2874,6 +2878,9 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
             return
         if ai == 'pattern':
             self.update_pattern(e, tgt, dt, slow * (1.25 if 'rally' in e.status else 1.0))
+            return
+        if ai == 'flee':
+            self.fauna_update(e, dt * slow)
             return
         st = e.state
         if st == 'windup':

@@ -61,6 +61,8 @@ FOE = {
     'sabueso_rey': 'Los sabuesos del Rey no muerden para matar. Muerden para llevarte al foso.',
     'gris_montero': 'Ilario apuntará tu nombre en el libro. Con buena letra.',
     'gris_carcelero': 'Bodo tiene celdas de sobra. Ninguna con tu nombre: no hace falta.',
+    'cazarrecompensas': 'Cien coronas. Te ha salido barato morir.',
+    'cazarrecompensas_arco': 'El cartel tenía tu cara. Ahora tiene una cruz encima.',
 }
 
 # la primera muerte de una partida

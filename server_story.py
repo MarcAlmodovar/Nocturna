@@ -17,6 +17,28 @@ STORY_NEAR = 1500        # radio en el que se cuentan los enemigos de un jugador
 STORY_FAR = 2700         # más lejos que esto de todos los jugadores, el enemigo se retira
 STORY_PACKS = 3          # grupos sueltos que se intentan mantener cerca de cada jugador
 SITE_WAKE = 1250         # a esta distancia de un sitio aparecen sus enemigos
+# 2026-12-09, paso 5: los grupos sueltos del Acto I, cada uno con su razón (nada de mezclas al azar del bioma).
+# bioma -> [(peso, nombre, [(especie, (mín, máx))], frases al verte)]. Los biomas sin entrada usan BIOMES[b]['enemies'].
+PACKS = {
+    B_PLAINS: [
+        (4, 'manada de lobos', [('lobo', (2, 4))], None),
+        (3, 'jabalíes', [('jabali', (1, 2))], None),
+        (2, 'cuervos de la Castellana', [('cuervo', (3, 5))], None),      # Lady Corvina vigila las praderas con ellos
+        (2, 'cazarrecompensas', [('cazarrecompensas', (1, 2)), ('cazarrecompensas_arco', (0, 1))],
+         ['¡Esa cara es la del cartel!', 'Cien coronas, y no pone si entero.', 'Quieto. Ni el Rey ni yo tenemos prisa.']),
+    ],
+    B_FOREST: [
+        (3, 'manada de lobos', [('lobo', (2, 3))], None),
+        (2, 'oso', [('oso', (1, 1))], None),
+        (3, 'arañas tejedoras', [('arana', (2, 3))], None),
+        (2, 'duendes', [('duende', (3, 5))], None),
+        (2, 'rincón podrido', [('hongo', (2, 4)), ('enredadera', (0, 1))], None),
+        (1, 'ent joven', [('treant', (1, 1)), ('hongo', (0, 2))], None),
+        # la Perrera Real está en el Umbrío: los monteros de Lisandro sacan a los sabuesos a cazar (a ti)
+        (2, 'partida de caza del Rey', [('sabueso_rey', (2, 3)), ('gris_ballestero', (1, 1))],
+         ['¡Los perros han olido algo!', '¡Suelta! ¡Suéltalos!', 'El montero quiere la pieza viva.']),
+    ],
+}
 
 
 class StoryMixin:
@@ -306,9 +328,12 @@ class StoryMixin:
         if self.pr_night():
             return               # en el prólogo solo hay las patrullas del guion
         self.story_sites(pl)
-        # poblar alrededor de cada jugador
+        self.story_shouts(pl)
+        self.fauna_tick(1.0, pl)
+        # poblar alrededor de cada jugador (los animales que huyen no cuentan)
         for p in pl:
-            n = sum(1 for e in self.ents.values() if e.team == 'e' and e.alive and abs(e.x - p.x) < STORY_NEAR and abs(e.y - p.y) < STORY_NEAR)
+            n = sum(1 for e in self.ents.values() if e.team == 'e' and e.alive and e.d.get('ai') != 'flee' and
+                    abs(e.x - p.x) < STORY_NEAR and abs(e.y - p.y) < STORY_NEAR)
             if n >= STORY_PACKS * 3:
                 continue
             for _ in range(3):
@@ -330,23 +355,42 @@ class StoryMixin:
         if t in (T_SHALLOW, T_DEEP, T_LAVA, T_ROAD, T_BRIDGE, T_FLOOR):
             return False
         b = self.gm.biome_at(x, y)
-        pool = BIOMES.get(b, {}).get('enemies') or {}
-        pool = {k: w for k, w in pool.items() if k in ENEMIES}
-        if not pool:
+        if b not in BIOMES:
             return False
         tier = BIOMES[b]['tier']
         lvl = tier * 2 - 1
-        ks, ws = list(pool), list(pool.values())
-        n = self.rnd.choice((1, 2, 2, 3, 3, 4))
-        kinds = self.rnd.choices(ks, ws, k=n)
+        says = None
+        if b in PACKS:
+            opts = PACKS[b]
+            _, _, parts, says = self.rnd.choices(opts, [o[0] for o in opts])[0]
+            kinds = [k for k, (n0, n1) in parts for _ in range(self.rnd.randint(n0, n1))]
+        else:
+            pool = {k: w for k, w in (BIOMES[b].get('enemies') or {}).items() if k in ENEMIES}
+            if not pool:
+                return False
+            kinds = self.rnd.choices(list(pool), list(pool.values()), k=self.rnd.choice((1, 2, 2, 3, 3, 4)))
+        n = len(kinds)
         for i, k in enumerate(kinds):
             ex, ey = self.free_spot_near(x, y, ENEMIES[k]['r'], 50 + 14 * n)
             e = self.spawn_enemy(k, ex, ey, lvl + (1 if self.rnd.random() < 0.3 else 0))
             e.st = True
             e.st_cell = cell
+            if i == 0 and says:
+                e.st_says = says           # lo grita el primero del grupo cuando te ve (story_shouts)
         return True
 
+    def story_shouts(self, pl):
+        """Los grupos que tienen algo que decir lo dicen una vez, al verte (cazarrecompensas, monteros...)."""
+        for e in self.ents.values():
+            says = getattr(e, 'st_says', None)
+            if not says or not e.alive:
+                continue
+            if any((p.x - e.x) ** 2 + (p.y - e.y) ** 2 < 480 ** 2 for p in pl):
+                self.ev('say', e.id, self.rnd.choice(says))
+                e.st_says = None
+
     def story_enemy_died(self, e):
+        self.fauna_died(e)
         if hasattr(self, 'cg'):
             self.cg_enemy_died(e)
         if hasattr(self, 'pe_open'):

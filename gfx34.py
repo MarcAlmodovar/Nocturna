@@ -1016,55 +1016,149 @@ def draw_big(s, x, y, face, col, col2, style, t, k=1.0, fl=False, moving=True):
 
 
 # =================================================================== caballo de perfil
-def draw_horse(s, x, y, ang, t, moving=True, k=1.35):
-    """Corcel espectral de perfil. Devuelve la y del lomo (donde se sienta el jinete)."""
-    body, dark, mane, light = (96, 86, 112), (44, 38, 54), (90, 235, 225), (140, 130, 160)
-    d, dx, dy, lf = _dir(ang)
-    gal = t * 14 if moving else 0
-    L = 44 * k * lf
-    leg = 16 * k
-    by = y - leg - 6 * k
-    shadow(s, x, y + 1 * k, L * 0.6, 6 * k, 90)
+# pelajes: cuerpo, sombra, crin, luz, hocico, cascos, manta de la silla, cuero
+HORSE_COATS = {
+    # el corcel espectral de Expedición
+    'espectral': ((96, 86, 112), (44, 38, 54), (90, 235, 225), (140, 130, 160), (60, 52, 74), (180, 255, 250),
+                  (120, 40, 44), (210, 180, 100)),
+    # Ceniza, el caballo que te regala el caballero sin blasón: tordo rodado, crin oscura, manta gris de viaje
+    'ceniza': ((156, 154, 158), (98, 96, 104), (58, 56, 62), (200, 198, 200), (74, 70, 74), (44, 40, 38),
+               (92, 84, 74), (112, 74, 44)),
+}
 
-    def legs(side):
-        for fx_, ph0 in ((-0.34, 0), (0.34, 2.4)):
-            sw = math.sin(gal + ph0 + (side > 0) * 1.2) * 8 * k
-            lx = x + d * fx_ * L + side * 2 * k
-            knee = (lx + d * sw * 0.5, by + 10 * k)
-            foot = (lx + d * sw, y - (max(0, math.cos(gal + ph0)) * 4 * k if moving else 0))
-            c = dark if side < 0 else shade(body, 0.8)
-            pygame.draw.lines(s, c, False, [(lx, by + 2 * k), knee, foot], max(2, int(4 * k)))
-            pygame.draw.circle(s, (180, 255, 250), foot, max(1, int(2 * k)))
+
+def draw_horse(s, x, y, ang, t, moving=True, k=1.35, coat='espectral', speed=1.0):
+    """Caballo de perfil (escorzado si va hacia arriba o abajo). Devuelve la y del lomo (donde se sienta el jinete).
+    `speed` < 0.6 = al paso; si no, al galope."""
+    body, dark, mane, light, muzzle, hoof, blanket, leather = HORSE_COATS.get(coat, HORSE_COATS['espectral'])
+    spectral = coat == 'espectral'
+    d, dx, dy, lf = _dir(ang)
+    gallop = moving and speed >= 0.6
+    ph = t * (13 if gallop else 7) if moving else 0.0
+    L = 46 * k * lf                    # largo del tronco
+    leg = 17 * k
+    bob = (math.sin(ph * 2) * 1.6 * k if gallop else math.sin(ph * 2) * 0.6 * k) if moving else math.sin(t * 1.6) * 0.4 * k
+    by = y - leg - 7 * k + bob         # línea media del tronco
+    shadow(s, x, y + 1 * k, L * 0.62, 6 * k, 90)
+    lw = lambda w: max(1, int(w * k))
+    # cuatro patas: (delante/detrás, lado, fase)
+    if gallop:
+        phases = {('f', 1): 0.0, ('f', -1): 0.7, ('h', 1): 2.6, ('h', -1): 3.3}
+        stride = 10 * k
+    else:
+        phases = {('f', 1): 0.0, ('f', -1): math.pi, ('h', 1): math.pi * 1.5, ('h', -1): math.pi * 0.5}
+        stride = 6 * k
+
+    def leg_(fh, side):
+        c = shade(body, 0.72) if side < 0 else body
+        cl = shade(dark, 0.85) if side < 0 else dark
+        hx_ = x + d * (0.33 if fh == 'f' else -0.3) * L + side * 1.5 * k
+        top = (hx_, by + 3 * k)
+        a = ph + phases[(fh, side)]
+        sw = math.sin(a) * stride if moving else 0.0
+        lift = max(0.0, math.cos(a)) * (6 if gallop else 3.5) * k if moving else 0.0
+        foot = (hx_ + d * sw, y - lift)
+        mid = ((top[0] + foot[0]) / 2, (top[1] + foot[1]) / 2)
+        # la rodilla de delante se dobla hacia delante; el corvejón de atrás sale hacia atrás
+        bend = (lift * 0.9 + 1.5 * k) * (d if fh == 'f' else -d)
+        knee = (mid[0] + bend, mid[1] - 1 * k)
+        if fh == 'h':
+            thigh = (hx_ - d * 2 * k, by + 8 * k)
+            pygame.draw.polygon(s, c, [(top[0] - 5 * k, top[1] - 4 * k), (top[0] + 5 * k, top[1] - 4 * k), (thigh[0] + d * 2 * k, thigh[1]),
+                                       knee, (thigh[0] - d * 3 * k, thigh[1])])
+        else:
+            pygame.draw.polygon(s, c, [(top[0] - 4 * k, top[1] - 3 * k), (top[0] + 4 * k, top[1] - 3 * k), (knee[0] + 2 * k, knee[1]),
+                                       (knee[0] - 2 * k, knee[1])])
+        pygame.draw.line(s, c, knee, foot, lw(3.2))
+        pygame.draw.line(s, cl, (knee[0] - d * 1.2 * k, knee[1] + 1 * k), (foot[0] - d * 1.2 * k, foot[1] - 2 * k), lw(1))
+        # cuartilla y casco
+        pygame.draw.circle(s, cl if not spectral else c, (int(foot[0]), int(foot[1] - 2.5 * k)), lw(1.9))
+        pygame.draw.ellipse(s, hoof, (foot[0] - 2.6 * k, foot[1] - 2.2 * k, 5.2 * k, 3 * k))
+
+    # la cabeza: cuello alto y arqueado; al galope, más estirada hacia delante
     head_back = dy < -0.4
-    hx, hy = x + d * L * 0.56, by - 14 * k + dy * 3 * k
+    reach = 0.6 if gallop else (0.3 if moving else 0.0)
+    nod = math.sin(ph * 2) * 1.2 * k if moving else math.sin(t * 0.9) * 0.8 * k
+    wx_, wy_ = x + d * L * 0.26, by - 8 * k                           # cruz (donde acaba la crin)
+    px_, py_ = x + d * (L * 0.52 + (4 + reach * 6) * k), by - (24 - reach * 7) * k + nod + dy * 2 * k     # nuca
+    mx_, my_ = px_ + d * (11 + reach * 3) * k, py_ + (11 - reach * 3) * k                                   # hocico
 
     def head():
-        pygame.draw.line(s, body, (x + d * L * 0.3, by - 2 * k), (hx - d * 2 * k, hy + 4 * k), max(3, int(9 * k)))
-        pygame.draw.ellipse(s, dark, (hx - 8 * k + d * 3 * k, hy - 4 * k, 16 * k, 9 * k))
-        pygame.draw.ellipse(s, body, (hx - 7 * k + d * 3 * k, hy - 4 * k, 14 * k, 7 * k))
-        pygame.draw.polygon(s, body, [(hx - d * 2 * k, hy - 3 * k), (hx - d * 4 * k, hy - 9 * k), (hx, hy - 4 * k)])
+        # cuello
+        pygame.draw.polygon(s, body, [(wx_ - d * 5 * k, wy_ + 2 * k), (px_ - d * 2 * k, py_ - 1 * k), (px_ + d * 3.5 * k, py_ + 6 * k),
+                                      (x + d * L * 0.52, by + 4 * k), (x + d * L * 0.36, by + 7 * k)])
+        pygame.draw.line(s, shade(body, 0.82), (px_ + d * 3 * k, py_ + 5 * k), (x + d * L * 0.5, by + 4 * k), lw(1.4))
+        # cabeza: frente ancha que se estrecha hacia el hocico
+        pygame.draw.polygon(s, body, [(px_ - d * 2 * k, py_ - 2 * k), (px_ + d * 3 * k, py_ - 3 * k), (mx_ + d * 1 * k, my_ - 2 * k),
+                                      (mx_, my_ + 2 * k), (px_ + d * 3 * k, py_ + 6 * k)])
+        pygame.draw.ellipse(s, muzzle, (mx_ - 4 * k, my_ - 2.6 * k, 6 * k, 5 * k))
+        pygame.draw.circle(s, shade(muzzle, 0.6), (int(mx_ + d * 0.5 * k), int(my_ - 0.5 * k)), lw(0.8))
+        # orejas
+        for o in (0, 1.6):
+            e0 = (px_ - d * (1 + o) * k, py_ - 2 * k)
+            pygame.draw.polygon(s, shade(body, 0.9 if o else 1.0), [e0, (e0[0] + d * 2.4 * k, e0[1] + 0.5 * k),
+                                                                     (e0[0] - d * 0.6 * k, e0[1] - 5 * k)])
         if not head_back:
-            pygame.draw.circle(s, (180, 255, 250), (hx + d * 2 * k, hy - 1 * k), max(1, int(1.6 * k)))
-        for i in range(5):
-            mx = x + d * L * 0.3 + (hx - x - d * L * 0.3) * i / 5
-            my = by - 4 * k + (hy - by + 4 * k) * i / 5
-            pygame.draw.circle(s, mane, (mx - d * 2 * k, my - 3 * k + math.sin(t * 8 + i) * 1.5 * k), max(2, int(3 * k)))
+            ex_, ey_ = px_ + d * 3.5 * k, py_ + 0.5 * k
+            pygame.draw.circle(s, (20, 16, 18) if not spectral else (180, 255, 250), (int(ex_), int(ey_)), lw(1.2))
+            if not spectral:
+                pygame.draw.circle(s, (220, 220, 220), (int(ex_ + d * 0.4 * k), int(ey_ - 0.4 * k)), max(1, int(0.5 * k)))
+        # bridas y riendas
+        pygame.draw.line(s, leather, (px_ - d * 0.5 * k, py_ - 1 * k), (px_ + d * 1.5 * k, py_ + 5 * k), lw(1))
+        pygame.draw.line(s, leather, (px_ + d * 3 * k, py_ - 1.5 * k), (mx_ - d * 1.5 * k, my_ - 1.5 * k), lw(0.9))
+        pygame.draw.line(s, leather, (mx_ - d * 2 * k, my_ + 1 * k), (px_ + d * 1.5 * k, py_ + 5 * k), lw(0.9))
+        pygame.draw.lines(s, leather, False, [(mx_ - d * 2 * k, my_ + 1 * k), (px_ - d * 1 * k, py_ + 12 * k),
+                                              (x + d * 6 * k, by - 9 * k)], lw(0.9))
+        # crin: mechones que caen hacia el lado y ondean
+        n = 7
+        for i in range(n + 1):
+            u = i / n
+            cx_ = px_ + (wx_ - px_) * u - d * 1.5 * k
+            cy_ = py_ + (wy_ - py_) * u - 1.5 * k
+            flow = (2.5 + (3.5 if moving else 1.0) * (0.5 + 0.5 * math.sin(t * (9 if moving else 2.5) + i * 0.9))) * k
+            pygame.draw.line(s, mane, (cx_ + d * 1.5 * k, cy_ - 0.5 * k), (cx_ - d * flow, cy_ + 4.5 * k), lw(3.2))
+            if not spectral and i % 2:
+                pygame.draw.line(s, shade(mane, 1.4), (cx_, cy_), (cx_ - d * flow * 0.8, cy_ + 3.5 * k), max(1, int(0.7 * k)))
+        pygame.draw.line(s, mane, (px_ + d * 1 * k, py_ - 1 * k), (px_ + d * 3.5 * k, py_ + 2.5 * k), lw(1.6))      # copete
     if head_back:
         head()
-    legs(-1)
-    # cola
-    for i in range(4):
-        pygame.draw.circle(s, mane, (x - d * (L * 0.5 + i * 5 * k), by - 2 * k + i * 4 * k + math.sin(t * 9 + i) * 2 * k), max(2, int((5 - i) * k)))
-    pygame.draw.ellipse(s, dark, (x - L / 2, by - 9 * k, L, 18 * k))
-    pygame.draw.ellipse(s, body, (x - L / 2 + 1 * k, by - 9 * k, L - 2 * k, 15 * k))
-    pygame.draw.ellipse(s, light, (x - L * 0.3, by - 7 * k, L * 0.5, 5 * k))
-    # silla
-    pygame.draw.ellipse(s, (120, 40, 44), (x - 9 * k, by - 11 * k, 18 * k, 8 * k))
-    pygame.draw.ellipse(s, (210, 180, 100), (x - 9 * k, by - 11 * k, 18 * k, 8 * k), max(1, int(k)))
-    legs(1)
+    for fh in ('h', 'f'):
+        leg_(fh, -1)
+    # cola: nace alta en la grupa y cae ondeando; al galope sale hacia atrás
+    tx0, ty0 = x - d * L * 0.47, by - 5 * k
+    for i in range(9):
+        u = i / 8
+        back_ = (2 + (11 if gallop else 4 if moving else 1.5) * u) * k
+        down = (2 + (12 if gallop else 18) * u) * k
+        wav = math.sin(t * (10 if moving else 2.2) - i * 0.8) * (1.0 + 2.2 * u) * k
+        r = (3.2 - 1.2 * u + (0.8 if 0.3 < u < 0.8 else 0)) * k
+        pygame.draw.circle(s, mane, (int(tx0 - d * back_ + wav * 0.5 * d), int(ty0 + down + wav)), max(1, int(r)))
+        if not spectral and i % 2:
+            pygame.draw.line(s, shade(mane, 1.35), (tx0 - d * back_, ty0 + down - r * 0.5), (tx0 - d * (back_ + 2 * k), ty0 + down + r),
+                             max(1, int(0.7 * k)))
+    # tronco: pecho, barriga y grupa
+    pygame.draw.circle(s, body, (int(x - d * L * 0.33), int(by - 1 * k)), int(9.5 * k))        # grupa
+    pygame.draw.circle(s, body, (int(x + d * L * 0.34), int(by + 0.5 * k)), int(8.8 * k))      # pecho
+    pygame.draw.ellipse(s, body, (x - L * 0.42, by - 8.5 * k, L * 0.84, 17 * k))
+    pygame.draw.ellipse(s, shade(body, 0.82), (x - L * 0.3, by + 2.5 * k, L * 0.6, 6 * k))      # barriga en sombra
+    pygame.draw.ellipse(s, light, (x - L * 0.3, by - 8 * k, L * 0.55, 4 * k))                  # luz del lomo
+    if not spectral:
+        for (ox, oy, r) in ((-0.36, -2, 2.2), (-0.28, 2, 1.8), (-0.4, 3, 1.4), (-0.2, -3, 1.6), (0.05, 0, 1.6), (0.2, -2, 1.3)):
+            pygame.draw.circle(s, shade(light, 0.97), (int(x + d * L * ox), int(by + oy * k)), max(1, int(r * k)), max(1, int(0.8 * k)))
+    # silla: manta, asiento, borrén, cincha y estribo
+    pygame.draw.polygon(s, blanket, [(x - d * 10 * k, by - 7 * k), (x + d * 7 * k, by - 7 * k), (x + d * 8 * k, by + 3 * k),
+                                     (x - d * 11 * k, by + 3 * k)])
+    pygame.draw.line(s, shade(blanket, 0.7), (x - d * 11 * k, by + 3 * k), (x + d * 8 * k, by + 3 * k), lw(1))
+    pygame.draw.ellipse(s, leather, (x - 8 * k, by - 11 * k, 16 * k, 7 * k))
+    pygame.draw.circle(s, shade(leather, 1.2), (int(x + d * 6 * k), int(by - 10 * k)), lw(2))            # borrén delantero
+    pygame.draw.line(s, shade(leather, 0.8), (x + d * 1 * k, by - 5 * k), (x + d * 2 * k, by + 8 * k), lw(1.6))   # cincha
+    pygame.draw.line(s, (150, 150, 150), (x - d * 1 * k, by - 4 * k), (x - d * 1 * k, by + 6 * k), lw(0.8))
+    pygame.draw.rect(s, (170, 170, 170), (x - d * 1 * k - 1.5 * k, by + 6 * k, 3 * k, 1.5 * k))
+    for fh in ('h', 'f'):
+        leg_(fh, 1)
     if not head_back:
         head()
-    return by - 8 * k
+    return by - 9 * k
 
 
 # =================================================================== jefes con forma humana, de pie

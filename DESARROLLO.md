@@ -212,6 +212,25 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-09** — **Paso 1 del plan nuevo: el caballo rehecho** (`gfx34.draw_horse`, pelajes en `HORSE_COATS`). En la
+  historia, **Ceniza** es un tordo rodado de verdad: pecho, grupa y barriga con sombra, cuello alto y arqueado, cabeza
+  con orejas, ojo y hocico oscuro, crin y cola tupidas que ondean, patas con rodilla y corvejón, cascos, y dos aires
+  (al paso y al galope, con la cabeza más estirada). Lleva manta, silla con borrén, cincha, estribo, bridas y riendas.
+  Al galope levanta polvo. El corcel espectral de Expedición usa el mismo dibujo con sus colores.
+
+- **2026-12-09** — **Plan nuevo pedido por el usuario** («el mundo se siente muy vacío», bosques que no se pueden cruzar, caballo
+  mejor, castillos enormes con varias plantas «como el de Godrick», montañas que se puedan subir, biomas menos separados y
+  rutas que no sean un círculo). Decisiones del usuario:
+  - Mapa reducido a **~6.000 casillas** de lado (unos 10 min a caballo).
+  - Para llenarlo: **naturaleza y vida sin historia propia** (animales, flores, troncos, viajeros y patrullas) **y muchos
+    lugares pequeños, cada uno con su historia**.
+  - Castillos con **alturas en el mapa** (murallas, patios, torres que se recorren) **y plantas aparte** (salones, pisos
+    de torre, sótanos) unidas por escaleras.
+  - Las partidas de la historia **pueden empezar de cero**.
+  - Orden: 1) caballo, 2) mapa nuevo (biomas por clima, red de caminos, alturas y montañas que se suben, árboles grandes
+    y menos), 3) volver a colocar lo hecho, 4) Castillo Gris enorme, 5) llenar el Acto I de lugares y vida, 6) ecos,
+    murales y libros.
+
 - **2026-12-08** — **Ejecutable** (pedido por el usuario: «hazlo un ejecutable y súbelo todo a GitHub»): `crear_ejecutable.sh`
   hace con PyInstaller un solo archivo para Linux (`dist/Nocturna`, ~19 MB). Subido como versión `v0.4-h4f` en GitHub
   (Releases). Para Windows hay que crearlo desde Windows (PyInstaller no compila para otro sistema).

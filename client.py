@@ -3242,11 +3242,19 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 if abs(mvx) + abs(mvy) > 0.5:
                     v.mang = math.atan2(mvy, mvx)
                     hang = v.mang
-            saddle = gfx.draw_horse(s, sx, sy - lift + 2, hang, t, moving)
-            glows.append((x + math.cos(hang) * 30, y - 34 + math.sin(hang) * 10, 16, (60, 160, 150)))
-            sy = saddle + 12 + lift
-            if moving and self.rng.random() < 0.4:
-                self.parts.add(x - math.cos(hang) * 26, y - math.sin(hang) * 26, 0, -10, 0.5, 5, (90, 230, 220), 1)
+            if self.story:
+                # Ceniza, el caballo del caballero sin blasón; al galope levanta polvo
+                saddle = gfx.draw_horse(s, sx, sy - lift + 2, hang, t, moving, coat='ceniza')
+                sy = saddle + 12 + lift
+                if moving and self.rng.random() < 0.35:
+                    self.parts.add(x - math.cos(hang) * 22 + self.rng.uniform(-6, 6), y + 2, self.rng.uniform(-15, 15), -18, 0.6, 5,
+                                   (150, 136, 110), 1)
+            else:
+                saddle = gfx.draw_horse(s, sx, sy - lift + 2, hang, t, moving)
+                glows.append((x + math.cos(hang) * 30, y - 34 + math.sin(hang) * 10, 16, (60, 160, 150)))
+                sy = saddle + 12 + lift
+                if moving and self.rng.random() < 0.4:
+                    self.parts.add(x - math.cos(hang) * 26, y - math.sin(hang) * 26, 0, -10, 0.5, 5, (90, 230, 220), 1)
         inv = fl & 4
         roll = me and self.roll_t > 0
         form = WEAPON_CATS.get(wcat, {}).get('form')

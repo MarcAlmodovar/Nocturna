@@ -421,7 +421,8 @@ class PrologoUI:
             if st in ('salto', 'aldren'):
                 hx, hy = ax + 90, ay - 40
                 if vis(hx, hy):
-                    add(hy, lambda s, ox_, oy_, li, gl: gfx34.draw_horse(s, hx - ox_, hy - oy_, math.pi, self.t, False))
+                    add(hy, lambda s, ox_, oy_, li, gl: gfx34.draw_horse(s, hx - ox_, hy - oy_, math.pi, self.t, False,
+                                                                                                    coat='ceniza'))
         # huellas que se alejan de la hoguera del Recodo (las de Ceniza, cuando te vas)
         return out
 

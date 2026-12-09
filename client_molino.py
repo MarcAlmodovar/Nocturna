@@ -122,7 +122,8 @@ class MolinoUI:
         F.blit(s, 'ui', goal, W / 2 + 12, 25, (240, 230, 205), 'c')
         if not tgt:
             return
-        gx, gy = tgt
+        import plantas
+        gx, gy = plantas.route_pt((self.px, self.py), tgt)     # en otra planta: la escalera por la que se va
         sx, sy = gx - ox, gy - oy - 70
         b = 4 * math.sin(self.t * 3)
         if 30 < sx < W - 30 and 60 < sy < H - 60:

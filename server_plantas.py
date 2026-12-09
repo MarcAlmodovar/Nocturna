@@ -29,4 +29,6 @@ class PlantasMixin:
             p.mounted = False
             self.tp(p, x, y)
             p.fl_lock = set(dst)
+            if hasattr(self, 'st_region'):          # el letrero de la planta ya lo da 'fl': que no salga otro de región
+                self.st_region[p.id] = self.gm.region_name(p.x, p.y)
             p.pev.append(['fl', plantas.side_name(to), 1 if to in plantas.FLOORS else 0])

@@ -57,7 +57,8 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   1. ✔ Caballo rehecho (Ceniza).
   2. ✔ Mapa nuevo de 6.144 (biomas por clima, red de caminos, montañas con alturas y escaleras, árboles grandes y menos).
   3. ✔ Comprobar todo el contenido recolocado.
-  4. El Castillo Gris enorme (tipo Castillo de Velo Tormentoso), con alturas y plantas unidas por escaleras.
+  4. ✔ (falta que lo pruebe el usuario) El Castillo Gris enorme (150×126 casillas, 4 niveles de altura) con 4 plantas
+     unidas por escaleras: calabozos, Archivo, aposentos y el Salón de los Cuervos. Queda pulirlo con capturas.
   5. Llenar el Acto I de sitios pequeños con historia y de vida (animales, viajeros, patrullas, naturaleza).
   6. Ecos, murales y libros.
 
@@ -219,6 +220,27 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-09** — **Paso 4c: el Castillo Gris nuevo** (`castillo.py` rehecho, 150×126 casillas arriba y 4 plantas).
+  - Arriba, tres patios a tres alturas unidos por escalinatas: el **Patio de los Carros** (nivel 0: los carros de la
+    Cosecha, uno con la tablilla de Brezal [E], cocina, despensa, cuadras, herrería y el pozo), el **Patio de Armas**
+    (nivel 1: capilla con la gracia, el sello y el misal; cementerio; la horca de Aldric con su espada; dormitorio y
+    cuerpo de guardia) y el **Patio Alto** (nivel 2: el Gran Salón sobre su terraza, la torre del homenaje en lo más
+    alto y el jardín de los cuervos). Adarve a nivel 3 alrededor y torres a nivel 4. Suelo propio por patio (losas,
+    empedrado, tierra) y, bajo lo que hay encima, el suelo de alrededor (`planos.GROUND`, marcas con casilla `None`).
+  - El rastrillo del Heraldo al sur (Encrucijada a 112 casillas del centro) y una **poterna** al oeste que solo se
+    abre desde dentro (quitas la tranca y queda como atajo).
+  - **Plantas:** los **calabozos** (celdas, la de los niños, Bodo y la reja del atajo, a los que se baja desde el
+    cuerpo de guardia y desde el patio), y la torre del homenaje piso a piso: el **Archivo** (estanterías y el Libro de
+    la Cosecha [E]), los **aposentos** de la Castellana (sus cartas [E], la gracia «Antesala de la Castellana») y el
+    **Salón de los Cuervos**, donde espera Lady Corvina.
+  - La guarnición (46) aparece por cercanía a cada soldado, no al castillo entero. Las gracias de las plantas salen de
+    la `G` de su plano (`plantas.floor(..., grace=)`). El rombo del objetivo, si está en otra planta, señala la escalera
+    por la que se va (`plantas.route_pt`). Al cambiar de planta ya no sale además el letrero de región.
+  - Los vecinos pueden vivir en una planta (los niños, en `VECINOS['cg_calabozos']`); `mundo.anchor`/`place_pt`
+    aceptan claves de planta.
+  - `pruebas/t_castillo.py` ampliada: la guarnición recorriendo el castillo, la poterna, lo que se lee con [E] y las
+    escaleras hasta el salón de Corvina.
 
 - **2026-12-09** — **Paso 4b: alturas dentro de los planos** (para patios a distintos niveles y adarves).
   - `planos.HEIGHTS[plano]`: una capa del tamaño del plano con la altura de cada casilla sobre el suelo del sitio. La

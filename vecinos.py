@@ -419,7 +419,7 @@ for _v in VECINOS['brezal']:
 
 # los niños, en la celda del Castillo Gris (solo mientras están presos)
 _kid = {v['k']: v for v in VECINOS['brezal'] if v['k'] in ('nico', 'liebre')}
-VECINOS['castillo_gris'] = [
+VECINOS['cg_calabozos'] = [          # los calabozos del castillo (una planta, plantas.py)
     dict(_kid['liebre'], k='liebre_celda', route=[('N', 0, 0)], only={'castillo'}, loop=False, hide=set(), by=None,
          lines=['¡Sácanos! ¡Las llaves las tiene el gordo!'],
          amb=['¡Eh! ¡Aquí! ¡Estamos aquí!', '¡Que alguien abra!', 'Nico, no llores, que los de Brezal no lloran.']),

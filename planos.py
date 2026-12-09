@@ -419,6 +419,7 @@ PLANOS.update(PUEBLOS)
 # el Castillo Gris (H4c, castillo.py), con sus marcas propias
 import castillo as _cg
 PLANOS['castillo_gris'] = _cg.PLAN
+PLANOS.update(_cg.FLOOR_PLANS)          # sus plantas (plantas.py): los calabozos y los pisos de la torre
 # la Perrera Real (H4f, perrera.py)
 import perrera as _pe
 PLANOS['perrera'] = _pe.PLAN
@@ -446,6 +447,9 @@ CH_DECOR = {'P': D_PILLAR, 'S': D_STATUE, 'T': D_TREE, 't': D_TENT, 'F': D_CAMPF
 # tamaño que el plano; cada carácter es la altura de esa casilla sobre el suelo del sitio ('0'–'4'; lo demás, 0). Donde
 # cambia, salen solos los muros de contención (acantilados de sillería); solo se sube por las escaleras del plano.
 HEIGHTS = {}
+# El suelo de debajo de cada marca de un plano ({plano: [filas]}): las marcas de planos.LOCAL con casilla None (un carro, un
+# muñeco, un soldado...) se quedan sobre este suelo (la tierra o el empedrado del patio) en vez de sobre una losa.
+GROUND = {}
 
 # Marcas que solo valen en un plano: {plano: {carácter: (casilla, decoración)}} (se miran antes que CH_TILE y CH_DECOR)
 LOCAL = {'castillo_gris': {
@@ -465,6 +469,23 @@ LOCAL = {'castillo_gris': {
     'k': (T_FLOOR, D_CRATES), 'u': (T_FLOOR, D_BARREL), 'h': (T_FLOOR, D_HAY), 'c': (T_FLOOR, D_CART), 'l': (T_FLOOR, D_LAMP),
     '&': (T_FLOOR, D_RACK), 'F': (T_FLOOR, D_CAMPFIRE), 'b': (T_FLOOR, D_BONES),
 }}
+
+# el castillo nuevo (2026-12-09): escalinatas, la poterna, las estanterías del Archivo, el atril y la mesa de las cartas,
+# el carro de la tablilla y dónde están las cosas de la historia (5: la espada de Aldric; 6 y 7: el sello y el misal)
+LOCAL['castillo_gris'].update({'/': (T_STAIRS, 0), 'Q': (T_FLOOR, D_PORTCULLIS), 'B': (T_FLOOR, D_SHELF), 'J': (T_FLOOR, D_TABLE),
+                               'L': (T_FLOOR, D_CART), '5': (T_FLOOR, 0), '6': (T_FLOOR, 0), '7': (T_FLOOR, 0)})
+for _k in _cg.FLOOR_PLANS:
+    LOCAL[_k] = LOCAL['castillo_gris']
+HEIGHTS['castillo_gris'] = _cg.HEIGHT
+GROUND['castillo_gris'] = _cg.GROUND
+# en el castillo, lo que está encima de algo deja ver el suelo de debajo (en las plantas, losas)
+for _ch in list(LOCAL['castillo_gris']):
+    _t, _d = LOCAL['castillo_gris'][_ch]
+    if _ch not in 'RKQ/' and _t == T_FLOOR:
+        LOCAL['castillo_gris'][_ch] = (None, _d)
+for _ch in 'SPxTqa|o':
+    LOCAL['castillo_gris'][_ch] = (None, CH_DECOR[_ch])
+_cg.register()
 
 
 def find(key, ch):
@@ -504,7 +525,11 @@ def stamp(key, sx, sy, X0, Y0, N, tiles, decor, biome):
                 continue
             ii = (y - Y0) * N + x - X0
             if ch in loc:
-                tiles[ii], decor[ii] = loc[ch]
+                t_, d_ = loc[ch]
+                if t_ is None:                # la casilla del suelo de alrededor (planos.GROUND), no una losa
+                    g_ = GROUND.get(key)
+                    t_ = CH_TILE.get(g_[j][i] if g_ else '.', T_FLOOR)
+                tiles[ii], decor[ii] = t_, d_
                 continue
             t = CH_TILE.get(ch)
             if t is None:

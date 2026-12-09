@@ -43,11 +43,17 @@ class CastilloUI:
     # ------------------------------------------------------------ [E]
     def cg_pts(self):
         if getattr(self, '_cg_pts', None) is None:
-            self._cg_pts = {ch: CG.px(ch) for ch in 'RKWD@'}
+            self._cg_pts = {ch: CG.px(ch) for ch in 'RKWD@Q'}
+            self._cg_looks = CG.look_pts()
         return self._cg_pts
 
     def cg_near(self, x, y):
         best, bd = None, 60 ** 2
+        self.cg_pts()
+        for (key, qx, qy) in self._cg_looks:
+            d2 = (qx - x) ** 2 + (qy - y) ** 2
+            if d2 < bd:
+                best, bd = 'look:' + key, d2
         for ch, pts in self.cg_pts().items():
             r2 = 46 ** 2 if ch == '@' else 60 ** 2
             for (qx, qy) in pts:
@@ -63,6 +69,13 @@ class CastilloUI:
         if ch is None:
             return None
         op = self.cg_opened()
+        if ch.startswith('look:'):
+            return {'carro': '[E] Mirar el carro', 'libro': '[E] Leer el Libro de la Cosecha',
+                    'cartas': '[E] Leer las cartas'}.get(ch[5:], '[E] Mirar')
+        if ch == 'Q':
+            if 'poterna' in op:
+                return None
+            return '[E] Quitar la tranca' if x > self.cg_pts()['Q'][0][0] + 8 else '[E] Mirar la poterna'
         if ch == 'R':
             return None if 'rastrillo' in op else '[E] Mirar el rastrillo'
         if ch == 'K':
@@ -96,6 +109,10 @@ class CastilloUI:
             self.shake = max(self.shake, 6)
             self.parts.burst(ev[2], ev[3] + 40, 18, (150, 140, 130), spd=110, life=0.8, size=3)
             self.notify('La reja sube con un chirrido: el patio de armas queda a un paso', (220, 210, 190))
+        elif k == 'poterna':
+            self.sfx.play('crush', 0.4)
+            self.parts.burst(ev[2], ev[3], 12, (150, 120, 90), spd=90, life=0.6, size=3)
+            self.notify('Quitas la tranca de la poterna: ya se puede entrar por aquí desde la Encrucijada', (220, 210, 190))
         elif k == 'libres':
             self.vc_dlg = None
             self.sfx.play('crush', 0.5)

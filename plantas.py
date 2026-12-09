@@ -24,11 +24,12 @@ _layout = None
 _portals = None
 
 
-def floor(key, name, plan, amb=(70, 66, 84), above=None, region=0):
+def floor(key, name, plan, amb=(70, 66, 84), above=None, region=0, grace=None):
     """Registra una planta. `plan`: clave de planos.PLANOS. `amb`: la luz de dentro (color del ambiente). `above`: clave
-    del lugar de arriba (para el mapa del mundo y la muerte), p. ej. 'castillo_gris'."""
+    del lugar de arriba (para el mapa del mundo y la muerte), p. ej. 'castillo_gris'. `grace`: si su plano tiene una 'G',
+    el nombre de esa gracia."""
     global _layout, _portals
-    FLOORS[key] = dict(key=key, name=name, plan=plan, amb=amb, above=above, region=region)
+    FLOORS[key] = dict(key=key, name=name, plan=plan, amb=amb, above=above, region=region, grace=grace)
     if key not in _ORDER:
         _ORDER.append(key)
     _layout = _portals = None
@@ -170,6 +171,40 @@ def surface_pt(x, y):
     return mundo.anchor_pt(f['above'], 0, 0)
 
 
+def route_pt(src, dst):
+    """Para guiar hacia el punto dst (píxeles) desde src: dst si están en la misma planta (o los dos arriba); si no, el
+    centro de la primera escalera que hay que tomar desde donde estás (camino más corto entre plantas)."""
+    a, b = floor_at(*src), floor_at(*dst)
+    na, nb = (a['key'] if a else '^'), (b['key'] if b else '^')     # '^': el mundo de arriba (todos sus lugares)
+    if na == nb:
+        return dst
+    node = lambda side: side if side in FLOORS else '^'
+    edges = {}
+    for (s0, c0), (s1, c1) in LINKS:
+        edges.setdefault(node(s0), []).append((node(s1), s0, c0))
+        edges.setdefault(node(s1), []).append((node(s0), s1, c1))
+    prev = {na: None}
+    q = [na]
+    while q:
+        n = q.pop(0)
+        if n == nb:
+            break
+        for (m, side, ch) in edges.get(n, ()):
+            if m not in prev:
+                prev[m] = (n, side, ch)
+                q.append(m)
+    if nb not in prev:
+        return dst
+    n = nb
+    while prev[n][0] != na:
+        n = prev[n][0]
+    side, ch = prev[n][1], prev[n][2]
+    cells = _cells(side, ch)
+    cx = sum(x for x, y in cells) / len(cells)
+    cy = sum(y for x, y in cells) / len(cells)
+    return cx * TILE + TILE // 2, cy * TILE + TILE // 2
+
+
 # ---------------------------------------------------------------- generación de un trozo de la franja
 def gen_chunk(gx, gy, N):
     """Casillas, decoración, bioma, región y altura del trozo (gx, gy) de la franja: nada, y las plantas que caigan en él."""
@@ -195,7 +230,8 @@ def gen_chunk(gx, gy, N):
                 ii = (y - Y0) * N + x - X0
                 region[ii] = f['region']
                 if ch in loc:
-                    tiles[ii], decor[ii] = loc[ch]
+                    t_, d_ = loc[ch]
+                    tiles[ii], decor[ii] = (T_FLOOR if t_ is None else t_), d_
                     continue
                 t = planos.CH_TILE.get(ch)
                 tiles[ii] = T_FLOOR if t is None else t

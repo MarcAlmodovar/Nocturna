@@ -20,7 +20,7 @@ import plantas as _plantas
 HWORLD = WORLD + _plantas.BAND     # debajo del mundo, la franja de las plantas (interiores: plantas.py)
 NGC_H = HWORLD // GCH
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 12
+VERSION = 13
 # Las posiciones del diseño se escribieron para un mundo de 9216 casillas: los lugares y los sitios «sueltos» se escalan
 # (SC); lo que va pegado a otro sitio se escribe relativo a él (at=(ancla, dx, dy)) y no se escala.
 OLD_WORLD = 9216
@@ -95,7 +95,7 @@ SOL_R0, SOL_R1 = 23 * C * SC, 26 * C * SC     # anillo de montañas que la rodea
 PLACES = [
     dict(k='brezal', name='Brezal', x=88 * C, y=212 * C, plan='brezal', grace=True),
     # H4c (castillo.py): la puerta da al sur, al Patio del Heraldo; los caminos llegan a la encrucijada de delante
-    dict(k='castillo_gris', name='Castillo Gris', x=104 * C, y=5669, plan='castillo_gris', grace=True, road=(0, 81)),
+    dict(k='castillo_gris', name='Castillo Gris', x=104 * C, y=5669, plan='castillo_gris', grace=True, road=(0, 110)),
     dict(k='aldea_desc', name='Aldea de los Descendientes', x=40 * C, y=108 * C, plan='descendientes', grace=True),
     dict(k='ruinas_primeros', name='Ruinas de los Primeros', x=66 * C, y=146 * C, plan='ruina', grace=False),
     dict(k='palafitos', name='Aldea de los Palafitos', x=78 * C, y=66 * C, plan='palafitos', grace=True),
@@ -128,6 +128,9 @@ def place_pt(k, dx, dy=None):
     """Píxel (centro de casilla) en el lugar `k`: a (dx, dy) casillas de su centro o, si dx es un carácter, en esa marca de
     su plano (p. ej. '4' = Mirla en Brezal). None si el lugar no existe."""
     pl = PLACE_BY_KEY.get(k)
+    if pl is None and k in _plantas.FLOORS:
+        pl = dict(plan=_plantas.FLOORS[k]['plan'])
+        pl['x'], pl['y'] = anchor(k)
     if pl is None:
         return None
     if isinstance(dx, str):
@@ -138,7 +141,7 @@ def place_pt(k, dx, dy=None):
 EXTRA_GRACES = [
     # H4c: la encrucijada ante el Patio del Heraldo, donde se juntan los caminos de Brezal, las Ruinas y Solmeria. Desde
     # aquí se ve el rastrillo del Castillo Gris y, delante, al hombre que lo guarda.
-    ('castillo_gris', 0, 83, 'Encrucijada del Heraldo'),
+    ('castillo_gris', 0, 112, 'Encrucijada del Heraldo'),
     # H4e: donde el camino del Castillo Gris entra en el Bosque Umbrío, a la vista del claro del Ciervo de Musgo. Los
     # carreteros de la Cosecha paraban aquí a dar de beber a los caballos antes de meterse en el bosque.
     ('claro_ciervo', 33, 42, 'Linde del Bosque Umbrío'),
@@ -204,7 +207,7 @@ DESIGNED_SITES = [
     # H3: arenas de los primeros jefes (jefes.ARENAS tiene su centro; aquí se estampa el plano)
     dict(k='arena_cosecha', at=('espigal', 0, 36), name='Plaza de la Cosecha',
          story='Donde la Guardia Gris reúne cada año a los elegidos para la Cosecha. Ulric, el verdugo, los espera.'),
-    dict(k='arena_heraldo', at=('castillo_gris', 0, 55), name='Patio del Heraldo',
+    dict(k='arena_heraldo', at=('castillo_gris', 0, 83), name='Patio del Heraldo',
          story='Explanada ante la Puerta del Castillo Gris. Sir Gaspar la guarda desde que el Rey le encargó encontrarte.'),
     # H4b: Brezal y la Bestia del Molino (molino.py)
     dict(k='arena_molino', at=('brezal', 42, -40), name='Prado del Molino',
@@ -234,6 +237,9 @@ def anchor(k):
     if k in PLACE_BY_KEY:
         p = PLACE_BY_KEY[k]
         return p['x'], p['y']
+    if k in _plantas.FLOORS:                     # una planta (bajo el mundo): el centro de su plano
+        f = _plantas.layout()[k]
+        return f['x0'] + f['w'] // 2, f['y0'] + f['h'] // 2
     d = SITE_BY_KEY[k]
     if 'x' not in d:
         if 'at' in d:
@@ -412,6 +418,12 @@ class Plan:
         for (k, dx, dy, name) in EXTRA_GRACES:
             self.graces.append(anchor_pt(k, dx, dy))
             self.grace_names.append(name)
+        # gracias de las plantas (interiores bajo el mundo, plantas.py): la 'G' de su plano
+        for f in _plantas.layout().values():
+            if f.get('grace'):
+                for (gx, gy) in planos.find(f['plan'], 'G'):
+                    self.graces.append(((f['x0'] + gx) * TILE + TILE // 2, (f['y0'] + gy) * TILE + TILE // 2))
+                    self.grace_names.append(f['grace'])
         sp = PLACE_BY_KEY['brezal']
         self.spawn = (sp['x'] * TILE + 16, (sp['y'] + len(planos.PLANOS[sp['plan']]) // 2 + 5) * TILE + 16)
         # sitios pequeños repartidos por todo el mundo

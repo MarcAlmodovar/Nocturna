@@ -22,7 +22,7 @@ ARENAS = {
                         story='Explanada ante la Puerta del Castillo Gris. Sir Gaspar la guarda desde que el Rey le encargó encontrarte.'),
     # H4b: no aparece hasta que la Bestia sale del molino (molino.py, etapa 'prado')
     # H4d: el salón de la torre del homenaje del Castillo Gris (castillo.py); se abre cuando vuelves a Brezal con los niños
-    'torre': dict(name='Salón de los Cuervos', boss='corvina', at=('castillo_gris', 0, -25), r=290, need='cg>=vuelta',
+    'torre': dict(name='Salón de los Cuervos', boss='corvina', at=('cg_salon', 0, -1), r=290, need='cg>=vuelta',
                   story='El salón de la torre del homenaje del Castillo Gris. Huele a pluma y a cera. Lady Corvina recibe aquí.'),
     # H4e: el claro donde el camino del Castillo Gris entra en el Bosque Umbrío (planos 'claro_ciervo')
     'claro': dict(name='Claro del Ciervo', boss='ciervo', at=('claro_ciervo', 0, 0), r=380,

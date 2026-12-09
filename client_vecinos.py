@@ -13,6 +13,7 @@ import mundo
 import planos
 import vecinos as VC
 from data import TILE, SOLID_TILES
+import plantas
 from client_prologo import _hair
 from ui import panel
 
@@ -38,6 +39,9 @@ def build():
     out = []
     for place, lst in VC.VECINOS.items():
         pl = mundo.PLACE_BY_KEY.get(place)
+        if pl is None and place in plantas.FLOORS:          # una planta bajo el mundo (los calabozos del castillo...)
+            x_, y_ = mundo.anchor(place)
+            pl = dict(plan=plantas.FLOORS[place]['plan'], x=x_, y=y_)
         if pl is None:
             continue
         for d in lst:

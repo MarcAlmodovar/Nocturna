@@ -14,7 +14,8 @@ class CastilloMixin:
         self.cg_dead = set()         # los muertos (vuelven al descansar en una gracia, como en los Souls)
         self.cg_applied = None
         self.cg_t = 0.0
-        self.cg_pts = {ch: CG.px(ch) for ch in 'RKWD@'}
+        self.cg_pts = {ch: CG.px(ch) for ch in 'RKWD@Q'}
+        self.cg_looks = CG.look_pts()
         self.cg_gar = CG.garrison()
         self.cg_jailer = next(i for i, (k, _, _) in enumerate(self.cg_gar) if k == 'gris_carcelero')
         self.cg_apply()
@@ -82,11 +83,11 @@ class CastilloMixin:
             e = self.ents.get(eid)
             if e is None or not e.alive:
                 del self.cg_live[idx]
-        cx, cy = self.cg_center()
-        if not any((p.x - cx) ** 2 + (p.y - cy) ** 2 < 1700 ** 2 for p in pl):
-            return
+        # cada soldado aparece cuando alguien se le acerca (el castillo es grande y tiene plantas)
         for idx, (k, x, y) in enumerate(self.cg_gar):
             if idx in self.cg_live or idx in self.cg_dead:
+                continue
+            if not any((p.x - x) ** 2 + (p.y - y) ** 2 < 1300 ** 2 for p in pl):
                 continue
             ex, ey = self.free_spot_near(x, y, ENEMIES[k]['r'], 40)
             e = self.spawn_enemy(k, ex, ey, 3 if k == 'gris_carcelero' else 2)
@@ -97,6 +98,10 @@ class CastilloMixin:
     # ------------------------------------------------------------ [E]
     def cg_near(self, x, y):
         best, bd = None, 60 ** 2
+        for (key, qx, qy) in self.cg_looks:
+            d2 = (qx - x) ** 2 + (qy - y) ** 2
+            if d2 < bd:
+                best, bd = ('look:' + key, qx, qy), d2
         for ch, pts in self.cg_pts.items():
             r2 = 46 ** 2 if ch == '@' else 60 ** 2
             for (qx, qy) in pts:
@@ -112,7 +117,19 @@ class CastilloMixin:
         ch, qx, qy = hit
         op = self.cg_opened()
         say = lambda k: p.pev.append(['cg', 'txt', k])
-        if ch == 'R':
+        if ch.startswith('look:'):
+            say(ch[5:])
+        elif ch == 'Q':
+            if 'poterna' in op:
+                return False
+            if p.x < qx + 8:
+                say('poterna')                  # desde fuera no se abre: está atrancada por dentro
+            else:
+                self.cg_open.add('poterna')
+                self.cg_apply()
+                self.ev('cg', 'poterna', int(qx), int(qy))
+                self.story_save()
+        elif ch == 'R':
             if 'rastrillo' in op:
                 return False
             say('rastrillo')

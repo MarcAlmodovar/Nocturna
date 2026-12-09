@@ -107,8 +107,14 @@ assert g.mol_lines(n) == n['by']['castillo']
 cx, cy = w.cg_center()
 ir(cx, cy + 300, 60)
 gris = [e for e in w.ents.values() if getattr(e, 'cg', None) is not None]
-print('guarnición', collections.Counter(e.kind for e in gris))
-assert len(gris) == len(CG.garrison()), len(gris)
+assert 0 < len(gris) < len(CG.garrison()), len(gris)        # sólo los de cerca
+salen = {}
+for (k_, x_, y_) in CG.garrison():                             # recorriendo el castillo (y sus plantas) salen todos
+    w.tp(p, x_, y_ + 80); run(14)
+    salen.update({e.cg: e.kind for e in w.ents.values() if getattr(e, 'cg', None) is not None})
+print('guarnición', collections.Counter(salen.values()))
+assert len(salen) == len(CG.garrison()), (len(salen), len(CG.garrison()))
+ir(cx, cy + 300, 10)
 assert g.cg_goal()[0] == CG.GOALS['castillo']
 shot('G_patio')
 Y = CG.px('Y')[0]
@@ -170,4 +176,42 @@ assert g.mol_lines(vecino('casilda')) == vecino('casilda')['by']['vuelta']
 w.story_save()
 sv = hg.load()
 assert sv['castillo']['s'] == 'vuelta' and set(sv['castillo']['open']) == {'reja', 'celda'}, sv.get('castillo')
+# --- la poterna: desde fuera está atrancada; desde dentro se quita la tranca y queda abierta
+import plantas
+Q = CG.px('Q')
+ir(Q[0][0] - 44, Q[0][1], 8)
+assert g.cg_prompt(p.x, p.y) == '[E] Mirar la poterna', g.cg_prompt(p.x, p.y)
+w.interact(p); run(3)
+assert 'poterna' not in w.cg_opened() and all(solid(q) for q in Q)
+ir(Q[0][0] + 44, Q[0][1], 8)
+assert g.cg_prompt(p.x, p.y) == '[E] Quitar la tranca', g.cg_prompt(p.x, p.y)
+w.interact(p); run(10)
+assert 'poterna' in g.cg_opened() and not any(solid(q) for q in Q), 'la poterna sigue cerrada'
+shot('G_poterna')
+# --- lo que se lee con [E]: el carro de la tablilla, el Libro de la Cosecha, las cartas de la Castellana
+for (k_, x_, y_) in CG.look_pts():
+    ir(x_, y_ + 40, 6)
+    assert g.cg_prompt(p.x, p.y) and g.cg_prompt(p.x, p.y).startswith('[E] '), (k_, g.cg_prompt(p.x, p.y))
+    g.vc_dlg = None
+    w.interact(p); run(4)
+    assert g.vc_dlg and g.vc_dlg['text'] == CG.LOOK[k_][1], (k_, g.vc_dlg)
+    shot('G_look_' + k_)
+    g.vc_dlg = None
+# --- las escaleras: del patio a los calabozos y de la torre, piso a piso, al Salón de los Cuervos
+def bajar(ch, side):
+    (x_, y_) = CG.tiles(ch)[0] if side == CG.SURFACE else [(plantas.origin(side)[0] + a_, plantas.origin(side)[1] + b_) for (a_, b_) in CG.find_in(side, ch)][0]
+    w.tp(p, x_ * TILE + 16, y_ * TILE + 16); run(20)
+    f = plantas.floor_at(p.x, p.y)
+    return f['key'] if f else None
+assert bajar('>', CG.SURFACE) == 'cg_calabozos'
+assert bajar('^', CG.SURFACE) == 'cg_archivo'
+assert bajar('<', 'cg_archivo') == 'cg_aposentos'
+assert bajar('<', 'cg_aposentos') == 'cg_salon'
+shot('G_salon')
+a_ = J.ARENAS['torre']
+assert plantas.floor_at(a_['x'], a_['y'])['key'] == 'cg_salon'
+# el rombo, desde el patio, señala la escalera de la torre
+w.tp(p, cx, cy); run(3)
+rx, ry = plantas.route_pt((p.x, p.y), (a_['x'], a_['y']))
+assert (int(rx // TILE), int(ry // TILE)) in [(x_, y_) for (x_, y_) in CG.tiles('^')] or abs(ry - CG.tiles('^')[0][1] * TILE) < 64, (rx, ry)
 print('t_castillo OK')

@@ -56,7 +56,7 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   caballo, castillos enormes de varias plantas, montañas que se suban, biomas menos separados, muchas rutas):
   1. ✔ Caballo rehecho (Ceniza).
   2. ✔ Mapa nuevo de 6.144 (biomas por clima, red de caminos, montañas con alturas y escaleras, árboles grandes y menos).
-  3. Comprobar todo el contenido recolocado.
+  3. ✔ Comprobar todo el contenido recolocado.
   4. El Castillo Gris enorme (tipo Castillo de Velo Tormentoso), con alturas y plantas unidas por escaleras.
   5. Llenar el Acto I de sitios pequeños con historia y de vida (animales, viajeros, patrullas, naturaleza).
   6. Ecos, murales y libros.
@@ -219,6 +219,17 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-09** — **Paso 3: el contenido recolocado, comprobado.** Los 18 pueblos y lugares y los 9 sitios están en llano,
+  sin acantilados dentro ni solapes (el agua honda de los Palafitos, el Puerto, el Salto y el Recodo y la lava de la
+  Fragua son de sus planos); capturas de la Puerta de Solmeria, los Palafitos, la Aldea de los Descendientes, la
+  Ciudadela, el Recodo y el Puesto. Arreglos:
+  - **Costuras del suelo** (`gfx.Terrain.render_chunk`): `smoothscale` lleva el píxel x al x·(n−1)/m del original, así que
+    el color de fondo se corría hasta media casilla hacia los bordes de cada bloque de 16×16 y no casaba con el de al
+    lado (se veían rectas en el suelo, sobre todo hierba suelta en la arena). Ahora se escala a TILE·(n−1) y se desplaza
+    media casilla: cada centro de casilla cae en su sitio.
+  - El borde entre desierto y pradera también lleva el ruido fino en la temperatura (`classify`).
+  - `pruebas/vista.py` acepta cualquier lugar o sitio por su clave.
 
 - **2026-12-09** — **Paso 2 del plan nuevo: el mapa nuevo** (`mundo.py`, `mundo.VERSION` 12).
   - **Más pequeño y más lleno**: 6.144 casillas de lado (antes 9.216). Los lugares y sitios «sueltos» se escalan (`SC`);

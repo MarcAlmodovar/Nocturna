@@ -65,8 +65,10 @@ for k in (sys.argv[1:] or pts):
         a_, b_ = k.split(',')
         x, y = int(a_) * 32 + 16, int(b_) * 32 + 16
         k = k.replace(',', '_')
-    else:
+    elif k in pts:
         x, y = pts[k]
+    else:
+        x, y = mundo.anchor_pt(k, 0, 0)       # cualquier lugar o sitio por su clave
     w.tp(p, x, y)
     for _ in range(40):
         mundo.prefetch(x // 32, y // 32, 2)

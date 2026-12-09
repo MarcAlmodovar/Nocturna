@@ -223,9 +223,12 @@ class Terrain:
         for j in range(-M, N + M):
             for i in range(-M, N + M):
                 small.set_at((i + M, j + M), self.base_color(cx * N + i, cy * N + j))
-        big = pygame.transform.smoothscale(small, ((N + M * 2) * TILE, (N + M * 2) * TILE))
+        # smoothscale lleva el píxel x de destino al x·(n−1)/m de origen: con m = TILE·(n−1) cada centro de casilla cae en
+        # su sitio (desplazado media casilla) y los bordes de un bloque casan con los del de al lado
+        n_ = N + M * 2
+        big = pygame.transform.smoothscale(small, ((n_ - 1) * TILE, (n_ - 1) * TILE))
         surf = pygame.Surface((S, S))
-        surf.blit(big, (-M * TILE, -M * TILE))
+        surf.blit(big, (-M * TILE + TILE // 2, -M * TILE + TILE // 2))
         water, lava, lights, fires = [], [], [], []
         # detalles de suelo
         for j in range(N):

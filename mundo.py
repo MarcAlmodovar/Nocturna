@@ -624,7 +624,7 @@ def classify(t, h, v, cr, cy, dith=0.0):
         return B_CRYSTAL
     if t + dith < 0.27:
         return B_SNOW
-    if h + dith < 0.24 and t > 0.58:
+    if h + dith < 0.24 and t - dith > 0.58:
         return B_DESERT
     if h + dith > 0.88:
         return B_SWAMP

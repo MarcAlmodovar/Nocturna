@@ -109,14 +109,20 @@ class HogarUI:
         if f is None:
             return False
         if f[2] == D_SHELF:
-            done = [k for k in (self.me.get('jd') or []) if k in jefes.LORE]
+            # los libros que te has llevado (client_escritos) y lo que sabes de los jefes caídos, uno cada vez
+            done = [('b', k) for k in self.es_books()] + [('j', k) for k in (self.me.get('jd') or []) if k in jefes.LORE]
             if not done:
-                self.ca_say('Estantería', 'Los estantes esperan. Aquí guardarás lo que vayas sabiendo de los que caigan.')
+                self.ca_say('Estantería', 'Los estantes esperan. Aquí guardarás los libros que encuentres y lo que vayas '
+                                          'sabiendo de los que caigan.')
             else:
-                k = done[self.ca_books % len(done)]
+                kind, k = done[self.ca_books % len(done)]
                 self.ca_books += 1
-                L = jefes.LORE[k]
-                self.ca_say(f"Libro: {jefes.DEFS[k]['n']}", L.get('lore', '') + ('  —  «' + L['epitaph'] + '»' if L.get('epitaph') else ''))
+                if kind == 'b':
+                    name, text = self.es_book_text(k)
+                    self.ca_say(f'Libro: {name}', text)
+                else:
+                    L = jefes.LORE[k]
+                    self.ca_say(f"Libro: {jefes.DEFS[k]['n']}", L.get('lore', '') + ('  —  «' + L['epitaph'] + '»' if L.get('epitaph') else ''))
             return True
         k = self.ca_trophy_of(f)
         if k:

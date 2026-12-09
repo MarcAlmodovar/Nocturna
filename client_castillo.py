@@ -94,6 +94,7 @@ class CastilloUI:
     def cg_pev(self, pe):
         if pe[1] == 'txt' and pe[2] in CG.LOOK:
             self.ca_say(*CG.LOOK[pe[2]])
+            self.es_cg_text(pe[2])                     # el Libro de la Cosecha y las cartas se guardan (client_escritos)
         elif pe[1] == 'noche':
             self.banner('ESA NOCHE', 'Lejos, hacia Brezal, se oyen cascos de caballo y se ven antorchas', 5.0)
 

@@ -26,7 +26,9 @@ _MARKS = {'Y': (None, D_GALLOWS), 'c': (None, D_CART), 'V': (T_FLOOR, D_BARS), '
 
 def site(k, name, plan, story, at, kinds=(), elite=0.0, looks=None, marks=None, spur=None):
     """Registra un sitio. at = (lugar o sitio, dx, dy) en casillas o (x, y) del mundo. kinds = sus enemigos (o ninguno)."""
-    PLANS[k] = plan
+    rows = [r for r in plan.split('\n') if r.strip()]
+    wd = max(len(r) for r in rows)
+    PLANS[k] = '\n'.join(r.ljust(wd) for r in rows)    # rectángulo entero: lo que no se escribe es suelo del bioma
     LOCAL[k] = dict(_MARKS, **(marks or {}))
     n = len(kinds)
     SITES[k] = dict(name=name, plan=k, w=0, pack=(n, n), kinds=list(kinds), elite=elite)

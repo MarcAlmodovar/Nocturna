@@ -18,7 +18,7 @@ class SitiosUI:
             for st in mundo.plan().sites:
                 for ch, (title, text) in SI.LOOKS.get(st['k'], {}).items():
                     for (x, y) in planos.find(st['plan'], ch):
-                        out.append(((st['sx'] + x) * TILE + TILE // 2, (st['sy'] + y) * TILE + TILE // 2, title, text))
+                        out.append(((st['sx'] + x) * TILE + TILE // 2, (st['sy'] + y) * TILE + TILE // 2, title, text, st['k'], ch))
             self._si_pts = out
         return self._si_pts
 
@@ -43,6 +43,7 @@ class SitiosUI:
         if q is None:
             return False
         self.ca_say(q[2], q[3])
+        self.es_read(q[4], q[5], q[2], q[3])          # ¿una inscripción que calcar o un libro que llevarse? (client_escritos)
         return True
 
     def si_discovered(self, st):

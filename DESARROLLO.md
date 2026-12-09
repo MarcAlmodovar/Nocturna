@@ -59,12 +59,15 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   3. ✔ Comprobar todo el contenido recolocado.
   4. ✔ (falta que lo pruebe el usuario) El Castillo Gris enorme (150×126 casillas, 4 niveles de altura) con 4 plantas
      unidas por escaleras: calabozos, Archivo, aposentos y el Salón de los Cuervos (pulido con capturas).
-  5. Llenar el Acto I de sitios pequeños con historia y de vida (animales, viajeros, patrullas, naturaleza).
+  5. ✔ (falta que lo pruebe el usuario) Llenar el Acto I de sitios pequeños con historia y de vida (animales, viajeros, patrullas, naturaleza).
      El usuario eligió las cuatro cosas: animales que huyen, animales que atacan, viajeros y patrullas, sitios con historia.
      - 5a ✔ La fauna que huye (`server_fauna.py`) y los grupos sueltos con su razón (`server_story.PACKS`).
      - 5b ✔ Viajeros y patrullas por los caminos (`server_caminos.py`, `vecinos.VIAJEROS`).
      - 5c ✔ Diez sitios pequeños con historia en Limhaven y el Umbrío (`sitios.py`, `client_sitios.py`).
-  6. Ecos, murales y libros.
+  6. ✔ (falta que lo pruebe el usuario) Ecos, murales y libros del Acto I.
+     - 6a ✔ Seis ecos (`ecos.py`, `client_ecos.py`).
+     - 6b ✔ Tres inscripciones de los Primeros que Mirla traduce y 6c ✔ cuatro libros para la estantería (`escritos.py`,
+       `client_escritos.py`).
 
 ## Decisiones del usuario
 
@@ -225,6 +228,22 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-09** — **Paso 6: ecos, murales y libros del Acto I** (todo del cliente; se guarda con el mapa de la ranura).
+  **Ecos** (`ecos.py`, `client_ecos.py`): una mancha de luz azul en el suelo; con [E] se ve una escena de 20–30 s del
+  pasado con figuras fantasmales (los vecinos dibujados y teñidos de azul) que andan, se miran y hablan con subtítulos,
+  mientras el mundo se tiñe de azul ([E] otra vez o alejarse la corta; la mancha de los vistos queda más tenue). Seis:
+  **La última primavera** (la Horca: «cinco niños o cinco cuerdas», Ferrán y Remedios), **Cuarenta y tres** (la Granja:
+  la hija de los Olmedo y la mujer con capucha del bosque), **Los dientes pequeños** (el Carro: la niña que hace morder la
+  cerradura; «que digan que fueron los lobos»), **Otra vez el agua** (el Recodo: el viejo que te saca del río y no dice
+  quién es), **La sonrisa** (la Ermita: el cura que manda pintar la sonrisa sobre el original de los Primeros) y **Mil
+  almas pequeñas** (el Altar de las Raíces: los Primeros hacen a Manolo con almas). **Murales** (`escritos.MURALES`): al
+  mirar la piedra del Túmulo, el altar partido o los nombres del Árbol Hueco se calcan; la próxima vez que hablas con
+  Mirla te los traduce frase a frase ([E] pasa a la siguiente) en vez de abrir su menú: los Primeros hicieron a Manolo,
+  los Resquicios son sus mil almas, «recuerda» bajo cada nombre. **Libros** (`escritos.LIBROS`): el libro de guardia de
+  la Atalaya, el libro de piezas de los monteros, el Libro de la Cosecha y las cartas de la castellana se guardan al
+  leerlos y luego se leen en la estantería de la casa, junto con lo que sabes de los jefes. Los planos de `sitios.py`
+  son ahora rectángulos enteros (lo que no se escribe es suelo del bioma, sin árboles al azar encima). Pruebas nuevas
+  `pruebas/t_ecos.py` y `pruebas/t_escritos.py`.
 - **2026-12-09** — **Paso 5c: diez sitios pequeños con historia en el Acto I** (`sitios.py`: plano, historia, enemigos con
   su razón y cosas que se miran con [E]; `client_sitios.py`, todo del cliente). Al descubrir un sitio se cuenta su
   historia en el cuadro de diálogo. En Limhaven: **la Horca del Camino** (los cinco de Brezal que no entregaron a sus

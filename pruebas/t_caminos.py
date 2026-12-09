@@ -35,10 +35,10 @@ def run(sec, cap=None):
 
 import server_caminos as SC_
 w.pt_init()
-print('patrullas', [(pa['name'], int(pa['L'])) for pa in w.pt])
-assert len(w.pt) == 3
+print('patrullas', [(pa['name'], int(pa['L'])) for pa in w.pt_list])
+assert len(w.pt_list) == 3
 # 1) su sitio depende del reloj: avanzan aunque nadie las vea, y no entran en los pueblos
-pa = w.pt[0]
+pa = w.pt_list[0]
 a = w.pt_pos(pa)
 w.time += 10
 b = w.pt_pos(pa)
@@ -89,7 +89,7 @@ run(2)
 print('vuelve en', int(pa['back'] - w.time), 's')
 assert pa['ids'] == [] and pa['back'] - w.time > 300
 # 6) se retiran sin cuerpo si te vas lejos
-pb = w.pt[1]
+pb = w.pt_list[1]
 x, y, h = w.pt_pos(pb)
 p.x, p.y = x + 1500, y
 run(2)

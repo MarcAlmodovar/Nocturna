@@ -2859,7 +2859,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
             return
         if 'stun' in e.status:
             return
-        if getattr(e, 'pt', None) is not None and self.pt_walk(e, dt):
+        if getattr(e, 'pt_id', None) is not None and self.pt_walk(e, dt):
             return                      # patrulla de la Guardia Gris en formación (server_caminos.py)
         if e.boss:
             self.update_boss(e, dt)

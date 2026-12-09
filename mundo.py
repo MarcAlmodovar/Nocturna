@@ -20,7 +20,7 @@ import plantas as _plantas
 HWORLD = WORLD + _plantas.BAND     # debajo del mundo, la franja de las plantas (interiores: plantas.py)
 NGC_H = HWORLD // GCH
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 14
+VERSION = 15
 # Las posiciones del diseño se escribieron para un mundo de 9216 casillas: los lugares y los sitios «sueltos» se escalan
 # (SC); lo que va pegado a otro sitio se escribe relativo a él (at=(ancla, dx, dy)) y no se escala.
 OLD_WORLD = 9216
@@ -229,6 +229,9 @@ DESIGNED_SITES = [
          story='Un puesto de la Guardia Gris entre el río y Brezal. Desde la noche de Espigal, en su tablón cuelga tu cara.'),
 ]
 
+# paso 5c (2026-12-09): los sitios pequeños del Acto I, con su historia (sitios.py); al final, para no cambiar los ids
+import sitios as _si          # noqa: E402
+DESIGNED_SITES += _si.DESIGNED
 SITE_BY_KEY = {d['k']: d for d in DESIGNED_SITES}
 
 
@@ -249,7 +252,7 @@ def anchor(k):
 
 
 for _d in DESIGNED_SITES:
-    if 'at' not in _d:
+    if 'at' not in _d and not _d.get('abs'):
         _d['x'], _d['y'] = _sc(_d['x']), _sc(_d['y'])
 for _d in DESIGNED_SITES:
     anchor(_d['k'])
@@ -283,8 +286,10 @@ SITES = {
     'recodo': dict(name='Recodo del Náufrago', plan='recodo', w=0, pack=(0, 0)),
     'cuartel': dict(name='Cuartel de la Guardia Gris', plan='cuartel', w=0, pack=(0, 0)),
     'claro_ciervo': dict(name='Claro del Ciervo', plan='claro_ciervo', w=0, pack=(0, 0)),
-    'puesto': dict(name='Puesto del Vado', plan='puesto', w=0, pack=(3, 3), kinds=['espadachin', 'lancero', 'ballestero'], elite=0.0),
+    'puesto': dict(name='Puesto del Vado', plan='puesto', w=0, pack=(3, 3), kinds=['gris_soldado', 'gris_lancero', 'gris_ballestero'],
+                   elite=0.0),
 }
+SITES.update(_si.SITES if '_si' in globals() else __import__('sitios').SITES)     # los sitios pequeños del Acto I
 # grupos de enemigos por bioma para los sitios
 SITE_GROUPS = {
     'gente': {B_PLAINS: ['bandido', 'arquero', 'capitan', 'espadachin', 'ballestero', 'lancero'], B_BEACH: ['bandido', 'pirata', 'arquero'],

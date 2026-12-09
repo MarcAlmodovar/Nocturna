@@ -31,6 +31,7 @@ from client_hogar import HogarUI  # noqa: E402
 from client_muerte import MuerteUI  # noqa: E402
 from client_molino import MolinoUI  # noqa: E402
 from client_castillo import CastilloUI  # noqa: E402
+from client_sitios import SitiosUI  # noqa: E402
 from client_misiones import MisionesUI  # noqa: E402
 from client_perrera import PerreraUI  # noqa: E402
 from client_dones import DonesUI  # noqa: E402
@@ -265,7 +266,7 @@ class View:
 # =================================================================== cliente
 class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI,
                  VecinosUI, HogarUI, MuerteUI, MolinoUI, CastilloUI, MisionesUI,
-                 PerreraUI, DonesUI):
+                 PerreraUI, DonesUI, SitiosUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -619,7 +620,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             elif k == pygame.K_e:
                 if self.story and self.jf_skip():                 # saltar la escena de presentación de un jefe
                     pass
-                elif not (self.ca_key_e() or self.vc_talk()):          # libros, trofeos y vecinos se atienden en el cliente
+                elif not (self.ca_key_e() or self.vc_talk() or self.si_key_e()):   # libros, trofeos, vecinos y sitios: en el cliente
                     self.pending_ev.append('e')
             elif k in (pygame.K_1, pygame.K_c) and self.story and self.vc_dlg and self.vc_dlg.get('opt') and \
                     (k == pygame.K_1 or PAD.used):
@@ -4481,7 +4482,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             if not prompt and self.story:
                 prompt = self.pr_prompt(x, y) or self.jf_prompt(x, y) or self.mg_prompt(x, y) or self.ar_prompt(x, y) or \
                     self.ca_prompt(x, y) or self.mol_prompt(x, y) or self.cg_prompt(x, y) or self.pe_prompt(x, y) or \
-                    self.vc_prompt(x, y)
+                    self.vc_prompt(x, y) or self.si_prompt(x, y)
             if not prompt:
                 prompt = self.d_smith_prompt(x, y)
             if not prompt:

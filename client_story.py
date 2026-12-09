@@ -84,6 +84,7 @@ class StoryUI:
                 if st['id'] not in self.st_sites and abs(st['x'] - tx) < 28 and abs(st['y'] - ty) < 22:
                     self.st_sites.add(st['id'])
                     self.notify(f"Descubierto: {st['name']}", (240, 220, 160))
+                    self.si_discovered(st)
                     self.sfx.play('ui', 0.4)
         self.st_save_t -= dt
         if self.st_save_t <= 0:

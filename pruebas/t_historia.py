@@ -73,7 +73,9 @@ print('sitios', len(P.sites), 'cofres', len(P.chests), 'mercaderes', len(w.merch
 hechos = set()
 orden = sorted(P.sites, key=lambda st: (st['region'] != 0, st['id']))
 for st in orden:
-    if st['k'] in hechos or st['region'] == 8:
+    import jefes as _J
+    _arena = any(abs(a_['tx'] - st['x']) < a_['r'] / 32 + 12 and abs(a_['ty'] - st['y']) < a_['r'] / 32 + 12 for a_ in _J.ARENAS.values())
+    if st['k'] in hechos or st['region'] == 8 or _arena:     # las arenas de jefe, en sus pruebas (se entra andando y te encierra)
         continue
     hechos.add(st['k'])
     cx, cy = st['x'] * TILE + 16, st['y'] * TILE + 16

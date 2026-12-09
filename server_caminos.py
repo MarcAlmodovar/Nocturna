@@ -54,13 +54,13 @@ def _route(a, b):
 
 class CaminosMixin:
     def pt_init(self):
-        self.pt = []
+        self.pt_list = []
         for i, (a, b, name, kinds, says) in enumerate(PATROLS):
             r = _route(a, b)
             if r is None:
                 continue
             pts, cum = r
-            self.pt.append(dict(i=i, name=name, kinds=kinds, says=says, pts=pts, cum=cum, L=cum[-1], ids=[], back=0.0,
+            self.pt_list.append(dict(i=i, name=name, kinds=kinds, says=says, pts=pts, cum=cum, L=cum[-1], ids=[], back=0.0,
                                 ph=(i * 0.37) % 1.0))
 
     def pt_pos(self, pa):
@@ -91,9 +91,9 @@ class CaminosMixin:
 
     def pt_tick(self, pl):
         """Cada segundo (desde story_update): aparecer, retirar y volver a salir."""
-        if not hasattr(self, 'pt'):
+        if not hasattr(self, 'pt_list'):
             self.pt_init()
-        for pa in self.pt:
+        for pa in self.pt_list:
             live = [self.ents[j] for j in pa['ids'] if j in self.ents and self.ents[j].alive]
             if pa['ids'] and not live:
                 pa['ids'] = []
@@ -116,7 +116,7 @@ class CaminosMixin:
                     sx, sy, h = self.pt_slot(pa, k)
                     sx, sy = self.free_spot_near(sx, sy, 15, 40)
                     e = self.spawn_enemy(kind, sx, sy, 2)
-                    e.pt, e.pt_k, e.pt_fight = pa['i'], k, False
+                    e.pt_id, e.pt_k, e.pt_fight = pa['i'], k, False
                     e.aim = e.face = h
                     if k == 0:
                         e.st_says = pa['says']       # lo grita al verte (server_story.story_shouts)
@@ -125,7 +125,7 @@ class CaminosMixin:
 
     def pt_walk(self, e, dt):
         """Un soldado de patrulla sin pelea: vuelve a su sitio en la formación. True si no hay que hacer nada más."""
-        pa = next((q for q in self.pt if q['i'] == e.pt), None)
+        pa = next((q for q in self.pt_list if q['i'] == e.pt_id), None)
         if pa is None:
             return False
         if e.pt_fight:

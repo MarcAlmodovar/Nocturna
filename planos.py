@@ -488,6 +488,25 @@ for _ch in 'SPxTqa|o':
     LOCAL['castillo_gris'][_ch] = (None, CH_DECOR[_ch])
 _cg.register()
 
+# los sitios pequeños del Acto I (paso 5c, sitios.py): su plano, sus marcas y el suelo de debajo de cada marca (el de
+# alrededor: camino, losas o la tierra del bioma)
+import sitios as _si
+for _k, _txt in _si.PLANS.items():
+    PLANOS[_k] = _parse(_txt)
+    LOCAL[_k] = _si.LOCAL[_k]
+    _rows = PLANOS[_k]
+    _g = []
+    for _j, _row in enumerate(_rows):
+        _out = ''
+        for _i, _c in enumerate(_row):
+            if _c in _si.LOCAL[_k] and _si.LOCAL[_k][_c][0] is None:
+                _nb = [_rows[_j + _dy][_i + _dx] for _dx, _dy in ((-1, 0), (1, 0), (0, -1), (0, 1))
+                       if 0 <= _j + _dy < len(_rows) and 0 <= _i + _dx < len(_row)]
+                _c = max((',', '.', ' '), key=lambda _ch: _nb.count(_ch))
+            _out += _c
+        _g.append(_out)
+    GROUND[_k] = _g
+
 
 def find(key, ch):
     """Posiciones (x, y) del carácter ch dentro del plano."""
@@ -530,6 +549,13 @@ def stamp(key, sx, sy, X0, Y0, N, tiles, decor, biome):
                 if t_ is None:                # la casilla del suelo de alrededor (planos.GROUND), no una losa
                     g_ = GROUND.get(key)
                     t_ = CH_TILE.get(g_[j][i] if g_ else '.', T_FLOOR)
+                if t_ is None:                # ... o la tierra del bioma (sitios.py)
+                    b = biome[ii]
+                    t_ = BIOMES.get(b, BIOMES[B_PLAINS]).get('ground', T_GRASS)
+                    if b in (B_OCEAN, B_BEACH) or t_ in SOLID_TILES:
+                        t_ = T_SAND
+                    if tiles[ii] not in SOLID_TILES and tiles[ii] not in (T_SHALLOW, T_DEEP, T_LAVA):
+                        t_ = tiles[ii]
                 tiles[ii], decor[ii] = t_, d_
                 continue
             t = CH_TILE.get(ch)

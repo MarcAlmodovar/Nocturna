@@ -63,7 +63,7 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
      El usuario eligió las cuatro cosas: animales que huyen, animales que atacan, viajeros y patrullas, sitios con historia.
      - 5a ✔ La fauna que huye (`server_fauna.py`) y los grupos sueltos con su razón (`server_story.PACKS`).
      - 5b ✔ Viajeros y patrullas por los caminos (`server_caminos.py`, `vecinos.VIAJEROS`).
-     - 5c Muchos sitios pequeños con historia en Limhaven y el Umbrío.
+     - 5c ✔ Diez sitios pequeños con historia en Limhaven y el Umbrío (`sitios.py`, `client_sitios.py`).
   6. Ecos, murales y libros.
 
 ## Decisiones del usuario
@@ -225,6 +225,27 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-09** — **Paso 5c: diez sitios pequeños con historia en el Acto I** (`sitios.py`: plano, historia, enemigos con
+  su razón y cosas que se miran con [E]; `client_sitios.py`, todo del cliente). Al descubrir un sitio se cuenta su
+  historia en el cuadro de diálogo. En Limhaven: **la Horca del Camino** (los cinco de Brezal que no entregaron a sus
+  hijos; tumbas y cuervos de la Castellana), **la Granja quemada de los Olmedo** (escondieron a su hija; el hueco bajo las
+  tablas, el pozo con 43 rayas y «me voy con la señora del bosque»; lobos), **el Campamento de los Garra** (cazarrecompensas
+  con un jefe élite; el tablón con tu cartel, el de la Enmascarada y el de Pim; la jaula), **la Atalaya del Brezo** (la
+  Guardia cuenta los niños de Brezal; el libro de guardia con el caballo gris sin jinete), **el Túmulo de los Primeros**
+  (sin enemigos; letras que Mirla sabría leer) y **la Ermita de la Llama Velada** (sin enemigos; el cuadro de Manolo y los
+  siete velos, con la sonrisa repintada; el cepillo). En el Umbrío: **la Cabaña de los monteros** (sabuesos y ballestero;
+  el libro de piezas con un desertor y la oreja para Lisandro; los collares), **el Árbol Hueco** (un roble gigante con
+  raíces; los nombres de Junco y Mirla tallados; arañas), **el Altar de las Raíces** (la misma escena que la ermita, pero
+  el hombre grita; enredaderas y hongos) y **el Carro Volcado** (un carro de la Cosecha abierto desde dentro; lobos).
+  Se añaden al final de `mundo.DESIGNED_SITES` (los ids de antes no cambian; `abs=True` = ya en casillas de 6.144) y
+  `mundo.VERSION` pasa a 15. Las marcas de estos planos que llevan algo encima (horca, carro, valla…) quedan sobre el
+  suelo de alrededor (camino, losas o la tierra del bioma: `planos.GROUND` calculado y `stamp` sabe usar la del bioma).
+  El Puesto del Vado ya tiene soldados de la Guardia Gris (antes espadachín, lancero y ballestero genéricos).
+  Arreglos: los soldados de las patrullas usaban `e.pt`, que ya era el tiempo de la pose de los jefes: en el prólogo el
+  servidor fallaba en cada paso (ahora `e.pt_id` y `self.pt_list`). Los viajeros paran en el borde de los pueblos y de
+  los sitios y recorren el tramo libre más largo (Fermín va de la Arena Eterna al Puesto del Vado). `t_historia` ya no
+  recorre las arenas de jefe (desde la parte B, entrar andando empieza la pelea y te encierra). Prueba nueva
+  `pruebas/t_sitios.py`.
 - **2026-12-09** — **Paso 5b: patrullas y viajeros por los caminos.** `server_caminos.py` (CaminosMixin): tres patrullas
   de la Guardia Gris que buscan al desertor (tú) desde la Cosecha: la del camino real (Brezal–Castillo Gris), la escolta
   del camino del Sol (Castillo–Puerta de Solmeria, con ballestero) y la ronda del bosque (Castillo–Ruinas, con un

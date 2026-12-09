@@ -82,6 +82,33 @@ def _road_pts(a, b):
         return None
     if ra != a:
         pts = pts[::-1]
+
+    def town(x, y):              # dentro del plano de un pueblo o de un sitio: ahí el viajero ya ha llegado
+        for q in mundo.PLACES:
+            rows = planos.PLANOS[q['plan']]
+            if abs(x - q['x']) < len(rows[0]) / 2 + 3 and abs(y - q['y']) < len(rows) / 2 + 3:
+                return True
+        for st in P.sites:
+            if st['sx'] - 2 <= x < st['sx'] + st['w'] + 2 and st['sy'] - 2 <= y < st['sy'] + st['h'] + 2:
+                return True
+        return False
+    fine = []
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        n = max(1, int(math.hypot(x1 - x0, y1 - y0) / 2))
+        fine += [(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n) for k in range(n)]
+    fine.append(pts[-1])
+    # el tramo libre más largo (de pueblo a pueblo, o hasta el sitio que corta el camino)
+    best, cur = (0, 0), None
+    for i in range(len(fine) + 1):
+        if i < len(fine) and not town(*fine[i]):
+            cur = i if cur is None else cur
+        elif cur is not None:
+            if i - cur > best[1] - best[0]:
+                best = (cur, i)
+            cur = None
+    if best[1] - best[0] < 2:
+        return None
+    pts = fine[best[0]:best[1]][::3] + [fine[best[1] - 1]]
     out = []
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         n = max(1, int(math.hypot(x1 - x0, y1 - y0) / 6))

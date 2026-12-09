@@ -114,7 +114,7 @@ for _ in range(int(dur * 30) + 30):
 assert not g.jf_intro
 p.mhp = p.hp = 99999
 moves = collections.Counter(); last = None
-for i in range(30 * 25):
+for i in range(30 * 40):
     g.frame(1 / 30, [])
     p.hp = p.mhp
     if b.last_mv != last:

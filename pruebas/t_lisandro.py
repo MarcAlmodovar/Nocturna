@@ -10,7 +10,7 @@ from sfx import Sfx
 from server import Server
 import heroe, personaje as pj, armas_historia as AH, mundo
 import historia_guardado as hg
-from data import ENEMIES, WEAPON_CATS, make_weapon
+from data import ENEMIES, WEAPON_CATS, make_weapon, T_ROAD, T_STAIRS
 OUT = os.path.join(__import__('tempfile').gettempdir(), 'nocturna_pruebas', 'capturas'); os.makedirs(OUT, exist_ok=True)
 screen = pygame.display.set_mode((W, H)); F = Fonts(); sfx = Sfx()
 SLOT = 10
@@ -72,7 +72,8 @@ gx, gy = P_.graces[gi]
 # --- el sendero de la puerta al camino
 w.tp(p, gx, gy); run(30)
 from data import T_ROAD
-road = sum(1 for x in range(2259, 2284) for y in range(4921, 4929) if w.gm.tile(x, y) == T_ROAD)
+px_, py_ = mundo.anchor('perrera')
+road = sum(1 for x in range(px_ + 25, px_ + 50) for y in range(py_ - 4, py_ + 10) if w.gm.tile(x, y) in (T_ROAD, T_STAIRS))
 assert road > 10, ('no hay sendero a la Perrera', road)
 assert not w.gm.is_solid(int(gx // TILE), int(gy // TILE))
 # --- la historia hasta aquí

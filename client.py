@@ -2865,7 +2865,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 if not meta or len(meta) < 8:
                     continue
                 for it in meta[6]:
-                    if -70 < it[0] - ox < W + 70 and -8 < it[1] - oy < H + 130:
+                    if -130 < it[0] - ox < W + 130 and -8 < it[1] - oy < H + 260:
                         items.append((it[1], 2, it))
                 for st_ in meta[7]:
                     if -st_[3].get_height() < st_[2] - oy < H:

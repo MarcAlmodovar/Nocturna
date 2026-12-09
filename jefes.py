@@ -16,24 +16,27 @@ POSE_ID = {n: i for i, n in enumerate(POSES)}
 
 # arenas: centro en casillas, radio en píxeles; el jefe espera en el centro y la niebla cierra el círculo
 ARENAS = {
-    'cosecha': dict(name='Plaza de la Cosecha', boss='ulric', tx=4288, ty=4736, r=440,
+    'cosecha': dict(name='Plaza de la Cosecha', boss='ulric', at=('arena_cosecha', 0, 0), r=440,
                     story='La plaza donde la Guardia Gris reúne cada año a los elegidos para la Cosecha. Ulric los espera con sus hoces.'),
-    'puerta_gris': dict(name='Patio del Heraldo', boss='gaspar', tx=3328, ty=5724, r=470,
+    'puerta_gris': dict(name='Patio del Heraldo', boss='gaspar', at=('arena_heraldo', 0, 0), r=470,
                         story='Explanada ante la Puerta del Castillo Gris. Sir Gaspar la guarda desde que el Rey le encargó encontrarte.'),
     # H4b: no aparece hasta que la Bestia sale del molino (molino.py, etapa 'prado')
     # H4d: el salón de la torre del homenaje del Castillo Gris (castillo.py); se abre cuando vuelves a Brezal con los niños
-    'torre': dict(name='Salón de los Cuervos', boss='corvina', tx=3328, ty=5644, r=290, need='cg>=vuelta',
+    'torre': dict(name='Salón de los Cuervos', boss='corvina', at=('castillo_gris', 0, -25), r=290, need='cg>=vuelta',
                   story='El salón de la torre del homenaje del Castillo Gris. Huele a pluma y a cera. Lady Corvina recibe aquí.'),
     # H4e: el claro donde el camino del Castillo Gris entra en el Bosque Umbrío (planos 'claro_ciervo')
-    'claro': dict(name='Claro del Ciervo', boss='ciervo', tx=2370, ty=5056, r=380,
+    'claro': dict(name='Claro del Ciervo', boss='ciervo', at=('claro_ciervo', 0, 0), r=380,
                   story='Un claro redondo en la linde del Bosque Umbrío, con siete piedras de los Primeros comidas por el musgo.'),
     # H4f: el foso de la Perrera Real (perrera.py); se abre con la llave del montero
-    'foso': dict(name='El Foso de la Perrera', boss='lisandro', tx=2223, ty=4915, r=330, need='pe:foso',
+    'foso': dict(name='El Foso de la Perrera', boss='lisandro', at=('perrera', -11, -6), r=330, need='pe:foso',
                  story='El foso de la Perrera Real: un círculo de tierra pisada con un poste en medio y una cadena. Huele a perro y a otra cosa.'),
-    'molino': dict(name='Prado del Molino', boss='bestia', tx=2858, ty=6744, r=410, need='prado',
+    'molino': dict(name='Prado del Molino', boss='bestia', at=('arena_molino', 0, 0), r=410, need='prado',
                    story='El prado al norte del molino de Brezal, donde las ovejas ya no pastan. Ahí duerme lo que fue Ruperto.'),
 }
 for _k, _a in ARENAS.items():
+    # el centro va pegado a su sitio o lugar (mundo.anchor): si el mapa cambia, la arena se mueve con él
+    _ax, _ay = mundo.anchor(_a['at'][0])
+    _a['tx'], _a['ty'] = _ax + _a['at'][1], _ay + _a['at'][2]
     _a['x'] = _a['tx'] * TILE + TILE // 2
     _a['y'] = _a['ty'] * TILE + TILE // 2
 

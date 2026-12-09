@@ -76,3 +76,11 @@ En las pruebas `g.frame` ya hace avanzar el servidor local; no hace falta llamar
 
 Usan `HOME` en una carpeta temporal (`/tmp/nocturna_pruebas/home`) para no tocar el guardado real,
 y dejan las capturas en `/tmp/nocturna_pruebas/capturas`.
+
+Capturas sueltas del modo historia (V_*.png en capturas): un lugar o sitio por nombre, o una casilla «x,y»:
+
+    .venv/bin/python pruebas/vista.py castillo brezal 1184,3808
+
+Toda la batería (unos 25 minutos; cada prueba termina en OK/ok y los fuzz en ERRS 0):
+
+    sh pruebas/todas.sh > /tmp/bateria.txt 2>&1

@@ -13,11 +13,19 @@ from data import *
 from worldgen import GameMap
 import planos
 
-WORLD = 9216            # casillas de lado
+WORLD = 6144            # casillas de lado (2026-12-09, el usuario: «el mundo se siente muy vacío» → de 9216 a 6144)
 GCH = 64                # casillas por trozo de generación
-NGC = WORLD // GCH      # trozos por lado (144)
+NGC = WORLD // GCH      # trozos por lado (96)
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 11
+VERSION = 12
+# Las posiciones del diseño se escribieron para un mundo de 9216 casillas: los lugares y los sitios «sueltos» se escalan
+# (SC); lo que va pegado a otro sitio se escribe relativo a él (at=(ancla, dx, dy)) y no se escala.
+OLD_WORLD = 9216
+SC = WORLD / OLD_WORLD
+
+
+def _sc(v):
+    return int(round(v * SC))
 
 
 # =================================================================== ruido determinista
@@ -52,7 +60,7 @@ def fbm(x, y, period, s, oct_=3):
 
 
 # =================================================================== el plano (diseño)
-C = 32  # casillas por celda del plano
+C = 32  # casillas por celda del plano (del mundo de 9216: todo lo que se escribe con C se escala con SC)
 
 # regiones: (clave, nombre, bioma, centro en celdas)
 REGIONS = [
@@ -67,8 +75,18 @@ REGIONS = [
     ('solmeria', 'Solmeria, la Ciudad Dorada', B_PLAINS, (144, 140)),
 ]
 REGION_BY_KEY = {r[0]: i for i, r in enumerate(REGIONS)}
-SOL_C = (144 * C, 140 * C)          # centro de Solmeria en casillas
-SOL_R0, SOL_R1 = 23 * C, 26 * C     # anillo de montañas que la rodea
+# 2026-12-09 (el usuario: «que no sea tan por biomas tan separados, sino más homogéneo»): el bioma de cada casilla sale del
+# clima, que es una mezcla suave del de las regiones cercanas más ruido. Así hay manchas de bosque en las praderas, prados
+# dentro del bosque, nieve que baja por las montañas, desierto que se come la pradera poco a poco...
+# clima de cada región: (temperatura, humedad, volcán, maldición, cristal), de 0 a 1
+REGION_CLIMATE = {
+    'limhaven': (0.62, 0.46, 0, 0, 0), 'umbrio': (0.55, 0.80, 0, 0, 0), 'cienaga': (0.58, 0.97, 0, 0.18, 0),
+    'necropolis': (0.42, 0.56, 0, 0.74, 0), 'cumbres': (0.14, 0.62, 0, 0, 0), 'cristal': (0.40, 0.64, 0, 0, 0.76),
+    'volcan': (0.92, 0.22, 0.76, 0, 0), 'desierto': (0.90, 0.08, 0.12, 0, 0), 'solmeria': (0.62, 0.50, 0, 0, 0),
+}
+CLIMATE_SIGMA = 470         # casillas: cuánto se extiende el clima de una región sobre las de al lado
+SOL_C = (144 * C * SC, 140 * C * SC)          # centro de Solmeria en casillas
+SOL_R0, SOL_R1 = 23 * C * SC, 26 * C * SC     # anillo de montañas que la rodea
 
 # lugares con nombre (casillas): ciudades, aldeas, castillos... y si tienen plano
 PLACES = [
@@ -92,8 +110,14 @@ PLACES = [
     dict(k='puerta_sol', name='Puerta de Solmeria', x=144 * C, y=164 * C, plan='puerta', grace=True),
     # H4f (perrera.py): el pabellón de caza del Rey en el Bosque Umbrío; su puerta, al este, da a un sendero que sale al
     # camino del Castillo Gris a las Ruinas (EXTRA_PATHS). Sin gracia propia en el plano: la de su puerta va en EXTRA_GRACES.
-    dict(k='perrera', name='Perrera Real', x=2234, y=4921, plan='perrera', grace=False),
+    dict(k='perrera', name='Perrera Real', x=2234, y=4921, plan='perrera', grace=False, spur=(25, 3)),
 ]
+for _p in PLACES:
+    _p['x'], _p['y'] = _sc(_p['x']), _sc(_p['y'])
+import pueblos as _pb                      # noqa: E402
+for _p in PLACES:
+    if _p['k'] == 'puerto':                # encaja en la costa (pueblos.PUERTO_ORIGIN): el centro del plano
+        _p['x'], _p['y'] = _pb.PUERTO_ORIGIN[0] + 70, _pb.PUERTO_ORIGIN[1] + 55
 PLACE_BY_KEY = {p['k']: p for p in PLACES}
 
 
@@ -107,29 +131,60 @@ def place_pt(k, dx, dy=None):
         dx, dy = planos.mark_off(pl['plan'], dx)
     return (pl['x'] + dx) * TILE + TILE // 2, (pl['y'] + dy) * TILE + TILE // 2
 
-# gracias que no son de un lugar ni de un camino: (x, y en casillas, nombre)
+# gracias que no son de un lugar ni de un camino: (ancla, dx, dy en casillas, nombre). El ancla es un lugar o un sitio.
 EXTRA_GRACES = [
     # H4c: la encrucijada ante el Patio del Heraldo, donde se juntan los caminos de Brezal, las Ruinas y Solmeria. Desde
     # aquí se ve el rastrillo del Castillo Gris y, delante, al hombre que lo guarda.
-    (104 * C, 5752, 'Encrucijada del Heraldo'),
+    ('castillo_gris', 0, 83, 'Encrucijada del Heraldo'),
     # H4e: donde el camino del Castillo Gris entra en el Bosque Umbrío, a la vista del claro del Ciervo de Musgo. Los
     # carreteros de la Cosecha paraban aquí a dar de beber a los caballos antes de meterse en el bosque.
-    (2403, 5098, 'Linde del Bosque Umbrío'),
+    ('claro_ciervo', 33, 42, 'Linde del Bosque Umbrío'),
     # H4f: delante de la puerta de la Perrera Real, donde el sendero sale del camino. Aquí paraba el carro de la Cosecha.
-    (2264, 4927, 'Puerta de la Perrera Real'),
+    ('perrera', 30, 6, 'Puerta de la Perrera Real'),
 ]
 
-# senderos sueltos (en casillas) que no unen dos lugares y no tienen gracia a media ruta
-EXTRA_PATHS = [
-    [(2259, 4924), (2270, 4926), (2283, 4924)],          # de la puerta de la Perrera Real al camino de las Ruinas
+# caminos entre lugares (se trazan con curvas suaves): (a, b) o (a, b, opciones)
+#   via=[ancla, ...]  sitios por los que pasa el camino
+#   main=False        camino secundario: sin Lugar de Gracia a media ruta
+# Los lugares y sitios con spur=(dx, dy) (su puerta, relativa al centro) sacan un sendero hasta el camino más cercano.
+ROADS = [
+    # el camino real y los que salen de él (los de 2026-12-07; cada uno con su gracia a media ruta)
+    ('brezal', 'castillo_gris'), ('castillo_gris', 'ruinas_primeros', dict(via=['claro_ciervo'])),
+    ('ruinas_primeros', 'aldea_desc'), ('aldea_desc', 'palafitos'), ('palafitos', 'ciudad_hundida'),
+    ('ciudad_hundida', 'catedral'), ('catedral', 'bastion_norte'), ('bastion_norte', 'ciudadela'),
+    ('bastion_norte', 'torre_lentes'), ('torre_lentes', 'forja'), ('forja', 'fragua'), ('fragua', 'arena_eterna'),
+    ('arena_eterna', 'coliseo'), ('arena_eterna', 'brezal', dict(via=['puesto'])), ('castillo_gris', 'puerta_sol'),
+    ('puerta_sol', 'solmeria'), ('arena_eterna', 'puerta_sol'), ('brezal', 'puerto'),
+    # 2026-12-09: caminos que cruzan el mapa para que no sea un anillo (el usuario: «que haya muchas rutas a sitios muy
+    # distintos»)
+    ('puerto', 'aldea_desc', dict(main=False)),              # la senda de la costa, de los pescadores
+    ('palafitos', 'ruinas_primeros', dict(main=False)),      # la pasarela de la Ciénaga al bosque
+    ('brezal', 'recodo', dict(main=False)),                  # la vereda del río
+    ('recodo', 'arena_eterna', dict(main=False)),
+    ('coliseo', 'fragua', dict(main=False)),
+    ('catedral', 'ciudadela', dict(main=False)),             # el camino de los peregrinos de la nieve
+    ('torre_lentes', 'fragua', dict(main=False)),
+    ('ciudad_hundida', 'aldea_desc', dict(main=False)),
 ]
 
-# caminos entre lugares (se trazan con curvas suaves)
-ROADS = [('brezal', 'castillo_gris'), ('castillo_gris', 'ruinas_primeros'), ('ruinas_primeros', 'aldea_desc'), ('aldea_desc', 'palafitos'),
-         ('palafitos', 'ciudad_hundida'), ('ciudad_hundida', 'catedral'), ('catedral', 'bastion_norte'), ('bastion_norte', 'ciudadela'),
-         ('bastion_norte', 'torre_lentes'), ('torre_lentes', 'forja'), ('forja', 'fragua'), ('fragua', 'arena_eterna'),
-         ('arena_eterna', 'coliseo'), ('arena_eterna', 'brezal'), ('castillo_gris', 'puerta_sol'), ('puerta_sol', 'solmeria'),
-         ('arena_eterna', 'puerta_sol'), ('brezal', 'puerto')]
+# =================================================================== montañas (2026-12-09)
+# El usuario: «quiero que haya montañas que se puedan subir». Cada casilla tiene una altura de 0 a 4. Al sur de un escalón
+# hay acantilado (FR filas por nivel, se ve de frente en la vista 3/4); a los lados y detrás, un reborde de piedras. Se
+# sube por escaleras talladas (donde cruza un camino y, de vez en cuando, sendas de pastores) y por rampas en los rebordes.
+FR = 2              # filas de acantilado por cada nivel
+MAXL = 4            # altura máxima
+# cordilleras: (puntos en casillas del mundo nuevo, anchura, altura de la cresta)
+RANGES = [
+    ([(4300, 640), (4800, 860), (5350, 980), (5800, 1380)], 400, 4.3),      # las Cumbres Gélidas
+    ([(5050, 1450), (4800, 1850), (4550, 2200)], 170, 2.7),                  # el espolón entre las Cumbres y el Cristal
+    ([(620, 2060), (1220, 2160), (1840, 2300), (2360, 2140)], 120, 2.5),     # el Espinazo, entre la Ciénaga y el Umbrío
+    ([(3950, 280), (4170, 880), (3960, 1500)], 130, 3.1),                   # la sierra de la Necrópolis
+    ([(3880, 4300), (4110, 4980), (3990, 5620)], 130, 2.3),                 # las Lomas de Ceniza (desierto y volcán)
+    ([(5480, 2350), (5650, 2900), (5520, 3500)], 160, 2.8),                 # los Riscos de Cristal, sobre la costa este
+    ([(820, 3700), (1180, 3900), (1350, 4250)], 90, 1.8),                   # los Cerros del Umbrío, al oeste de Brezal
+]
+# conos: (x, y, radio, altura, radio del cráter): el volcán
+CONES = [(5300, 4960, 400, 4.6, 85)]
 
 # ríos: puntos de paso en celdas (de las montañas al mar)
 RIVERS = [[(60, 160), (70, 178), (64, 196), (48, 214), (30, 232), (14, 246)],
@@ -144,21 +199,21 @@ LAKES = [((120, 108), 7), ((196, 150), 6), ((62, 88), 5), ((210, 40), 6)]
 #   dict(k='campamento', x=..., y=..., name='Campamento de los desertores de Ulric', story='...')
 DESIGNED_SITES = [
     # H3: arenas de los primeros jefes (jefes.ARENAS tiene su centro; aquí se estampa el plano)
-    dict(k='arena_cosecha', x=4288, y=4736, name='Plaza de la Cosecha',
+    dict(k='arena_cosecha', at=('espigal', 0, 36), name='Plaza de la Cosecha',
          story='Donde la Guardia Gris reúne cada año a los elegidos para la Cosecha. Ulric, el verdugo, los espera.'),
-    dict(k='arena_heraldo', x=3328, y=5724, name='Patio del Heraldo',
+    dict(k='arena_heraldo', at=('castillo_gris', 0, 55), name='Patio del Heraldo',
          story='Explanada ante la Puerta del Castillo Gris. Sir Gaspar la guarda desde que el Rey le encargó encontrarte.'),
     # H4b: Brezal y la Bestia del Molino (molino.py)
-    dict(k='arena_molino', x=2858, y=6744, name='Prado del Molino',
+    dict(k='arena_molino', at=('brezal', 42, -40), name='Prado del Molino',
          story='El prado al norte del molino de Brezal. Las ovejas ya no pastan aquí: aquí duerme lo que salió del molino.'),
     # H4a: el prólogo (prologo.py)
     dict(k='espigal', x=4288, y=4700, name='Espigal',
          story='Aldea de segadores que cultiva el trigo de Solmeria. En primavera cayó un Resquicio en su pozo; en otoño llegó la Cosecha.'),
-    dict(k='salto', x=4288, y=4761, name='Salto del Segador',
+    dict(k='salto', at=('espigal', 0, 61), name='Salto del Segador',
          story='Cornisa sobre el torrente donde Ulric tiraba a los que no servían para la Cosecha. El agua baja hasta el río.'),
     dict(k='recodo', x=3772, y=6915, name='Recodo del Náufrago',
          story='Playa de grava donde el río deja lo que se lleva de Solmeria. Un caballero viejo y sin blasón acampa aquí.'),
-    dict(k='cuartel', x=4200, y=4612, name='Cuartel de la Guardia Gris',
+    dict(k='cuartel', at=('espigal', -88, -88), name='Cuartel de la Guardia Gris',
          story='El cuartel de las afueras de Solmeria donde duerme la tropa de la Cosecha. Aquí te criaste después del orfanato.'),
     # H4e: el claro del Ciervo de Musgo, donde el camino del Castillo Gris entra en el Bosque Umbrío (bosque.py)
     dict(k='claro_ciervo', x=2370, y=5056, name='Claro del Ciervo',
@@ -167,6 +222,35 @@ DESIGNED_SITES = [
     dict(k='puesto', x=3300, y=6858, name='Puesto del Vado',
          story='Un puesto de la Guardia Gris entre el río y Brezal. Desde la noche de Espigal, en su tablón cuelga tu cara.'),
 ]
+
+SITE_BY_KEY = {d['k']: d for d in DESIGNED_SITES}
+
+
+def anchor(k):
+    """(x, y) en casillas del centro de un lugar (PLACES) o de un sitio diseñado (DESIGNED_SITES)."""
+    if k in PLACE_BY_KEY:
+        p = PLACE_BY_KEY[k]
+        return p['x'], p['y']
+    d = SITE_BY_KEY[k]
+    if 'x' not in d:
+        if 'at' in d:
+            ax, ay = anchor(d['at'][0])
+            d['x'], d['y'] = ax + d['at'][1], ay + d['at'][2]
+    return d['x'], d['y']
+
+
+for _d in DESIGNED_SITES:
+    if 'at' not in _d:
+        _d['x'], _d['y'] = _sc(_d['x']), _sc(_d['y'])
+for _d in DESIGNED_SITES:
+    anchor(_d['k'])
+
+
+def anchor_pt(k, dx=0, dy=0):
+    """Píxel del centro de la casilla (dx, dy) respecto al ancla k."""
+    x, y = anchor(k)
+    return (x + dx) * TILE + TILE // 2, (y + dy) * TILE + TILE // 2
+
 
 # Tipos de sitio (plantillas): nombre por defecto, plano, peso, preferencia por bioma, enemigos (mín, máx), grupo, élite, +nivel de cofre
 SITES = {
@@ -207,7 +291,8 @@ SITE_GROUPS = {
 
 # charcas por bioma: (casilla del centro, casilla del borde, umbral de ruido; más alto = más charcas)
 POOLS = {B_VOLCANO: (T_LAVA, T_ASH, 0.365), B_SNOW: (T_ICE, T_ICE, 0.351), B_SWAMP: (T_SHALLOW, T_SHALLOW, 0.408),
-         B_DESERT: (T_SHALLOW, T_GRASS, 0.304), B_CURSED: (T_SHALLOW, T_SWAMP, 0.328)}
+         B_DESERT: (T_SHALLOW, T_GRASS, 0.304), B_CURSED: (T_SHALLOW, T_SWAMP, 0.328), B_FOREST: (T_SHALLOW, T_SHALLOW, 0.300),
+         B_PLAINS: (T_SHALLOW, T_SHALLOW, 0.292)}
 
 
 def pool_noise(x, y):
@@ -242,30 +327,60 @@ class Plan:
 
     def __init__(self):
         r = random.Random(SEED)
-        self.centers = [(c[0] * C + C / 2, c[1] * C + C / 2) for _, _, _, c in REGIONS]
-        # caminos: puntos intermedios desviados para que serpenteen
+        self.centers = [((c[0] + 0.5) * C * SC, (c[1] + 0.5) * C * SC) for _, _, _, c in REGIONS]
+        # caminos: pasan por sus sitios (via) y entre medias se desvían para que serpenteen
         self.roads = []
-        for a, b in ROADS:
-            pa, pb = PLACE_BY_KEY[a], PLACE_BY_KEY[b]
-            ax, ay = pa['x'] + pa.get('road', (0, 0))[0], pa['y'] + pa.get('road', (0, 0))[1]
-            bx, by = pb['x'] + pb.get('road', (0, 0))[0], pb['y'] + pb.get('road', (0, 0))[1]
-            L = math.hypot(bx - ax, by - ay)
-            n = max(2, int(L / 700))
-            pts = [(ax, ay)]
-            nx, ny = -(by - ay) / L, (bx - ax) / L
-            for i in range(1, n):
-                t = i / n
-                off = r.uniform(-1, 1) * min(260, L * 0.12)
-                pts.append((ax + (bx - ax) * t + nx * off, ay + (by - ay) * t + ny * off))
-            pts.append((bx, by))
+        self.road_info = []          # (a, b, main)
+        for rd in ROADS:
+            a, b = rd[0], rd[1]
+            opt = rd[2] if len(rd) > 2 else {}
+            stops = [a] + list(opt.get('via', [])) + [b]
+            pts = []
+            for si in range(len(stops) - 1):
+                ka, kb = stops[si], stops[si + 1]
+                ax, ay = self._road_end(ka)
+                bx, by = self._road_end(kb)
+                L = math.hypot(bx - ax, by - ay) or 1
+                n = max(2, int(L / 460))
+                if not pts:
+                    pts.append((ax, ay))
+                nx, ny = -(by - ay) / L, (bx - ax) / L
+                for i in range(1, n):
+                    t = i / n
+                    off = r.uniform(-1, 1) * min(175, L * 0.12)
+                    pts.append((ax + (bx - ax) * t + nx * off, ay + (by - ay) * t + ny * off))
+                pts.append((bx, by))
             self.roads.append(_catmull(pts, 10))
-        for pts in EXTRA_PATHS:
-            self.roads.append(_catmull([(float(x), float(y)) for x, y in pts], 6))
+            self.road_info.append((a, b, opt.get('main', True)))
+        # senderos de las puertas hasta el camino más cercano
+        for k, (dx, dy) in [(p['k'], p['spur']) for p in PLACES if p.get('spur')] + \
+                [(d['k'], d['spur']) for d in DESIGNED_SITES if d.get('spur')]:
+            x0, y0 = anchor(k)
+            x0, y0 = x0 + dx, y0 + dy
+            best, bd = None, 1e18
+            for pts in self.roads:
+                for q in pts:
+                    d2 = (q[0] - x0) ** 2 + (q[1] - y0) ** 2
+                    if d2 < bd:
+                        best, bd = q, d2
+            if best is not None:
+                ox, oy = (1 if dx > 0 else -1 if dx < 0 else 0), (1 if dy > 0 and abs(dy) > abs(dx) else 0)
+                mid = ((x0 + best[0]) / 2 + ox * 3, (y0 + best[1]) / 2 + oy * 3)
+                self.roads.append(_catmull([(x0 - ox * 2, y0), (x0 + ox * 4, y0), mid, best], 8))
+                self.road_info.append((k, None, False))
         self.rivers = []
-        for rv in RIVERS:
-            pts = [(x * C + r.uniform(-20, 20), y * C + r.uniform(-20, 20)) for x, y in rv]
-            self.rivers.append((_catmull(pts, 12), 3.0 + r.random() * 2.5))
-        self.lakes = [((x * C, y * C), rr * C) for (x, y), rr in LAKES]
+        rr_ = random.Random(SEED + 7)
+        for ri_, rv in enumerate(RIVERS):
+            pts = [(x * C * SC + rr_.uniform(-14, 14), y * C * SC + rr_.uniform(-14, 14)) for x, y in rv]
+            if ri_ == 0:
+                # el río de Limhaven acaba cruzando el Puerto por donde lo dibuja su plano (pueblos.PUERTO_RIVER)
+                ox, oy = _pb.PUERTO_ORIGIN
+                a_, b_ = _pb.PUERTO_RIVER
+                pts = pts[:3] + [(ox + a_ + b_ * py, oy + py) for py in (-70, 10, 60, 110, 170)]
+            self.rivers.append((_catmull(pts, 12), 3.0 + rr_.random() * 2.5))
+        self.lakes = [((x * C * SC, y * C * SC), rr * C * SC) for (x, y), rr in LAKES]
+        self.range_segs = [([(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]) for i in range(len(pts) - 1)], w, pk)
+                           for pts, w, pk in RANGES]
         # segmentos indexados por trozo para buscarlos rápido
         self.road_idx = self._index([(pts, 3.0) for pts in self.roads], 14)
         self.river_idx = self._index(self.rivers, 18)
@@ -283,14 +398,16 @@ class Plan:
                 gx, gy = planos.grace_pos(p['plan'])
                 self.graces.append(((p['x'] - len(bp[0]) // 2 + gx) * TILE + TILE // 2, (p['y'] - len(bp) // 2 + gy) * TILE + TILE // 2))
                 self.grace_names.append(p['name'])
-        # gracias a media ruta: llevan el nombre del camino que une los dos lugares
-        for (a, b), pts in zip(ROADS, self.roads):
+        # gracias a media ruta de los caminos principales: llevan el nombre del camino que une los dos lugares
+        for (a, b, main), pts in zip(self.road_info, self.roads):
+            if not main:
+                continue
             m = pts[len(pts) // 2]
             self.graces.append((int(m[0]) * TILE + 16 + 3 * TILE, int(m[1]) * TILE + 16))
             self.grace_names.append(f"Camino de {PLACE_BY_KEY[a]['name']} a {PLACE_BY_KEY[b]['name']}")
-        # gracias sueltas con su historia (van al final: las de antes no cambian de número en las partidas guardadas)
-        for (gx, gy, name) in EXTRA_GRACES:
-            self.graces.append((gx * TILE + 16, gy * TILE + 16))
+        # gracias sueltas con su historia
+        for (k, dx, dy, name) in EXTRA_GRACES:
+            self.graces.append(anchor_pt(k, dx, dy))
             self.grace_names.append(name)
         sp = PLACE_BY_KEY['brezal']
         self.spawn = (sp['x'] * TILE + 16, (sp['y'] + len(planos.PLANOS[sp['plan']]) // 2 + 5) * TILE + 16)
@@ -305,6 +422,27 @@ class Plan:
             for gx in range(sx // GCH, (sx + w) // GCH + 1):
                 for gy in range(sy // GCH, (sy + h) // GCH + 1):
                     self.struct_idx.setdefault((gx, gy), []).append(stc)
+        # zonas llanas (pueblos, sitios, arenas de jefe y gracias): se quedan a la altura de su centro
+        self.flats = []
+        for (sx, sy, w, h, bp, key) in self.structs:
+            self.flats.append(('r', sx - 2, sy - 2, sx + w + 2, sy + h + 2))
+        import jefes as _J
+        for a in _J.ARENAS.values():
+            self.flats.append(('c', a['tx'], a['ty'], a['r'] / TILE + 4))
+        for (gx_, gy_) in self.graces:
+            self.flats.append(('c', gx_ // TILE, gy_ // TILE, 5))
+        self.flat_idx = {}
+        for fi, f in enumerate(self.flats):
+            if f[0] == 'r':
+                x0, y0, x1, y1 = f[1] - 10, f[2] - 10, f[3] + 10, f[4] + 10
+            else:
+                x0, y0, x1, y1 = f[1] - f[3] - 10, f[2] - f[3] - 10, f[1] + f[3] + 10, f[2] + f[3] + 10
+            cx_, cy_ = ((x0 + x1) / 2, (y0 + y1) / 2)
+            lv = self.base_level(cx_, cy_)
+            self.flats[fi] = f + (lv,)
+            for gx in range(int(x0) // GCH, int(x1) // GCH + 1):
+                for gy in range(int(y0) // GCH, int(y1) // GCH + 1):
+                    self.flat_idx.setdefault((gx, gy), []).append(self.flats[fi])
         self.site_idx = {}
         for st in self.sites:
             self.site_idx.setdefault((st['x'] // GCH, st['y'] // GCH), []).append(st)
@@ -331,6 +469,13 @@ class Plan:
         self.chest_idx = {}
         for cid, (x, y, t) in self.chests.items():
             self.chest_idx.setdefault((int(x // TILE) // GCH, int(y // TILE) // GCH), []).append(cid)
+
+    @staticmethod
+    def _road_end(k):
+        if k in PLACE_BY_KEY:
+            p = PLACE_BY_KEY[k]
+            return p['x'] + p.get('road', (0, 0))[0], p['y'] + p.get('road', (0, 0))[1]
+        return anchor(k)
 
     def _near_line(self, idx, x, y, d):
         for (x1, y1, x2, y2, wdt) in idx.get((int(x) // GCH, int(y) // GCH), ()):
@@ -370,8 +515,86 @@ class Plan:
         dx, dy = (x - cx) / (WORLD / 2), (y - cy) / (WORLD / 2)
         d = (dx ** 4 + dy ** 4) ** 0.25
         a = math.atan2(dy, dx)
-        rr = 0.905 + 0.05 * math.sin(a * 3 + 1.3) + 0.035 * math.sin(a * 7 + 0.4) + 0.05 * (fbm(x, y, 900, 7, 2) - 0.5)
+        rr = 0.905 + 0.05 * math.sin(a * 3 + 1.3) + 0.035 * math.sin(a * 7 + 0.4) + 0.05 * (fbm(x / SC, y / SC, 900, 7, 2) - 0.5)
         return (rr - d) * WORLD / 2
+
+    def base_level(self, x, y):
+        """Altura (entera) del terreno en (x, y) como la calcula la generación, sin las zonas llanas."""
+        m = self.mountain(x, y) * min(1.0, max(0.0, (self.land(x, y) - 6) / 24))
+        if self.climate(x, y)[1] > 0.9:
+            m *= 0.35
+        k = (int(x) // GCH, int(y) // GCH)
+        wd, wwid = 1e9, 0
+        for (x1, y1, x2, y2, wdt) in self.river_idx.get(k, ()):
+            d2 = _seg_dist2(x, y, x1, y1, x2, y2)
+            if d2 < wd:
+                wd, wwid = d2, wdt
+        m -= max(0.0, 1 - (math.sqrt(wd) - wwid) / 12) * 3.2
+        rd = 1e9
+        for (x1, y1, x2, y2, wdt) in self.road_idx.get(k, ()):
+            rd = min(rd, _seg_dist2(x, y, x1, y1, x2, y2))
+        if not SOL_R0 - 8 < math.hypot(x - SOL_C[0], y - SOL_C[1]) < SOL_R1 + 220:
+            m -= max(0.0, 1 - math.sqrt(rd) / 11) * 1.3
+        return max(0, min(MAXL, int(m)))
+
+    def mountain(self, x, y):
+        """Altura «en bruto» (en niveles, con decimales) de las cordilleras, los conos, el anillo de Solmeria y las colinas."""
+        m = 0.0
+        jit = (fbm(x, y, 150, 311, 2) - 0.5) * 140
+        for segs, wdt, peak in self.range_segs:
+            d = 1e9
+            for (x1, y1, x2, y2) in segs:
+                d2 = _seg_dist2(x, y, x1, y1, x2, y2)
+                if d2 < d:
+                    d = d2
+            d = math.sqrt(d) + jit
+            if d < wdt:
+                u = 1 - d / wdt
+                m = max(m, peak * (u * u * (3 - 2 * u)))
+        for (cx, cy, r, peak, cr) in CONES:
+            d = math.hypot(x - cx, y - cy) + jit * 0.5
+            if d < r:
+                u = 1 - d / r
+                v = peak * (0.35 + 0.65 * u)
+                if d < cr:
+                    v = peak - 1.6          # el cráter
+                m = max(m, v)
+        # el anillo de Solmeria: por fuera sube poco a poco; por dentro cae a pico
+        ds = math.hypot(x - SOL_C[0], y - SOL_C[1])
+        mid = (SOL_R0 + SOL_R1) / 2
+        if SOL_R0 - 6 < ds < mid:
+            m = max(m, 3.4)
+        elif mid <= ds < mid + 200:
+            u = 1 - (ds - mid) / 200
+            m = max(m, 3.4 * u + jit * 0.004)
+        # colinas por todas partes (menos dentro del valle de Solmeria)
+        if ds > SOL_R0:
+            hn = fbm(x, y, 250, 301, 3)
+            m = max(m, min(2.3, (hn - 0.56) * 11))
+        return m
+
+    def climate(self, x, y):
+        """(temperatura, humedad, volcán, maldición, cristal) en la casilla (x, y): mezcla de las regiones cercanas + ruido."""
+        # deformación grande: las fronteras del clima serpentean cientos de casillas
+        x, y = x + (fbm(x, y, 700, 171, 3) - 0.5) * 620, y + (fbm(x, y, 700, 173, 3) - 0.5) * 620
+        acc = [0.0] * 5
+        tot = 0.0
+        k = -0.5 / (CLIMATE_SIGMA * CLIMATE_SIGMA)
+        for i, (cx, cy) in enumerate(self.centers):
+            d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy)
+            w = math.exp(d2 * k * (3.0 if i == 8 else 1.0)) + 1e-9
+            c = REGION_CLIMATE[REGIONS[i][0]]
+            for j in range(5):
+                acc[j] += c[j] * w
+            tot += w
+        t, h, v, cr, cy_ = (a / tot for a in acc)
+        t += (fbm(x, y, 420, 121, 2) - 0.5) * 0.30
+        h += (fbm(x, y, 230, 131, 3) - 0.5) * 0.62
+        v += (fbm(x, y, 190, 141, 3) - 0.5) * 0.7
+        cr += (fbm(x, y, 180, 151, 3) - 0.5) * 0.7
+        cy_ += (fbm(x, y, 170, 161, 3) - 0.5) * 0.7
+        t += (fbm(x, y, 200, 181, 3) - 0.5) * 0.25
+        return t, h, v, cr, cy_
 
     def region(self, x, y):
         """Índice de región más cercana y distancia a la frontera (en casillas)."""
@@ -389,6 +612,25 @@ class Plan:
 
 
 PLAN = None
+
+
+def classify(t, h, v, cr, cy, dith=0.0):
+    """Bioma de tierra adentro a partir del clima (dith: un poco de ruido fino para que los bordes no sean rectos)."""
+    if v + dith > 0.55:
+        return B_VOLCANO
+    if cr + dith > 0.55:
+        return B_CURSED
+    if cy + dith > 0.58:
+        return B_CRYSTAL
+    if t + dith < 0.27:
+        return B_SNOW
+    if h + dith < 0.24 and t > 0.58:
+        return B_DESERT
+    if h + dith > 0.88:
+        return B_SWAMP
+    if h + dith > 0.61:
+        return B_FOREST
+    return B_PLAINS
 
 
 def plan():
@@ -460,6 +702,17 @@ def prefetch(tx, ty, rad=2):
     return False
 
 
+def _flat_dist(f, x, y):
+    """Distancia (en casillas) de (x, y) al borde de una zona llana; <= 0 dentro."""
+    if f[0] == 'r':
+        dx = max(f[1] - x, 0, x - f[3])
+        dy = max(f[2] - y, 0, y - f[4])
+        if dx == 0 and dy == 0:
+            return -1.0
+        return math.hypot(dx, dy)
+    return math.hypot(x - f[1], y - f[2]) - f[3]
+
+
 def _gen_iter(gx, gy):
     k = (gx, gy)
     P = plan()
@@ -469,151 +722,251 @@ def _gen_iter(gx, gy):
     decor = bytearray(N * N)
     biome = bytearray(N * N)
     region = bytearray(N * N)
-    # campos gruesos cada 8 casillas (se interpolan)
+    hgt = bytearray(N * N)
+    # campos gruesos cada 8 casillas (se interpolan); con un punto de margen alrededor para el borde (acantilados)
     S = 8
-    G = N // S + 1
+    G = N // S + 3                       # índices -1..N/S+1
     warp = [[(0.0, 0.0)] * G for _ in range(G)]
     landg = [[0.0] * G for _ in range(G)]
     ridge = [[0.0] * G for _ in range(G)]
-    elev = [[0.0] * G for _ in range(G)]
     grove = [[0.0] * G for _ in range(G)]
-    mass = [[0.0] * G for _ in range(G)]
     pool = [[0.0] * G for _ in range(G)]
+    mnt = [[0.0] * G for _ in range(G)]
+    clim = [[[0.0] * G for _ in range(G)] for _ in range(5)]
     for j in range(G):
         for i in range(G):
-            x, y = X0 + i * S, Y0 + j * S
+            x, y = X0 + (i - 1) * S, Y0 + (j - 1) * S
             warp[j][i] = ((fbm(x, y, 220, 11, 2) - 0.5) * 120, (fbm(x, y, 220, 23, 2) - 0.5) * 120)
             landg[j][i] = P.land(x, y)
             ridge[j][i] = fbm(x, y, 90, 31, 2)
-            elev[j][i] = fbm(x, y, 260, 41, 2)
             grove[j][i] = fbm(x, y, 110, 51, 2)
-            mass[j][i] = fbm(x, y, 170, 71, 3)
             pool[j][i] = pool_noise(x + warp[j][i][0] * 0.8, y + warp[j][i][1] * 0.8)
+            mnt[j][i] = P.mountain(x, y)
+            c = P.climate(x + warp[j][i][0] * 0.5, y + warp[j][i][1] * 0.5)
+            for q in range(5):
+                clim[q][j][i] = c[q]
     yield
     roads = P.road_idx.get(k, ())
     rivers = P.river_idx.get(k, ())
-    lakes = [(c, rr) for c, rr in P.lakes if abs(c[0] - X0 - N / 2) < rr + N and abs(c[1] - Y0 - N / 2) < rr + N]
+    lakes = [(c, rr) for c, rr in P.lakes if abs(c[0] - X0 - N / 2) < rr + N + 20 and abs(c[1] - Y0 - N / 2) < rr + N + 20]
+    flats = P.flat_idx.get(k, ())
     scx, scy = SOL_C
-    for j in range(N):
-        if j % 4 == 3:
-            yield
-        jy = j / S
-        j0 = int(jy)
-        fj = jy - j0
-        ty = Y0 + j
-        for i in range(N):
-            ix = i / S
-            i0 = int(ix)
-            fi = ix - i0
-            tx = X0 + i
+    sol_mid = (SOL_R0 + SOL_R1) / 2
 
-            def L(g):
-                a, b, c, d = g[j0][i0], g[j0][i0 + 1], g[j0 + 1][i0], g[j0 + 1][i0 + 1]
-                return a + (b - a) * fi + (c - a) * fj + (a - b - c + d) * fi * fj
-            w00, w10, w01, w11 = warp[j0][i0], warp[j0][i0 + 1], warp[j0 + 1][i0], warp[j0 + 1][i0 + 1]
-            wx = tx + w00[0] + (w10[0] - w00[0]) * fi + (w01[0] - w00[0]) * fj
-            wy = ty + w00[1] + (w10[1] - w00[1]) * fi + (w01[1] - w00[1]) * fj
-            ri, bd = P.region(wx, wy)
-            b = REGIONS[ri][2]
-            # transición suave: cerca de la frontera aparecen manchas del bioma vecino
-            if bd < 70:
-                rj = P.second
-                if rj != 8 and ri != 8 and vnoise(tx, ty, 9, 61) * 0.7 + _h(tx, ty, 63) * 0.3 < 0.5 * (1 - bd / 70):
-                    b = REGIONS[rj][2]
-            land = L(landg)
-            idx = j * N + i
-            region[idx] = ri
-            # mar y costa
-            if land < -30:
-                tiles[idx], biome[idx] = T_DEEP, B_OCEAN
-                continue
-            if land < 0:
-                tiles[idx], biome[idx] = T_SHALLOW, B_BEACH
-                continue
-            hsh = _h(tx, ty, 5)
-            if land < 14 + 8 * L(ridge) and b not in (B_SWAMP, B_VOLCANO):
-                b = B_BEACH
-            biome[idx] = b
-            t = BIOMES[b]['ground']
-            # caminos
+    def interp(g, x, y):
+        """Interpola un campo grueso en la casilla (x, y) relativa al trozo (de -8 a N+7)."""
+        fx, fy = (x + S) / S, (y + S) / S
+        i0, j0 = int(fx), int(fy)
+        fi, fj = fx - i0, fy - j0
+        a, b, c, d = g[j0][i0], g[j0][i0 + 1], g[j0 + 1][i0], g[j0 + 1][i0 + 1]
+        return a + (b - a) * fi + (c - a) * fj + (a - b - c + d) * fi * fj
+
+    # ---- primera pasada: altura, caminos y agua del trozo y de su margen (MAXL·FR+1 filas al norte, 1 a los lados y al sur)
+    MY = MAXL * FR + 1
+    EW, EH = N + 2, N + MY + 1
+    lvl = bytearray(EW * EH)
+    wet = bytearray(EW * EH)
+    rda = [0.0] * (EW * EH)
+    wda = [(0.0, 0.0)] * (EW * EH)
+    for jj in range(EH):
+        if jj % 6 == 5:
+            yield
+        y = jj - MY
+        ty = Y0 + y
+        for ii in range(EW):
+            x = ii - 1
+            tx = X0 + x
+            e = jj * EW + ii
+            land = interp(landg, x, y)
             rd = 1e9
             for (x1, y1, x2, y2, wdt) in roads:
                 d2 = _seg_dist2(tx, ty, x1, y1, x2, y2)
                 if d2 < rd:
                     rd = d2
             rd = math.sqrt(rd)
-            # ríos y lagos
             wd, wwid = 1e9, 0
             for (x1, y1, x2, y2, wdt) in rivers:
                 d2 = _seg_dist2(tx, ty, x1, y1, x2, y2)
                 if d2 < wd:
                     wd, wwid = d2, wdt
             wd = math.sqrt(wd)
+            hsh = _h(tx, ty, 5)
             water = 0
-            if wd < wwid + (hsh - 0.5):
+            if land < 0:
+                water = 2
+            elif wd < wwid + (hsh - 0.5):
                 water = 2 if wd < wwid - 1.5 else 1
+            lk = 1e9
             for (cx, cy), rr in lakes:
-                dd = math.hypot(tx - cx, ty - cy) - rr * (0.85 + 0.3 * L(ridge))
+                dd = math.hypot(tx - cx, ty - cy) - rr * (0.85 + 0.3 * interp(ridge, x, y))
+                lk = min(lk, dd)
                 if dd < 0:
                     water = max(water, 2 if dd < -3 else 1)
-            road = rd < 1.7 + (hsh - 0.5) * 0.8
-            # anillo de montañas de Solmeria (con la puerta al sur)
+            rda[e], wda[e] = rd, (wd, wwid)
+            wet[e] = water
+            if water:
+                continue
+            m = interp(mnt, x, y) + (vnoise(tx, ty, 21, 331) - 0.5) * 0.2
+            m *= min(1.0, max(0.0, (land - 6) / 24))                   # la costa, llana
+            if interp(clim[1], x, y) > 0.9:
+                m *= 0.35                                              # la ciénaga, casi llana
+            m -= max(0.0, 1 - (wd - wwid) / 12) * 3.2                 # los ríos excavan su valle
+            m -= max(0.0, 1 - lk / 10) * 3.2                          # y los lagos el suyo
+            sol = SOL_R0 - 8 < math.hypot(tx - scx, ty - scy) < SOL_R1 + 220
+            if not sol:
+                m -= max(0.0, 1 - rd / 11) * 1.3                       # los caminos buscan los pasos
+            for f in flats:
+                d_ = _flat_dist(f, tx, ty)
+                if d_ <= 0:
+                    m = f[-1] + 0.5
+                    break
+                if d_ < 8:
+                    u = d_ / 8
+                    m = (f[-1] + 0.5) * (1 - u) + m * u
+            lvl[e] = max(0, min(MAXL, int(m)))
+
+    def L_(x, y):
+        return lvl[(y + MY) * EW + x + 1]
+
+    def W_(x, y):
+        return wet[(y + MY) * EW + x + 1]
+
+    def is_face(x, y):
+        """¿Cae aquí el acantilado de un escalón que está al norte?"""
+        if W_(x, y):
+            return 0
+        h0 = L_(x, y)
+        for kk in range(1, MAXL * FR + 1):
+            if y - kk < -MY:
+                break
+            hk = L_(x, y - kk)
+            if (hk - h0) * FR >= kk:
+                return hk
+        return 0
+
+    # ---- segunda pasada: casillas, bioma, acantilados, escaleras y decoración
+    for j in range(N):
+        if j % 4 == 3:
+            yield
+        ty = Y0 + j
+        for i in range(N):
+            tx = X0 + i
+            e = (j + MY) * EW + i + 1
+            idx = j * N + i
+            w00 = warp[(j + S) // S][(i + S) // S]
+            wx, wy = tx + w00[0], ty + w00[1]
+            ri, bd = P.region(wx, wy)
+            region[idx] = ri
             ds = math.hypot(tx - scx, ty - scy)
-            rock = False
-            if SOL_R0 < ds < SOL_R1 + 30 * L(ridge) and not rd < 7:
-                rock = True
-            # macizos rocosos sueltos
-            elif ri != 8 and b not in (B_SWAMP,) and land > 60 and rd > 8 and wd > wwid + 3 and ds > SOL_R1 + 60 and L(mass) > 0.72:
-                rock = True
-            # montañas en las fronteras entre regiones
-            elif ri != 8 and bd < 34 + 40 * L(ridge) and L(ridge) > 0.52 and rd > 9 and wd > wwid + 3 and land > 40:
-                rock = True
-            # mesetas: bordes de nivel con roca (con huecos para subir)
-            elif b in (B_PLAINS, B_DESERT, B_SNOW, B_VOLCANO) and rd > 6 and wd > wwid + 4 and land > 30 and ds > SOL_R1 + 60 and \
-                    _rim(L(elev)) and vnoise(tx, ty, 26, 77) < 0.7:
-                rock = True
+            lv = lvl[e]
+            hgt[idx] = lv
+            land = interp(landg, i, j)
+            water = wet[e]
+            rd = rda[e]
+            wd, wwid = wda[e]
+            if land < -30:
+                tiles[idx], biome[idx] = T_DEEP, B_OCEAN
+                continue
+            if land < 0:
+                tiles[idx], biome[idx] = T_SHALLOW, B_BEACH
+                continue
+            dith = (vnoise(tx, ty, 9, 61) * 0.7 + _h(tx, ty, 63) * 0.3 - 0.5) * 0.09
+            if ds < SOL_R0 - 4:
+                b = B_PLAINS            # el valle de Solmeria, dentro de su anillo de montañas
+            else:
+                b = classify(interp(clim[0], i, j) - 0.075 * lv, interp(clim[1], i, j), interp(clim[2], i, j),
+                             interp(clim[3], i, j), interp(clim[4], i, j), dith)
+            if land < 14 + 8 * interp(ridge, i, j) and b not in (B_SWAMP, B_VOLCANO) and lv == 0:
+                b = B_BEACH
+            biome[idx] = b
+            t = BIOMES[b]['ground']
+            hsh = _h(tx, ty, 5)
+            road = rd < 1.7 + (hsh - 0.5) * 0.8
+            inner_sol = SOL_R0 - 30 < ds < sol_mid + 4        # la cara de dentro del anillo de Solmeria: sin escaleras
+            # acantilado (al sur de un escalón) o reborde (a los lados y detrás)
+            cliff = 0
+            top = is_face(i, j)
+            if top:
+                cliff = 1
+                if road or rd < 2.4:
+                    cliff = 2
+                elif not inner_sol:
+                    col = tx // 23
+                    o = int(_h(col, top * 7 + lv, 401) * 20)
+                    if o <= tx - col * 23 <= o + 1 and _h(col, top * 7 + lv, 402) < 0.6:
+                        cliff = 2                       # sendas de pastores: escalones tallados
+            else:
+                for (ox, oy) in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    hn = L_(i + ox, j + oy)
+                    if hn < lv and (oy != 1 or W_(i + ox, j + oy)) and not is_face(i + ox, j + oy):
+                        cliff = 1
+                        if road or rd < 2.4:
+                            cliff = 2
+                        elif not inner_sol:
+                            along = ty if ox else tx
+                            col = along // 19
+                            o = int(_h(col, tx // 64 * 31 + ty // 64 + lv, 403) * 15)
+                            if o <= along - col * 19 <= o + 2 and _h(col, lv * 13 + (ox + 2) * 3 + oy, 404) < 0.55:
+                                cliff = 2              # una rampa en el reborde
+                        break
             if water:
                 t = T_DEEP if water == 2 else T_SHALLOW
                 if road:
                     t = T_BRIDGE
-            elif rock:
-                t = T_ROCK
+            elif cliff == 1:
+                t = T_CLIFF
+            elif cliff == 2:
+                t = T_STAIRS
             elif road:
                 t = T_ROAD
-            elif rd > 5 and b != B_BEACH and REGIONS[ri][2] in POOLS:
-                # charcas propias de cada bioma (lava, hielo, agua de ciénaga, oasis); menguan cerca de la frontera
-                pv = L(pool)
-                inner, outer, lim = POOLS[REGIONS[ri][2]]
-                lim -= max(0.0, (60 - bd) / 60) * 0.1 + max(0.0, (90 - land) / 90) * 0.1
+            elif rd > 5 and b in POOLS:
+                # charcas propias de cada bioma (lava, hielo, agua de ciénaga, oasis); menguan cerca de la costa
+                pv = interp(pool, i, j)
+                inner, outer, lim = POOLS[b]
+                lim -= max(0.0, (90 - land) / 90) * 0.1
                 if pv < lim:
                     t = inner if pv < lim - 0.02 else outer
-                    b = biome[idx] = REGIONS[ri][2]
+            for (cx, cy, r_, peak, cr) in CONES:
+                if math.hypot(tx - cx, ty - cy) < cr - 12 and t not in (T_CLIFF, T_STAIRS):
+                    t = T_LAVA                              # el cráter del volcán
             if t == BIOMES[b]['ground'] and b == B_PLAINS and ri == 8:
                 # Solmeria: losas doradas alrededor del centro
                 if ds < SOL_R0 * 0.45 and (int(tx) // 3 + int(ty) // 3) % 7:
                     t = T_FLOOR
             tiles[idx] = t
             # decoración
-            if t in (T_ROAD, T_BRIDGE, T_DEEP, T_SHALLOW, T_ROCK, T_FLOOR, T_LAVA, T_ICE) or rd < 4:
+            if t in (T_ROAD, T_BRIDGE, T_DEEP, T_SHALLOW, T_ROCK, T_FLOOR, T_LAVA, T_ICE, T_CLIFF, T_STAIRS) or rd < 4:
                 continue
+            gv = interp(grove, i, j)
+            # árboles gigantes (2026-12-09, el usuario: «menos cantidad de árboles pero más grandes»): uno como mucho por
+            # cada cuadro de 6×6 casillas, en su centro más o menos, para que siempre quede paso entre ellos
+            if b in (B_FOREST, B_PLAINS, B_SWAMP) and rd > 6 and wd > wwid + 3:
+                cxq, cyq = tx // 6, ty // 6
+                if (tx - cxq * 6, ty - cyq * 6) == (1 + int(_h(cxq, cyq, 201) * 4), 1 + int(_h(cxq, cyq, 202) * 4)):
+                    pg = {B_FOREST: 0.62, B_SWAMP: 0.10, B_PLAINS: 0.0}[b]
+                    if b == B_PLAINS and gv > 0.56:
+                        pg = min(0.5, (gv - 0.56) * 6)          # arboledas en la pradera
+                    if b == B_FOREST and gv < 0.42:
+                        pg = 0.15                               # claros dentro del bosque
+                    if _h(cxq, cyq, 203) < pg and L_(i, j + 1) == lv and L_(i, min(j + 2, N)) == lv:
+                        decor[idx] = D_GIANTTREE if b != B_SWAMP else D_DEADTREE
+                        continue
             dec = BIOMES[b].get('decor')
             if b == B_BEACH:
                 dec = [(D_PALM, 0.012), (D_ROCK, 0.01), (D_TUFT, 0.02)]
+            if lv >= 2 and b in (B_PLAINS, B_FOREST):
+                # en lo alto: pinos, peñas, hierba y flores de montaña
+                dec = [(D_PINE, 0.03), (D_BOULDER, 0.008), (D_ROCK, 0.03), (D_TUFT, 0.09), (D_FLOWERS, 0.03)]
             if not dec:
                 continue
             rv = _h(tx, ty, 9)
-            dens = 0.6 + 0.8 * L(ridge)
-            gv = L(grove)
+            dens = 0.7 + 0.6 * interp(ridge, i, j)
             if gv > 0.545:
-                dens *= min(2.4, 1 + (gv - 0.545) * 30)
-                if b == B_PLAINS:
-                    dec = BIOMES[B_FOREST]['decor'] if gv > 0.6 else [(D_TREE, 0.05), (D_BUSH, 0.04), (D_FLOWERS, 0.03)]
+                dens *= min(1.5, 1 + (gv - 0.545) * 12)
+                if b == B_PLAINS and gv > 0.6 and lv < 2:
+                    dec = [(D_TREE, 0.03), (D_BUSH, 0.05), (D_FERN, 0.05), (D_FLOWERS, 0.03), (D_TUFT, 0.06)]
             elif gv < 0.4:
-                dens *= 0.4
-            mv = L(mass)
-            if 0.685 < mv <= 0.72 and rv < 0.08 and ri != 8:
-                decor[idx] = D_BOULDER if rv < 0.03 else D_ROCK
-                continue
+                dens *= 0.5
             acc = 0.0
             for d_, p in dec:
                 acc += p * dens
@@ -636,7 +989,7 @@ def _gen_iter(gx, gy):
                         if tiles[ii] in SOLID_TILES or tiles[ii] in (T_SHALLOW,):
                             tiles[ii] = T_ROAD
                         decor[ii] = 0
-    got = (bytes(tiles), bytes(decor), bytes(biome), bytes(region))
+    got = (bytes(tiles), bytes(decor), bytes(biome), bytes(region), bytes(hgt))
     _base_cache[k] = got
     if len(_base_cache) > 600:
         _base_cache.popitem(last=False)
@@ -684,6 +1037,7 @@ class BigMap(GameMap):
         self.max_chunks = 160
         self.epoch = 0
         self.tiles, self.decor, self.biome, self.solid = _Layer(self, 0), _Layer(self, 1), _Layer(self, 2), _Layer(self, 3)
+        self.hgt = _Layer(self, 5)          # altura de cada casilla (0..MAXL)
         P = plan()
         self.graces = list(P.graces)
         self.spawn = P.spawn
@@ -718,9 +1072,10 @@ class BigMap(GameMap):
             self.chunks.move_to_end(k)
             return c
         if not (0 <= gx < NGC and 0 <= gy < NGC):
-            c = [bytearray([T_DEEP]) * (GCH * GCH), bytearray(GCH * GCH), bytearray(GCH * GCH), bytearray([1]) * (GCH * GCH), bytearray(GCH * GCH)]
+            c = [bytearray([T_DEEP]) * (GCH * GCH), bytearray(GCH * GCH), bytearray(GCH * GCH), bytearray([1]) * (GCH * GCH),
+                 bytearray(GCH * GCH), bytearray(GCH * GCH)]
         else:
-            t, d, b, r = gen_chunk(gx, gy)
+            t, d, b, r, hg = gen_chunk(gx, gy)
             t, d, b, r = bytearray(t), bytearray(d), bytearray(b), bytearray(r)
             X0, Y0 = gx * GCH, gy * GCH
             for (x, y), v in self.mods.items():
@@ -733,7 +1088,7 @@ class BigMap(GameMap):
             for i in range(GCH * GCH):
                 if t[i] in SOLID_TILES or d[i] in SOLID_DECOR:
                     s[i] = 1
-            c = [t, d, b, s, r]
+            c = [t, d, b, s, r, hg]
         self.chunks[k] = c
         if len(self.chunks) > self.max_chunks:
             self.chunks.popitem(last=False)
@@ -835,18 +1190,26 @@ def overview(size=288):
             elif land < 0:
                 c = (40, 80, 120)
             else:
-                ri, bd = P.region(x + (fbm(x, y, 220, 11, 2) - 0.5) * 120, y + (fbm(x, y, 220, 23, 2) - 0.5) * 120)
-                b = REGIONS[ri][2]
+                wx_, wy_ = (fbm(x, y, 220, 11, 2) - 0.5) * 120, (fbm(x, y, 220, 23, 2) - 0.5) * 120
+                ds = math.hypot(x - SOL_C[0], y - SOL_C[1])
+                b = B_PLAINS if ds < SOL_R1 + 10 else classify(*P.climate(x + wx_ * 0.5, y + wy_ * 0.5))
                 if land < 18 and b not in (B_SWAMP, B_VOLCANO):
                     b = B_BEACH
                 c = TILE_COLORS[BIOMES[b]['ground']]
-                ds = math.hypot(x - SOL_C[0], y - SOL_C[1])
-                if SOL_R0 < ds < SOL_R1 + 12:
-                    c = TILE_COLORS[T_ROCK]
-                elif ri != 8 and bd < 40 and fbm(x, y, 90, 31, 2) > 0.52:
-                    c = (110, 104, 98)
-                elif ri == 8:
+                if b == B_FOREST:
+                    c = (int(c[0] * 0.85), int(c[1] * 0.85), int(c[2] * 0.85))
+                if ds < SOL_R0:
                     c = (186, 166, 110)
+                # el relieve: cada nivel, un poco más claro; nieve en lo alto si hace frío
+                lv = max(0, min(MAXL, int(P.mountain(x, y) * min(1.0, max(0.0, (land - 6) / 24)))))
+                if lv:
+                    if lv >= 3 and P.climate(x, y)[0] - 0.075 * lv < 0.3:
+                        c = (226, 230, 238)
+                    f = 1 + 0.09 * lv
+                    c = (min(255, int(c[0] * f + 6 * lv)), min(255, int(c[1] * f + 4 * lv)), min(255, int(c[2] * f + 4 * lv)))
+                    lv2 = max(0, min(MAXL, int(P.mountain(x, y - k) * min(1.0, max(0.0, (land - 6) / 24)))))
+                    if lv2 != lv:
+                        c = (int(c[0] * 0.55), int(c[1] * 0.55), int(c[2] * 0.55))
             buf[(j * size + i) * 3:(j * size + i) * 3 + 3] = bytes(c)
     # agua y caminos encima
     def dot(x, y, c, r=0):

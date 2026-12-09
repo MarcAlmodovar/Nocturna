@@ -421,7 +421,10 @@ PUEBLOS['bastion'] = _bastion()
 # ==================================================================================================== Puerto de Limhaven
 # Encaja en la costa de verdad (mundo.py): el mar entra en diagonal por el suroeste y el río cruza la esquina sureste.
 # Medidos sobre el mundo con el plano en (650, 7470): costa x = -16.8 + 0.9·y y río x = 237.6 − 1.05·y (casillas del plano).
-PUERTO_ORIGIN = (650, 7470)
+# 2026-12-09: el mundo pasó de 9216 a 6144 casillas; la costa se escala igual (mundo.land), así que el plano va en
+# (423, 4962) y el río de abajo se traza por la línea del plano (mundo.Plan, PUERTO_RIVER).
+PUERTO_ORIGIN = (423, 4962)
+PUERTO_RIVER = (237.6, -1.05)       # x = a + b·y en casillas del plano
 
 
 def _puerto():

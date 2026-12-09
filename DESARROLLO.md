@@ -10,7 +10,7 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 - **Modo historia «Nocturna: Sons of God»:** diseño completo en **`HISTORIA.md`** (historia, mundo, sistemas, plan H1–H8).
 - **H0 (vista 3/4) terminada** y aprobada por el usuario («me parece bien, esta muy bien hecho»).
 - **H1 (mundo grande) terminada**, a falta de que el usuario la pruebe: menú principal → «Modo historia (en pruebas)».
-  Mundo de 9.216×9.216 casillas (`mundo.py`) generado por trozos de 64×64 desde un plano fijo (9 regiones, costa, 17 caminos,
+  Mundo de 9.216×9.216 casillas (ahora 6.144, ver el plan del 2026-12-09) (`mundo.py`) generado por trozos de 64×64 desde un plano fijo (9 regiones, costa, 17 caminos,
   4 ríos, 4 lagos, 16 lugares con planos en texto de `planos.py`, 28 Lugares de Gracia). Servidor: `server_story.py`
   (enemigos alrededor de cada jugador según la región, sin tormenta ni días, gracias y muerte). Cliente: `client_story.py`
   (minimapa por trozos, mapa del mundo con niebla, avisos de región). Guardado en `historia_guardado.py`.
@@ -52,6 +52,14 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   Gris (H4c), el Diario de misiones, Lady Corvina en la torre (H4d), el Ciervo de Musgo en la linde del Bosque Umbrío
   (H4e) y la Perrera Real con Lisandro y el primer Don divino (H4f); faltan los ecos, murales y libros para cerrar el
   Acto I.
+- **Plan nuevo pedido por el usuario (2026-12-09)** («el mundo se siente muy vacío», bosques que no se pueden pasar,
+  caballo, castillos enormes de varias plantas, montañas que se suban, biomas menos separados, muchas rutas):
+  1. ✔ Caballo rehecho (Ceniza).
+  2. ✔ Mapa nuevo de 6.144 (biomas por clima, red de caminos, montañas con alturas y escaleras, árboles grandes y menos).
+  3. Comprobar todo el contenido recolocado.
+  4. El Castillo Gris enorme (tipo Castillo de Velo Tormentoso), con alturas y plantas unidas por escaleras.
+  5. Llenar el Acto I de sitios pequeños con historia y de vida (animales, viajeros, patrullas, naturaleza).
+  6. Ecos, murales y libros.
 
 ## Decisiones del usuario
 
@@ -211,6 +219,37 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-09** — **Paso 2 del plan nuevo: el mapa nuevo** (`mundo.py`, `mundo.VERSION` 12).
+  - **Más pequeño y más lleno**: 6.144 casillas de lado (antes 9.216). Los lugares y sitios «sueltos» se escalan (`SC`);
+    lo que va pegado a otro sitio se escribe relativo a él con `at=(ancla, dx, dy)` (`mundo.anchor`, `anchor_pt`): así
+    Espigal con su plaza, su salto y su cuartel, el castillo con su patio, Brezal con el prado, la Perrera con su foso…
+    se mueven juntos. Las arenas de los jefes (`jefes.ARENAS`) y las gracias sueltas (`EXTRA_GRACES`) también van
+    ancladas. El Puerto encaja en la costa escalada (`pueblos.PUERTO_ORIGIN`) y el río de Limhaven entra por donde lo
+    dibuja su plano (`PUERTO_RIVER`).
+  - **Biomas por clima** (`REGION_CLIMATE`, `Plan.climate`, `classify`): cada región tiene temperatura, humedad, volcán,
+    maldición y cristal; el clima de cada casilla es una mezcla suave de las regiones cercanas, deformada cientos de
+    casillas y con ruido. Hay bosque en las praderas, claros en el bosque, ciénaga que se mete en el Umbrío, desierto que
+    se come la pradera poco a poco y nieve en lo alto.
+  - **Red de caminos** (`ROADS` con `via` y `main`): los 18 de antes más 8 que cruzan el mapa (la senda de la costa, la
+    pasarela de la Ciénaga, la vereda del río, el camino de los peregrinos…). El camino del castillo a las Ruinas pasa por
+    el Claro del Ciervo; el de Brezal a Arena Eterna, por el Puesto del Vado. Los sitios con puerta (`spur`) sacan un
+    sendero hasta el camino más cercano (la Perrera).
+  - **Montañas que se suben** (`RANGES`, `CONES`, `Plan.mountain`): cada casilla tiene altura 0–4 (`BigMap.hgt`). Las
+    Cumbres Gélidas, el espolón del Cristal, el Espinazo (Ciénaga/Umbrío), la sierra de la Necrópolis, las Lomas de
+    Ceniza, los Riscos de Cristal, los Cerros del Umbrío, el volcán (con su cráter de lava) y el anillo de Solmeria (se
+    sube por fuera; por dentro cae a pico, sin escaleras). Además, colinas y mesetas por todas partes. Los ríos y lagos
+    excavan su valle, los caminos buscan los pasos, y los pueblos, sitios, arenas y gracias quedan llanos a la altura de
+    alrededor (`Plan.flats`, `base_level`). Al sur de cada escalón, acantilado de frente (2 filas por nivel); a los lados
+    y detrás, reborde (`T_CLIFF`, macizo). Se sube por escaleras (`T_STAIRS`): donde cruza un camino, por sendas de
+    pastores y por rampas en los rebordes. Lo alto se ve más claro y con sombra al pie; los acantilados tienen grietas,
+    estratos, musgo, hierba que cuelga y piedras al pie (`gfx.Terrain.cliff_detail`). Las rocas sueltas de antes ya no
+    están.
+  - **Árboles grandes y menos** (`D_GIANTTREE`, `gfx34._giant`): robles y hayas con copa de 4–5 casillas, uno como mucho
+    por cuadro de 6×6 (siempre queda paso). El Bosque Umbrío pasa de hasta un 64 % de casillas macizas a menos de un 5 %;
+    debajo, helechos (`D_FERN`), troncos caídos (`D_LOG`), setas y flores.
+  - Pruebas: `pruebas/t_montanas.py` (los 27 caminos se recorren enteros, gracias y arenas en llano, se sube por unas
+    escaleras y no se atraviesa un acantilado). La batería está ahora en `pruebas/todas.sh`.
 
 - **2026-12-09** — **Paso 1 del plan nuevo: el caballo rehecho** (`gfx34.draw_horse`, pelajes en `HORSE_COATS`). En la
   historia, **Ceniza** es un tordo rodado de verdad: pecho, grupa y barriga con sombra, cuello alto y arqueado, cabeza

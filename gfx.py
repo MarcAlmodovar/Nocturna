@@ -115,7 +115,7 @@ def shadow(surf, x, y, rx, ry, alpha=70):
 
 
 # =================================================================== terreno
-SWAY_DECOR = (D_TUFT, D_REEDS, D_FLOWERS)
+SWAY_DECOR = (D_TUFT, D_REEDS, D_FLOWERS, D_FERN)
 
 
 class Terrain:
@@ -162,12 +162,46 @@ class Terrain:
             self.meta.pop(old, None)
         return s
 
+    # ------------------------------------------------------------ alturas (mundo de la historia, 2026-12-09)
+    def H(self, tx, ty):
+        gm = self.gm
+        if not getattr(gm, 'big', False) or not (0 <= tx < gm.w and 0 <= ty < gm.h):
+            return 0
+        return gm.hgt[ty * gm.w + tx]
+
+    def face_top(self, tx, ty):
+        """Si en (tx, ty) cae el acantilado de un escalón del norte, la altura de arriba; si no, 0."""
+        h0 = self.H(tx, ty)
+        for k in range(1, 9):
+            hk = self.H(tx, ty - k)
+            if (hk - h0) * 2 >= k:
+                return hk
+        return 0
+
+    def is_face(self, tx, ty):
+        return self.gm.tile(tx, ty) in (T_CLIFF, T_STAIRS) and self.face_top(tx, ty) > 0
+
+    def cliff_rock(self, tx, ty):
+        b = self.gm.biome[ty * self.gm.w + tx] if 0 <= tx < self.gm.w and 0 <= ty < self.gm.h else B_PLAINS
+        return {B_SNOW: (150, 154, 164), B_VOLCANO: (72, 62, 60), B_DESERT: (164, 128, 92), B_CRYSTAL: (98, 88, 118),
+                B_CURSED: (88, 82, 92), B_BEACH: (150, 136, 112), B_SWAMP: (92, 88, 74)}.get(b, (112, 104, 94))
+
     def base_color(self, tx, ty):
         gm = self.gm
         t = gm.tile(tx, ty)
         c = TILE_COLORS[t]
+        if t in (T_CLIFF, T_STAIRS):
+            if self.face_top(tx, ty):
+                c = self.cliff_rock(tx, ty) if t == T_CLIFF else TILE_COLORS[T_STAIRS]
+            else:
+                b = gm.biome[ty * gm.w + tx] if 0 <= tx < gm.w and 0 <= ty < gm.h else B_PLAINS
+                c = TILE_COLORS[BIOMES[b]['ground']] if t == T_CLIFF else TILE_COLORS[T_STAIRS]
         h = ((tx * 92837111) ^ (ty * 689287499)) & 255
         k = 0.93 + (h / 255) * 0.12
+        lv = self.H(tx, ty)
+        if lv and t not in (T_DEEP, T_SHALLOW) and not (t in (T_CLIFF, T_STAIRS) and self.face_top(tx, ty)):
+            k *= 1 + 0.085 * lv                 # lo alto, más claro: así se lee qué está arriba
+            c = (min(255, c[0] + 5 * lv), min(255, c[1] + 4 * lv), min(255, c[2] + 2 * lv))
         if t in (T_DEEP, T_SHALLOW):
             k = 0.97 + (h / 255) * 0.05
             # profundidad: más oscuro lejos de la costa
@@ -225,12 +259,20 @@ class Terrain:
         # decoración (incluye márgenes para copas que cruzan bloques)
         live, trees, talls = [], [], []
         self._live = (live, trees, cx * S, cy * S)
-        for j in range(-2, N + 2):
-            for i in range(-2, N + 2):
+        for j in range(-3, N + 3):
+            for i in range(-3, N + 3):
                 tx, ty = cx * N + i, cy * N + j
                 if not (0 <= tx < gm.w and 0 <= ty < gm.h):
                     continue
                 d = gm.decor[ty * gm.w + tx]
+                if d == D_GIANTTREE and not (0 <= i < N and 0 <= j < N):
+                    # la sombra de las copas gigantes de los bloques de al lado también cae en este
+                    r = self.tile_rand(tx, ty, 7)
+                    ddx, ddy = r.randint(-5, 5), r.randint(-5, 5)
+                    x0, y0 = i * TILE + TILE // 2, j * TILE + TILE // 2
+                    shadow(surf, x0 + ddx + 10, y0 + ddy + 4, 62, 26, 70)
+                    shadow(surf, x0 + ddx + 4, y0 + ddy + 2, 22, 9, 90)
+                    continue
                 if d:
                     x0, y0 = i * TILE + TILE // 2, j * TILE + TILE // 2
                     if d in SWAY_DECOR:
@@ -242,7 +284,11 @@ class Terrain:
                             r = self.tile_rand(tx, ty, 7)
                             ddx, ddy = (r.randint(-5, 5), r.randint(-5, 5)) if d not in VILLAGE_DECOR else (0, 0)
                             talls.append((cx * S + x0 + ddx, cy * S + y0 + ddy, gfx34.decor_variant(r, d, gm.biome[ty * gm.w + tx])))
-                            if d in (D_TREE, D_BIGTREE, D_PINE, D_SNOWPINE, D_BOULDER, D_PILLAR, D_STATUE):
+                            if d == D_GIANTTREE:
+                                # la sombra de la copa: grande y suave, desplazada como las demás
+                                shadow(surf, x0 + ddx + 10, y0 + ddy + 4, 62, 26, 70)
+                                shadow(surf, x0 + ddx + 4, y0 + ddy + 2, 22, 9, 90)
+                            elif d in (D_TREE, D_BIGTREE, D_PINE, D_SNOWPINE, D_BOULDER, D_PILLAR, D_STATUE):
                                 shadow(surf, x0 + ddx + 4, y0 + ddy + 2, 15 if d != D_BIGTREE else 26, 7 if d != D_BIGTREE else 11, 80)
                     else:
                         self.draw_decor(surf, d, tx, ty, x0, y0, inside=0 <= i < N and 0 <= j < N)
@@ -265,10 +311,143 @@ class Terrain:
         self.meta[(cx, cy)] = (water, lava, lights, fires, live, trees, talls, walls)
         return surf.convert() if pygame.display.get_init() and pygame.display.get_surface() else surf
 
+    def cliff_detail(self, s, t, tx, ty, x0, y0):
+        """Acantilado (de frente, al sur de un escalón), reborde (a los lados y detrás) y escalones."""
+        gm = self.gm
+        r = self.tile_rand(tx, ty, 41)
+        top = self.face_top(tx, ty)
+        if top:
+            up = 0
+            while up < 8 and self.is_face(tx, ty - up - 1):
+                up += 1
+            dn = 0
+            while dn < 8 and self.is_face(tx, ty + dn + 1):
+                dn += 1
+            n = up + dn + 1
+            f0, f1 = up / n, (up + 1) / n                  # qué trozo del acantilado es esta casilla (0 arriba, 1 abajo)
+            rc = self.cliff_rock(tx, ty)
+            if t == T_STAIRS:
+                # escalones tallados en la roca
+                pygame.draw.rect(s, shade(rc, 0.62), (x0, y0, TILE, TILE))
+                sc = TILE_COLORS[T_STAIRS]
+                for k in range(4):
+                    yy = y0 + k * 8
+                    pygame.draw.rect(s, shade(sc, 0.95 + 0.08 * (k % 2) - 0.12 * f0), (x0 + 1, yy, TILE - 2, 8))
+                    pygame.draw.line(s, shade(sc, 1.25), (x0 + 1, yy), (x0 + TILE - 2, yy), 1)
+                    pygame.draw.line(s, shade(sc, 0.6), (x0 + 1, yy + 7), (x0 + TILE - 2, yy + 7), 1)
+                for side in (0, 1):
+                    nb = tx + (1 if side else -1)
+                    if gm.tile(nb, ty) == T_CLIFF:
+                        xx = x0 + (TILE - 2 if side else 0)
+                        pygame.draw.line(s, shade(rc, 0.45), (xx, y0), (xx, y0 + TILE), 2)
+            else:
+                for k in range(4):                         # degradado: arriba más claro, abajo en sombra
+                    fk = f0 + (f1 - f0) * (k + 0.5) / 4
+                    pygame.draw.rect(s, shade(rc, 1.02 - 0.42 * fk), (x0, y0 + k * 8, TILE, 8))
+                # grietas verticales que siguen de una casilla a otra
+                cr = random.Random((tx * 7919) & 0xffffffff)
+                for _ in range(2):
+                    xx = x0 + cr.randint(3, 28)
+                    pygame.draw.line(s, shade(rc, 0.55 - 0.2 * f0), (xx, y0), (xx + r.randint(-2, 2), y0 + TILE), 1)
+                # estratos y caras de la roca
+                for _ in range(r.randint(1, 3)):
+                    xx, yy, ww = x0 + r.randint(0, 20), y0 + r.randint(3, 28), r.randint(6, 14)
+                    pygame.draw.line(s, shade(rc, 1.15 - 0.4 * f0), (xx, yy), (xx + ww, yy + r.randint(-1, 1)), 1)
+                if r.random() < 0.35:
+                    xx, yy = x0 + r.randint(2, 20), y0 + r.randint(2, 18)
+                    pygame.draw.polygon(s, shade(rc, 1.1 - 0.35 * f0), [(xx, yy), (xx + 9, yy + 2), (xx + 7, yy + 11), (xx - 1, yy + 8)])
+                if r.random() < 0.15 and gm.biome[ty * gm.w + tx] not in (B_DESERT, B_VOLCANO, B_SNOW):
+                    pygame.draw.circle(s, (70, 104, 54), (x0 + r.randint(4, 28), y0 + r.randint(4, 28)), r.randint(2, 4))   # musgo
+            if up == 0:
+                # arriba: la hierba del escalón cuelga sobre el borde
+                gc = self.base_color(tx, ty - 1)
+                pts = [(x0, y0)]
+                for k in range(5):
+                    pts.append((x0 + k * 8 + 4, y0 + r.randint(3, 7)))
+                pts += [(x0 + TILE, y0)]
+                pygame.draw.polygon(s, gc, pts)
+                pygame.draw.lines(s, shade(gc, 0.7), False, pts[1:-1], 1)
+                pygame.draw.line(s, shade(gc, 1.2), (x0, y0), (x0 + TILE, y0), 1)
+            for side in (-1, 1):
+                if not self.is_face(tx + side, ty) and self.H(tx + side, ty) < top:
+                    # el final del acantilado: la esquina de la roca
+                    xx = x0 if side < 0 else x0 + TILE - 6
+                    for k in range(6):
+                        f = (k if side > 0 else 5 - k) / 5
+                        pygame.draw.line(s, shade(rc, 0.85 - 0.3 * f), (xx + k, y0), (xx + k, y0 + TILE - 1), 1)
+            if dn == 0:
+                # al pie: piedras sueltas y la sombra en el suelo
+                pygame.draw.rect(s, shade(rc, 0.42), (x0, y0 + TILE - 4, TILE, 4))
+                for _ in range(r.randint(1, 3)):
+                    xx = x0 + r.randint(3, 28)
+                    pygame.draw.ellipse(s, shade(rc, 0.85), (xx - 3, y0 + TILE - 5, r.randint(5, 8), 4))
+            return
+        # reborde o rampa: el suelo de arriba con piedras hacia el lado que baja
+        h0 = self.H(tx, ty)
+        rc = self.cliff_rock(tx, ty)
+        sides = [(ox, oy) for (ox, oy) in ((-1, 0), (1, 0), (0, -1), (0, 1)) if self.H(tx + ox, ty + oy) < h0]
+        if t == T_STAIRS:
+            sc = TILE_COLORS[T_STAIRS]
+            pygame.draw.rect(s, shade(sc, 0.9), (x0, y0, TILE, TILE))
+            vert = any(oy == 0 for ox, oy in sides)
+            for k in range(4):
+                if vert:
+                    pygame.draw.line(s, shade(sc, 0.62), (x0 + k * 8 + 7, y0 + 1), (x0 + k * 8 + 7, y0 + TILE - 2), 1)
+                    pygame.draw.line(s, shade(sc, 1.22), (x0 + k * 8, y0 + 1), (x0 + k * 8, y0 + TILE - 2), 1)
+                else:
+                    pygame.draw.line(s, shade(sc, 0.62), (x0 + 1, y0 + k * 8 + 7), (x0 + TILE - 2, y0 + k * 8 + 7), 1)
+                    pygame.draw.line(s, shade(sc, 1.22), (x0 + 1, y0 + k * 8), (x0 + TILE - 2, y0 + k * 8), 1)
+            return
+        gc = self.base_color(tx, ty)
+        for (ox, oy) in sides:
+            if ox:
+                # el costado del escalón: roca que baja, vista de lado, con el borde de hierba arriba
+                w_ = 11
+                xs = x0 + TILE - w_ if ox > 0 else x0
+                for k in range(w_):
+                    u = k / (w_ - 1)
+                    f = u if ox > 0 else 1 - u                 # 0 junto a la hierba, 1 en el borde
+                    pygame.draw.line(s, shade(rc, 1.0 - 0.45 * f), (xs + k, y0), (xs + k, y0 + TILE - 1), 1)
+                ex = xs if ox > 0 else xs + w_ - 1
+                pygame.draw.line(s, shade(gc, 1.18), (ex, y0), (ex, y0 + TILE - 1), 2)
+                if r.random() < 0.6:
+                    yy = y0 + r.randint(4, 26)
+                    pygame.draw.line(s, shade(rc, 0.55), (xs + 2, yy), (xs + w_ - 3, yy + r.randint(-2, 2)), 1)
+            elif oy < 0:
+                # detrás: el canto del escalón, con luz
+                pygame.draw.rect(s, shade(rc, 0.75), (x0, y0, TILE, 4))
+                pygame.draw.line(s, shade(gc, 1.3), (x0, y0 + 4), (x0 + TILE, y0 + 4), 2)
+            else:
+                # delante, sobre el agua: la roca cae
+                for k in range(9):
+                    pygame.draw.line(s, shade(rc, 0.95 - 0.05 * k), (x0, y0 + TILE - 9 + k), (x0 + TILE, y0 + TILE - 9 + k), 1)
+                pygame.draw.line(s, shade(gc, 1.2), (x0, y0 + TILE - 10), (x0 + TILE, y0 + TILE - 10), 2)
+        if r.random() < 0.3:
+            xx, yy = x0 + r.randint(8, 24), y0 + r.randint(8, 24)
+            pygame.draw.ellipse(s, shade(rc, 0.9), (xx - 4, yy - 3, 8, 6))
+
     def tile_detail(self, s, t, tx, ty, x0, y0):
         gm = self.gm
         r = self.tile_rand(tx, ty)
         C = TILE_COLORS[t]
+        if t in (T_CLIFF, T_STAIRS):
+            self.cliff_detail(s, t, tx, ty, x0, y0)
+            return
+        if getattr(gm, 'big', False):
+            # sombra al pie de los escalones de al lado (a la derecha y a la izquierda) y del de arriba
+            h0 = self.H(tx, ty)
+            if self.H(tx - 1, ty) > h0:
+                sh = pygame.Surface((12, TILE), pygame.SRCALPHA)
+                for k in range(12):
+                    pygame.draw.line(sh, (0, 0, 0, 80 - k * 6), (k, 0), (k, TILE))
+                s.blit(sh, (x0, y0))
+            if self.H(tx + 1, ty) > h0:
+                sh = pygame.Surface((6, TILE), pygame.SRCALPHA); sh.fill((0, 0, 0, 35)); s.blit(sh, (x0 + TILE - 6, y0))
+            if self.is_face(tx, ty - 1) or (self.H(tx, ty - 1) > h0 and gm.tile(tx, ty - 1) == T_CLIFF):
+                sh = pygame.Surface((TILE, 14), pygame.SRCALPHA)
+                for k in range(14):
+                    pygame.draw.line(sh, (0, 0, 0, 90 - k * 6), (0, k), (TILE, k))
+                s.blit(sh, (x0, y0))
         if t in (T_GRASS, T_FOREST, T_SWAMP):
             for _ in range(r.randint(2, 5)):
                 x, y = x0 + r.randint(2, 29), y0 + r.randint(4, 30)
@@ -382,6 +561,14 @@ class Terrain:
         elif d == D_REEDS:
             for k in range(r.randint(4, 7)):
                 blades.append((r.randint(-9, 9), 6, r.randint(-2, 2), r.randint(12, 20), (80, 110, 50), 1, (110, 70, 40)))
+        elif d == D_FERN:
+            # helecho: frondas largas que salen del centro y se abren
+            cg = r.choice([(52, 108, 50), (62, 120, 46), (44, 96, 56)])
+            for k in range(r.randint(5, 8)):
+                a = -math.pi / 2 + r.uniform(-1.2, 1.2)
+                h = r.randint(9, 15)
+                blades.append((0, 4, int(math.cos(a) * h * 1.1), int(-math.sin(a) * h * 0.8), shade(cg, r.uniform(0.8, 1.2)), 2,
+                               shade(cg, 1.3)))
         elif d == D_FLOWERS:
             cols = [(240, 230, 90), (240, 120, 160), (180, 140, 255), (255, 255, 255), (255, 150, 60)]
             c = r.choice(cols)
@@ -466,6 +653,25 @@ class Terrain:
                 ex, ey = x + math.cos(a) * 11, y + math.sin(a) * 11
                 pygame.draw.circle(s, shade(c, 0.9), (int(ex), int(ey)), 4)
             pygame.draw.circle(s, (240, 120, 160), (x - 2, y - 3), 2)
+        elif d == D_LOG:
+            # tronco caído, con musgo y alguna seta
+            L_ = r.randint(40, 58)
+            a = r.uniform(-0.35, 0.35)
+            ca, sa = math.cos(a), math.sin(a)
+            x0_, y0_, x1_, y1_ = x - ca * L_ / 2, y - sa * L_ / 2, x + ca * L_ / 2, y + sa * L_ / 2
+            shadow(s, x + 3, y + 7, L_ * 0.55, 7, 70)
+            bark = (86, 64, 44)
+            pygame.draw.line(s, shade(bark, 0.7), (x0_, y0_ + 3), (x1_, y1_ + 3), 13)
+            pygame.draw.line(s, bark, (x0_, y0_), (x1_, y1_), 11)
+            pygame.draw.line(s, shade(bark, 1.25), (x0_, y0_ - 3), (x1_, y1_ - 3), 2)
+            pygame.draw.circle(s, (150, 116, 80), (int(x1_), int(y1_)), 6)
+            pygame.draw.circle(s, (120, 90, 60), (int(x1_), int(y1_)), 3, 1)
+            for _ in range(3):
+                u = r.uniform(0.15, 0.8)
+                pygame.draw.ellipse(s, (74, 116, 52), (x0_ + (x1_ - x0_) * u - 6, y0_ + (y1_ - y0_) * u - 6, 12, 6))
+            if r.random() < 0.5:
+                u = r.uniform(0.2, 0.7)
+                pygame.draw.circle(s, (210, 190, 150), (int(x0_ + (x1_ - x0_) * u), int(y0_ + (y1_ - y0_) * u + 5)), 2)
         elif d == D_ROCK:
             R = r.randint(4, 8)
             col = (120, 115, 108) if b not in (B_VOLCANO,) else (60, 54, 52)

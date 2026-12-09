@@ -10,7 +10,7 @@ from data import *
 from gfx import shade, mix, shadow, TAU, WHITE
 
 WALL_H = 26          # altura visible de un muro (px)
-TALL_DECOR = {D_TREE, D_BIGTREE, D_PINE, D_SNOWPINE, D_DEADTREE, D_PALM, D_CACTUS, D_BOULDER, D_CRYSTAL, D_TOMB,
+TALL_DECOR = {D_TREE, D_BIGTREE, D_GIANTTREE, D_PINE, D_SNOWPINE, D_DEADTREE, D_PALM, D_CACTUS, D_BOULDER, D_CRYSTAL, D_TOMB,
               D_ICESPIKE, D_OBSIDIAN, D_TENT, D_PILLAR, D_STATUE} | VILLAGE_DECOR
 
 _spr = {}
@@ -29,8 +29,12 @@ def decor_variant(r, d, b):
     """Parámetros de una pieza de decoración a partir del azar de su casilla (pocas variantes para poder reutilizarlas)."""
     v = r.randint(0, 5)
     base = None
-    if d in (D_TREE, D_BIGTREE):
+    if d in (D_TREE, D_BIGTREE, D_GIANTTREE):
         base = (50, 110, 45) if b != B_FOREST else (36, 88, 40)
+        if d == D_GIANTTREE:
+            # robles, hayas y castaños viejos: cada uno con su verde
+            base = r.choice([(40, 96, 42), (50, 108, 44), (34, 84, 46), (62, 110, 40)]) if b != B_PLAINS else \
+                r.choice([(58, 118, 46), (70, 124, 44), (48, 104, 48)])
         if b == B_CURSED:
             base = (60, 60, 50)
         elif r.random() < 0.15 and b == B_PLAINS:
@@ -53,7 +57,9 @@ def decor_sprite(key):
         return s
     d, v, base, snow, cursed = key
     r = _key_rand(*key)
-    if d in (D_TREE, D_BIGTREE):
+    if d == D_GIANTTREE:
+        s = _giant(r, base, v)
+    elif d in (D_TREE, D_BIGTREE):
         s = _tree(r, d == D_BIGTREE, base, v)
     elif d in (D_PINE, D_SNOWPINE):
         s = _pine(r, d == D_SNOWPINE or snow, v)
@@ -115,6 +121,62 @@ def _tree(r, big, base, v):
         fc = (200, 50, 60) if base != (60, 60, 50) else (120, 90, 140)
         for _ in range(5):
             pygame.draw.circle(canopy, fc, (ax + r.randint(-R + 4, R - 4), cy + r.randint(-R // 2, R // 2)), 2)
+    return ([(trunk, False), (canopy, True)], ax, ay)
+
+
+def _giant(r, base, v):
+    """Árbol gigante (2026-12-09): tronco ancho con raíces que asoman, ramas que se ven bajo la copa y una copa de cuatro o
+    cinco casillas hecha de varias masas de hojas, más oscuras por debajo. Solo el tronco estorba al pasar."""
+    R = r.randint(56, 70)
+    th = int(R * 0.95) + 12                       # altura del tronco hasta la copa
+    W_, H_ = int(R * 2.9) + 16, th + int(R * 2.0) + 18
+    ax, ay = W_ // 2, H_ - 10
+    trunk = _surf(W_, H_)
+    tw = R // 3.4
+    bark = r.choice([(82, 60, 42), (96, 78, 60), (74, 64, 54)])
+    # raíces
+    for sd, ln in ((-1, 1.0), (1, 0.9), (-1, 0.55), (1, 0.6)):
+        pygame.draw.polygon(trunk, shade(bark, 0.78), [(ax + sd * tw * 0.3, ay - 14), (ax + sd * (tw * 0.5 + 16 * ln), ay + 3 - (ln < 0.7) * 4),
+                                                      (ax + sd * tw * 0.2, ay + 2)])
+    pygame.draw.polygon(trunk, bark, [(ax - tw * 0.62, ay), (ax + tw * 0.62, ay), (ax + tw * 0.48, ay - th), (ax - tw * 0.48, ay - th)])
+    pygame.draw.polygon(trunk, shade(bark, 0.68), [(ax + tw * 0.12, ay), (ax + tw * 0.62, ay), (ax + tw * 0.48, ay - th), (ax + tw * 0.08, ay - th)])
+    for k_ in range(5):                            # corteza
+        xx = ax - tw * 0.4 + r.random() * tw * 0.8
+        pygame.draw.line(trunk, shade(bark, 0.6), (xx, ay - 4 - r.random() * 10), (xx + r.randint(-2, 2), ay - th * r.uniform(0.4, 0.9)), 1)
+    pygame.draw.line(trunk, shade(bark, 1.25), (ax - tw * 0.35, ay - th + 4), (ax - tw * 0.42, ay - 6), 2)
+    if r.random() < 0.6:                           # musgo al pie
+        pygame.draw.ellipse(trunk, (70, 110, 50), (ax - tw * 0.6, ay - 12, tw * 0.7, 9))
+    # ramas que salen bajo la copa
+    for sd in (-1, 1):
+        bx, by = ax + sd * tw * 0.3, ay - th + 8
+        pygame.draw.line(trunk, shade(bark, 0.9), (bx, by), (bx + sd * R * 0.55, by - R * 0.28), max(3, int(tw * 0.35)))
+        pygame.draw.line(trunk, shade(bark, 0.9), (bx + sd * R * 0.4, by - R * 0.2), (bx + sd * R * 0.75, by - R * 0.15), 3)
+    canopy = _surf(W_, H_)
+    cy = ay - th - R * 0.6
+    # sombra de la copa: la masa de abajo, más oscura
+    pygame.draw.ellipse(canopy, shade(base, 0.52), (ax - R * 1.3, cy - R * 0.35, R * 2.6, R * 1.25))
+    lobes = []
+    for k_ in range(9):
+        a = k_ / 9 * TAU + r.uniform(-0.2, 0.2)
+        lobes.append((ax + math.cos(a) * R * 0.78, cy + math.sin(a) * R * 0.42 - R * 0.05, R * r.uniform(0.46, 0.58)))
+    for (lx, ly, lr) in lobes:
+        pygame.draw.circle(canopy, shade(base, r.uniform(0.66, 0.8)), (lx, ly + lr * 0.15), lr)
+    for k_ in range(6):
+        a = k_ / 6 * TAU + r.random()
+        pygame.draw.circle(canopy, shade(base, r.uniform(0.86, 1.0)), (ax + math.cos(a) * R * 0.48, cy - R * 0.2 + math.sin(a) * R * 0.28),
+                           R * r.uniform(0.42, 0.52))
+    for k_ in range(4):
+        a = k_ / 4 * TAU + r.random()
+        pygame.draw.circle(canopy, shade(base, r.uniform(1.04, 1.16)), (ax - R * 0.15 + math.cos(a) * R * 0.3, cy - R * 0.42 + math.sin(a) * R * 0.18),
+                           R * r.uniform(0.3, 0.38))
+    for k_ in range(14):                           # luz sobre las hojas
+        a = r.random() * TAU
+        d_ = r.random() * R * 0.8
+        pygame.draw.circle(canopy, shade(base, 1.3), (ax - R * 0.2 + math.cos(a) * d_, cy - R * 0.45 + math.sin(a) * d_ * 0.5), r.randint(3, 6))
+    if v == 0:                                     # bellotas o flores
+        fc = r.choice([(150, 110, 60), (230, 220, 200)])
+        for _ in range(8):
+            pygame.draw.circle(canopy, fc, (ax + r.randint(-R + 10, R - 10), cy + r.randint(-R // 3, R // 3)), 2)
     return ([(trunk, False), (canopy, True)], ax, ay)
 
 

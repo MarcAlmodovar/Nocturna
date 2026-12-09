@@ -13,15 +13,17 @@ VERSION = 1
 # ---------------------------------------------------------------- tiles
 (T_DEEP, T_SHALLOW, T_SAND, T_GRASS, T_FOREST, T_SWAMP, T_DESERT, T_SNOW, T_ICE,
  T_ASH, T_LAVA, T_CRYSTAL, T_CURSED, T_ROCK, T_ROAD, T_FLOOR, T_WALL, T_BRIDGE) = range(18)
+# 2026-12-09, montañas que se suben (mundo.py): acantilado o reborde de un escalón (macizo) y escalones tallados en la roca
+T_CLIFF, T_STAIRS = 18, 19
 
-SOLID_TILES = {T_DEEP, T_ROCK, T_WALL}
-TILE_SPEED = {T_SHALLOW: 0.62, T_SWAMP: 0.85, T_SNOW: 0.92, T_LAVA: 0.7, T_ROAD: 1.12, T_BRIDGE: 1.1, T_FLOOR: 1.05}
+SOLID_TILES = {T_DEEP, T_ROCK, T_WALL, T_CLIFF}
+TILE_SPEED = {T_SHALLOW: 0.62, T_SWAMP: 0.85, T_SNOW: 0.92, T_LAVA: 0.7, T_ROAD: 1.12, T_BRIDGE: 1.1, T_FLOOR: 1.05, T_STAIRS: 0.8}
 TILE_COLORS = {
     T_DEEP: (20, 44, 86), T_SHALLOW: (44, 96, 138), T_SAND: (204, 186, 134), T_GRASS: (84, 138, 62),
     T_FOREST: (44, 92, 48), T_SWAMP: (66, 80, 50), T_DESERT: (214, 174, 108), T_SNOW: (224, 230, 238),
     T_ICE: (168, 208, 232), T_ASH: (70, 60, 58), T_LAVA: (232, 92, 24), T_CRYSTAL: (84, 66, 126),
     T_CURSED: (56, 50, 60), T_ROCK: (104, 98, 92), T_ROAD: (146, 124, 92), T_FLOOR: (118, 112, 104),
-    T_WALL: (74, 70, 66), T_BRIDGE: (124, 88, 56),
+    T_WALL: (74, 70, 66), T_BRIDGE: (124, 88, 56), T_CLIFF: (96, 90, 84), T_STAIRS: (134, 126, 114),
 }
 
 # ---------------------------------------------------------------- decor
@@ -38,18 +40,20 @@ D_COBBLE, D_FOUNTAIN = 42, 43       # empedrado de las calles de ciudad (suelo) 
 D_DUMMY, D_RACK, D_JARS = 44, 45, 46  # muñeco de entrenamiento, armero y tinajas (Arena Eterna)
 D_BED, D_TABLE, D_HEARTH, D_SHELF, D_PEDESTAL, D_ALTAR = 47, 48, 49, 50, 51, 52   # muebles de la casa (casas.py)
 D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS = 53, 54, 55, 56     # el Castillo Gris (castillo.py): rastrillo, horca, palanca, reja
+# 2026-12-09, el mundo nuevo: árbol gigante (copa de 4–5 casillas, solo el tronco estorba), tronco caído y helechos
+D_GIANTTREE, D_LOG, D_FERN = 57, 58, 59
 # vida de los elementos destructibles y en qué se convierten al romperse
-DECOR_HP = {D_TREE: 60, D_BIGTREE: 170, D_PINE: 55, D_SNOWPINE: 55, D_DEADTREE: 25, D_PALM: 45, D_CACTUS: 30, D_BOULDER: 110,
+DECOR_HP = {D_TREE: 60, D_BIGTREE: 170, D_GIANTTREE: 400, D_LOG: 90, D_PINE: 55, D_SNOWPINE: 55, D_DEADTREE: 25, D_PALM: 45, D_CACTUS: 30, D_BOULDER: 110,
             D_CRYSTAL: 80, D_TOMB: 60, D_ICESPIKE: 45, D_OBSIDIAN: 130, D_TENT: 35, D_PILLAR: 200, D_STATUE: 200, D_BUSH: 4,
             D_MUSHROOM: 4, D_GLOWSHROOM: 4, D_REEDS: 2, D_ROCK: 18}
-DECOR_BREAK = {D_TREE: D_STUMP, D_BIGTREE: D_STUMP, D_PINE: D_STUMP, D_SNOWPINE: D_STUMP, D_PALM: D_STUMP, D_DEADTREE: D_NONE,
+DECOR_BREAK = {D_TREE: D_STUMP, D_BIGTREE: D_STUMP, D_GIANTTREE: D_STUMP, D_LOG: D_NONE, D_PINE: D_STUMP, D_SNOWPINE: D_STUMP, D_PALM: D_STUMP, D_DEADTREE: D_NONE,
                D_BOULDER: D_RUBBLE, D_OBSIDIAN: D_RUBBLE, D_PILLAR: D_RUBBLE, D_STATUE: D_RUBBLE, D_TOMB: D_RUBBLE, D_CRYSTAL: D_RUBBLE,
                D_ICESPIKE: D_NONE, D_TENT: D_NONE}
-DECOR_MAT = {D_TREE: 'madera', D_BIGTREE: 'madera', D_PINE: 'madera', D_SNOWPINE: 'madera', D_DEADTREE: 'madera', D_PALM: 'madera',
+DECOR_MAT = {D_TREE: 'madera', D_BIGTREE: 'madera', D_GIANTTREE: 'madera', D_LOG: 'madera', D_FERN: 'planta', D_PINE: 'madera', D_SNOWPINE: 'madera', D_DEADTREE: 'madera', D_PALM: 'madera',
              D_TENT: 'tela', D_CACTUS: 'planta', D_BUSH: 'planta', D_MUSHROOM: 'planta', D_GLOWSHROOM: 'planta', D_REEDS: 'planta',
              D_CRYSTAL: 'cristal', D_ICESPIKE: 'hielo'}
 SOLID_DECOR = {D_TREE, D_PINE, D_DEADTREE, D_PALM, D_CACTUS, D_BOULDER, D_CRYSTAL, D_TOMB, D_ICESPIKE,
-               D_OBSIDIAN, D_TENT, D_PILLAR, D_STATUE, D_BIGTREE, D_SNOWPINE,
+               D_OBSIDIAN, D_TENT, D_PILLAR, D_STATUE, D_BIGTREE, D_SNOWPINE, D_GIANTTREE, D_LOG,
                D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_SIGN, D_ANVIL, D_MILLBASE, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS,
                D_BED, D_TABLE, D_HEARTH, D_SHELF, D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS}
 
@@ -65,7 +69,8 @@ BIOMES = {
                    decor=[(D_TUFT, .10), (D_FLOWERS, .05), (D_TREE, .025), (D_BUSH, .03), (D_ROCK, .01), (D_BOULDER, .004)]),
     B_FOREST: dict(name='Bosque Umbrío', tier=1, ground=T_FOREST, weather='luciernagas',
                    enemies={'arana': 3, 'treant': 2, 'hongo': 3, 'duende': 4, 'druida': 1, 'acechador': 2, 'ballestero': 1},
-                   decor=[(D_TREE, .16), (D_BIGTREE, .03), (D_BUSH, .06), (D_MUSHROOM, .03), (D_TUFT, .08), (D_ROCK, .01)]),
+                   decor=[(D_TREE, .022), (D_BIGTREE, .006), (D_BUSH, .05), (D_FERN, .09), (D_MUSHROOM, .012), (D_TUFT, .07),
+                          (D_FLOWERS, .012), (D_LOG, .003), (D_ROCK, .006)]),
     B_SWAMP: dict(name='Ciénaga Podrida', tier=2, ground=T_SWAMP, weather='esporas',
                   enemies={'limo': 3, 'ahogado': 3, 'sapo': 2, 'bruja': 1, 'mosquitos': 3, 'hereje': 2, 'acechador': 1},
                   decor=[(D_REEDS, .10), (D_DEADTREE, .04), (D_MUSHROOM, .03), (D_GLOWSHROOM, .015), (D_TUFT, .05)]),
@@ -74,7 +79,7 @@ BIOMES = {
                    decor=[(D_CACTUS, .025), (D_ROCK, .03), (D_BONES, .015), (D_BOULDER, .008), (D_PALM, .004)]),
     B_SNOW: dict(name='Cumbres Gélidas', tier=2, ground=T_SNOW, weather='nieve',
                  enemies={'lobo_escarcha': 4, 'yeti': 2, 'mago_hielo': 2, 'totem_hielo': 1, 'espiritu_nieve': 2, 'guardia_norte': 2, 'ballestero': 1},
-                 decor=[(D_SNOWPINE, .09), (D_ICESPIKE, .015), (D_ROCK, .02), (D_BOULDER, .006)]),
+                 decor=[(D_SNOWPINE, .05), (D_ICESPIKE, .012), (D_ROCK, .02), (D_BOULDER, .006)]),
     B_VOLCANO: dict(name='Fauces del Volcán', tier=3, ground=T_ASH, weather='brasas',
                     enemies={'diablillo': 3, 'golem_magma': 2, 'salamandra': 2, 'brasa': 3, 'cultista': 1, 'caballero_ceniza': 2, 'piro_renegado': 2},
                     decor=[(D_OBSIDIAN, .03), (D_ROCK, .03), (D_DEADTREE, .02), (D_BONES, .01)]),
@@ -83,7 +88,7 @@ BIOMES = {
                     decor=[(D_CRYSTAL, .07), (D_GLOWSHROOM, .03), (D_TUFT, .04), (D_ROCK, .01)]),
     B_CURSED: dict(name='Necrópolis Maldita', tier=3, ground=T_CURSED, weather='niebla',
                    enemies={'esqueleto': 4, 'esq_arquero': 2, 'nigromante': 1, 'espectro': 2, 'caballero_maldito': 1, 'templario': 2, 'inquisidor': 2},
-                   decor=[(D_TOMB, .06), (D_DEADTREE, .04), (D_BONES, .03), (D_TUFT, .03), (D_STATUE, .004)]),
+                   decor=[(D_TOMB, .035), (D_DEADTREE, .03), (D_BONES, .03), (D_TUFT, .03), (D_STATUE, .004)]),
     B_MOUNTAIN: dict(name='Montañas', tier=2, ground=T_ROCK, weather=None, enemies={}),
 }
 

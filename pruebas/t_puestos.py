@@ -10,6 +10,7 @@ from server import Server
 import heroe, personaje as pj, mundo
 import historia_guardado as hg
 from collections import Counter
+from data import TILE
 OUT = os.path.join(__import__('tempfile').gettempdir(), 'nocturna_pruebas', 'capturas'); os.makedirs(OUT, exist_ok=True)
 screen = pygame.display.set_mode((W, H)); F = Fonts(); sfx = Sfx()
 SLOT = 18
@@ -83,16 +84,9 @@ ir(g['x'] + 500, g['y'])
 es2 = de(g)
 print('al volver', len(es2), 'de', len(g['kinds']))
 assert len(es2) == len(g['kinds']) - 1 and dead not in [e.st_key for e in es2]
-# 4) los animales tampoco reaparecen al azar
-F = [f for f in grupos('brezal', True) if len(f['kinds']) >= 2]
-f = F[0]
-ir(f['x'] + 400, f['y'])
-an = de(f)
-assert len(an) == len(f['kinds']), (len(an), f)
-w.kill_ent(an[0], p)
-ir(f['x'] + 6000, f['y']); ir(f['x'] + 400, f['y'])
-assert len(de(f)) == len(f['kinds']) - 1
-print('animales', f['kinds'], 'tras cazar uno:', len(de(f)))
+# 4) (2026-12-10, decisión del usuario) ya no hay animales sueltos en las celdas; y los enemigos, solo dentro de las zonas
+assert not grupos('brezal', True)
+assert all(mundo.zone_d(q['x'] / TILE, q['y'] / TILE) >= 8 for q in grupos('brezal', False))
 # 5) se guarda: al salir y entrar, siguen muertos
 w.story_save()
 sv = hg.load()

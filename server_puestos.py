@@ -24,7 +24,8 @@ import server_fauna as FA
 
 CELL = 32                 # casillas por lado de celda (1024 px)
 P_ENEMY = 0.42            # probabilidad de que una celda tenga un grupo de enemigos
-P_FAUNA = 0.40            # ... y un grupo de animales
+P_FAUNA = 0.0             # ... y un grupo de animales (2026-12-10, decisión del usuario: fuera la fauna de relleno; los
+                          # animales con historia, como las ovejas de Brezal o los perros de la Perrera, se quedan)
 WAKE = 1450               # a esta distancia del sitio de un grupo, aparece
 LEASH = 1000              # un enemigo de puesto no persigue más lejos de su sitio
 SEED = 0x5EED
@@ -74,6 +75,8 @@ class PuestosMixin:
     def pu_enemy_ok(self, x, y):
         if self.story_safe(x, y) or blocked(self.gm, x, y, 18):
             return False
+        if mundo.zone_d(x / TILE, y / TILE) < 8:          # mundo lineal: solo dentro de las zonas, lejos del muro
+            return False
         if self.gm.tile_at(x, y) in (T_SHALLOW, T_DEEP, T_LAVA, T_ROAD, T_BRIDGE, T_FLOOR):
             return False
         return self.gm.biome_at(x, y) in BIOMES
@@ -105,7 +108,7 @@ class PuestosMixin:
                                     lvls=[lvl + (1 if r.random() < 0.3 else 0) for _ in kinds],
                                     elite=[r.random() < 0.06 for _ in kinds], fauna=False))
         r = _rnd(cx, cy, 2)
-        if r.random() < P_FAUNA:
+        if P_FAUNA and r.random() < P_FAUNA:
             at = self.pu_spot(r, cx, cy, self.pu_fauna_ok)
             if at:
                 b = self.gm.biome_at(*at)

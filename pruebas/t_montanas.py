@@ -78,6 +78,8 @@ for (a, b, main), pts in zip(P.road_info, P.roads):
             tx, ty = int(round(x)), int(round(y))
             if any(sx - 3 <= tx < sx + w_ + 3 and sy - 3 <= ty < sy + h_ + 3 for (sx, sy, w_, h_, bp, key) in P.structs):
                 continue                  # dentro de un plano: el pueblo tiene sus calles, puentes y pasarelas
+            if mundo.zone_d(tx, ty) < __import__("zonas").WALL:
+                continue                  # (mundo lineal, 2026-12-10) el tramo fuera de las zonas (o contra su muro) no se recorre
             if all(gm.is_solid(tx + ox, ty + oy) for ox in (-1, 0, 1) for oy in (-1, 0, 1)):
                 bad.append((a, b, tx, ty, gm.tile(tx, ty)))
 print('caminos', len(P.roads), 'cortados', len(bad), bad[:6])
@@ -93,7 +95,7 @@ for k, a in J.ARENAS.items():
     assert not odd, (k, odd[:5])
 print('gracias y arenas en llano')
 # --- subir por unas escaleras y chocar con un acantilado
-ox_, oy_ = 5216, 4768
+ox_, oy_ = 1000, 2100           # (mundo lineal) el Paso del Espinazo, entre riscos
 stair = cliff = None
 for gy in range(oy_ // 64 - 2, oy_ // 64 + 3):
     for gx in range(ox_ // 64 - 2, ox_ // 64 + 3):

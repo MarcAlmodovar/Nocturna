@@ -12,6 +12,7 @@ from collections import OrderedDict
 from data import *
 from worldgen import GameMap
 import planos
+import zonas
 
 WORLD = 6144            # casillas de lado (2026-12-09, el usuario: «el mundo se siente muy vacío» → de 9216 a 6144)
 GCH = 64                # casillas por trozo de generación
@@ -20,7 +21,7 @@ import plantas as _plantas
 HWORLD = WORLD + _plantas.BAND     # debajo del mundo, la franja de las plantas (interiores: plantas.py)
 NGC_H = HWORLD // GCH
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 15
+VERSION = 16
 # Las posiciones del diseño se escribieron para un mundo de 9216 casillas: los lugares y los sitios «sueltos» se escalan
 # (SC); lo que va pegado a otro sitio se escribe relativo a él (at=(ancla, dx, dy)) y no se escala.
 OLD_WORLD = 9216
@@ -474,6 +475,14 @@ class Plan:
                 for gx in range((sx - 12) // GCH, (sx + w + 12) // GCH + 1):
                     for gy in range((sy - 12) // GCH, (sy + h + 12) // GCH + 1):
                         self.hstruct_idx.setdefault((gx, gy), []).append(hs)
+        # el mundo lineal (zonas.py): las estructuras que caen dentro de una zona cuentan enteras como «dentro», aunque el
+        # borde con ruido les muerda una esquina
+        self.zcover = {}
+        for (sx, sy, w, h, bp, key) in self.structs:
+            if zonas.field(sx + w / 2, sy + h / 2) > 0:
+                for gx in range((sx - 8) // GCH, (sx + w + 8) // GCH + 1):
+                    for gy in range((sy - 8) // GCH, (sy + h + 8) // GCH + 1):
+                        self.zcover.setdefault((gx, gy), []).append((sx - 6, sy - 6, sx + w + 6, sy + h + 6))
         self.site_idx = {}
         for st in self.sites:
             self.site_idx.setdefault((st['x'] // GCH, st['y'] // GCH), []).append(st)
@@ -500,6 +509,13 @@ class Plan:
         self.chest_idx = {}
         for cid, (x, y, t) in self.chests.items():
             self.chest_idx.setdefault((int(x // TILE) // GCH, int(y // TILE) // GCH), []).append(cid)
+
+    def zone(self, x, y):
+        """Distancia (casillas) al borde de las zonas del mundo lineal: >0 dentro, <0 fuera (con el ruido del borde)."""
+        for (x0, y0, x1, y1) in self.zcover.get((int(x) // GCH, int(y) // GCH), ()):
+            if x0 <= x < x1 and y0 <= y < y1:
+                return 60.0
+        return zonas.field(x, y, _znoise)
 
     @staticmethod
     def _road_end(k):
@@ -652,6 +668,38 @@ class Plan:
 PLAN = None
 
 
+def _znoise(x, y):
+    return fbm(x, y, 60, 777, 2) * 0.7 + vnoise(x, y, 17, 779) * 0.3
+
+
+_zd_cache = {}
+
+
+def _zd_pt(x, y):
+    v = _zd_cache.get((x, y))
+    if v is None:
+        if len(_zd_cache) > 200000:
+            _zd_cache.clear()
+        v = _zd_cache[(x, y)] = plan().zone(x, y)
+    return v
+
+
+def zone_d(tx, ty):
+    """Distancia (casillas) de (tx, ty) al borde de las zonas: >0 dentro (se puede andar), <0 fuera. Igual que la
+    generación: interpolada entre los puntos de la rejilla de 8 casillas."""
+    tx, ty = int(tx), int(ty)
+    x0, y0 = tx - tx % 8, ty - ty % 8
+    fx, fy = (tx - x0) / 8, (ty - y0) / 8
+    a, b = _zd_pt(x0, y0), _zd_pt(x0 + 8, y0)
+    c, d = _zd_pt(x0, y0 + 8), _zd_pt(x0 + 8, y0 + 8)
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy
+
+
+def road_inside(pts, m=4):
+    """El tramo de una polilínea (casillas) que queda dentro de las zonas (el más largo)."""
+    return zonas.clip(pts, lambda x, y: zone_d(x, y) > m)
+
+
 def classify(t, h, v, cr, cy, dith=0.0):
     """Bioma de tierra adentro a partir del clima (dith: un poco de ruido fino para que los bordes no sean rectos)."""
     if v + dith > 0.55:
@@ -751,6 +799,60 @@ def _flat_dist(f, x, y):
     return math.hypot(x - f[1], y - f[2]) - f[3]
 
 
+# la espesura de fuera de las zonas (2026-12-10, mundo lineal): no se puede pasar (lo cierran los riscos del borde), pero
+# tiene que parecer un monte cerrado y no un prado vacío: (decoración, probabilidad), y un árbol gigante cada 4×4 casillas
+THICKET = {
+    B_PLAINS: [(D_TREE, 0.16), (D_BUSH, 0.16), (D_FERN, 0.08), (D_BOULDER, 0.02), (D_TUFT, 0.12)],
+    B_FOREST: [(D_TREE, 0.22), (D_PINE, 0.06), (D_BUSH, 0.16), (D_FERN, 0.12)],
+    B_SWAMP: [(D_DEADTREE, 0.16), (D_REEDS, 0.18), (D_BUSH, 0.08)],
+    B_CURSED: [(D_DEADTREE, 0.16), (D_TOMB, 0.02), (D_BOULDER, 0.05), (D_ROCK, 0.10)],
+    B_SNOW: [(D_SNOWPINE, 0.24), (D_BOULDER, 0.05), (D_ICESPIKE, 0.03)],
+    B_DESERT: [(D_BOULDER, 0.10), (D_ROCK, 0.14), (D_CACTUS, 0.04)],
+    B_VOLCANO: [(D_OBSIDIAN, 0.07), (D_BOULDER, 0.08), (D_DEADTREE, 0.06)],
+    B_CRYSTAL: [(D_CRYSTAL, 0.10), (D_PINE, 0.14), (D_BOULDER, 0.03)],
+    B_BEACH: [(D_PALM, 0.06), (D_BOULDER, 0.06), (D_ROCK, 0.08)],
+}
+GIANT = {B_PLAINS: D_GIANTTREE, B_FOREST: D_GIANTTREE, B_SWAMP: D_DEADTREE}
+
+
+# junto al borde (las primeras casillas de fuera), un seto cerrado: que se vea que por ahí no se pasa
+HEDGE = {
+    B_PLAINS: [(D_TREE, 0.34), (D_BUSH, 0.40), (D_FERN, 0.1)],
+    B_FOREST: [(D_TREE, 0.30), (D_PINE, 0.14), (D_BUSH, 0.36), (D_FERN, 0.1)],
+    B_SWAMP: [(D_DEADTREE, 0.30), (D_REEDS, 0.40), (D_BUSH, 0.16)],
+    B_CURSED: [(D_DEADTREE, 0.30), (D_BOULDER, 0.18), (D_ROCK, 0.3)],
+    B_SNOW: [(D_SNOWPINE, 0.42), (D_BOULDER, 0.18), (D_ICESPIKE, 0.1)],
+    B_DESERT: [(D_BOULDER, 0.34), (D_ROCK, 0.36)],
+    B_VOLCANO: [(D_OBSIDIAN, 0.24), (D_BOULDER, 0.3), (D_ROCK, 0.2)],
+    B_CRYSTAL: [(D_CRYSTAL, 0.3), (D_PINE, 0.3), (D_BOULDER, 0.12)],
+    B_BEACH: [(D_BOULDER, 0.3), (D_ROCK, 0.3), (D_PALM, 0.1)],
+}
+
+
+def _thicket(b, tx, ty, z=-99.0):
+    if z > -5:
+        rv = _h(tx, ty, 9)
+        acc = 0.0
+        for d_, p in HEDGE.get(b, HEDGE[B_PLAINS]):
+            acc += p
+            if rv < acc:
+                return d_
+        return 0
+    g = GIANT.get(b)
+    if g is not None:
+        cxq, cyq = tx // 4, ty // 4
+        if (tx - cxq * 4, ty - cyq * 4) == (1 + int(_h(cxq, cyq, 211) * 2), 1 + int(_h(cxq, cyq, 212) * 2)) and \
+                _h(cxq, cyq, 213) < 0.8:
+            return g
+    rv = _h(tx, ty, 9)
+    acc = 0.0
+    for d_, p in THICKET.get(b, THICKET[B_PLAINS]):
+        acc += p
+        if rv < acc:
+            return d_
+    return 0
+
+
 def _gen_iter(gx, gy):
     k = (gx, gy)
     P = plan()
@@ -770,6 +872,7 @@ def _gen_iter(gx, gy):
     grove = [[0.0] * G for _ in range(G)]
     pool = [[0.0] * G for _ in range(G)]
     mnt = [[0.0] * G for _ in range(G)]
+    zf = [[0.0] * G for _ in range(G)]
     clim = [[[0.0] * G for _ in range(G)] for _ in range(5)]
     for j in range(G):
         for i in range(G):
@@ -780,6 +883,7 @@ def _gen_iter(gx, gy):
             grove[j][i] = fbm(x, y, 110, 51, 2)
             pool[j][i] = pool_noise(x + warp[j][i][0] * 0.8, y + warp[j][i][1] * 0.8)
             mnt[j][i] = P.mountain(x, y)
+            zf[j][i] = P.zone(x, y)
             c = P.climate(x + warp[j][i][0] * 0.5, y + warp[j][i][1] * 0.5)
             for q in range(5):
                 clim[q][j][i] = c[q]
@@ -807,6 +911,8 @@ def _gen_iter(gx, gy):
     wet = bytearray(EW * EH)
     rda = [0.0] * (EW * EH)
     wda = [(0.0, 0.0)] * (EW * EH)
+    outs = bytearray(EW * EH)            # 1: fuera de las zonas del mundo lineal (el muro)
+    zza = [0.0] * (EW * EH)
     for jj in range(EH):
         if jj % 6 == 5:
             yield
@@ -817,6 +923,17 @@ def _gen_iter(gx, gy):
             tx = X0 + x
             e = jj * EW + ii
             land = interp(landg, x, y)
+            z = interp(zf, x, y)
+            zza[e] = z
+            if z < 0:
+                # fuera de las zonas: el mar se hace hondo y la tierra sube al nivel más alto, sin ríos ni caminos
+                outs[e] = 1
+                rda[e], wda[e] = 1e9, (1e9, 0)
+                if land < 0:
+                    wet[e] = 2
+                else:
+                    lvl[e] = MAXL
+                continue
             rd = 1e9
             for (x1, y1, x2, y2, wdt) in roads:
                 d2 = _seg_dist2(tx, ty, x1, y1, x2, y2)
@@ -854,6 +971,8 @@ def _gen_iter(gx, gy):
             sol = SOL_R0 - 8 < math.hypot(tx - scx, ty - scy) < SOL_R1 + 220
             if not sol:
                 m -= max(0.0, 1 - rd / 11) * 1.3                       # los caminos buscan los pasos
+            if z < zonas.WALL:
+                m = min(m, MAXL - 1 + 0.5 * z / zonas.WALL)           # junto al muro, siempre un escalón por debajo
             for f in flats:
                 d_ = _flat_dist(f, tx, ty)
                 if d_ <= 0:
@@ -874,6 +993,9 @@ def _gen_iter(gx, gy):
 
     def W_(x, y):
         return wet[(y + MY) * EW + x + 1]
+
+    def O_(x, y):
+        return outs[(y + MY) * EW + x + 1]
 
     def is_face(x, y):
         """¿Cae aquí el acantilado de un escalón que está al norte?"""
@@ -908,7 +1030,8 @@ def _gen_iter(gx, gy):
             water = wet[e]
             rd = rda[e]
             wd, wwid = wda[e]
-            if land < -30:
+            out = outs[e]
+            if land < -30 or (land < 0 and out):
                 tiles[idx], biome[idx] = T_DEEP, B_OCEAN
                 continue
             if land < 0:
@@ -918,7 +1041,7 @@ def _gen_iter(gx, gy):
             if ds < SOL_R0 - 4:
                 b = B_PLAINS            # el valle de Solmeria, dentro de su anillo de montañas
             else:
-                b = classify(interp(clim[0], i, j) - 0.075 * lv, interp(clim[1], i, j), interp(clim[2], i, j),
+                b = classify(interp(clim[0], i, j) - 0.075 * (1 if out else lv), interp(clim[1], i, j), interp(clim[2], i, j),
                              interp(clim[3], i, j), interp(clim[4], i, j), dith)
             if land < 14 + 8 * interp(ridge, i, j) and b not in (B_SWAMP, B_VOLCANO) and lv == 0:
                 b = B_BEACH
@@ -933,9 +1056,15 @@ def _gen_iter(gx, gy):
             # acantilado (al sur de un escalón) o reborde (a los lados y detrás)
             cliff = 0
             top = is_face(i, j)
-            if top:
+            # el muro del mundo lineal: riscos cuya parte alta está fuera de las zonas (sin escaleras ni rampas)
+            wallc = out or (top and any(O_(i, j - kk) for kk in range(1, MAXL * FR + 1) if j - kk >= -MY))
+            if wallc:
+                inner_sol = True
+            if out and any(not O_(i + ox, j + oy) or L_(i + ox, j + oy) < lv for (ox, oy) in ((-1, 0), (1, 0), (0, -1), (0, 1))):
+                cliff = 1                       # el borde del muro: roca, sin excepciones
+            elif top:
                 cliff = 1
-                if (road or rd < 2.4) and not inh:
+                if (road or rd < 2.4) and not inh and not wallc:
                     cliff = 2
                 elif not inner_sol:
                     col = tx // 23
@@ -947,7 +1076,7 @@ def _gen_iter(gx, gy):
                     hn = L_(i + ox, j + oy)
                     if hn < lv and (oy != 1 or W_(i + ox, j + oy)) and not is_face(i + ox, j + oy):
                         cliff = 1
-                        if (road or rd < 2.4) and not inh:
+                        if (road or rd < 2.4) and not inh and not wallc:
                             cliff = 2
                         elif not inner_sol:
                             along = ty if ox else tx
@@ -964,6 +1093,8 @@ def _gen_iter(gx, gy):
                 t = T_CLIFF
             elif cliff == 2:
                 t = T_STAIRS
+            elif out:
+                pass                                        # el muro: suelo de su bioma, cubierto de espesura (abajo)
             elif road:
                 t = T_ROAD
             elif rd > 5 and b in POOLS:
@@ -982,6 +1113,9 @@ def _gen_iter(gx, gy):
                     t = T_FLOOR
             tiles[idx] = t
             # decoración
+            if out and t not in (T_CLIFF, T_DEEP):
+                decor[idx] = _thicket(b, tx, ty, zza[e])
+                continue
             if t in (T_ROAD, T_BRIDGE, T_DEEP, T_SHALLOW, T_ROCK, T_FLOOR, T_LAVA, T_ICE, T_CLIFF, T_STAIRS) or rd < 4:
                 continue
             gv = interp(grove, i, j)

@@ -39,6 +39,9 @@ def _route(a, b):
         return None
     if ra != a:
         pts = pts[::-1]
+    pts = mundo.road_inside(pts)               # mundo lineal: solo el tramo que queda dentro de las zonas
+    if len(pts) < 2:
+        return None
 
     def town(x, y):
         return any(abs(x - q['x']) < 75 and abs(y - q['y']) < 65 for q in mundo.PLACES)

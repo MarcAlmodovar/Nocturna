@@ -32,8 +32,8 @@ QUESTS = [
                             'Salto del Segador.'),
              ('pro>=aldren', 'El torrente me ha dejado en el Recodo del Náufrago. Alguien había encendido una '
                              'hoguera: un caballero viejo, sin blasón.'),
-             ('pro>=mision', 'El caballero me ha regalado su caballo, Ceniza, y me manda a Brezal: «Busca a Mirla, la '
-                             'herbolaria. Dile que te manda el viejo del río».'),
+             ('pro>=mision', 'El caballero me manda a Brezal, a pie: «Busca a Mirla, la herbolaria. Dile que te manda el '
+                             'viejo del río».'),
              ('pro>=hecho', 'Mirla me ha acogido en Brezal. En los tablones de la Guardia cuelga mi cara: desertor, '
                             'por lo de Espigal. Quinientas runas.'),
          ]),

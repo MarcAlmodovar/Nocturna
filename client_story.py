@@ -654,18 +654,16 @@ class StoryUI:
             button(r, '', ('go', gi), g['sel'] == i)
             F.blit(s, 'ui', P.grace_names[gi], r.x + 14, r.centery - 7, (250, 235, 200), 'ml')
             F.blit(s, 'tiny', reg, r.x + 14, r.centery + 10, (170, 165, 155), 'ml')
-        # mapita con la gracia elegida
+        # (2026-12-10, mundo lineal: sin mapa del mundo) la zona de la gracia elegida, con su nombre
         mx0, my0, ms = x0 + 520, y0 + 96, 350
-        ov = self.story_big_map() if hasattr(self, 'story_big_map') else None
-        if ov is not None:
-            s.blit(pygame.transform.smoothscale(ov, (ms, ms)), (mx0, my0))
-        pygame.draw.rect(s, gfx_shade(GOLD, 0.7), (mx0, my0, ms, ms), 1)
-        f = ms / (mundo.WORLD * TILE)
-        for gi in self.me.get('sgr', []):
-            gx, gy = P.graces[gi]
-            on = lst and gi == lst[g['sel']]
-            pygame.draw.circle(s, (255, 230, 140) if on else (200, 170, 90), (mx0 + gx * f, my0 + gy * f), 6 if on else 3)
-        pygame.draw.circle(s, (120, 220, 255), (mx0 + self.px * f, my0 + self.py * f), 4)
+        pygame.draw.rect(s, (16, 14, 20), (mx0, my0, ms, 120))
+        pygame.draw.rect(s, gfx_shade(GOLD, 0.7), (mx0, my0, ms, 120), 1)
+        if lst:
+            import zonas
+            gx, gy = P.graces[lst[g['sel']]]
+            zk = zonas.zone_at(gx / TILE, gy / TILE)
+            F.blit(s, 'uib', zonas.ZONE_NAME.get(zk, ''), mx0 + ms / 2, my0 + 36, (240, 215, 150), 'tc')
+            F.blit(s, 'small', P.grace_names[lst[g['sel']]], mx0 + ms / 2, my0 + 70, (200, 190, 175), 'tc')
         button((x0 + 24, y0 + h_ - 62, 140, 36), 'Volver', 'back')
         F.blit(s, 'tiny', '↑↓ elegir   [Enter] Viajar   [Esc] Volver', W / 2, y0 + h_ - 18, (160, 150, 140), 'tc')
 

@@ -82,6 +82,9 @@ def _road_pts(a, b):
         return None
     if ra != a:
         pts = pts[::-1]
+    pts = mundo.road_inside(pts)               # mundo lineal: solo el tramo que queda dentro de las zonas
+    if len(pts) < 2:
+        return None
 
     def town(x, y):              # dentro del plano de un pueblo o de un sitio: ahí el viajero ya ha llegado
         for q in mundo.PLACES:

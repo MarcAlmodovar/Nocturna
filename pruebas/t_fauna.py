@@ -44,18 +44,20 @@ run(3)
 ov = [e for e in fauna() if e.kind == 'oveja']
 print('ovejas', len(ov), [(int(e.x - hx), int(e.y - hy)) for e in ov][:3])
 assert len(ov) >= 4
-# 2) por las praderas y el bosque: aparecen grupos de varias especies
+# 2) (2026-12-10, decisión del usuario: fuera la fauna de relleno) por las praderas y el bosque no sale ningún animal suelto
 seen = Counter()
 for k in ('brezal', 'castillo_gris', 'aldea_desc', 'ruinas_primeros'):
     x, y = mundo.anchor_pt(k, 0, 0)
     for a in range(4):
         p.x, p.y = w.free_spot_near(x + math.cos(a * 1.6) * 2600, y + math.sin(a * 1.6) * 2600, 16, 300)
-        run(12)
-        seen.update(e.kind for e in fauna())
-print('fauna vista', dict(seen))
-assert len(set(seen) - {'oveja'}) >= 3, seen
-# 3) huyen: me pongo cerca de un grupo y se alejan, todos
-f = [e for e in fauna() if e.kind != 'oveja']
+        run(6)
+        seen.update(e.kind for e in fauna() if not str(getattr(e, 'fa_g', '')).startswith('h:'))
+print('fauna suelta vista', dict(seen))
+assert not seen, seen
+# 3) huyen: las ovejas de Brezal, al acercarme, se alejan todas
+p.x, p.y = hx, hy - 1400
+run(3)
+f = [e for e in fauna() if e.kind == 'oveja']
 e0 = min(f, key=lambda e: math.hypot(e.x - p.x, e.y - p.y))
 g = [e for e in fauna() if getattr(e, 'fa_g', None) == e0.fa_g]
 p.x, p.y = e0.x - 150, e0.y
@@ -68,7 +70,8 @@ assert sum(d1) > sum(d0) + 150 * len(g)
 hp0 = p.hp
 assert p.hp >= hp0
 # 4) cazar: muere y deja carne
-e1 = [e for e in fauna() if e.d.get('meat')][0]
+e1 = w.fauna_one('ciervo', p.x + 200, p.y, p.x + 200, p.y, 'prueba')
+assert e1.d.get('meat')
 w.kill_ent(e1, p)
 meat = [l for l in w.loot.values() if isinstance(l['item'], dict) and l['item'].get('k') == 'carne']
 print('carne', [l['item'] for l in meat])

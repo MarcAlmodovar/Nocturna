@@ -200,8 +200,7 @@ assert w.pr['st'] == 'mision'
 shot('P_aldren')
 g.pr_dlg = []
 w.do_action(p, 'mount'); run(4)
-assert p.mounted, 'el caballo de Aldren'
-w.do_action(p, 'mount'); run(2)
+assert not p.mounted, 'en la historia no hay caballo (2026-12-10): Ceniza se queda con Aldren'
 # --- el puesto del Vado con el cartel
 cx, cy = PR.all_at('puesto', '!')[0]
 goto(cx - 40, cy + 40, 30)

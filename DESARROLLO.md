@@ -72,6 +72,18 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
      fijos que solo vuelven al descansar o morir (`server_puestos.py`), y la cara de quien habla junto al texto
      (`caras.py`, `retrato_bestias.py`, `client_caras.py`).
 
+- **Mundo lineal como Dark Souls 3 (cambio de rumbo del usuario, 2026-12-10)**, antes de seguir con el Acto II (II-c):
+  1. ✔ (falta que lo pruebe el usuario) **El mapa lineal** (`zonas.py`): zonas anchas que se exploran, unidas por pasos,
+     con riscos y espesura alrededor; fuera el caballo, el mapa grande y la fauna de relleno; partidas desde cero.
+  2. Atajos (puertas de un solo lado, puentes levadizos, ascensores, escaleras), **menos gracias** y mejor puestas,
+     enemigos **colocados a mano** en cada zona, y **el mapa que cambia con la historia**.
+  3. **Ébano, la Dama de Cera**, en Brezal: su casa, su cara y su historia; **subir de nivel solo con ella** y viajar a
+     Brezal desde cualquier gracia.
+  4. Jefes: fuera la presentación de los que no están en la lista de cinemáticas, el Ciervo sin habla, y la cinemática
+     de Gaspar muy trabajada (la de Ulric con el prólogo).
+  5. La casa a **Arena Eterna** (la escritura con la marca de Remedios). Novios y boda, cuando esa ciudad exista.
+  6. Batería completa y prueba, y vuelta al Acto II (II-c).
+
 - **Acto II, «La Llama Velada» (H6), acordado con el usuario el 2026-12-10** («continua»), en este orden:
   1. ✔ (falta que lo pruebe el usuario) II-a: tras vencer a Lisandro, el **Hermano Odo** llega a Brezal huyendo de la Catedral con **Garza**, una niña de los
      Palafitos que la Iglesia se llevaba («los que cantan bien»). Te pide ayuda: misión en el Diario. Los Palafitos con
@@ -272,6 +284,33 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-10** — **Mundo lineal, paso 1: el mapa** (`zonas.py`, `mundo.py`), decisión del usuario («hacer uno como el
+  dark souls 3, lineal pero con zonas opcionales»).
+  - **Zonas** (`zonas.ZONES`): cada una es una unión de «valles» (cadenas de puntos con radio); el borde serpentea con
+    ruido. En orden: **Espigal** (el prólogo, cerrado: solo se sale por el Salto), **Praderas de Limhaven** (el río del
+    Recodo al Puesto del Vado y a Brezal, el camino real hasta el Castillo Gris, y ramas opcionales: la granja de los
+    Olmedo, la Garra y el Túmulo, la costa hasta el Puerto y la Ermita), **Bosque Umbrío** (la linde por el carro
+    volcado, el claro del Ciervo como puerta del bosque, la Perrera, la cabaña, las Ruinas, el altar, y al norte el Árbol
+    Hueco y los Descendientes), **Ciénaga Podrida** (los Palafitos, el embarcadero y la Ciudad hundida) y **Necrópolis**
+    (hasta la Catedral). **Pasos** estrechos entre zonas: el **Paso del Espinazo** (un desfiladero entre riscos, del
+    Umbrío a la Ciénaga) y las **Puertas de la Necrópolis**. Las zonas de los Actos III–V se hacen con sus actos.
+  - **Fuera de las zonas** (`mundo._gen_iter`): la tierra sube al nivel más alto y el borde es siempre roca (riscos de
+    cara al sur, rebordes a los lados, sin escaleras ni rampas); dentro, junto al muro, el suelo se queda un escalón por
+    debajo. Encima, espesura de su bioma (`THICKET`) y, en las primeras casillas, un seto cerrado (`HEDGE`) para que se
+    vea que por ahí no se pasa. El mar de fuera es hondo. Los lugares y sitios que caen en una zona cuentan enteros como
+    dentro. `mundo.zone_d` da la distancia al borde igual que la generación.
+  - **Fuera:** el **caballo** en la historia (Aldren se queda a Ceniza: «es viejo, como yo. Tú irás a pie, que se ve
+    menos»; el Diario y los consejos del prólogo, cambiados), el **mapa grande** (la M no hace nada; el viaje rápido
+    enseña el nombre de la zona en vez del mapita) y la **fauna de relleno** (`server_puestos.P_FAUNA = 0`; las ovejas
+    de Brezal y los perros de la Perrera siguen). Los enemigos sueltos solo salen dentro de las zonas, lejos del muro.
+    Las patrullas y los viajeros recorren solo el tramo de su camino que queda dentro (`mundo.road_inside`).
+  - **Arreglo de paso:** los Palafitos no tenían entrada andando (la pasarela de la orilla daba contra la pared de atrás
+    del palafito del norte); ahora tiene puerta.
+  - **Partidas:** copiadas en `~/.local/share/nocturna/copia_mundo_abierto_2026-12-10/` y borradas (se empieza de cero).
+  - **Prueba nueva** `pruebas/t_zonas_fuga.py`: desde Brezal, andando, no se sale nunca de las zonas (relleno de 1,3
+    millones de casillas), se llega a todas las zonas, gracias, lugares, sitios y arenas de dentro, y Espigal está
+    cerrado.
 
 - **2026-12-10** — **Acto II, II-b: los Hermanos Sanguijuela** (`server_sanguijuela.py`, `client_sanguijuela.py`).
   - **El embarcadero** (`sitios.py`, junto al Camino de la Ciénaga entre los Palafitos y la Ciudad hundida): una

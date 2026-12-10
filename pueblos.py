@@ -299,6 +299,8 @@ def _palafitos():
     C.road([(28, 30), (28, 32)], over='w~')
     for y in range(3, 4):
         C.put(27, y, '=')
+    C.put(27, 4, '.')          # (2026-12-10) la pasarela de la orilla entra por detrás en el palafito del norte: sin esta
+                               # puerta, la aldea no tenía entrada andando
     for x in (26, 30):
         C.put(x, 35, 'u')
     C.put(28, 2, 's')

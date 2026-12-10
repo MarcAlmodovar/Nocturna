@@ -111,12 +111,9 @@ assert g.qs_sel == 1
 shot('Q_cumplida')
 key(pygame.K_ESCAPE); run(2)
 assert not g.show_quest and not g.pause
-# desde el mapa, con J (o Y en el mando) se pasa al Diario
+# en la historia no hay mapa grande (2026-12-10, mundo lineal): la M no hace nada
 key(pygame.K_m); run(2)
-assert g.show_map
-jkey(); run(2)
-assert g.show_quest and not g.show_map, (g.show_quest, g.show_map)
-jkey(); run(2)
+assert not g.show_map
 # --- la casa: comprada, cumplida de golpe
 w.casas['brezal'] = True
 w.ca_changed(); run(10)

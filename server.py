@@ -1280,7 +1280,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
                     p.slot = next(k for k in range(3) if p.weapons[k])
 
     def toggle_mount(self, p):
-        if self.story and not p.mounted and self.pr_no_horse():
+        if self.story and not p.mounted:
+            # mundo lineal (2026-12-10, decisión del usuario): en la historia no hay caballo; Ceniza se queda con Aldren
             p.pev.append(['msg', 'No tienes caballo'])
             return
         if p.mounted:

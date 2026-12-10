@@ -418,12 +418,11 @@ class PrologoUI:
                 add(ay, lambda s, ox_, oy_, li, gl: (li.append((ax, ay - 20, 140, (255, 170, 90))),
                                                      self.pr_person(s, 'aldren', ax - ox_, ay - oy_, fa, None, 1.05,
                                                                     crouch=6 if st == 'aldren' and self.pr_st_t < 12 else 0)))
-            if st in ('salto', 'aldren'):
+            if True:                       # Ceniza se queda con Aldren (2026-12-10: en la historia no hay caballo)
                 hx, hy = ax + 90, ay - 40
                 if vis(hx, hy):
                     add(hy, lambda s, ox_, oy_, li, gl: gfx34.draw_horse(s, hx - ox_, hy - oy_, math.pi, self.t, False,
                                                                                                     coat='ceniza'))
-        # huellas que se alejan de la hoguera del Recodo (las de Ceniza, cuando te vas)
         return out
 
     def pr_draw_bunk(self, s, x, y):

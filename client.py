@@ -650,7 +650,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 self.pending_ev.append('don')            # el Don divino (dones.py)
             elif k in (pygame.K_g, pygame.K_t, pygame.K_z):
                 self.d_ping_key(k)
-            elif k == pygame.K_m:
+            elif k == pygame.K_m and not self.story:      # en la historia no hay mapa grande: solo el minimapa
                 self.show_map = not self.show_map
                 self.show_inv = False
             elif k == pygame.K_TAB:
@@ -4304,7 +4304,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         dg = self.gm.in_dungeon(self.px, self.py) if self.gm.dungeons else None
         zname = dg['name'] if dg else ('Bastión del Crepúsculo' if self.hub else (self.gm.region_name(self.px, self.py) if self.story else BIOMES[b]['name']))
         self.F.blit(s, 'small', zname, x0 + size / 2, y0 + size + 8, (220, 210, 190) if not dg else (210, 170, 255), 'tc')
-        self.F.blit(s, 'tiny', '[M] Mapa  [J] Diario  [Tab] Inventario  [H] Ayuda' if self.story else '[M] Mapa  [Tab] Inventario  [H] Ayuda',
+        self.F.blit(s, 'tiny', '[J] Diario  [Tab] Inventario  [H] Ayuda' if self.story else '[M] Mapa  [Tab] Inventario  [H] Ayuda',
                     x0 + size / 2, y0 + size + 28, (150, 140, 130), 'tc')
 
     def draw_map_icons(self, mm, f, ox, oy, k):

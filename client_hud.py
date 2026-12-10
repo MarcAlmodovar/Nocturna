@@ -227,7 +227,7 @@ class HudUI:
         # habilidades del origen y el caballo, pequeñas
         ab = [('Q', me['qc'] / max(0.01, me['qm']) if me['qc'] > 0 else 0, me['qc'], c['col2']),
               ('R', 1 - me['ug'] / 100, None, (255, 200, 90))]
-        if not (self.story and self.pr_stage() in __import__('prologo').NO_HORSE):
+        if not self.story:
             ab.append(('V', me.get('hcd', 0) / 20 if me.get('hcd', 0) > 0 else 0, me.get('hcd', 0), (90, 230, 220)))
         for j, (key, cdf, cdt, col) in enumerate(ab):
             r = pygame.Rect(tx + j * 48, cy + 4, 40, 40)

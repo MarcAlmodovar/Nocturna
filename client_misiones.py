@@ -181,9 +181,6 @@ class MisionesUI:
             if sec == 'active':
                 self.qs_track = None if self.qs_track == q['k'] else q['k']
                 self.sfx.play('ui')
-        elif k == pygame.K_m:
-            self.show_quest = False
-            self.show_map = True
         return True
 
     def qs_click(self, pos):
@@ -268,5 +265,5 @@ class MisionesUI:
                 F.blit(s, 'small', 'Solo lo has oído. Quizá alguien te lo pida.', px_, y + 6, (160, 150, 130))
             elif sec == 'done':
                 F.blit(s, 'small', 'Cumplida.', px_, y + 6, (170, 200, 150))
-        foot = '[↑↓] elegir   [Intro] seguir esta misión   [M] mapa   [J] cerrar'
+        foot = '[↑↓] elegir   [Intro] seguir esta misión   [J] cerrar'
         F.blit(s, 'tiny', foot, bx + bw / 2, by + bh - 28, (170, 160, 140), 'tc')

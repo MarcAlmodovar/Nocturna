@@ -93,7 +93,7 @@ DLG = {
                 ('aldren', '¿Sabes qué es de verdad un Resquicio? No es la mancha de un dios loco. Es lo que quedó de un dios al que mataron. El Rey David no nos libró de nada.'),
                 ('aldren', 'Pero esa es una historia larga, y tú tienes fiebre.'),
                 ('aldren', 'Al oeste está Brezal. Allí vive Mirla, la herbolaria. Dile que te manda el viejo del río: sabrá qué hacer con esa herida.'),
-                ('aldren', 'Y toma este silbato. Hay un caballo que ya no necesito: se llama Ceniza. Llámalo con la V.'),
+                ('aldren', 'Ceniza se queda conmigo: es viejo, como yo. Tú irás a pie, que se ve menos.'),
                 ('aldren', 'En el camino está el Puesto del Vado. Evítalo... o no lo evites. Pero que no te vean la cara.')],
     'brezal': [('voz', 'Brezal. Nadie te mira dos veces. Nadie te recuerda.')],
     'mirla': [('mirla', '¿El viejo del río? Hacía años que no me mandaba a nadie. Déjame ver esa herida.'),
@@ -143,13 +143,11 @@ HINTS = [
     ('mover', ('cuartel',), '[W A S D] moverte'),
     ('hablar', ('cuartel', 'patio'), '[E] hablar, recoger, usar'),
     ('inv', ('reunion',), '[Tab] inventario: tu equipo, y la historia de tu arma'),
-    ('mapa', ('reunion',), '[M] mapa'),
     ('hechizo', ('traicion', 'camino'), '[X] cambiar de hechizo: se lanzan atacando con el catalizador (gastan PM)'),
     ('frasco', ('traicion', 'camino', 'plaza', 'huida'), '[F] beber un frasco: te cura'),
     ('aguante', ('camino',), 'Atacar y rodar gasta aguante (la barra verde): si se vacía, no puedes'),
     ('niebla', ('plaza',), '[E] atravesar la niebla: dentro espera un gran enemigo'),
     ('runas', ('huida',), 'Las runas suben de nivel en un Lugar de Gracia. Si mueres, se quedan donde caíste'),
-    ('caballo', ('mision',), '[V] llamar a Ceniza, tu caballo'),
     ('gracia', ('mision',), 'Los Lugares de Gracia (luz dorada) curan, rellenan los frascos y guardan tu regreso'),
 ]
 

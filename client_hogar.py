@@ -164,6 +164,9 @@ class HogarUI:
         return None
 
     def ca_choose(self, opt):
+        if opt[0] == 'a2':
+            self.a2_choose(opt)              # Acto II (client_llama)
+            return
         if opt[0] == 'mol':
             self.pending_ev.append(['mol', 'acepto'])
             self.vc_dlg = None

@@ -472,6 +472,65 @@ for _v in VECINOS['brezal']:
     if _v['k'] in ('nico', 'liebre'):
         _v['hide'] = {'diezmo', 'castillo'}           # se los ha llevado la Guardia
 
+# ---------------------------------------------------------------- Acto II (2026-12-10, llama.py): Odo y Garza
+import llama as _LL
+VECINOS['brezal'] += [
+    dict(k='odo', name='Hermano Odo', route=[('7', 3, 2)], only=set(_LL.EN_BREZAL), wait=(0, 1),
+         look=_look(S2, (196, 186, 164), (120, 110, 96), hair=(70, 56, 44), robe=True, sash=(200, 120, 50),
+                    handc=(230, 220, 205)),
+         lines=['No grites, por favor. Soy el Hermano Odo, de la Catedral de la Llama Velada. Era maestro del coro. Del '
+                'coro de los niños.',
+                'Cada luna nueva bajan barcas blancas por la Ciénaga y se llevan a los niños que cantan bien. «Para '
+                'cantarle a la Santa», dicen. A Madre Ilse, la Santa de Cera.',
+                'Yo los preparaba. Les enseñaba las canciones. Nunca pregunté adónde iban después del último ensayo. '
+                'Hasta que bajé a buscar a uno.',
+                'Bajo la Catedral hay salas que no salen en ningún plano. Hay niños dentro de la cera, de pie, con la boca '
+                'abierta. Cantando todavía, creo. No sé cómo.',
+                'Garza iba a ser la siguiente. Me la llevé de noche; me quemé las manos con las velas de la puerta. Es de '
+                'los Palafitos. Su abuela se llama Marisma.',
+                'Yo no puedo volver a la Ciénaga: es el primer sitio donde me buscará la Iglesia. ¿Irías tú a los '
+                'Palafitos? Que su abuela sepa que está viva.'],
+         by={'palafitos': ['Sigue el camino del norte hasta que la tierra se vuelva agua. Los Palafitos están sobre la '
+                           'Ciénaga. Pregunta por Marisma.',
+                           'Garza no ha hablado desde que salimos. Solo tararea. La canción de la Santa. No sé quitársela.',
+                           'Si ves barcas blancas, no te acerques. Las reman los Hermanos Sanguijuela.'],
+             'camino': ['¿Marisma vive? Gracias a la Llama. ...Perdón. Ya no sé a quién dar las gracias.',
+                        '¿Los Hermanos Sanguijuela? Los vi en el muelle de la Catedral. Descargaban niños y cubos de '
+                        'sangre. El Pontífice los saludaba por su nombre.',
+                        'Cuando la Iglesia sepa que Garza está aquí, vendrá. Prefiero que estemos lejos antes.']}),
+    dict(k='garza', name='Garza', route=[('7', 4, 2)], only=set(_LL.EN_BREZAL), wait=(0, 1),
+         look=_look(S3, (80, 96, 84), (66, 72, 62), hair=(30, 26, 24), scale=0.7, braids=True),
+         lines=['(Garza no te mira. Tararea muy bajito una canción sin letra.)',
+                '(Se esconde detrás de Odo. Tiene cera seca en el pelo y en las uñas.)'],
+         by={'camino': ['(Cuando le dices que su abuela la espera, Garza deja de tararear y te mira por primera vez.)',
+                        '...¿La abuela ha hecho sopa de anguila? Odio la sopa de anguila. ...¿Ha hecho?']}),
+]
+_BY_ODO = {
+    'fermina': {'odo': ['En el cuarto de arriba tengo a un monje y a una niña. Si alguien pregunta, son mis sobrinos. '
+                        'Los dos. Sí, el calvo también.',
+                        'El monje no come. La niña come por los dos y no dice ni pío. Algo les ha pasado ahí abajo, en la '
+                        'Ciénaga.']},
+    'remedios': {'odo': ['Un monje de la Llama escondido en mi pueblo. Lo que nos faltaba. Que se vaya antes de que la '
+                         'Iglesia venga a buscarlo.',
+                         'La Iglesia no perdona a los que se van. Lo sé de buena tinta. ...No me preguntes cómo.']},
+}
+_BY_ODO['fermina']['palafitos'] = _BY_ODO['fermina']['odo']
+for _v in VECINOS['brezal']:
+    for _beat, _lines in _BY_ODO.get(_v['k'], {}).items():
+        _v.setdefault('by', {})[_beat] = _lines
+for _v in VECINOS['palafitos']:
+    if _v['k'] == 'marisma':
+        _v['by'] = {'palafitos': ['La marea sube cuando la luna llora. Este mes ha llorado mucho.',
+                                  '¿Vienes de Brezal? ¿Qué se te ha perdido en la Ciénaga?'],
+                    'camino': ['Garza está viva. Lo digo en voz alta para creérmelo. Garza está viva.',
+                               'Las barcas blancas vienen por el Camino de la Ciénaga, el de las estacas. Si vas, que '
+                               'no te vean llegar.']}
+    if _v['k'] == 'anguilero':
+        _v['by'] = {'camino': ['Las barcas blancas pasan por delante de mi casa cada luna nueva. Yo apago el candil y '
+                               'no miro. Que la Llama me perdone. O que no.',
+                               'Los Sanguijuela me compran anguilas para cebar las sanguijuelas. Nunca les he cobrado de '
+                               'más. Nunca me he atrevido.']}
+
 # los niños, en la celda del Castillo Gris (solo mientras están presos)
 _kid = {v['k']: v for v in VECINOS['brezal'] if v['k'] in ('nico', 'liebre')}
 VECINOS['cg_calabozos'] = [          # los calabozos del castillo (una planta, plantas.py)

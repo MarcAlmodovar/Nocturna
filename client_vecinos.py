@@ -233,7 +233,7 @@ class VecinosUI:
         text = lines[i]
         n['hold'] = line_time(text) + 2.0
         n['bub'] = None
-        self.vc_dlg = {'n': n, 'text': text, 't': 0.0, 'dur': line_time(text) + 1.5, 'opt': self.mol_vc_option(n) or self.ca_vc_option(n)}
+        self.vc_dlg = {'n': n, 'text': text, 't': 0.0, 'dur': line_time(text) + 1.5, 'opt': self.a2_vc_option(n) or self.mol_vc_option(n) or self.ca_vc_option(n)}
         if self.vc_dlg['opt']:
             self.vc_dlg['dur'] += 4.0
         self.sfx.play('ui', 0.4)
@@ -325,7 +325,9 @@ class VecinosUI:
             self.F.blit(box, 'ui', row, tx, 34 + i * 24, (236, 228, 210))
         if opt:
             import casas as CA
-            if opt[0] == 'mol':
+            if opt[0] == 'a2':
+                txt = '[1] ' + opt[2]
+            elif opt[0] == 'mol':
                 txt = '[1] «Iré a ver a Ruperto»'
             elif opt[0] == 'buy':
                 txt = f"[1] Comprar {CA.PLOTS[opt[1]]['name']}  —  {opt[2]} runas   (tienes {self.me.get('ru', 0)})"

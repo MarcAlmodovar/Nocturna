@@ -159,6 +159,10 @@ DISENO = {
                 tat='Espiral en la sien', tcol=(40, 80, 60), hcol=(74, 50, 34), freck=25),
     'anselmo': _c('h', 60, face='Cuadrada', hair='Rapado', beard='Barba completa', must='Poblado', mexp=48, neck=90,
                   muscle=90, scar='Quemadura', scars='Derecho', hcol=(160, 158, 154), bcol=(160, 158, 154)),
+    # --- Acto II (llama.py)
+    'odo': _c('h', 42, face='Alargada', hair='Coronilla calva', beard='Sombra', eshape='Hundidos', mexp=40, bags=90,
+              cheek=36, fwid=40, nose='Fina', brow='Finas', browa=36),      # el maestro del coro: sin dormir, sin comer
+    'garza': _c('a', 9, hair='Trenza', eyes=(100, 100, 108), mexp=44, eshape='Caídos', freck=20),
     # --- los jefes con cara de persona
     'ulric': _c('h', 54, face='Alargada', beard='Barba corta', eshape='Hundidos', mexp=34, scar='Mejilla',
                 bags=85, nose='Romana', hcol=(48, 34, 26), bcol=(104, 100, 98)),   # el segador de Espigal

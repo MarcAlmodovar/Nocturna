@@ -29,6 +29,9 @@ class MolinoUI:
         """El momento de la historia en Brezal: las etapas del castillo (castillo.py) y, antes, las del molino."""
         cg = self.cg_stage()
         jd = self.me.get('jd') or []
+        a2 = self.a2_stage()
+        if a2 and a2 != 'nada':
+            return a2                   # Acto II (llama.py): Odo y Garza
         if cg == 'vuelta' and 'lisandro' in jd:
             return 'lisandro'           # H4f: ha caído el perro del Rey
         if cg == 'vuelta' and 'corvina' in jd:
@@ -38,7 +41,10 @@ class MolinoUI:
     # si un vecino no tiene frases para el momento, prueba con estas (y si no, dice las de siempre)
     BEAT_FALL = {'hecho': ['prado'], 'diezmo': ['castillo'], 'castillo': ['diezmo'], 'libres': ['vuelta', 'hecho', 'prado'],
                  'vuelta': ['hecho', 'prado'], 'corvina': ['vuelta', 'hecho', 'prado'],
-                 'lisandro': ['corvina', 'vuelta', 'hecho', 'prado']}
+                 'lisandro': ['corvina', 'vuelta', 'hecho', 'prado'],
+                 'odo': ['lisandro', 'corvina', 'vuelta', 'hecho', 'prado'],
+                 'palafitos': ['odo', 'lisandro', 'corvina', 'vuelta', 'hecho', 'prado'],
+                 'camino': ['palafitos', 'odo', 'lisandro', 'corvina', 'vuelta', 'hecho', 'prado']}
 
     def vc_shown(self, n):
         b = self.vc_beat()

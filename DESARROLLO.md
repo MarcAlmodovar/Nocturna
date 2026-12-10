@@ -72,11 +72,26 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
      fijos que solo vuelven al descansar o morir (`server_puestos.py`), y la cara de quien habla junto al texto
      (`caras.py`, `retrato_bestias.py`, `client_caras.py`).
 
+- **Acto II, «La Llama Velada» (H6), acordado con el usuario el 2026-12-10** («continua»), en este orden:
+  1. ✔ (falta que lo pruebe el usuario) II-a: tras vencer a Lisandro, el **Hermano Odo** llega a Brezal huyendo de la Catedral con **Garza**, una niña de los
+     Palafitos que la Iglesia se llevaba («los que cantan bien»). Te pide ayuda: misión en el Diario. Los Palafitos con
+     su historia.
+  2. II-b: el Camino de la Ciénaga y **los Hermanos Sanguijuela** (jefe 7).
+  3. II-c: la Ciénaga llena de sitios con historia, ecos y vida (como el Acto I).
+  4. II-d: la Necrópolis y **Osric, el Sepulturero Mayor** (jefe 9) en sus puertas.
+  5. II-e: la Catedral de la Llama Velada: **Bastian, el Inquisidor** (jefe 10) en la nave, el **laboratorio de santos
+     bajo la Catedral** (plantas, como los calabozos del Castillo) y **Madre Ilse, la Santa de Cera** (jefe 11).
+  6. II-f: **la decisión de Odo** tras vencer a Ilse (leer las pruebas en la plaza o huir) y **Aldren te cuenta tu
+     origen** junto a su hoguera.
+  7. II-g (opcional): la Ciudad hundida y **la Reina Ahogada** (jefe 8).
+
 ## Decisiones del usuario
 
 - 2026-12-10: los enemigos (y la fauna) están siempre en su sitio y reaparecen al descansar en una gracia **y al morir**,
   como en los Souls; los muertos siguen muertos al salir y volver a entrar. Al hablar se ve la cara de cada personaje,
   diseñada a mano (nada al azar); los jefes que no son personas tienen un retrato propio dibujado.
+- Acto II (2026-12-10): empieza con Odo llegando a Brezal; la Ciudad hundida y la Reina Ahogada son opcionales; el
+  laboratorio de santos va bajo la Catedral; la decisión de Odo llega tras vencer a Ilse.
 - Planes para más adelante (2026-12-10): amistad con los NPCs, noviazgo y boda, y elegir el género del personaje (se
   hará junto con la amistad y el romance, para que encajen los pronombres y las frases de los NPCs).
 
@@ -237,6 +252,14 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-10** — **Acto II, II-a: el Hermano Odo y Garza** (`llama.py`, `server_llama.py`, `client_llama.py`). Al caer
+  Lisandro, la historia del Acto II pasa a 'odo': Odo y Garza se esconden junto a la Oveja Negra, en Brezal, y la misión
+  «La niña que cantaba» se abre en el Diario. Odo cuenta su historia en seis frases (maestro del coro de la Catedral;
+  las barcas blancas se llevan a los niños que cantan bien «para cantarle a la Santa»; bajo la Catedral los vio dentro
+  de la cera; se quemó las manos con las velas al sacar a Garza) y solo en la última ofrece «[1] Iré a los Palafitos».
+  En los Palafitos, Marisma («[1] Garza está viva») cuenta lo de los Hermanos Sanguijuela y el Camino de la Ciénaga.
+  Lo que responden se pasa con [E]. Fermina, Remedios, Marisma, Fidel y Garza tienen frases nuevas según la etapa; Odo
+  y Garza, su cara diseñada. Se guarda como 'acto2'. Prueba nueva `pruebas/t_llama.py`.
 - **2026-12-10** — **Arreglo: el juego se congelaba al entrar** (avisado por el usuario: «me peta antes de entrar… ahora
   de repente va»). `server_puestos.pu_tick` decidía de golpe los grupos de las 25 celdas de alrededor, y eso obligaba a
   generar en ese momento todo el terreno que tocaban (unos 0,2 s por trozo, decenas de trozos). Ahora una celda solo se

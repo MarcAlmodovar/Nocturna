@@ -14,6 +14,7 @@ Condiciones (cadenas), que evalúa el cliente:
   'open:puerta' puerta del castillo abierta (castillo.DOORS)
   'pe:puerta'   puerta de la Perrera Real abierta (perrera.DOORS)
   'casa:brezal' tienes la casita de Brezal
+  'a2>=etapa'   etapa del Acto II, la historia de Odo y Garza (llama.STAGES)
 Varias separadas por ' & ' tienen que cumplirse todas.
 """
 
@@ -90,6 +91,19 @@ QUESTS = [
              ('jd:lisandro', 'En el foso no había un perro. Había un hombre con cara de lobo y un collar de oro, encadenado '
                              'a un poste. Me olía «a casa». Al caer se ha hecho pequeño, un muchacho. Algo ha salido de su '
                              'pecho y ha entrado en mí. No me ha podrido: me ha dado algo. Un Don. No sé por qué a mí.'),
+         ]),
+    # ---------------------------------------------------------------- Acto II (llama.py)
+    dict(k='garza', name='La niña que cantaba', kind='main', where='Brezal y los Palafitos', who='El Hermano Odo',
+         start='a2>=odo', done='a2>=camino', goal='a2',
+         entries=[
+             ('a2>=odo', 'Fermín, el de los carteles, dice que en la Oveja Negra se esconde un monje de la Llama Velada '
+                         'con las manos quemadas y una niña que no habla.'),
+             ('a2>=palafitos', 'El monje es el Hermano Odo, maestro del coro de la Catedral. Las barcas blancas de la '
+                               'Iglesia se llevan a los niños que cantan bien, «para cantarle a la Santa». Bajo la '
+                               'Catedral los ha visto dentro de la cera. La niña, Garza, iba a ser la siguiente. Su '
+                               'abuela, Marisma, vive en los Palafitos de la Ciénaga.'),
+             ('a2>=camino', 'Marisma ha llorado y reído a la vez. Las barcas vienen por el Camino de la Ciénaga, el de '
+                            'las estacas; las reman los Hermanos Sanguijuela, que le venden sangre y niños a la Iglesia.'),
          ]),
     dict(k='raices', name='Echar raíces', kind='side', where='Brezal', who='Remedios, la alcaldesa',
          rumor='pro>=hecho', start='casa:brezal', done='casa:brezal',

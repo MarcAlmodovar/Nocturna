@@ -12,6 +12,7 @@ import misiones as MS
 import prologo as PR
 import molino as MO
 import castillo as CG
+import llama as LL
 import jefes
 from ui import panel, GOLD
 
@@ -33,6 +34,8 @@ class MisionesUI:
             return p['s'] if p else 'hecho'
         if src == 'mol':
             return self.mol_stage()
+        if src == 'a2':
+            return self.a2_stage()
         if src == 'cg':
             return self.cg_stage()
         return None
@@ -43,7 +46,7 @@ class MisionesUI:
         for part in cond.split(' & '):
             if '>=' in part:
                 src, st = part.split('>=')
-                order = {'pro': PR.STAGES, 'mol': MO.STAGES, 'cg': CG.STAGES}[src]
+                order = {'pro': PR.STAGES, 'mol': MO.STAGES, 'cg': CG.STAGES, 'a2': LL.STAGES}[src]
                 v = self.qs_val(src)
                 if v not in order or order.index(v) < order.index(st):
                     return False
@@ -88,6 +91,8 @@ class MisionesUI:
         g = q.get('goal')
         if g == 'mol':
             return self.mol_goal()
+        if g == 'a2':
+            return self.a2_goal()
         if g == 'cg':
             return self.cg_goal()
         if g == 'torre':

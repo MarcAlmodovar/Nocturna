@@ -35,7 +35,9 @@ QUESTS = [
              ('pro>=mision', 'El caballero me manda a Brezal, a pie: «Busca a Mirla, la herbolaria. Dile que te manda el '
                              'viejo del río».'),
              ('pro>=hecho', 'Mirla me ha acogido en Brezal. En los tablones de la Guardia cuelga mi cara: desertor, '
-                            'por lo de Espigal. Quinientas runas.'),
+                            'por lo de Espigal. Quinientas runas. Detrás de su huerto, en la casa de las velas, Mirla '
+                            'esconde a una mujer con una máscara de cera: Ébano. Si le llevo runas, les canta a mis '
+                            'Resquicios y me hago más fuerte.'),
          ]),
     dict(k='molino', name='La luz del molino', kind='main', where='Brezal', who='Benita, la del molinero',
          rumor='mol>=rumor & pro>=hecho', start='mol>=llave', done='mol>=hecho', goal='mol',

@@ -756,6 +756,30 @@ class _R:
         st = self.st or {}
         Wf, Lf, hy0 = self.Wf, self.Lf, self.hy0
         top = -41 * Lf
+        if st.get('wax'):
+            # la máscara de cera de Ébano (ebano.py): tapa los ojos del todo; el borde de abajo, derretido, con goterones
+            wc = st['wax']
+            ey, sep = self.ey, self.sep
+            low = [(Wf * 0.96, ey + 5), (sep + 3, ey + 7.5), (sep * 0.55, ey + 6), (sep * 0.4, ey + 12), (sep * 0.2, ey + 6.5),
+                   (0, ey + 5), (-sep * 0.5, ey + 6.5), (-sep - 1, ey + 8), (-sep - 2.5, ey + 14.5), (-sep - 4, ey + 8),
+                   (-Wf * 0.96, ey + 5.5)]
+            band = _cr([(-Wf * 1.02, ey - 6), (-sep, ey - 9.5), (0, ey - 8.5), (sep, ey - 9.5), (Wf * 1.02, ey - 6)] + low, 6, True)
+            lay = self.layer()
+            pygame.draw.polygon(lay, wc + (255,), self.PP(band))
+            dk = self.layer()
+            pygame.draw.lines(dk, (60, 40, 20, 80), True, self.PP(band), self.lw(1.0))
+            for sd in (-1, 1):                     # dos hundimientos donde estaban los ojos
+                pygame.draw.ellipse(dk, (110, 84, 50, 70), (*self.P(sd * sep - self.ew * 1.1, ey - 2), self.u(self.ew * 2.2),
+                                                            self.u(4)))
+            pygame.draw.polygon(dk, (90, 70, 40, 45), self.PP([(x, y) for x, y in band if y > ey + 2]) or self.PP(band), 0)
+            lay.blit(self.soft(dk, 1.0), (0, 0))
+            lt = self.layer((255, 255, 255, 0))
+            pygame.draw.ellipse(lt, (255, 252, 240, 130), (*self.P(-Wf * 0.75, ey - 8), self.u(Wf * 1.5), self.u(4)))
+            for sd in (-1, 1):
+                pygame.draw.ellipse(lt, (255, 252, 240, 90), (*self.P(sd * sep - 3, ey - 1), self.u(3), self.u(1.6)))
+            lay.blit(self.soft(lt, 1.4), (0, 0))
+            _mul(lay, self.fmask)
+            self.s.blit(lay, (0, 0))
         if st.get('hood') or st.get('veil'):
             col = st.get('hood') or st.get('veil')
             # la cara asoma por un hueco con la forma de la cara, cortado en la frente
@@ -778,7 +802,12 @@ class _R:
             pygame.draw.polygon(m, WHITE, self.PP(outer))
             pygame.draw.polygon(m, CLEAR, self.PP(hole))
             _mul(lay, m)
-            if st.get('veil'):
+            if st.get('veil') and st.get('lace'):
+                # velo de luto (Ébano): el borde de encaje, en puntitos más claros
+                for i, (x_, y_) in enumerate(hole):
+                    if i % 3 == 0:
+                        pygame.draw.circle(lay, tuple(min(255, c + 36) for c in col) + (255,), self.P(x_ * 1.05, y_), self.u(0.6))
+            elif st.get('veil'):
                 # toca de monja: la banda blanca que enmarca la cara
                 pygame.draw.lines(lay, (236, 232, 222, 255), True, self.PP(hole), self.lw(3.2))
             self.s.blit(lay, (0, 0))

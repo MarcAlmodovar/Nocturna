@@ -164,6 +164,9 @@ class HogarUI:
         return None
 
     def ca_choose(self, opt):
+        if opt[0] == 'ebano':
+            self.eb_open()                   # Ébano canta: subir de nivel (client_ebano)
+            return
         if opt[0] == 'a2':
             self.a2_choose(opt)              # Acto II (client_llama)
             return

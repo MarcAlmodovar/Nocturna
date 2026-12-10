@@ -179,8 +179,9 @@ class StoryMixin:
         self.ev('pick', p.x, p.y, 0)
 
     def story_lvlup(self, p, alloc):
-        """Reparte puntos de atributo en una gracia: alloc = {atributo: puntos}."""
-        if p.sc is None or not isinstance(alloc, dict) or not self.near_grace(p, 140):
+        """Reparte puntos de atributo: alloc = {atributo: puntos}. Solo junto a Ébano, en Brezal (mundo lineal, paso 3:
+        decisión del usuario, se sube de nivel solo en Brezal y con ella; ebano.py)."""
+        if p.sc is None or not isinstance(alloc, dict) or not self.eb_near(p):
             return
         at = p.sc['attrs']
         add = {}
@@ -203,6 +204,12 @@ class StoryMixin:
         p.mhp, p.mst = p.stats['mhp'], p.stats['mst']
         p.hp, p.st = p.mhp, p.mst
         self.ev('lvl', p.x, p.y, p.id)
+
+    def eb_near(self, p, r=170):
+        """¿Está el jugador junto a Ébano? (en su casa de Brezal)"""
+        import ebano as EB
+        x, y = EB.pos_px()
+        return (p.x - x) ** 2 + (p.y - y) ** 2 < r * r
 
     def story_travel(self, p, gi):
         """Viaje rápido a una gracia descubierta (desde otra gracia)."""

@@ -473,6 +473,8 @@ for _v in VECINOS['brezal']:
         _v['hide'] = {'diezmo', 'castillo'}           # se los ha llevado la Guardia
 
 # ---------------------------------------------------------------- Acto II (2026-12-10, llama.py): Odo y Garza
+import ebano as _EB
+VECINOS['brezal'].append(_EB.VECINO)           # Ébano, la Dama de Cera (mundo lineal, paso 3): sube de nivel
 import llama as _LL
 VECINOS['brezal'] += [
     dict(k='odo', name='Hermano Odo', route=[('7', 3, 2)], only=set(_LL.EN_BREZAL), wait=(0, 1),

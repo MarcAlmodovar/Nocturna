@@ -142,6 +142,10 @@ def _brezal():
         for x in (16, 18, 20):
             C.put(x, y, 'e')
     C.put(5, 9, 'u')
+    # --- la casa de las velas (ebano.py): detrás del huerto de Mirla, donde esconde a Ébano, la Dama de Cera
+    import ebano as _EB
+    C.house(*_EB.HOUSE, doors=[_EB.DOOR])
+    C.road([(_EB.DOOR[0], _EB.DOOR[1] + 1), (_EB.DOOR[0], 12)])
     # --- el molino (noreste), vallado y cerrado
     C.fence(45, 1, 61, 11, gates=[(53, 11)])
     # la torre redonda: pie macizo de 5×3 (más estrecho delante y detrás), la puerta mira al sur

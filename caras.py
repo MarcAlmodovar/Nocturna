@@ -159,6 +159,9 @@ DISENO = {
                 tat='Espiral en la sien', tcol=(40, 80, 60), hcol=(74, 50, 34), freck=25),
     'anselmo': _c('h', 60, face='Cuadrada', hair='Rapado', beard='Barba completa', must='Poblado', mexp=48, neck=90,
                   muscle=90, scar='Quemadura', scars='Derecho', hcol=(160, 158, 154), bcol=(160, 158, 154)),
+    # --- Ébano, la Dama de Cera (ebano.py): de la edad de Mirla; la máscara de cera sobre los ojos, labios oscuros
+    'ebano': _c('m', 36, face='Alargada', hair='Muy largo', mexp=42, cheek=38,
+                fwid=42, lipc=(92, 40, 52), brow='Finas', nose='Fina', blush=0, hcol=(22, 18, 22)),
     # --- Acto II (llama.py)
     'odo': _c('h', 42, face='Alargada', hair='Coronilla calva', beard='Sombra', eshape='Hundidos', mexp=40, bags=90,
               cheek=36, fwid=40, nose='Fina', brow='Finas', browa=36),      # el maestro del coro: sin dormir, sin comer
@@ -256,6 +259,10 @@ def cara(k):
                 look['bcol'] = look['hcol']
         if lk.get('eyes') and 'eyes' not in _raw(k):
             look['eyes'] = _near(lk['eyes'], A.EYE_COLS)
+        if k == 'ebano':
+            st['veil'] = (18, 16, 22)                            # el velo de encaje del luto
+            st['lace'] = True
+            st['wax'] = (236, 224, 190)                          # la máscara de cera sobre los ojos
         if k == 'brigida':
             st['veil'] = st.pop('hood', (40, 36, 40))            # la toca de la Llama Velada
         if k == 'bertran':
@@ -272,7 +279,7 @@ def _raw(k):
     return _MANUAL.get(k, ())
 
 
-_MANUAL = {'bertran': {'hcol'}, 'aldren': {'hcol'}, 'mirla': {'hcol', 'eyes'}, 'anselmo': {'hcol', 'bcol'},
+_MANUAL = {'ebano': {'hcol'}, 'bertran': {'hcol'}, 'aldren': {'hcol'}, 'mirla': {'hcol', 'eyes'}, 'anselmo': {'hcol', 'bcol'},
            'ulric': {'hcol', 'bcol'}, 'gaspar': {'hcol', 'bcol'}, 'corvina': {'hcol', 'eyes'}, 'nico': {'eyes'},
            'liebre': {'eyes'}, 'pita': {'eyes'}, 'pez': {'eyes'}, 'vendedora': {'eyes'}, 'nino_zoco1': {'eyes'},
            'nino_zoco2': {'eyes'}, 'marisma': {'eyes'}, 'cazadora': {'eyes'}}

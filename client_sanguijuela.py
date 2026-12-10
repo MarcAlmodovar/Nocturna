@@ -25,6 +25,8 @@ class SanguijuelaUI:
     def sg_pev(self, pe):
         if pe[0] == 'held':
             self.sg_held = pe[1]
+            if pe[1] <= 0:
+                return True                  # te suelta
             self.roll_t = 0
             self.dash_t = 0
             self.shake = max(self.shake, 7)

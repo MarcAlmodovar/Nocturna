@@ -51,7 +51,10 @@ def build():
                      face=math.pi / 2, moving=False, hold=0.0, talks=0, bub=None, bub_t=r.uniform(3, 12), r=r)
             st = dict(d['look'])
             hair = st.pop('hair', None)
-            if hair is not None and not st.get('helm'):
+            if st.get('veil'):                           # Ébano (client_ebano.py): velo de encaje y máscara de cera
+                from client_ebano import veil_hair
+                st['hair_fn'] = veil_hair(hair, st['veil'], st.get('mask', (236, 226, 196)))
+            elif hair is not None and not st.get('helm'):
                 st['hair_fn'] = _hair(hair, kerchief=st.get('kerchief'), braids=st.get('braids', False))
             n['style'] = st
             out.append(n)
@@ -236,7 +239,7 @@ class VecinosUI:
         text = lines[i]
         n['hold'] = line_time(text) + 2.0
         n['bub'] = None
-        self.vc_dlg = {'n': n, 'text': text, 't': 0.0, 'dur': line_time(text) + 1.5, 'opt': self.a2_vc_option(n) or self.mol_vc_option(n) or self.ca_vc_option(n)}
+        self.vc_dlg = {'n': n, 'text': text, 't': 0.0, 'dur': line_time(text) + 1.5, 'opt': self.a2_vc_option(n) or self.mol_vc_option(n) or self.eb_vc_option(n) or self.ca_vc_option(n)}
         if self.vc_dlg['opt']:
             self.vc_dlg['dur'] += 4.0
         self.sfx.play('ui', 0.4)
@@ -332,6 +335,8 @@ class VecinosUI:
                 txt = '[1] ' + opt[2]
             elif opt[0] == 'mol':
                 txt = '[1] «Iré a ver a Ruperto»'
+            elif opt[0] == 'ebano':
+                txt = '[1] «Canta para mí»   (subir de nivel)'
             elif opt[0] == 'buy':
                 txt = f"[1] Comprar {CA.PLOTS[opt[1]]['name']}  —  {opt[2]} runas   (tienes {self.me.get('ru', 0)})"
             else:

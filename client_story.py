@@ -396,10 +396,19 @@ class StoryUI:
             return
         if act == 'lvl':
             g['tab'], g['sel'] = 'lvl', 0
+        elif act == 'brezal':
+            gi = self.story_brezal_grace()
+            if gi is None:
+                self.notify('Aún no has encendido la gracia de Brezal', (255, 190, 150))
+            elif gi not in self.story_grace_list():
+                self.notify('Ya estás en Brezal: Ébano está en la casa de las velas, detrás del huerto de Mirla', (240, 225, 190))
+            else:
+                self.story_grace_do(('go', gi))
+                return
         elif act == 'travel':
             g['tab'], g['sel'], g['scroll'] = 'travel', 0, 0
         elif act in ('exit', 'back'):
-            if g['tab'] == 'menu' or act == 'exit':
+            if g['tab'] == 'menu' or act == 'exit' or g.get('who') == 'ebano':
                 self.grace_menu = False
             else:
                 g['tab'], g['sel'] = 'menu', 0
@@ -426,6 +435,7 @@ class StoryUI:
                 self.pending_ev.append(['lvlup', add])
                 self.sfx.play('grace', 0.6)
                 g['add'] = {a: 0 for a in pj.ATTRS}
+                self.eb_sang()
             return
         elif isinstance(act, tuple) and act[0] == 'go':
             from client import mundo_grace_name
@@ -485,6 +495,12 @@ class StoryUI:
         if self.st_g['tab'] == 'travel':
             n = len(self.story_grace_list())
             self.st_g['scroll'] = max(0, min(max(0, n - 9), self.st_g['scroll'] - d))
+
+    def story_brezal_grace(self):
+        """Índice de la gracia de Brezal si ya está encendida (si no, None)."""
+        P = mundo.plan()
+        gi = P.grace_names.index('Brezal')
+        return gi if gi in self.me.get('sgr', []) else None
 
     def story_grace_list(self):
         """Gracias descubiertas a las que se puede viajar (menos en la que estás)."""
@@ -554,7 +570,8 @@ class StoryUI:
         x0, y0 = W / 2 - w_ / 2, H / 2 - h_ / 2
         ui.panel(s, (x0, y0, w_, h_), 238)
         gfx.add_glow(s, W / 2, y0 + 36, 70, (120, 90, 30))
-        F.blit(s, 'big', self.story_grace_here(), W / 2, y0 + 14, (255, 220, 140), 'tc')
+        F.blit(s, 'big', 'Ébano, la Dama de Cera' if g.get('who') == 'ebano' else self.story_grace_here(), W / 2, y0 + 14,
+               (255, 220, 140), 'tc')
 
         def button(r, text, act, sel=False, on=True):
             r = pygame.Rect(r)
@@ -628,6 +645,8 @@ class StoryUI:
             F.blit(s, 'ui', '   '.join(f"{pj.ATTR_NAMES[a]} {gr}" for a, gr in sc_.items()), px_, y_, (220, 215, 205))
             y_ += 40
             F.blit(s, 'small', 'Los atributos rinden menos a partir de 40 y de 60.', px_, y_, (170, 165, 160))
+            if g.get('who') == 'ebano':
+                self.eb_draw_panel(s, x0, y0, w_, h_)
             can = cost > 0 and me['ru'] >= cost
             button((px_ + 60, y0 + h_ - 76, 260, 44), 'Confirmar  [Enter]', 'ok', on=can)
             button((x0 + 24, y0 + h_ - 62, 140, 36), 'Volver', 'back')
@@ -709,7 +728,8 @@ class StoryUI:
             s.blit(surf, (x0 - (1 - min(1.0, age / 0.25)) * 30, y0))
 
 
-GRACE_OPTS = (('Subir de nivel', 'lvl'), ('Memorizar hechizos', 'mem'), ('Repartir frascos', 'fl'), ('Viajar', 'travel'), ('Salir', 'exit'))
+# (mundo lineal, paso 3: se sube de nivel con Ébano, en Brezal; desde cualquier gracia se vuelve allí)
+GRACE_OPTS = (('Volver a Brezal', 'brezal'), ('Memorizar hechizos', 'mem'), ('Repartir frascos', 'fl'), ('Viajar', 'travel'), ('Salir', 'exit'))
 
 SITE_COLS = {'campamento': (235, 140, 60), 'ruina': (175, 172, 180), 'torre': (200, 190, 170), 'cementerio': (235, 235, 245),
              'santuario': (150, 210, 255), 'circulo': (190, 120, 255), 'mina': (170, 120, 80), 'mercader': (255, 205, 70),

@@ -284,7 +284,7 @@ class HudUI:
             F.blit(s, 'tiny', f"siguiente nivel: {cost:,}".replace(',', '.'), r.x + 48, r.bottom - 15,
                    (140, 255, 160) if ok else (160, 155, 150))
             if ok:
-                F.blit(s, 'tiny', 'Sube de nivel en un Lugar de Gracia', r.right, r.y - 16, (140, 255, 160), 'tr',
+                F.blit(s, 'tiny', 'Sube de nivel con Ébano, en Brezal', r.right, r.y - 16, (140, 255, 160), 'tr',
                        alpha=150 + 100 * math.sin(self.t * 4))
         # talismanes, si llevas alguno
         tals = [t for t in (me.get('ta') or []) if t]

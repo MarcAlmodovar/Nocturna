@@ -64,7 +64,16 @@ p.runes = 5000
 w.interact(p); run(8)
 assert g.grace_menu and g.st_g['tab'] == 'menu'
 pygame.image.save(screen, f'{OUT}/H2_gracia.png')
-g.story_grace_do('lvl'); run(2)
+# (mundo lineal, paso 3) en la gracia ya no se sube de nivel: se sube con Ébano, en Brezal
+from client_story import GRACE_OPTS
+assert 'lvl' not in [a for _, a in GRACE_OPTS] and 'brezal' in [a for _, a in GRACE_OPTS]
+w.story_lvlup(p, {'vig': 1}); assert p.lvl == 8          # lejos de Ébano, el servidor no deja
+g.story_grace_do('exit'); run(2)
+import ebano as EB
+ex_, ey_ = EB.pos_px()
+w.tp(p, ex_, ey_ + 40); run(4)
+g.eb_open(); run(2)
+assert g.grace_menu and g.st_g['tab'] == 'lvl' and g.st_g['who'] == 'ebano'
 for _ in range(3): g.story_grace_do(('+', 'vig'))
 g.story_grace_do(('+', 'fue'))
 run(14); pygame.image.save(screen, f'{OUT}/H2_nivel.png')
@@ -75,7 +84,12 @@ print('nivel', p.lvl, 'runas', ru0, '->', p.runes, 'coste', cost, 'vida', round(
 assert p.lvl == 12 and p.runes == ru0 - cost and p.sc['attrs']['vig'] == 17 and p.mhp > mhp0
 # demasiados puntos sin runas: el servidor no deja
 w.story_lvlup(p, {'vig': 50}); assert p.lvl == 12
-g.story_grace_do('back'); g.story_grace_do('travel'); run(14)
+g.story_grace_do('back'); run(2)
+assert not g.grace_menu                                    # con Ébano, «volver» cierra del todo
+w.tp(p, P.graces[g0][0], P.graces[g0][1] + 40); run(5)
+w.interact(p); run(8)
+assert g.grace_menu and g.st_g['tab'] == 'menu'
+g.story_grace_do('travel'); run(14)
 pygame.image.save(screen, f'{OUT}/H2_viaje.png')
 lst = g.story_grace_list(); assert g1 in lst, lst
 g.story_grace_do(('go', g1)); run(45)

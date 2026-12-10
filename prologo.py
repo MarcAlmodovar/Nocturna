@@ -147,8 +147,8 @@ HINTS = [
     ('frasco', ('traicion', 'camino', 'plaza', 'huida'), '[F] beber un frasco: te cura'),
     ('aguante', ('camino',), 'Atacar y rodar gasta aguante (la barra verde): si se vacía, no puedes'),
     ('niebla', ('plaza',), '[E] atravesar la niebla: dentro espera un gran enemigo'),
-    ('runas', ('huida',), 'Las runas suben de nivel en un Lugar de Gracia. Si mueres, se quedan donde caíste'),
-    ('gracia', ('mision',), 'Los Lugares de Gracia (luz dorada) curan, rellenan los frascos y guardan tu regreso'),
+    ('runas', ('huida',), 'Las runas se gastan en subir de nivel (en Brezal, con Ébano). Si mueres, se quedan donde caíste'),
+    ('gracia', ('mision',), 'Los Lugares de Gracia (luz dorada) curan, rellenan los frascos, guardan tu regreso y te llevan a Brezal'),
 ]
 
 # patrullas de la Guardia: marca del plano -> enemigos

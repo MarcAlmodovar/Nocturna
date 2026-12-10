@@ -32,6 +32,7 @@ from client_muerte import MuerteUI  # noqa: E402
 from client_molino import MolinoUI  # noqa: E402
 from client_castillo import CastilloUI  # noqa: E402
 from client_atajos import AtajosUI  # noqa: E402
+from client_ebano import EbanoUI  # noqa: E402
 from client_sitios import SitiosUI  # noqa: E402
 from client_ecos import EcosUI  # noqa: E402
 from client_escritos import EscritosUI  # noqa: E402
@@ -271,7 +272,7 @@ class View:
 
 # =================================================================== cliente
 class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI,
-                 VecinosUI, HogarUI, MuerteUI, MolinoUI, CastilloUI, AtajosUI, MisionesUI,
+                 VecinosUI, HogarUI, MuerteUI, MolinoUI, CastilloUI, AtajosUI, EbanoUI, MisionesUI,
                  PerreraUI, DonesUI, SitiosUI, EcosUI, EscritosUI, CarasUI, LlamaUI,
                  SanguijuelaUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
@@ -2913,6 +2914,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             items.extend(self.pr_items(ox, oy))
             items.extend(self.cs_items(ox, oy))
             items.extend(self.vc_items(ox, oy))
+            items.extend(self.eb_items(ox, oy))
             items.extend(self.ec_items(ox, oy))
             items.extend(self.ca_items(ox, oy))
             items.extend(self.jf_dead_items(ox, oy))
@@ -3963,7 +3965,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         mxl = 713 if self.story else MAX_LEVEL
         F.blit(s, 'tiny', f"Siguiente nivel: {cost}" if me['lvl'] < mxl else "Nivel máximo", bx + 90, by + 36, (190, 180, 160))
         if ru >= cost and me['lvl'] < mxl:
-            F.blit(s, 'tiny', '¡Sube de nivel en un Lugar de Gracia!', bx + 268, by + 50, (140, 255, 160), 'tr', alpha=150 + 100 * math.sin(self.t * 4))
+            F.blit(s, 'tiny', '¡Sube de nivel con Ébano, en Brezal!' if self.story else '¡Sube de nivel en un Lugar de Gracia!', bx + 268, by + 50, (140, 255, 160), 'tr', alpha=150 + 100 * math.sin(self.t * 4))
         # despertar
         tfn = CHAR_TF[mychar][0]
         bx2, by2 = 18, 114

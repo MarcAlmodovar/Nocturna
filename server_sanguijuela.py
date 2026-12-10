@@ -217,6 +217,7 @@ class SanguijuelaMixin:
                     sq = 0.0
                     self.hurt_player(p, b.dmg * 0.2, '', b)
         p.held_until = 0.0
+        p.pev.append(['held', 0.0, b.id])      # suelta ya en el cliente, antes del golpe que te aparta
         b.interrupt = True
         if p.alive and not p.dead:
             self.j_pose_set(b, 'side_s', 0.25)

@@ -81,8 +81,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
      zona al entrar. Atajos de un solo lado: los del Castillo Gris (poterna y reja); los de la Catedral y la Ciudad
      hundida, con su parte. El resto del mapa que cambia con la historia va con su parte: la Iglesia buscando a Odo en
      Brezal (II-e), el agua de la Ciudad hundida (II-g), Brezal llenándose con los que salvas (según se salvan).
-  3. **Ébano, la Dama de Cera**, en Brezal: su casa, su cara y su historia; **subir de nivel solo con ella** y viajar a
-     Brezal desde cualquier gracia.
+  3. ✔ (falta que lo pruebe el usuario) **Ébano, la Dama de Cera**, en Brezal: su casa (la casa de las velas, detrás del
+     huerto de Mirla), su cara (velo de encaje y máscara de cera) y su historia; **subir de nivel solo con ella**
+     («Canta para mí») y «Volver a Brezal» en el menú de cualquier gracia.
   4. Jefes: fuera la presentación de los que no están en la lista de cinemáticas, el Ciervo sin habla, y la cinemática
      de Gaspar muy trabajada (la de Ulric con el prólogo).
   5. La casa a **Arena Eterna** (la escritura con la marca de Remedios). Novios y boda, cuando esa ciudad exista.
@@ -288,6 +289,32 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-10** — **Mundo lineal, paso 3: Ébano, la Dama de Cera** (`ebano.py`, `client_ebano.py`), decisión del usuario
+  («que la que te suba de nivel sea una mujer gótica como siempre ha sido en los souls»).
+  - **Su historia:** una niña de los Descendientes (su nombre está tallado en las raíces del Árbol Hueco con los de
+    Junco, Mirla y Tilo) que cantaba mejor que nadie. Hace veinte años se la llevaron las barcas blancas «para cantarle
+    a la Santa» y la metieron en la cera bajo la Catedral; la cera le selló los ojos. Una noche se rajó y echó a andar.
+    Mirla la encontró en la linde de la Ciénaga y la esconde desde entonces en Brezal. No ve, pero oye los Resquicios:
+    si les canta su trozo de la canción del dios muerto, despiertan (subir de nivel). Viste de luto por los que siguen
+    en la cera. Junco y Tilo no salieron.
+  - **Su casa:** la casa de las velas, detrás del huerto de Mirla, junto al camino del norte (`pueblos._brezal`). Ella
+    está al fondo, entre velas encendidas que dan luz (`client_ebano.CANDLES`).
+  - **Su muñeco y su cara:** vestido de luto con una cinta granate, velo de encaje negro y la máscara de cera sobre los
+    ojos (`client_ebano.veil_hair`); en el retrato (`caras.py`, `retrato.headgear`: 'wax' y 'lace'), la máscara tapa los
+    ojos del todo, con el borde derretido y dos goterones.
+  - **Lo que dice** cambia con la historia (vecinos 'by'): su presentación; la Bestia del Molino («lo oía llorar desde
+    aquí»); Odo en la posada («huele a la Catedral»); los niños de la cera («yo estuve dentro»); el libro de cargas
+    («Bastian. Él me puso la vela en las manos»).
+  - **Subir de nivel solo con ella:** en su diálogo, [1] «Canta para mí» abre el panel de subir de nivel con su nombre,
+    su cara y lo que canta (`ebano.SING`, y al acabar `ebano.DONE`). El servidor solo deja subir de nivel junto a ella
+    (`server_story.eb_near`). En el menú de la gracia, «Subir de nivel» pasa a ser **«Volver a Brezal»** (viaja a la
+    gracia de la plaza si ya está encendida). Los consejos del prólogo, el aviso del HUD y el Diario lo cuentan.
+  - **Pruebas:** nueva `pruebas/t_ebano.py` (su casa se alcanza andando desde la gracia, habla, tiene cara, sube de
+    nivel con ella y no en otra gracia, «Volver a Brezal», lo que dice en el Acto II); `t_h2` sube de nivel con ella.
+  - **Arreglo de paso** (`server_sanguijuela.py`): al soltarte el garfio de Abdón, el cliente seguía viéndote
+    «Enganchado» un instante mientras el golpe final te apartaba (la prueba fallaba a veces). Ahora el servidor avisa de
+    que te suelta antes del golpe.
 
 - **2026-12-10** — **Mundo lineal, paso 2: gracias, enemigos a mano y cancelas** (`grupos.py`, `atajos.py`,
   `server_atajos.py`, `client_atajos.py`).

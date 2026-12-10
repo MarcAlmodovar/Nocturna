@@ -502,6 +502,16 @@ class App:
 
 
 if __name__ == '__main__':
+    # si el juego se cierra de golpe (un fallo de la biblioteca, no de Python), que quede apuntado dónde
+    try:
+        import faulthandler
+        os.makedirs(os.path.dirname(ERRLOG), exist_ok=True)
+        _flog = open(ERRLOG, 'a')
+        _flog.write(time.strftime('--- %Y-%m-%d %H:%M:%S arranque\n'))
+        _flog.flush()
+        faulthandler.enable(_flog)
+    except OSError:
+        pass
     if '--servidor' in sys.argv:
         from server import run_dedicated
         run_dedicated(mode='pvp' if '--pvp' in sys.argv else 'coop')

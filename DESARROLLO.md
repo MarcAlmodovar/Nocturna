@@ -93,6 +93,21 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   **alguien nuevo con su historia** (se viaja allí desde cualquier gracia). Se quedan **los viajeros del camino**; se
   quitan **el caballo, el mapa grande del mundo** (solo minimapa y rombo) y **la fauna suelta de relleno** (los animales
   con historia se quedan). Las partidas guardadas **empiezan de cero** (copia antes).
+- 2026-12-10, más del cambio a lineal:
+  - **El mapa cambia según avanza la historia** (ejemplos acordados: el puente levadizo del Castillo Gris queda bajado
+    como atajo, se arrancan las estacas del camino de la Ciénaga, baja el agua de la Ciudad hundida tras la Reina
+    Ahogada, la Iglesia busca a Odo en Brezal, Brezal se llena con los que salvas).
+  - **Jefes:** **hablan solo si son humanos, humanos transformados, semihumanos o seres que en la historia pueden hablar**
+    (Ruperto y Lisandro hablan; el Ciervo de Musgo no: ni frases ni acotaciones). **Cinemática solo para siete, muy
+    trabajada** (cámara, animación, luz y música): Ulric (prólogo), Gaspar, Madre Ilse, Ramiro (final del torneo),
+    Sibila (se revela un Velo), Remedios y David Pons Thomas. Los demás, sin cinemática.
+  - **Quien sube de nivel: una mujer gótica**, como en los Souls → **Ébano, la Dama de Cera** (propuesta: la cuarta de
+    los nombres tallados en el Árbol Hueco; niña de los Descendientes que se llevaron las barcas blancas por su voz,
+    escapó de la cera con los ojos sellados por una máscara de cera, de luto, velo de encaje; Mirla la esconde en
+    Brezal; te sube de nivel cantándole a tus Resquicios).
+  - **La casa se construye en Arena Eterna** (ciudad del coliseo, Acto III), no en Brezal; la escritura lleva la marca
+    de Remedios (se mantiene el giro del Primer Velo). Luego, **novios y boda con NPCs** en esa casa.
+  - **Tono:** algo oscuro pero no mucho (se piensa en una expansión más oscura); **lo que ya hay se deja como está**.
 - 2026-12-10: los enemigos (y la fauna) están siempre en su sitio y reaparecen al descansar en una gracia **y al morir**,
   como en los Souls; los muertos siguen muertos al salir y volver a entrar. Al hablar se ve la cara de cada personaje,
   diseñada a mano (nada al azar); los jefes que no son personas tienen un retrato propio dibujado.

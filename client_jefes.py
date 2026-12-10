@@ -884,7 +884,7 @@ class JefesUI:
         if k == 'jsay':
             kind, text = ev[1], ev[2]
             name = J.DEFS.get(kind, {}).get('n', '').split(',')[0]
-            self.jf_sub = [name, text, 4.5 + len(text) * 0.03]
+            self.jf_sub = [name, text, 4.5 + len(text) * 0.03, kind]
             return True
         if k == 'jsw':
             x, y, ang, rng, half, kind, p2 = ev[1:8]
@@ -1240,16 +1240,25 @@ class JefesUI:
     def jf_draw_sub(self, s):
         if not self.jf_sub:
             return
-        name, text, tl = self.jf_sub
+        name, text, tl = self.jf_sub[:3]
+        kind = self.jf_sub[3] if len(self.jf_sub) > 3 else None
         a = min(1.0, tl / 0.6)
         y = H - 196 - (0 if not getattr(self, '_bb', False) else 10)
         txt = text if text.startswith('(') else f'«{text}»'      # lo que no se dice (el Ciervo no habla) va sin comillas
+        face = kind is not None and self.cf_img(kind, 74, 88) is not None      # su cara (client_caras)
         w_ = max(self.F.f['ui'].size(txt)[0], self.F.f['small'].size(name)[0]) + 40
-        bg = pygame.Surface((w_, 52), pygame.SRCALPHA)
+        fw = 88 if face else 0
+        bh = 100 if face else 52
+        x0 = W / 2 - (w_ + fw) / 2
+        bg = pygame.Surface((w_ + fw, bh), pygame.SRCALPHA)
         bg.fill((0, 0, 0, int(140 * a)))
-        s.blit(bg, (W / 2 - w_ / 2, y - 6))
-        self.F.blit(s, 'small', name, W / 2, y, (230, 196, 120), 'tc', alpha=255 * a)
-        self.F.blit(s, 'ui', txt, W / 2, y + 20, (240, 236, 226), 'tc', alpha=255 * a)
+        s.blit(bg, (x0, y - 6 - (bh - 52)))
+        if face:
+            self.cf_draw(s, kind, x0 + 8, y - 6 - (bh - 52) + 6, 74, 88, alpha=255 * a)
+        cx = x0 + fw + w_ / 2
+        ty = y - (bh - 52) / 2
+        self.F.blit(s, 'small', name, cx, ty, (230, 196, 120), 'tc', alpha=255 * a)
+        self.F.blit(s, 'ui', txt, cx, ty + 20, (240, 236, 226), 'tc', alpha=255 * a)
 
     def jf_draw_dagger(self, s, x, y, sx, sy, a, vx, vy, glows, lights):
         """Daga de luz: tiembla en el aire mientras espera y deja estela al salir."""

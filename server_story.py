@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Modo historia en el servidor (H1): mundo grande sin tormenta ni días.
 
-Los enemigos aparecen en grupos alrededor de los jugadores según la región en la que están y desaparecen
-cuando nadie anda cerca. Al morir se vuelve al último Lugar de Gracia en el que se descansó.
+Los enemigos viven en sitios fijos (server_puestos.py: grupos de PACKS en cada celda del mundo, siempre los mismos) y se
+retiran cuando nadie anda cerca; los muertos no vuelven hasta descansar en una gracia o morir. Al morir se vuelve al último Lugar de Gracia en el que se descansó.
 """
 import math
 TAU = math.tau
@@ -13,12 +13,11 @@ import personaje as pj
 import armaduras as ar
 import jefes
 
-STORY_NEAR = 1500        # radio en el que se cuentan los enemigos de un jugador
 STORY_FAR = 2700         # más lejos que esto de todos los jugadores, el enemigo se retira
-STORY_PACKS = 3          # grupos sueltos que se intentan mantener cerca de cada jugador
 SITE_WAKE = 1250         # a esta distancia de un sitio aparecen sus enemigos
 # 2026-12-09, paso 5: los grupos sueltos del Acto I, cada uno con su razón (nada de mezclas al azar del bioma).
 # bioma -> [(peso, nombre, [(especie, (mín, máx))], frases al verte)]. Los biomas sin entrada usan BIOMES[b]['enemies'].
+# Los reparte server_puestos.pu_make por las celdas del mundo.
 PACKS = {
     B_PLAINS: [
         (4, 'manada de lobos', [('lobo', (2, 4))], None),
@@ -52,6 +51,7 @@ class StoryMixin:
         self.st_cleared = {}      # (cx, cy) celda de 512 px -> tiempo en que se limpió (no reaparecen enseguida)
         self.st_site_live = {}    # id de sitio -> ids de sus enemigos vivos
         self.st_site_clear = set()  # sitios despejados (vuelven a poblarse al descansar en una gracia)
+        self.pu_init()
         self.j_init()
         self.mg_init()
         self.ar_init()
@@ -93,7 +93,7 @@ class StoryMixin:
                     continue
                 seen.add(sid)
                 cfg = mundo.SITES[st['k']]
-                if cfg['pack'][1] <= 0 or sid in self.st_site_live or sid in self.st_site_clear:
+                if cfg['pack'][1] <= 0 or sid in self.st_site_live:
                     continue
                 cx, cy = st['x'] * TILE + 16, st['y'] * TILE + 16
                 if (cx - p.x) ** 2 + (cy - p.y) ** 2 > SITE_WAKE ** 2:
@@ -116,16 +116,29 @@ class StoryMixin:
         return self.rnd.choices(list(pool), list(pool.values()), k=n)
 
     def story_site_spawn(self, st, cfg, cx, cy):
-        n = self.rnd.randint(*cfg['pack'])
-        lvl = st['tier'] * 2 - 1
-        live = set()
-        for i, k in enumerate(self.story_site_kinds(st, cfg, n)):
-            ex, ey = self.free_spot_near(cx, cy, ENEMIES[k]['r'], 70 + 16 * n)
-            e = self.spawn_enemy(k, ex, ey, lvl + (1 if self.rnd.random() < 0.3 else 0))
-            e.st = True
-            e.st_site = st['id']
-            self.d_after_spawn_pack(e, i == 0 and self.rnd.random() < cfg.get('elite', 0))
-            live.add(e.id)
+        """Los de un sitio: siempre los mismos (semilla del sitio); los muertos no vuelven hasta descansar o morir."""
+        import random
+        old, self.rnd = self.rnd, random.Random(st['id'] * 7919 + 13)
+        try:
+            n = self.rnd.randint(*cfg['pack'])
+            lvl = st['tier'] * 2 - 1
+            elite = self.rnd.random() < cfg.get('elite', 0)
+            live = set()
+            for i, k in enumerate(self.story_site_kinds(st, cfg, n)):
+                up = self.rnd.random() < 0.3
+                ex, ey = self.free_spot_near(cx, cy, ENEMIES[k]['r'], 70 + 16 * n)
+                key = f"s:{st['id']}:{i}"
+                if key in self.st_dead:
+                    continue
+                e = self.spawn_enemy(k, ex, ey, lvl + (1 if up else 0))
+                e.st = True
+                e.st_site = st['id']
+                e.st_key = key
+                if i == 0 and elite:
+                    self.d_make_elite(e)
+                live.add(e.id)
+        finally:
+            self.rnd = old
         if live:
             self.st_site_live[st['id']] = live
 
@@ -331,54 +344,7 @@ class StoryMixin:
         self.story_shouts(pl)
         self.fauna_tick(1.0, pl)
         self.pt_tick(pl)
-        # poblar alrededor de cada jugador (los animales que huyen no cuentan)
-        for p in pl:
-            n = sum(1 for e in self.ents.values() if e.team == 'e' and e.alive and e.d.get('ai') != 'flee' and
-                    abs(e.x - p.x) < STORY_NEAR and abs(e.y - p.y) < STORY_NEAR)
-            if n >= STORY_PACKS * 3:
-                continue
-            for _ in range(3):
-                a = self.rnd.random() * TAU
-                d = self.rnd.uniform(800, 1250)
-                x, y = p.x + math.cos(a) * d, p.y + math.sin(a) * d
-                if self.story_try_pack(x, y, pl):
-                    break
-
-    def story_try_pack(self, x, y, pl):
-        if any((q.x - x) ** 2 + (q.y - y) ** 2 < 700 ** 2 for q in pl):
-            return False
-        cell = (int(x) // 512, int(y) // 512)
-        if self.time - self.st_cleared.get(cell, -999) < 240:
-            return False
-        if self.story_safe(x, y) or blocked(self.gm, x, y, 18):
-            return False
-        t = self.gm.tile_at(x, y)
-        if t in (T_SHALLOW, T_DEEP, T_LAVA, T_ROAD, T_BRIDGE, T_FLOOR):
-            return False
-        b = self.gm.biome_at(x, y)
-        if b not in BIOMES:
-            return False
-        tier = BIOMES[b]['tier']
-        lvl = tier * 2 - 1
-        says = None
-        if b in PACKS:
-            opts = PACKS[b]
-            _, _, parts, says = self.rnd.choices(opts, [o[0] for o in opts])[0]
-            kinds = [k for k, (n0, n1) in parts for _ in range(self.rnd.randint(n0, n1))]
-        else:
-            pool = {k: w for k, w in (BIOMES[b].get('enemies') or {}).items() if k in ENEMIES}
-            if not pool:
-                return False
-            kinds = self.rnd.choices(list(pool), list(pool.values()), k=self.rnd.choice((1, 2, 2, 3, 3, 4)))
-        n = len(kinds)
-        for i, k in enumerate(kinds):
-            ex, ey = self.free_spot_near(x, y, ENEMIES[k]['r'], 50 + 14 * n)
-            e = self.spawn_enemy(k, ex, ey, lvl + (1 if self.rnd.random() < 0.3 else 0))
-            e.st = True
-            e.st_cell = cell
-            if i == 0 and says:
-                e.st_says = says           # lo grita el primero del grupo cuando te ve (story_shouts)
-        return True
+        self.pu_tick(pl)            # enemigos y animales en sus sitios fijos (server_puestos.py)
 
     def story_shouts(self, pl):
         """Los grupos que tienen algo que decir lo dicen una vez, al verte (cazarrecompensas, monteros...)."""
@@ -391,6 +357,7 @@ class StoryMixin:
                 e.st_says = None
 
     def story_enemy_died(self, e):
+        self.pu_died(e)             # queda muerto hasta descansar o morir (server_puestos.st_dead)
         self.fauna_died(e)
         if hasattr(self, 'cg'):
             self.cg_enemy_died(e)
@@ -421,13 +388,8 @@ class StoryMixin:
         if gi >= 0 and gi not in p.st_graces:
             p.st_graces.add(gi)
             p.pev.append(['gracefound', gi])
-        # como en los Souls: al descansar vuelven los enemigos de los sitios despejados
-        self.st_site_clear.clear()
-        self.st_cleared.clear()
-        if hasattr(self, 'cg'):
-            self.cg_rest(p)
-        if hasattr(self, 'pe_open'):
-            self.pe_rest(p)
+        # como en los Souls: al descansar vuelven todos los muertos (server_puestos.story_reset)
+        self.story_reset(p, True)
 
     def story_death_screen(self, p, lost):
         """Los datos de la pantalla de muerte (muerte.py): quién, dónde, cuántas runas y dónde despiertas."""

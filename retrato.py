@@ -214,6 +214,7 @@ class _R:
         self.beard()
         self.hair_front()
         self.patch()
+        self.headgear()
         if self.bg:
             self.vignette()
         return self.s
@@ -747,6 +748,86 @@ class _R:
         pygame.draw.rect(nm, WHITE, (*self.P(-self.nw_, 20), self.u(self.nw_ * 2), self.u(25)))
         _mul(lay, nm)
         self.s.blit(lay, (0, 0))
+
+    # ------------------------------------------------------------------ lo que se lleva en la cabeza
+    def headgear(self):
+        """Capucha, toca, pañuelo o yelmo (st: 'hood', 'veil', 'kerchief', 'helm'): para los retratos de los NPCs
+        (caras.py), igual que lo que llevan en el juego."""
+        st = self.st or {}
+        Wf, Lf, hy0 = self.Wf, self.Lf, self.hy0
+        top = -41 * Lf
+        if st.get('hood') or st.get('veil'):
+            col = st.get('hood') or st.get('veil')
+            # la cara asoma por un hueco con la forma de la cara, cortado en la frente
+            hole = [(x * 1.05, max(y * 1.02, hy0 + 1.5 + 7 * (abs(x) / Wf) ** 2)) for x, y in self.contour]
+            outer = _cr([(-Wf - 15, 90), (-Wf - 12, 50), (-Wf - 9, 14), (-Wf - 7, -18), (-Wf * 0.66, top - 6), (0, top - 9),
+                         (Wf * 0.66, top - 6), (Wf + 7, -18), (Wf + 9, 14), (Wf + 12, 50), (Wf + 15, 90)], 6, False)
+            lay = self.layer()
+            pygame.draw.polygon(lay, col + (255,), self.PP(outer))
+            # sombra dentro del hueco y pliegues
+            dk = self.layer()
+            pygame.draw.polygon(dk, (0, 0, 0, 150), self.PP([(x * 1.1, y - 1.5) for x, y in hole]))
+            for sd in (-1, 1):
+                pygame.draw.line(dk, (0, 0, 0, 80), self.P(sd * (Wf + 6), -6), self.P(sd * (Wf + 12), 60), self.lw(1.4))
+                pygame.draw.line(dk, (0, 0, 0, 60), self.P(sd * (Wf * 0.4), top - 10), self.P(sd * (Wf + 4), -14), self.lw(1.0))
+            lay.blit(self.soft(dk, 2.2), (0, 0))
+            lt = self.layer((255, 255, 255, 0))
+            pygame.draw.ellipse(lt, (255, 255, 255, 50), (*self.P(-Wf * 0.9, top - 12), self.u(Wf * 1.1), self.u(18)))
+            lay.blit(self.soft(lt, 3), (0, 0))
+            m = self.mask()
+            pygame.draw.polygon(m, WHITE, self.PP(outer))
+            pygame.draw.polygon(m, CLEAR, self.PP(hole))
+            _mul(lay, m)
+            if st.get('veil'):
+                # toca de monja: la banda blanca que enmarca la cara
+                pygame.draw.lines(lay, (236, 232, 222, 255), True, self.PP(hole), self.lw(3.2))
+            self.s.blit(lay, (0, 0))
+        if st.get('kerchief'):
+            col = st['kerchief']
+            edge = [(x, hy0 + 3.5 - 4 * (1 - (x / (Wf + 2)) ** 2)) for x in [(-Wf - 2) + i * (2 * Wf + 4) / 12 for i in range(13)]]
+            cap = _cr([(-Wf - 2.5, hy0 + 7), (-Wf - 2, -24 * Lf), (-Wf * 0.6, top - 3), (0, top - 4.5), (Wf * 0.6, top - 3),
+                       (Wf + 2, -24 * Lf), (Wf + 2.5, hy0 + 7)], 6, False)
+            pts = cap + list(reversed(edge))
+            lay = self.layer()
+            pygame.draw.polygon(lay, col + (255,), self.PP(pts))
+            dk = self.layer()
+            for i in range(4):
+                x = -Wf * 0.6 + i * Wf * 0.4
+                pygame.draw.line(dk, (0, 0, 0, 60), self.P(x, top - 2), self.P(x * 1.15, hy0), self.lw(0.9))
+            pygame.draw.lines(dk, (0, 0, 0, 120), False, self.PP(edge), self.lw(1.2))
+            lay.blit(self.soft(dk, 1.4), (0, 0))
+            self.s.blit(lay, (0, 0))
+            # las puntas del nudo, que asoman por detrás de la oreja
+            pygame.draw.polygon(self.s, shade(col, 0.8), self.PP([(Wf + 1, hy0 + 6), (Wf + 6, hy0 + 9), (Wf + 4, hy0 + 20),
+                                                                  (Wf + 1.5, hy0 + 14)]))
+        if st.get('helm'):
+            mc = st['helm']
+            rim = hy0 + 4
+            dome = _cr([(-Wf - 3.5, rim), (-Wf - 3, -22 * Lf), (-Wf * 0.78, top + 1), (-Wf * 0.4, top - 5), (0, top - 6.5),
+                        (Wf * 0.4, top - 5), (Wf * 0.78, top + 1), (Wf + 3, -22 * Lf), (Wf + 3.5, rim)], 6, False)
+            lay = self.layer()
+            pygame.draw.polygon(lay, mc + (255,), self.PP(dome))
+            dk = self.layer()
+            pygame.draw.ellipse(dk, (0, 0, 0, 120), (*self.P(Wf * 0.1, top - 6), self.u(Wf * 1.1), self.u(36)))
+            lay.blit(self.soft(dk, 3), (0, 0))
+            lt = self.layer((255, 255, 255, 0))
+            pygame.draw.ellipse(lt, (255, 255, 255, 140), (*self.P(-Wf * 0.7, top - 8), self.u(Wf * 0.5), self.u(14)))
+            lay.blit(self.soft(lt, 2), (0, 0))
+            m = self.mask()
+            pygame.draw.polygon(m, WHITE, self.PP(dome))
+            _mul(lay, m)
+            self.s.blit(lay, (0, 0))
+            # el borde, la cresta y la nasal
+            pygame.draw.polygon(self.s, shade(mc, 0.7), self.PP([(-Wf - 5, rim - 2.5), (Wf + 5, rim - 2.5), (Wf + 4.5, rim + 1.5),
+                                                                 (-Wf - 4.5, rim + 1.5)]))
+            pygame.draw.line(self.s, shade(mc, 1.25), self.P(-Wf - 4.5, rim - 2.5), self.P(Wf + 4.5, rim - 2.5), self.lw(0.8))
+            for i in range(7):
+                pygame.draw.circle(self.s, shade(mc, 1.3), self.P(-Wf - 2 + i * (2 * Wf + 4) / 6, rim - 0.5), self.u(0.8))
+            pygame.draw.line(self.s, shade(mc, 0.8), self.P(0, top - 6), self.P(0, rim - 3), self.lw(1.0))
+            pygame.draw.polygon(self.s, shade(mc, 0.85), self.PP([(-2.2, rim), (2.2, rim), (1.6, self.nb - 2), (-1.6, self.nb - 2)]))
+            pygame.draw.line(self.s, shade(mc, 1.3), self.P(-0.8, rim + 1), self.P(-0.6, self.nb - 3), self.lw(0.6))
+            if st.get('crest'):
+                pygame.draw.polygon(self.s, st['crest'], self.PP([(-2.5, top - 6), (2.5, top - 6), (3, top - 20), (-4, top - 24)]))
 
     def patch(self):
         if self.g('eyest') != 2:

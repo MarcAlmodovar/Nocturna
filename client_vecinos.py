@@ -299,10 +299,12 @@ class VecinosUI:
         text = d['text']
         shown = text[:int(d['t'] * 55)]
         f = self.F.f['ui']
+        face = self.cf_img(self.cf_key(n), 112, 134) is not None      # la cara de quien habla (client_caras)
+        tx = 18 + (128 if face else 0)
         rows, cur = [], ''
         for wd in shown.split(' '):
             t = (cur + ' ' + wd) if cur else wd
-            if f.size(t)[0] > 820 and cur:
+            if f.size(t)[0] > 840 - tx and cur:
                 rows.append(cur)
                 cur = wd
             else:
@@ -310,13 +312,17 @@ class VecinosUI:
         rows.append(cur)
         opt = d.get('opt')
         bw, bh = 880, 44 + 24 * max(2, len(rows)) + (30 if opt else 0)
+        if face:
+            bh = max(bh, 158)
         bx, by = W / 2 - bw / 2, H - 236 - bh
         a = min(1.0, d['t'] * 5, (d['dur'] - d['t']) * 2.5)
         box = pygame.Surface((bw, bh), pygame.SRCALPHA)
         panel(box, (0, 0, bw, bh), 215)
-        self.F.blit(box, 'small', n['name'], 18, 10, (240, 210, 140))
+        if face:
+            self.cf_draw(box, n, 12, 12)
+        self.F.blit(box, 'small', n['name'], tx, 10, (240, 210, 140))
         for i, row in enumerate(rows):
-            self.F.blit(box, 'ui', row, 18, 34 + i * 24, (236, 228, 210))
+            self.F.blit(box, 'ui', row, tx, 34 + i * 24, (236, 228, 210))
         if opt:
             import casas as CA
             if opt[0] == 'mol':
@@ -328,6 +334,6 @@ class VecinosUI:
             from mando import PAD
             if PAD.used:
                 txt = txt.replace('[1]', '[Y]')
-            self.F.blit(box, 'ui', txt, 18, bh - 34, (255, 214, 120))
+            self.F.blit(box, 'ui', txt, tx, bh - 34, (255, 214, 120))
         box.set_alpha(int(255 * max(0.0, a)))
         s.blit(box, (bx, by))

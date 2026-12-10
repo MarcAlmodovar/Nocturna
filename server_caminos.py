@@ -113,12 +113,15 @@ class CaminosMixin:
                     not any((p.x - x) ** 2 + (p.y - y) ** 2 < 900 ** 2 for p in pl):
                 ids = []
                 for k, kind in enumerate(pa['kinds']):
+                    if f"p:{pa['i']}:{k}" in self.st_dead:
+                        continue                     # muerto hasta que alguien descanse (server_puestos)
                     sx, sy, h = self.pt_slot(pa, k)
                     sx, sy = self.free_spot_near(sx, sy, 15, 40)
                     e = self.spawn_enemy(kind, sx, sy, 2)
                     e.pt_id, e.pt_k, e.pt_fight = pa['i'], k, False
+                    e.st_key = f"p:{pa['i']}:{k}"
                     e.aim = e.face = h
-                    if k == 0:
+                    if not ids:
                         e.st_says = pa['says']       # lo grita al verte (server_story.story_shouts)
                     ids.append(e.id)
                 pa['ids'] = ids

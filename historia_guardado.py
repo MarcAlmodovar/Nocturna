@@ -115,6 +115,7 @@ def save(world):
     out.update(world.mol_save() if hasattr(world, 'mol_save') else {})
     out.update(world.cg_save() if hasattr(world, 'cg') else {})
     out.update(world.pe_save() if hasattr(world, 'pe_open') else {})
+    out.update(world.pu_save() if hasattr(world, 'st_dead') else {})
     _write(PATH, out)
     sv['players'] = players
 

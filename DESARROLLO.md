@@ -68,8 +68,17 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
      - 6a ✔ Seis ecos (`ecos.py`, `client_ecos.py`).
      - 6b ✔ Tres inscripciones de los Primeros que Mirla traduce y 6c ✔ cuatro libros para la estantería (`escritos.py`,
        `client_escritos.py`).
+  7. ✔ (falta que lo pruebe el usuario) Retoque antes del Acto II (pedido el 2026-12-10): enemigos y animales en sitios
+     fijos que solo vuelven al descansar o morir (`server_puestos.py`), y la cara de quien habla junto al texto
+     (`caras.py`, `retrato_bestias.py`, `client_caras.py`).
 
 ## Decisiones del usuario
+
+- 2026-12-10: los enemigos (y la fauna) están siempre en su sitio y reaparecen al descansar en una gracia **y al morir**,
+  como en los Souls; los muertos siguen muertos al salir y volver a entrar. Al hablar se ve la cara de cada personaje,
+  diseñada a mano (nada al azar); los jefes que no son personas tienen un retrato propio dibujado.
+- Planes para más adelante (2026-12-10): amistad con los NPCs, noviazgo y boda, y elegir el género del personaje (se
+  hará junto con la amistad y el romance, para que encajen los pronombres y las frases de los NPCs).
 
 - Modo historia: ver `HISTORIA.md` (decisiones del 2026-12-06: mapa fijo enorme de ~15 min a caballo, ciudades con NPCs
   amistosos, casa por módulos tipo Tears of the Kingdom, niveles y atributos, runas perdidas al morir, cooperativo,
@@ -228,6 +237,20 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-10** — **Retoque antes del Acto II: enemigos en su sitio y caras al hablar** (pedido por el usuario).
+  **Puestos fijos** (`server_puestos.py`): el mundo se parte en celdas de 32 casillas y cada una decide, siempre igual
+  (con su semilla), si tiene un grupo de enemigos (de `server_story.PACKS`) y/o uno de animales (`server_fauna.GROUPS`),
+  dónde y quiénes; aparecen al acercarse y se retiran al alejarse, pero siempre en su sitio y con los mismos miembros.
+  Ya no salen grupos al azar alrededor del jugador. Los muertos quedan muertos (`st_dead`, se guarda con la partida,
+  también los de la guarnición del Castillo y la Perrera) hasta descansar en una gracia o morir: entonces vuelve todo y
+  los vivos regresan sanos a su sitio (`story_reset`). Lo mismo para los sitios pequeños (siempre los mismos enemigos),
+  las patrullas y el rebaño de Brezal. Un enemigo que te persigue a más de 1000 px de su sitio lo deja y vuelve.
+  **Caras** (`caras.py`): 71 personajes con la cara diseñada a mano (edad, peinado, barba, gesto, cicatrices, pinturas)
+  y los colores, la ropa y lo que llevan en la cabeza sacados de su muñeco del juego; `retrato.py` dibuja ahora
+  capuchas, tocas, pañuelos y yelmos. `retrato_bestias.py` dibuja a Ruperto (oso con el delantal y harina), a Lisandro
+  (lobo con el jubón de la Corona y el collar de oro) y al Ciervo de Musgo. La cara sale junto al texto en el cuadro de
+  los vecinos y viajeros (también Mirla cuando traduce), en el del prólogo y en lo que dicen los jefes
+  (`client_caras.py`). Pruebas nuevas `pruebas/t_puestos.py` y `pruebas/t_caras.py`.
 - **2026-12-09** — **Paso 6: ecos, murales y libros del Acto I** (todo del cliente; se guarda con el mapa de la ranura).
   **Ecos** (`ecos.py`, `client_ecos.py`): una mancha de luz azul en el suelo; con [E] se ve una escena de 20–30 s del
   pasado con figuras fantasmales (los vecinos dibujados y teñidos de azul) que andan, se miran y hablan con subtítulos,

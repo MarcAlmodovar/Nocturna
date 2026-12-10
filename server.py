@@ -22,6 +22,7 @@ from server_dones import DonesMixin
 from server_prologo import PrologoMixin
 from server_plantas import PlantasMixin
 from server_fauna import FaunaMixin
+from server_puestos import PuestosMixin
 from server_caminos import CaminosMixin
 import jefes as _J
 J_POSE_STAG = _J.POSE_ID['stagger']
@@ -238,7 +239,7 @@ class Ent:
 
 # =================================================================== mundo
 class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin, MagiaMixin, ArmasMixin, PrologoMixin, CasasMixin, MolinoMixin, CastilloMixin,
-            PerreraMixin, DonesMixin, PlantasMixin, FaunaMixin, CaminosMixin):
+            PerreraMixin, DonesMixin, PlantasMixin, FaunaMixin, CaminosMixin, PuestosMixin):
     def __init__(self, gm, mode, speed, players, hub=False):
         self.gm = gm
         self.mode = mode
@@ -2541,6 +2542,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
         p.st = p.mst
         p.iframe = 2.0
         if at_grace and self.story:
+            self.story_reset(p, False)          # como en los Souls: al morir vuelven los muertos (server_puestos)
             g = self.story_respawn_point(p)
             x, y = self.free_spot_near(g[0], g[1], 16, 60)
             self.tp(p, x, y)
@@ -2886,6 +2888,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
             self.fauna_update(e, dt * slow)
             e.face = e.aim
             return
+        if tgt is not None and self.story and self.pu_leash(e):
+            tgt = None                  # demasiado lejos de su sitio: vuelve (server_puestos.LEASH)
         st = e.state
         if st == 'windup':
             e.st_t -= dt
@@ -4800,6 +4804,7 @@ class Server:
         self.world.mol_init(sv.get('molino'))
         self.world.cg_init(sv.get('castillo'))
         self.world.pe_init(sv.get('perrera'))
+        self.world.pu_load(sv)                  # los muertos siguen muertos (server_puestos)
         import os
         new = 'hecho' if os.environ.get('NOCTURNA_SIN_PROLOGO') else 'intro'
         self.world.pr_init(sv.get('pro') or (new if not sv.get('players') else 'hecho'), sv.get('pro_ck'))

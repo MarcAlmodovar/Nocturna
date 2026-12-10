@@ -34,6 +34,7 @@ from client_castillo import CastilloUI  # noqa: E402
 from client_sitios import SitiosUI  # noqa: E402
 from client_ecos import EcosUI  # noqa: E402
 from client_escritos import EscritosUI  # noqa: E402
+from client_caras import CarasUI  # noqa: E402
 from client_misiones import MisionesUI  # noqa: E402
 from client_perrera import PerreraUI  # noqa: E402
 from client_dones import DonesUI  # noqa: E402
@@ -268,7 +269,7 @@ class View:
 # =================================================================== cliente
 class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI,
                  VecinosUI, HogarUI, MuerteUI, MolinoUI, CastilloUI, MisionesUI,
-                 PerreraUI, DonesUI, SitiosUI, EcosUI, EscritosUI):
+                 PerreraUI, DonesUI, SitiosUI, EcosUI, EscritosUI, CarasUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn

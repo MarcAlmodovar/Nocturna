@@ -717,19 +717,25 @@ class PrologoUI:
         if self.pr_dlg and not self.pr_fall:
             from client import wrap
             who, text, _ = self.pr_dlg[0]
-            lines = wrap(text, F.f['ui'], 700)
+            face = who != 'voz' and self.cf_img(self.cf_key(who), 100, 120) is not None    # su cara (client_caras)
+            tx = 20 + (114 if face else 0)
+            lines = wrap(text, F.f['ui'], 720 - tx)
             h_ = 30 + 24 * len(lines) + (22 if PR.NAMES.get(who) else 0)
+            if face:
+                h_ = max(h_, 144)
             r = pygame.Rect(W / 2 - 380, H - 200 - h_, 760, h_)
             bg = pygame.Surface(r.size, pygame.SRCALPHA)
             bg.fill((8, 6, 12, 205))
             s.blit(bg, r)
             pygame.draw.rect(s, (120, 100, 70), r, 1, border_radius=4)
             yy = r.y + 12
+            if face:
+                self.cf_draw(s, who, r.x + 12, r.y + 12, 100, 120)
             if PR.NAMES.get(who):
-                F.blit(s, 'small', PR.NAMES[who], r.x + 20, yy, GOLD)
+                F.blit(s, 'small', PR.NAMES[who], r.x + tx, yy, GOLD)
                 yy += 22
             for ln in lines:
-                F.blit(s, 'ui', ln, r.x + 20, yy, (235, 228, 214) if who != 'voz' else (200, 205, 220))
+                F.blit(s, 'ui', ln, r.x + tx, yy, (235, 228, 214) if who != 'voz' else (200, 205, 220))
                 yy += 24
             if len(self.pr_dlg) > 1:
                 F.blit(s, 'tiny', '[Enter] ▶', r.right - 12, r.bottom - 16, (150, 140, 120), 'tr')

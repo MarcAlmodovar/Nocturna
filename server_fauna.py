@@ -11,8 +11,6 @@ import mundo
 from data import TILE, ENEMIES, B_PLAINS, B_FOREST, B_MOUNTAIN, B_SNOW, T_GRASS, T_FOREST, T_SAND, T_SNOW, T_ROCK
 from worldgen import blocked
 
-FAUNA_NEAR = 1700          # radio en el que se cuentan los animales de un jugador
-FAUNA_WANT = 4             # grupos que se intentan mantener cerca de cada jugador
 # bioma -> [(peso, especie, cuántos)]
 GROUPS = {
     B_PLAINS: [(4, 'conejo', (2, 4)), (3, 'ciervos', (2, 4)), (2, 'zorro', (1, 1))],
@@ -33,60 +31,46 @@ class FaunaMixin:
 
     # ------------------------------------------------------------ aparecer
     def fauna_tick(self, dt, pl):
-        """Cada segundo (desde story_update): grupos de animales alrededor de cada jugador, fuera de su vista."""
+        """Cada segundo (desde story_update): el rebaño de Brezal (los demás grupos están en server_puestos.py)."""
         if not hasattr(self, 'fa_herds'):
             self.fauna_init()
         for i, (place, dx, dy, n) in enumerate(HERDS):
             hx, hy = mundo.anchor_pt(place, dx, dy)
             live = [e for e in (self.ents.get(j) for j in self.fa_herds.get(i, ())) if e is not None and e.alive]
             near = any(abs(p.x - hx) < 2200 and abs(p.y - hy) < 2200 for p in pl)
-            if near and not live and not any(abs(p.x - hx) < 700 and abs(p.y - hy) < 500 for p in pl):
+            if near and not live:
                 self.fauna_group('oveja', n, hx, hy, herd=i)
-        for p in pl:
-            n = sum(1 for e in self.ents.values() if e.alive and e.d.get('ai') == 'flee' and abs(e.x - p.x) < FAUNA_NEAR
-                    and abs(e.y - p.y) < FAUNA_NEAR)
-            if n >= FAUNA_WANT * 2.5:
-                continue
-            a = self.rnd.random() * math.tau
-            d = self.rnd.uniform(900, 1350)
-            x, y = p.x + math.cos(a) * d, p.y + math.sin(a) * d
-            if any((q.x - x) ** 2 + (q.y - y) ** 2 < 750 ** 2 for q in pl):
-                continue
-            if blocked(self.gm, x, y, 16) or self.gm.tile_at(x, y) not in GROUND:
-                continue
-            tx, ty = x / TILE, y / TILE
-            if any(abs(tx - q['x']) < 40 and abs(ty - q['y']) < 34 for q in mundo.PLACES):
-                continue                                  # dentro de los pueblos, no
-            b = self.gm.biome_at(x, y)
-            if self.gm.hgt[int(ty) * self.gm.w + int(tx)] >= 2:
-                b = B_MOUNTAIN
-            opts = GROUPS.get(b)
-            if not opts:
-                continue
-            _, sp, (n0, n1) = self.rnd.choices(opts, [o[0] for o in opts])[0]
-            self.fauna_group(sp, self.rnd.randint(n0, n1), x, y)
-            break
+        # (2026-12-10) los demás animales ya no aparecen al azar alrededor: viven en sitios fijos (server_puestos.py)
 
     def fauna_group(self, sp, n, x, y, herd=None):
-        self.fa_gid += 1
+        """El rebaño de Brezal (HERDS): los que mataste no vuelven hasta que descanses (server_puestos.st_dead)."""
         ids = []
         for i in range(n):
+            key = f'h:{herd}:{i}'
+            if key in self.st_dead:
+                continue
             k = sp
             if sp == 'ciervos':
                 k = 'ciervo' if i == 0 else 'cierva'
             ex, ey = self.free_spot_near(x, y, ENEMIES[k]['r'], 40 + 18 * n)
-            e = self.spawn_enemy(k, ex, ey, 1)
-            e.st = True                   # se retira cuando todos están lejos (server_story)
-            e.fa_g = self.fa_gid
-            e.fa_home = (x, y)
-            e.fa_flee = 0.0
-            e.fa_wait = self.rnd.uniform(0.5, 4.0)
-            e.fa_to = None
-            e.fa_hp = e.hp
-            e.aim = self.rnd.uniform(0, math.tau)
+            e = self.fauna_one(k, ex, ey, x, y, f'h:{herd}')
+            e.st_key = key
             ids.append(e.id)
         if herd is not None:
             self.fa_herds[herd] = ids
+
+    def fauna_one(self, k, ex, ey, hx, hy, g):
+        """Un animal de un grupo g (los del mismo grupo huyen juntos), con su sitio en (hx, hy)."""
+        e = self.spawn_enemy(k, ex, ey, 1)
+        e.st = True                       # se retira cuando todos están lejos (server_story)
+        e.fa_g = g
+        e.fa_home = (hx, hy)
+        e.fa_flee = 0.0
+        e.fa_wait = self.rnd.uniform(0.5, 4.0)
+        e.fa_to = None
+        e.fa_hp = e.hp
+        e.aim = self.rnd.uniform(0, math.tau)
+        return e
 
     # ------------------------------------------------------------ comportamiento
     def fauna_update(self, e, dt):

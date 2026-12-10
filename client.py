@@ -36,6 +36,7 @@ from client_ecos import EcosUI  # noqa: E402
 from client_escritos import EscritosUI  # noqa: E402
 from client_caras import CarasUI  # noqa: E402
 from client_llama import LlamaUI  # noqa: E402
+from client_sanguijuela import SanguijuelaUI  # noqa: E402
 from client_misiones import MisionesUI  # noqa: E402
 from client_perrera import PerreraUI  # noqa: E402
 from client_dones import DonesUI  # noqa: E402
@@ -270,7 +271,8 @@ class View:
 # =================================================================== cliente
 class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI,
                  VecinosUI, HogarUI, MuerteUI, MolinoUI, CastilloUI, MisionesUI,
-                 PerreraUI, DonesUI, SitiosUI, EcosUI, EscritosUI, CarasUI, LlamaUI):
+                 PerreraUI, DonesUI, SitiosUI, EcosUI, EscritosUI, CarasUI, LlamaUI,
+                 SanguijuelaUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -351,6 +353,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.grace_menu = False
         self.st_looks = {}
         self.jf_init()
+        self.sg_init()
         self.mg_ui_init()
         self.ar_ui_init()
         self.pr_ui_init()
@@ -624,7 +627,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             elif k == pygame.K_e:
                 if self.story and self.jf_skip():                 # saltar la escena de presentación de un jefe
                     pass
-                elif not (self.es_key_e() or self.ec_key_e() or self.ca_key_e() or self.vc_talk() or self.si_key_e()):   # libros, trofeos, vecinos y sitios: en el cliente
+                elif not (self.es_key_e() or self.ec_key_e() or self.ca_key_e() or self.vc_talk() or self.a2_key_e() or self.si_key_e()):   # libros, trofeos, vecinos y sitios: en el cliente
                     self.pending_ev.append('e')
             elif k in (pygame.K_1, pygame.K_c) and self.story and self.vc_dlg and self.vc_dlg.get('opt') and \
                     (k == pygame.K_1 or PAD.used):
@@ -1028,7 +1031,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
 
     def try_roll(self):
         me = self.me
-        if not me or me.get('dead') or me.get('dn') or self.roll_t > 0 or self.dash_t > 0 or self.roll_cd > 0:
+        if not me or me.get('dead') or me.get('dn') or self.roll_t > 0 or self.dash_t > 0 or self.roll_cd > 0 or self.sg_locked():
             return
         if me.get('st', 0) <= 0:
             return
@@ -1057,6 +1060,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
     def update_local(self, dt):
         me = self.me
         self.jf_update(dt)
+        self.sg_update(dt)
         self.pr_update(dt)
         self.vc_update(dt)
         self.ec_update(dt)
@@ -1087,7 +1091,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 self.shake = max(self.shake, 9)
             self.moving = False
             return
-        if not me or me.get('dead') or me.get('drop'):
+        if not me or me.get('dead') or me.get('drop') or self.sg_locked():
             self.moving = False
             return
         keys = pygame.key.get_pressed()
@@ -1147,7 +1151,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if now - self.sent_t < 1 / 45 and not self.pending_ev:
             return
         self.sent_t = now
-        blk = self.ui_blocking() or self.srv_paused
+        blk = self.ui_blocking() or self.srv_paused or self.sg_locked()
         msg = {'t': 'in', 'x': round(self.px, 1), 'y': round(self.py, 1), 'a': round(self.facing, 3),
                'ax': round(self.mouse_world[0]), 'ay': round(self.mouse_world[1]),
                'lmb': 1 if ((self.lmb or PAD.lmb) and not blk and not self.cine_lock()) else 0,
@@ -1277,6 +1281,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.md_pev(pe)
         elif k == 'mol':
             self.mol_pev(pe)
+        elif k == 'held':
+            self.sg_pev(pe)                       # el garfio de Abdón Sanguijuela (client_sanguijuela.py)
         elif k == 'a2':
             self.a2_pev(pe)
         elif k == 'cg':
@@ -3395,6 +3401,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             if kind == 'cuervo':
                 self.jf_draw_crow(s, x, y, sx, sy, a, vx, vy, glows, lights)
                 continue
+            if self.sg_draw_proj(s, kind, x, y, sx, sy, a, vx, vy, glows, lights):
+                continue
             if self.story and self.mg_draw_proj(s, kind, x, y, sx, sy, a, vx, vy, glows, lights):
                 continue
             if self.draw_ext_proj(s, pid, kind, x, y, sx, sy, a, vx, vy, glows, lights):
@@ -4176,6 +4184,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                     best, bd = v, dd
         if not best:
             return
+        if self.story and self.sg_bars(s, best):
+            self._bb = True                       # los que pelean en pareja: una barra cada uno
+            return
         d = best.d
         b = BOSSES[d[1]]
         self._bb = True
@@ -4494,7 +4505,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             if not prompt and self.story:
                 prompt = self.ec_prompt(x, y) or self.pr_prompt(x, y) or self.jf_prompt(x, y) or self.mg_prompt(x, y) or self.ar_prompt(x, y) or \
                     self.ca_prompt(x, y) or self.mol_prompt(x, y) or self.cg_prompt(x, y) or self.pe_prompt(x, y) or \
-                    self.vc_prompt(x, y) or self.si_prompt(x, y)
+                    self.vc_prompt(x, y) or self.a2_prompt(x, y) or self.si_prompt(x, y)
             if not prompt:
                 prompt = self.d_smith_prompt(x, y)
             if not prompt:

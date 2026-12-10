@@ -50,6 +50,9 @@ D_STAIR_DN, D_STAIR_UP = 60, 61
 # el Salón de los Cuervos (castillo.py): la alfombra de la Castellana (suelo, se pisa) y las perchas de sus cuervos
 D_RUG, D_PERCH = 62, 63
 VILLAGE_DECOR |= {D_PERCH}
+# Acto II, el Embarcadero de los Sanguijuela (sitios.py): la barca blanca de la Catedral y las estacas de la Ciénaga
+D_BOAT, D_STAKE = 64, 65
+VILLAGE_DECOR |= {D_BOAT, D_STAKE}
 # vida de los elementos destructibles y en qué se convierten al romperse
 DECOR_HP = {D_TREE: 60, D_BIGTREE: 170, D_GIANTTREE: 400, D_LOG: 90, D_PINE: 55, D_SNOWPINE: 55, D_DEADTREE: 25, D_PALM: 45, D_CACTUS: 30, D_BOULDER: 110,
             D_CRYSTAL: 80, D_TOMB: 60, D_ICESPIKE: 45, D_OBSIDIAN: 130, D_TENT: 35, D_PILLAR: 200, D_STATUE: 200, D_BUSH: 4,
@@ -63,7 +66,8 @@ DECOR_MAT = {D_TREE: 'madera', D_BIGTREE: 'madera', D_GIANTTREE: 'madera', D_LOG
 SOLID_DECOR = {D_TREE, D_PINE, D_DEADTREE, D_PALM, D_CACTUS, D_BOULDER, D_CRYSTAL, D_TOMB, D_ICESPIKE,
                D_OBSIDIAN, D_TENT, D_PILLAR, D_STATUE, D_BIGTREE, D_SNOWPINE, D_GIANTTREE, D_LOG,
                D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_SIGN, D_ANVIL, D_MILLBASE, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS,
-               D_BED, D_TABLE, D_HEARTH, D_SHELF, D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH}
+               D_BED, D_TABLE, D_HEARTH, D_SHELF, D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH,
+               D_BOAT, D_STAKE}
 
 # ---------------------------------------------------------------- biomas
 (B_OCEAN, B_BEACH, B_PLAINS, B_FOREST, B_SWAMP, B_DESERT, B_SNOW, B_VOLCANO, B_CRYSTAL, B_CURSED,
@@ -332,6 +336,16 @@ STORY_UNIQUE = {
                           A(t='thrust', rng=140, w=28, m=1.3, lunge=60, cd=0.6, n='Cornada a fondo')],
                    heavy=A(t='dash', dist=230, m=2.0, cd=1.0, st=22, n='Embestida'),
                    art=A(t='spikes', cnt=8, sp=40, r=40, m=1.2, acd=9, st=18, root=1, n='Raíces del claro')),
+    # II-b: el garfio de barquero de Abdón Sanguijuela. Llega muy lejos; el arte engancha y arrastra lo que tienes delante.
+    'u_garfio': dict(name='Garfio del Barquero', kind='melee', dmg=22, cd=0.52, st=12, kb=220, unique=True, story=True,
+                     look='lanza', ucol=(120, 120, 128), elem='', upass='frenesi',
+                     udesc='El garfio con el que Abdón Sanguijuela amarraba las barcas blancas... y sacaba a los niños del agua '
+                           'cuando saltaban. La pértiga aún huele a Ciénaga.',
+                     combo=[A(t='thrust', rng=150, w=22, lunge=20, cd=0.48, n='Pértiga'),
+                            A(t='arc', rng=140, arc=140, dir=-1, cd=0.52, n='Barrido de garfio'),
+                            A(t='thrust', rng=160, w=26, m=1.3, lunge=50, cd=0.62, n='Enganche')],
+                     heavy=A(t='thrust', rng=190, w=30, m=2.0, lunge=90, cd=0.9, st=22, n='Garfio a fondo'),
+                     art=A(t='dash', dist=260, m=2.2, acd=7, st=16, n='Remada')),
 }
 WEAPON_CATS.update(STORY_UNIQUE)
 import magia as _magia     # catalizadores de la historia (bastones y sellos con potencia y requisitos)
@@ -837,6 +851,11 @@ BOSSES['lisandro'] = dict(n='Lisandro, el Lobo de la Corona', t='El perro del Re
                           col=(96, 92, 100), col2=(210, 176, 80), elem='', atks=[], runes=4000, story=True)
 BOSSES['ciervo'] = dict(n='El Ciervo de Musgo', t='Guardián del Bosque Umbrío', hp=1900, dmg=21, spd=170, r=30, shape='jefe_h',
                         col=(70, 92, 52), col2=(150, 200, 110), elem='', atks=[], runes=3000, story=True)
+# Acto II (II-b): los Hermanos Sanguijuela pelean juntos en su embarcadero (jefes.ARENAS['embarcadero'], pair)
+BOSSES['abdon'] = dict(n='Abdón Sanguijuela, el Barquero', t='Rema las barcas blancas', hp=2000, dmg=23, spd=112, r=24,
+                       shape='jefe_h', col=(92, 98, 86), col2=(196, 190, 170), elem='', atks=[], runes=5200, story=True)
+BOSSES['senen'] = dict(n='Senén Sanguijuela, el Sangrador', t='Cría las sanguijuelas', hp=1500, dmg=17, spd=168, r=17,
+                       shape='jefe_h', col=(110, 40, 44), col2=(214, 200, 176), elem='sangrado', atks=[], runes=0, story=True)
 BOSSES['corvina'] = dict(n='Lady Corvina, la Castellana Cuervo', t='Señora del Castillo Gris', hp=1750, dmg=19, spd=150, r=18, shape='jefe_h',
                          col=(40, 36, 48), col2=(150, 30, 60), elem='', atks=[], runes=2800, story=True)
 

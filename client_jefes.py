@@ -122,6 +122,20 @@ KF['corvina'] = {
     'kneel': ((0.6, 16, -10, 0.4, -0.9), (-0.6, 12, -4, -0.4, -0.5), (3, 13, 0, 0)),
     'rise': ((0.55, 14, 2, 0.25, -0.1), _CL, (0, 4, 0, 0)),
 }
+# II-b, los Hermanos Sanguijuela: Abdón lleva el garfio con las dos manos, como un barquero; Senén pincha como Corvina
+_I['abdon'] = ((0.7, 13, 0, 0.5, -0.1), (-0.4, 12, 2, 0.3, 0.0))
+_I['senen'] = ((0.6, 12, 0, 0.3, -0.2), (-0.9, 9, 2, -0.6, 0.0))
+KF['abdon'] = dict(KF['gaspar'])
+KF['abdon'].update({k_: KF['ulric'][k_] for k_ in ('hook_w', 'hook_s', 'summon', 'kneel', 'taunt')})
+KF['abdon']['hook_s'] = ((0.05, 26, 4, 0.0, 0.0), (-0.2, 20, 4, -0.05, 0.0), (12, 2, 0, 0))     # el garfio, a fondo
+KF['senen'] = dict(KF['corvina'])
+KF['senen'].update({k_: KF['gaspar'][k_] for k_ in ('thr_w', 'thr_s', 'jump_w', 'jump_a', 'jump_s')})
+KF['senen'].update({
+    'stab_w': ((0.4, 6, 4, 0.1, 0.0), (-0.9, 9, 2, -0.6, 0.0), (-4, 5, 0, -0.3)),
+    'stab_s': ((0.05, 24, 3, 0.0, 0.0), (-1.0, 9, 2, -0.7, 0.0), (11, 6, 0, 0.2)),
+    'taunt': ((0.6, 12, 0, 0.3, -0.2), (-0.1, 10, 22, -0.1, 0.7), (-3, 0, 0, 0)),       # enseña el tarro
+    'summon': ((0.4, 10, 24, 0.2, 0.8), (-0.4, 10, 26, -0.2, 0.9), (-6, 0, 0, 0)),      # se bebe la tinaja
+})
 BODY0 = (0, 0, 0, 0)
 
 # estilo del muñeco de cada jefe
@@ -143,6 +157,14 @@ STYLE = {
                    legc=(80, 84, 96), bootc=(60, 62, 72), cape=(64, 68, 86), pauldron=True, pauldc=(160, 164, 178), robe=True,
                    sash=(196, 160, 70)),
 }
+# Abdón: enorme, calvo y colorado, los brazos al aire, delantal de cuero y botas de pescador hasta la ingle.
+# Senén: su gemelo, flaco, con la capucha granate de sangrador y el mandil blanco (manchado) hasta los pies.
+STYLE['abdon'] = dict(helm='calvo', head=(196, 150, 128), skin=(196, 150, 128), eyes=(30, 24, 20), bw=1.6, shw=1.3, armw=1.9,
+                      armc=(196, 150, 128), handc=(176, 132, 110), legc=(56, 64, 50), bootc=(40, 46, 36), cape=None,
+                      sash=(110, 80, 52), robe=False)
+STYLE['senen'] = dict(helm='capucha', head=(110, 40, 44), skin=(214, 190, 172), eyes=(30, 20, 20), bw=0.95, shw=1.0, armw=1.0,
+                      armc=(110, 40, 44), handc=(214, 190, 172), legc=(80, 44, 44), bootc=(40, 30, 28), cape=None,
+                      sash=(214, 200, 176), robe=True)
 GOLDL = (255, 222, 120)
 
 
@@ -626,6 +648,8 @@ class JefesUI:
 
     def jf_weapon(self, s, kind, side, hand, a, k, C, pose, p2, glows):
         hx, hy = hand
+        if kind in ('abdon', 'senen'):
+            return self.sg_weapon(s, kind, side, hand, a, k, C, pose, p2)       # client_sanguijuela.py
         if kind == 'corvina':
             if side != 'r':
                 return
@@ -841,6 +865,8 @@ class JefesUI:
                     pygame.draw.polygon(s, (54, 40, 30), [(px_, py_), (px_ + 7 * side, py_ - 2), (px_, py_ - 4)])
                 if L > 30:
                     pygame.draw.circle(s, (96, 146, 70), (int(mid[0]), int(mid[1])), 3)
+        elif kind == 'estacas':
+            self.sg_barrier(s, sx, sy, i, h)              # estacas con redes en la pasarela del embarcadero
         elif kind == 'reja':
             # la reja del foso, que cae de golpe
             import gfx_pueblo
@@ -881,6 +907,8 @@ class JefesUI:
     # ---------------------------------------------------------------- sucesos
     def jf_event(self, ev):
         k = ev[0]
+        if k in ('jgrab', 'jdrain', 'jdrink', 'jsplash'):
+            return self.sg_event(ev)
         if k == 'jsay':
             kind, text = ev[1], ev[2]
             name = J.DEFS.get(kind, {}).get('n', '').split(',')[0]
@@ -968,7 +996,7 @@ class JefesUI:
             # la arena se cierra (jefes.ARENAS close): el ruido de lo que se levanta
             kind = J.ARENAS[ev[1]].get('close')
             self.__dict__.setdefault('jf_closed', {})[ev[1]] = self.t
-            self.sfx.play({'carros': 'crush', 'lanzas': 'magic', 'cuervos': 'swing', 'raices': 'crush', 'reja': 'crush'}.get(kind, 'bell'),
+            self.sfx.play({'carros': 'crush', 'lanzas': 'magic', 'cuervos': 'swing', 'raices': 'crush', 'reja': 'crush', 'estacas': 'crush'}.get(kind, 'bell'),
                           0.7)
             self.shake = max(self.shake, 5)
             return True
@@ -1017,6 +1045,9 @@ class JefesUI:
             x, y = self.px, self.py
         elif who == 'mid':
             x, y = (bp[0] + self.px) / 2, (bp[1] + self.py) / 2
+        elif who == 'pair':                       # el otro de la pareja (los Hermanos Sanguijuela)
+            pk = a.get('pair')
+            x, y = next(((v.x, v.y) for v in self.ents.values() if v.d[1] == pk), bp)
         else:
             x, y = bp
         ox, oy = b.get('off', (0, 0))
@@ -1085,6 +1116,16 @@ class JefesUI:
                 self.sfx.play('crush', 0.5)
             elif n == 'tension':
                 self.shake = max(self.shake, 6)
+            elif n == 'amarra':                                 # Abdón amarra la barca: el agua y la cuerda
+                P.burst(x, y + 20, 12, (110, 150, 150), spd=70, life=0.8, size=3)
+                self.sfx.play('swing', 0.3)
+            elif n == 'tinaja':                                 # Senén mete la mano en la tinaja
+                pk = J.ARENAS[ji['k']].get('pair')
+                q = next(((v.x, v.y) for v in self.ents.values() if v.d[1] == pk), (x, y))
+                P.burst(q[0], q[1] - 30, 10, (90, 20, 26), spd=60, life=0.9, size=3)
+            elif n == 'garfio':
+                self.jf_fx.append(['arc', x, y, 0.0, 120, 0.3, 0.0, 0.3, (200, 200, 200)])
+                self.sfx.play('swing', 0.7)
 
     def jf_update(self, dt):
         self.jf_dt = dt
@@ -1130,6 +1171,7 @@ class JefesUI:
         self.jf_dead_update(dt)
 
     def jf_draw_fx(self, s, ox, oy):
+        self.sg_draw_grabs(s, ox, oy)                     # la cuerda del garfio de Abdón
         for kind, x, y, ang, rng, half, tt, dur, col in self.jf_fx:
             p = tt / dur
             sx, sy = x - ox, y - oy - gfx34.LIFT
@@ -1238,6 +1280,7 @@ class JefesUI:
                     F.blit(s, 'reg', ln, W / 2, H * 0.3 + 84 + i * 26, (214, 204, 186), 'tc', alpha=255 * a)
 
     def jf_draw_sub(self, s):
+        self.sg_draw_held(s)
         if not self.jf_sub:
             return
         name, text, tl = self.jf_sub[:3]

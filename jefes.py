@@ -22,6 +22,7 @@ POSE_ID = {n: i for i, n in enumerate(POSES)}
 #   carros: los Grises cierran la plaza con carros de la Cosecha y estacas   lanzas: lanzas de luz del Heraldo
 #   cuervos: un remolino de cuervos tapa la escalera   raices: raíces y zarzas entre los árboles
 #   reja: una reja cae en la entrada del foso   niebla: niebla de harina en los huecos del matorral (con [E])
+#   estacas: estacas con redes de pescar y garfios clavadas en la pasarela del embarcadero
 ARENAS = {
     'cosecha': dict(name='Plaza de la Cosecha', boss='ulric', at=('arena_cosecha', 0, 0), r=440, close='carros',
                     story='La plaza donde la Guardia Gris reúne cada año a los elegidos para la Cosecha. Ulric los espera con sus hoces.'),
@@ -38,6 +39,13 @@ ARENAS = {
     # H4f: el foso de la Perrera Real (perrera.py); se abre con la llave del montero
     'foso': dict(name='El Foso de la Perrera', boss='lisandro', at=('perrera', -11, -6), r=360, need='pe:foso', close='reja',
                  story='El foso de la Perrera Real: un círculo de tierra pisada con un poste en medio y una cadena. Huele a perro y a otra cosa.'),
+    # II-b: el embarcadero de los Hermanos Sanguijuela (sitios.py), sobre la Ciénaga. Pelean los dos (pair: el segundo
+    # jefe, que empieza en pair_at, casillas desde el centro). Se cierra en la pasarela con estacas y redes.
+    'embarcadero': dict(name='El Embarcadero de los Sanguijuela', boss='abdon', pair='senen', pair_at=(-6, -3),
+                        at=('embarcadero', 0, 0), r=380, need='a2>=camino', close='estacas', rect=(-11, -6, 10, 6),
+                        gates=[(-1, -7), (0, -7)],
+                        story='Una plataforma de tablas sobre la Ciénaga. Aquí paran las barcas blancas de la Catedral, '
+                              'y aquí viven los dos hermanos que las reman.'),
     'molino': dict(name='Prado del Molino', boss='bestia', at=('arena_molino', 0, 0), r=470, need='prado', close='niebla',
                    story='El prado al norte del molino de Brezal, donde las ovejas ya no pastan. Ahí duerme lo que fue Ruperto.'),
 }
@@ -180,12 +188,42 @@ DEFS = {
              'heal': ['(Rasca el suelo con la pezuña. No le gusta lo que bebes.)'],
              'kill': ['(Te huele un momento. Luego vuelve al centro del claro, cojeando.)'],
              'die': ['(Se arrodilla despacio, como si fuera a dormir.)']}),
+    # II-b: los Hermanos Sanguijuela, gemelos de los Palafitos. Crían sanguijuelas en tinajas («las niñas») y reman las
+    # barcas blancas de la Catedral: le llevan los niños que cantan y le venden «sangre de santo» (la de los que no
+    # cantan). Pelean juntos: Abdón te engancha con el garfio y te sujeta, y Senén te sangra mientras tanto. Si cae uno,
+    # el otro se enfurece (server_jefes: j_pair_down). pair_n: cómo se llaman los dos juntos (cartel y Diario).
+    'abdon': dict(
+        n='Abdón Sanguijuela, el Barquero', t='Rema las barcas blancas', hp=2000, dmg=46, spd=112, r=24, scale=1.85,
+        runes=5200, p2=0.5, retreat=False, pair_n='Los Hermanos Sanguijuela',
+        col=(92, 98, 86), col2=(196, 190, 170),
+        say={'start': ['¡Al agua con él, hermano!', 'Quieto. Quieto, que te engancho.'],
+             'p2': ['¡Senén! ¡Que se nos escapa!', '(Escupe al agua.) Se acabó remar despacio.'],
+             'heal': ['Bebe, bebe. Más sangre para las niñas.', '¡Senén, que se cura!'],
+             'grab': ['¡Te tengo! ¡Senén, ahora!', '¡Ya es tuyo, hermano!', 'Shhh. Quieto. Que no se derrame.'],
+             'rage': ['¡SENÉN! ¡Levanta, Senén!', 'Lo has matado... lo has MATADO...'],
+             'kill': ['Al agua. Ya lo recogerá la marea.', 'Este no canta. A la tinaja.'],
+             'die': ['Senén... rema tú... que yo no puedo...', 'La barca... que no se la lleve la marea...']}),
+    'senen': dict(
+        n='Senén Sanguijuela, el Sangrador', t='Cría las sanguijuelas', hp=1500, dmg=34, spd=168, r=17, scale=1.45,
+        runes=0, p2=0.5, retreat=False,
+        col=(110, 40, 44), col2=(214, 200, 176),
+        say={'start': ['Despacio, hermano, que se estropea la sangre.', 'Hola, hola. ¿Cantas? No importa: sangras.'],
+             'p2': ['¡Niñas! ¡A comer, niñas!', 'Mira qué venas... qué desperdicio.'],
+             'heal': ['Eso, bebe. Que la sangre se espese.', 'Más agua en la tinaja, más sangre para mí.'],
+             'drain': ['Shhh... ya está, ya está...', 'Qué venas... qué venas tan buenas...', 'Un cubo. Medio cubo más.'],
+             'rage': ['¿Abdón? ¿Abdón? ...Tú. TÚ.', 'Niñas... comed. Comedlo todo.'],
+             'kill': ['Para la Catedral. Sangre de santo, a peso.', 'Las niñas cenan bien esta noche.'],
+             'die': ['Las niñas... ¿quién les dará de comer a las niñas...?', 'Abdón... ¿remas tú...?']}),
 }
+
+# los jefes que pelean en pareja: el primero manda (su arena, su alma y su cartel); el segundo aparece con él
+PAIRS = {'abdon': 'senen'}
+PAIR_OF = {v: k for k, v in PAIRS.items()}
 
 # 2026-12-09 (usuario: «quitan poco, y sus patrones son simples»): el doble de daño y un 40% más de vida, combos que
 # enlazan (server_jefes.j_recover) y, con rabia, un ataque propio de cada jefe que solo sale en la fase 2:
 P2_MOVES = {'ulric': 'gransiega', 'gaspar': 'juicio', 'bestia': 'hambre', 'corvina': 'tormenta', 'ciervo': 'estampida',
-            'lisandro': 'caceria'}
+            'lisandro': 'caceria', 'abdon': 'ahogadilla', 'senen': 'plaga'}
 
 DEATH_T = 3.2      # lo que dura la caída del jefe antes de darte su alma
 
@@ -229,6 +267,16 @@ LORE = {
         epitaph='El Ciervo de Musgo se arrodilla y el musgo lo cubre del todo. En la cornamenta llevaba un trozo de cadena con '
                 'el sello del Rey: la cadena de un perro muy grande. No distinguía a un desertor de un cazador del Rey; '
                 'llevabas el gris de la Guardia.'),
+    'abdon': dict(
+        intro=[(None, '(Un hombre enorme amarra una barca blanca al embarcadero. Lleva un garfio de barquero tan largo como '
+                      'él, y un delantal de cuero manchado de algo que no es barro.)'),
+               ('Senén Sanguijuela', '¿Visita, hermano? Mira qué venas. Gordas como anguilas. Las niñas van a comer bien esta semana.'),
+               (None, 'La Catedral paga por los que cantan. Por los que no cantan paga Senén, a peso. Tú no tienes cara '
+                      'de cantar.')],
+        lore='Gemelos de los Palafitos. Crían sanguijuelas en tinajas y reman las barcas blancas de la Catedral: le llevan '
+             'los niños que cantan y le venden lo demás como «sangre de santo».',
+        epitaph='Los Hermanos Sanguijuela caen en las tablas del embarcadero, juntos, como cayeron juntos al mundo. En las '
+                'tinajas, las sanguijuelas siguen gordas y rojas, y todavía no saben que ya no las va a alimentar nadie.'),
     'corvina': dict(
         intro=[(None, 'Así que tú eres el desertor. Mis cuervos te han seguido desde Espigal. Te imaginaba más alto.'),
                (None, 'Esos dos niños iban a la Perrera Real. El perro del Rey tiene hambre, y el Rey no deja que pase hambre.'),
@@ -284,6 +332,13 @@ SCENES = {
         dict(say=1, cam=('boss', 1.4), walk=(20, -70), face='player', pose='walk', fx=['olfatea']),
         dict(t=2.2, cam=('boss', 1.5), pose='summon', fx=['brama', 'flores']),
         dict(say=2, cam=('mid', 1.2), face='player', pose='stab_w', fx=['raices']),
+    ],
+    'abdon': [
+        dict(t=3.0, cam=('boss', 1.3), at=(-170, 140), face=1.57, pose='kneel', fx=['amarra']),
+        dict(say=0, cam=('boss', 1.3), face='player', pose='rise'),
+        dict(say=1, cam=('pair', 1.4), face='player', pose='idle', fx=['tinaja']),
+        dict(say=2, cam=('boss', 1.3), walk=(-80, 40), face='player', pose='walk'),
+        dict(t=1.8, cam=('mid', 1.2), face='player', pose='hook_w', fx=['garfio']),
     ],
     'lisandro': [
         dict(t=3.0, cam=('boss', 1.35), at=(40, -40), face='away', pose='kneel', fx=['roer']),

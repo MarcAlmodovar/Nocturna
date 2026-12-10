@@ -1921,6 +1921,14 @@ def draw_unique_weapon(s, cat, x, y, a, k=1.0):
         for f in (-4, 8, 18):
             pygame.draw.circle(s, moss, (int(P(f, 1)[0]), int(P(f, 1)[1])), W_(3))
         return P(44, -2)
+    if cat == 'u_garfio':
+        # el garfio de barquero de Abdón Sanguijuela: pértiga larga y oscura de agua, gancho de hierro y una punta
+        pygame.draw.line(s, (76, 62, 46), P(-16), P(38), W_(3))
+        pygame.draw.line(s, (110, 92, 66), P(-16, -1), P(38, -1), 1)
+        pygame.draw.line(s, (90, 90, 96), P(38), P(48), W_(2))
+        pygame.draw.lines(s, (120, 120, 128), False, [P(40), P(42, 6), P(38, 10), P(34, 8)], W_(2))
+        pygame.draw.line(s, (150, 40, 40), P(36, 9), P(34, 8), W_(1))
+        return P(48)
     if cat == 'u_estoque':
         # el estoque de Lady Corvina: hoja fina y larga, cazoleta de lazo negro y una pluma atada al pomo
         pygame.draw.line(s, (30, 26, 34), P(-8), P(4), W_(3))

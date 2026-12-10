@@ -10,7 +10,8 @@ Leyenda propia de estos planos (además de la de planos.py):
   A altar   o pozo    g mies   - | valla   L tronco caído   1 2 3 lo que se mira (sobre suelo, sin nada encima)
 """
 from data import (T_FLOOR, D_GALLOWS, D_CART, D_BARS, D_RACK, D_TABLE, D_CRATES, D_BARREL, D_HAY, D_SIGN, D_BENCH, D_LAMP,
-                  D_ALTAR, D_WELL, D_CROPS, D_FENCE_H, D_FENCE_V, D_LOG, D_GIANTTREE)
+                  D_ALTAR, D_WELL, D_CROPS, D_FENCE_H, D_FENCE_V, D_LOG, D_GIANTTREE, D_BOAT, D_STAKE, D_JARS, D_REEDS,
+                  T_BRIDGE, T_SHALLOW, T_DEEP)
 
 PLANS = {}
 LOCAL = {}
@@ -206,3 +207,49 @@ site('carro_volcado', 'El Carro Volcado', """
      at=(1907, 3738), kinds=['lobo', 'lobo', 'lobo'],
      looks={'1': ('El carro de la Cosecha', 'Volcado y comido por el musgo. La jaula está abierta, y la cerradura está '
                   'forzada desde dentro. En los barrotes hay marcas de dientes pequeños. No de lobo.')})
+
+
+# =========================================================================================== Acto II: la Ciénaga
+# II-b (2026-12-10): el embarcadero de los Hermanos Sanguijuela, junto al Camino de la Ciénaga, entre los Palafitos y la
+# Ciudad hundida. Una plataforma de tablas sobre estacas, rodeada de agua honda: se entra por la pasarela del norte, y
+# la pelea (jefes.ARENAS['embarcadero']) se cierra ahí. Leyenda propia: = tablas   Q barca blanca   I estaca
+# Z tinaja de sanguijuelas (no j: es el faro de client_casas)   ^ juncos   (V jaula, & garfios, l farol, k cajas, u barril, sobre las tablas)
+_TABLAS = {'Q': (T_DEEP, D_BOAT), 'I': (T_SHALLOW, D_STAKE), 'Z': (T_BRIDGE, D_JARS), '^': (None, D_REEDS),
+           'V': (T_BRIDGE, D_BARS), '&': (T_BRIDGE, D_RACK), 'l': (T_BRIDGE, D_LAMP), 'k': (T_BRIDGE, D_CRATES),
+           'u': (T_BRIDGE, D_BARREL), '1': (T_BRIDGE, 0), '2': (T_BRIDGE, 0), '3': (T_BRIDGE, 0)}
+
+site('embarcadero', 'El Embarcadero de los Sanguijuela', """
+ ^T^  ^ ^ ^^  ^^ ,,  ^  ^^  ^T   ^^^
+     T  ^      ^ ,, ^             ^ 
+      ^ ^^^T^^  ^,,   ^ T  ^^^^  T^ 
+~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~
+~~I~~~~~I~~~~I~~~==~~~~I~~~~I~~~~I~~
+wwwwwwwwwwwwwwwww==wwwwwwwwwwwwwwwww
+wwwwwwwl====================lwwwwwww
+wwwwwww=ZZ====&==========VV==wwwwwww
+wwwwwIw=Z=2==============1===wIwwwww
+wwwwwww======================wwwwwww
+wwwwwww======================wwwwwww
+wwIwwww======================wwwwIww
+wwwwwww======================wwwwwww
+wwwwwIw======================wwwwwww
+wwwwwww======================wIwwwww
+wwwwwww======================wwwwwww
+wwwwwww======================wwwwwww
+wwwwwww==k=================u=wwwwwww
+wwwwIwwl====3===============lwwIwwww
+wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+wwwwwwwwwwwwQwwwwwwwIwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwwwwwwwwwwwQwwwwwIwwwww
+wwwIwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwwwIwwwwwwwwwwwwwwwwwww
+""", 'Una plataforma de tablas sobre la Ciénaga, al final de una pasarela. Aquí paran las barcas blancas de la Catedral '
+     'cada luna nueva, y aquí viven los dos hermanos que las reman.',
+     at=(1925, 1300), marks=_TABLAS, spur=(-1, -12),
+     looks={'1': ('La jaula', 'Una jaula de las de llevar cerdos al mercado, con paja limpia y un cuenco de agua. En los '
+                  'barrotes alguien ha atado cintas de colores, como en una feria. Dentro no hay nadie. Esta luna, no.'),
+            '2': ('Las tinajas', 'Tinajas de barro llenas de agua negra. Cuando te acercas, el agua se mueve sola: '
+                  'cientos de sanguijuelas gordas como dedos, que suben por las paredes hacia tu calor. En la tapa, con '
+                  'tiza: «Niñas. No dar de comer después de oscurecer».'),
+            '3': ('La barca blanca', 'Una barca larga, encalada hasta la quilla para que se vea de noche. En la proa, la '
+                  'llama roja de la Iglesia. Bajo la lona huele a cera y a miedo.')})

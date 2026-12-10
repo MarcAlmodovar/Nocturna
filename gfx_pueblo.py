@@ -4,7 +4,7 @@ tablones, yunques, huertos de hierbas y bancales. Se dibujan como la decoración
 import pygame
 from data import (D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_BENCH, D_SIGN,
                   D_ANVIL, D_HERBS, D_CROPS, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS, D_BED, D_TABLE, D_HEARTH, D_SHELF,
-                  D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH)
+                  D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH, D_BOAT, D_STAKE)
 import math
 import random
 from gfx import shade
@@ -30,7 +30,8 @@ def prop(d, r, v):
          D_HAY: _hay, D_CART: _cart, D_LAMP: _lamp, D_BENCH: _bench, D_SIGN: _sign, D_ANVIL: _anvil, D_HERBS: _herbs,
          D_CROPS: _crops, D_FOUNTAIN: _fountain, D_DUMMY: _dummy, D_RACK: _rack, D_JARS: _jars,
          D_BED: _bed, D_TABLE: _table, D_HEARTH: _hearth, D_SHELF: _shelf, D_PEDESTAL: _pedestal, D_ALTAR: _altar,
-         D_PORTCULLIS: _portcullis, D_GALLOWS: _gallows, D_LEVER: _lever, D_BARS: _bars, D_PERCH: _perch}[d]
+         D_PORTCULLIS: _portcullis, D_GALLOWS: _gallows, D_LEVER: _lever, D_BARS: _bars, D_PERCH: _perch,
+         D_BOAT: _boat, D_STAKE: _stake}[d]
     return f(r, v)
 
 
@@ -662,4 +663,52 @@ def _crops(r, v):
                 pygame.draw.line(s, (130, 180, 100), (x, y + 1), (x, y - 5), 2)
             else:
                 pygame.draw.line(s, (180, 170, 80), (x, y + 1), (x + 1, y - 6), 1)
+    return ([(s, False)], ax, ay)
+
+
+def _boat(r, v):
+    """La barca blanca de la Catedral (Acto II): larga y estrecha, encalada para que se vea de noche en la Ciénaga, con
+    la llama roja de la Iglesia pintada en la proa. En medio, una lona tapa lo que lleva; los remos, recogidos."""
+    W_, H_ = 132, 64
+    ax, ay = 66, 46
+    s = _surf(W_, H_)
+    pygame.draw.ellipse(s, (20, 40, 46, 90), (ax - 62, ay - 8, 124, 20))                 # su sombra en el agua
+    hull = [(ax - 60, ay - 14), (ax - 44, ay - 4), (ax + 40, ay - 4), (ax + 60, ay - 18), (ax + 52, ay - 22),
+            (ax - 52, ay - 22)]
+    white, white_d = (226, 224, 214), (176, 172, 160)
+    pygame.draw.polygon(s, white_d, [(x, y + 4) for x, y in hull])
+    pygame.draw.polygon(s, white, hull)
+    pygame.draw.line(s, (150, 146, 134), (ax - 50, ay - 12), (ax + 50, ay - 12), 1)         # las tablas
+    pygame.draw.polygon(s, (120, 96, 66), [(ax - 50, ay - 22), (ax + 50, ay - 22), (ax + 44, ay - 28), (ax - 46, ay - 28)])
+    pygame.draw.line(s, (246, 244, 236), (ax - 52, ay - 22), (ax + 52, ay - 22), 2)         # la borda, recién encalada
+    for x in (ax - 26, ax + 18):                                                             # bancos de los remeros
+        pygame.draw.rect(s, (98, 78, 54), (x, ay - 28, 6, 6))
+    pygame.draw.polygon(s, (188, 178, 150), [(ax - 14, ay - 26), (ax + 12, ay - 26), (ax + 8, ay - 40), (ax - 10, ay - 40)])
+    pygame.draw.line(s, (150, 140, 116), (ax - 2, ay - 40), (ax - 1, ay - 26), 1)            # la lona, atada
+    for x in (ax - 12, ax + 10):
+        pygame.draw.line(s, (120, 100, 70), (x, ay - 30), (x - 2, ay - 22), 1)
+    pygame.draw.polygon(s, (176, 40, 34), [(ax + 47, ay - 9), (ax + 52, ay - 19), (ax + 55, ay - 10)])   # la llama de la proa
+    pygame.draw.polygon(s, (230, 120, 60), [(ax + 50, ay - 10), (ax + 52, ay - 15), (ax + 53, ay - 10)])
+    for sd in (-1, 1):                                                                       # los remos
+        pygame.draw.line(s, (110, 84, 56), (ax - 30 + sd * 4, ay - 25), (ax - 44 + sd * 26, ay + 6), 2)
+    return ([(s, False)], ax, ay)
+
+
+def _stake(r, v):
+    """Una estaca del Camino de la Ciénaga: los Sanguijuela marcan la ruta de las barcas con estacas y un trapo blanco
+    en la punta, para verla de noche."""
+    W_, H_ = 24, 58
+    ax, ay = 12, 52
+    s = _surf(W_, H_)
+    lean = r.uniform(-3, 3)
+    pygame.draw.ellipse(s, (20, 40, 46, 80), (ax - 9, ay - 3, 18, 7))
+    pygame.draw.line(s, (70, 54, 38), (ax, ay), (ax + lean, ay - 44), 5)
+    pygame.draw.line(s, (104, 82, 56), (ax - 1, ay), (ax - 1 + lean, ay - 44), 1)
+    pygame.draw.polygon(s, (70, 54, 38), [(ax - 2 + lean, ay - 44), (ax + 2 + lean, ay - 44), (ax + lean, ay - 50)])
+    for k in range(3):                                                                       # la cuerda
+        y = ay - 30 - k * 3
+        pygame.draw.line(s, (150, 132, 96), (ax - 3 + lean * 0.7, y), (ax + 3 + lean * 0.7, y + 1), 1)
+    pygame.draw.polygon(s, (232, 230, 220), [(ax + 2 + lean, ay - 40), (ax + 11 + lean, ay - 37), (ax + 9 + lean, ay - 33),
+                                             (ax + 2 + lean, ay - 35)])
+    pygame.draw.line(s, (40, 60, 50), (ax - 3, ay - 2), (ax + 3, ay - 1), 1)                  # el agua contra la estaca
     return ([(s, False)], ax, ay)

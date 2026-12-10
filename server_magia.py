@@ -233,6 +233,8 @@ class MagiaMixin:
                 x, y = p.x + math.cos(a + math.pi / 2) * o * 44 - ca * 10, p.y + math.sin(a + math.pi / 2) * o * 44 - sa * 10 - 10
                 pr = self.add_pproj(p, mv.get('pk', 'daga_luz'), a, 1, base, elem or 'sagrado', life=2.6, r=8)
                 pr['x'], pr['y'] = x, y
+                if mv.get('drain'):
+                    pr['drain'] = mv['drain']
                 pr['frz'] = 0.35 + 0.18 * i + self.rnd.uniform(0, 0.12)
                 self.mg_dag.append({'pr': pr, 't': pr['frz'], 'p': p.id})
         elif t == 'tithe':

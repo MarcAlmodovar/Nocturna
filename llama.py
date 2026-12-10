@@ -12,18 +12,38 @@ Etapas (se guardan en la partida como 'acto2'):
 - 'odo': Odo y Garza se esconden en la Oveja Negra, en Brezal. Fermín y Fermina lo cuentan.
 - 'palafitos': le has dicho a Odo que irás a los Palafitos a contárselo a Marisma, la abuela de Garza.
 - 'camino': Marisma te ha hablado de las barcas blancas y de los Hermanos Sanguijuela (II-b).
+- 'barcas': han caído los Hermanos Sanguijuela en su embarcadero (jefes.py, arena 'embarcadero').
+- 'libro': has mirado en la barca blanca: sacas a Pardal de la jaula y te llevas el libro de cargas.
 """
-STAGES = ['nada', 'odo', 'palafitos', 'camino']
+STAGES = ['nada', 'odo', 'palafitos', 'camino', 'barcas', 'libro']
 IDX = {s: i for i, s in enumerate(STAGES)}
 
 # los momentos en que Odo y Garza están en Brezal (client_vecinos: 'only')
-EN_BREZAL = ['odo', 'palafitos', 'camino']
+EN_BREZAL = ['odo', 'palafitos', 'camino', 'barcas', 'libro']
+# desde que vuelve Pardal (II-b) hasta el final (las etapas que se añadan después también cuentan)
+DESDE_LIBRO = STAGES[STAGES.index('libro'):]
 
 GOALS = {
     'odo': 'Busca al monje escondido en la Oveja Negra, en Brezal',
     'palafitos': 'Ve a los Palafitos, en la Ciénaga, y busca a Marisma',
     'camino': 'Busca las barcas blancas en el Camino de la Ciénaga',
+    'barcas': 'Mira en la barca blanca del embarcadero',
 }
+
+# II-b: lo que hay en la barca blanca (marca 3 del plano del embarcadero, sitios.py). Pardal es el hijo de Fidel, el
+# anguilero de los Palafitos, que les vendía anguilas a los Sanguijuela para cebar las sanguijuelas.
+BARCA = [
+    ('La barca blanca', '(Bajo la lona hay una jaula de mimbre, de las de llevar gallinas. Dentro, un niño de diez años con '
+                        'una vela apagada entre las manos, que no te mira.)'),
+    ('Pardal', 'No he cantado. No he cantado nada, de verdad. Senén dice que si no canto me toca la tinaja.'),
+    ('Pardal', '...¿Se han muerto? ¿Los dos? Entonces me voy a casa. Mi padre es Fidel, el de las anguilas. Él les vendía '
+             'las anguilas. No sabía para qué eran.'),
+    ('La barca blanca', '(Debajo del banco del remero, envuelto en hule, hay un libro de cargas. Letra de monje, '
+                        'cuidadosa. Cada luna nueva, lo mismo:)'),
+    ('Libro de cargas', '«Al Muelle de la Catedral, para el Hermano Bastian: tres niños que cantan; doce cubos de sangre de '
+                        'santo. Pagado en cera bendita.» Y en el margen, con otra letra: «La Madre pide más. Siempre más.»'),
+]
+GOAL_LIBRO = None          # II-c/II-d: el camino sigue hacia la Catedral
 
 # lo que se dice al elegir la opción (quién, frase), en orden; el cliente lo pasa con [E]
 ACEPTA_ODO = [

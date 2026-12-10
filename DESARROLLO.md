@@ -76,7 +76,7 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   1. ✔ (falta que lo pruebe el usuario) II-a: tras vencer a Lisandro, el **Hermano Odo** llega a Brezal huyendo de la Catedral con **Garza**, una niña de los
      Palafitos que la Iglesia se llevaba («los que cantan bien»). Te pide ayuda: misión en el Diario. Los Palafitos con
      su historia.
-  2. II-b: el Camino de la Ciénaga y **los Hermanos Sanguijuela** (jefe 7).
+  2. ✔ (falta que lo pruebe el usuario) II-b: el Camino de la Ciénaga y **los Hermanos Sanguijuela** (jefe 7).
   3. II-c: la Ciénaga llena de sitios con historia, ecos y vida (como el Acto I).
   4. II-d: la Necrópolis y **Osric, el Sepulturero Mayor** (jefe 9) en sus puertas.
   5. II-e: la Catedral de la Llama Velada: **Bastian, el Inquisidor** (jefe 10) en la nave, el **laboratorio de santos
@@ -252,6 +252,28 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-10** — **Acto II, II-b: los Hermanos Sanguijuela** (`server_sanguijuela.py`, `client_sanguijuela.py`).
+  - **El embarcadero** (`sitios.py`, junto al Camino de la Ciénaga entre los Palafitos y la Ciudad hundida): una
+    plataforma de tablas sobre agua honda, con la pasarela al norte, tinajas de sanguijuelas, la jaula de los niños,
+    garfios colgados y dos barcas blancas amarradas. Piezas nuevas: la barca blanca (`D_BOAT`, encalada, con la llama
+    roja de la Iglesia en la proa) y las estacas del camino con su trapo blanco (`D_STAKE`), en `gfx_pueblo.py`.
+  - **Jefe 7, en pareja** (primer jefe doble: `jefes.ARENAS[...]['pair']`, `jefes.PAIRS`). Abdón, el Barquero (grande,
+    calvo, botas de pescador), con el garfio: lo echa muy lejos y, si te engancha, te arrastra y **te sujeta** (no te
+    mueves, ni ruedas ni atacas; se ve la cuerda) mientras **Senén**, el Sangrador (flaco, capucha granate), corre a
+    **sangrarte**: cada mordisco te quita vida y se la da a él. Abdón también barre, da con el remo, embiste y te echa
+    una red que te frena; Senén pincha con la lanceta, te tira sanguijuelas (las que muerden le curan) y salta atrás
+    si te pegas. Con rabia: la ahogadilla de Abdón (salta y caen las tablas) y la tinaja que vuelca Senén (sanguijuelas
+    en corro). **Si cae uno, el otro se arrodilla junto a él y se levanta enfurecido** (Senén, además, se bebe una
+    tinaja). Dos barras de vida. Se cierra con estacas y redes en la pasarela. Si pierdes, vuelven los dos.
+  - Presentación con los dos hablando, caras diseñadas (gemelos: la misma cara, uno gordo y otro chupado), alma
+    «Tinaja de los Sanguijuela» → el **Garfio del Barquero** o el hechizo **Las niñas de Senén** (sanguijuelas que te
+    devuelven lo que chupan).
+  - **Después**: en la barca blanca, [E] → **Pardal**, el hijo de Fidel el anguilero, en una jaula (no cantó), y el
+    **libro de cargas** («Al Muelle de la Catedral, para el Hermano Bastian: tres niños que cantan; doce cubos de sangre
+    de santo... La Madre pide más»). Pardal vuelve a los Palafitos; Fidel, Marisma, Odo y Garza lo comentan. Misión
+    «Las barcas blancas». Etapas nuevas del Acto II: 'barcas' y 'libro' (`llama.py`).
+  - Prueba nueva `pruebas/t_sanguijuela.py`. Batería entera bien (fuzz ERRS 0 dos veces); puestas al día `t_sitios` (11
+    sitios) y `t_lisandro` (tras Lisandro, los vecinos ya están en la etapa de Odo).
 - **2026-12-10** — **Acto II, II-a: el Hermano Odo y Garza** (`llama.py`, `server_llama.py`, `client_llama.py`). Al caer
   Lisandro, la historia del Acto II pasa a 'odo': Odo y Garza se esconden junto a la Oveja Negra, en Brezal, y la misión
   «La niña que cantaba» se abre en el Diario. Odo cuenta su historia en seis frases (maestro del coro de la Catedral;

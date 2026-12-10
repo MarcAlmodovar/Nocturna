@@ -494,6 +494,12 @@ VECINOS['brezal'] += [
                            'Ciénaga. Pregunta por Marisma.',
                            'Garza no ha hablado desde que salimos. Solo tararea. La canción de la Santa. No sé quitársela.',
                            'Si ves barcas blancas, no te acerques. Las reman los Hermanos Sanguijuela.'],
+             'libro': ['Un libro de cargas... déjame verlo. Es la letra del Hermano Bastian, el Inquisidor de la '
+                       'Catedral. Él firmaba las listas del coro.',
+                       '«La Madre pide más.» Lo decía igual en los ensayos: más alto, más limpio, más. Nunca era '
+                       'suficiente para la Santa.',
+                       'Si sigues el camino de las barcas, llegarás al Muelle de la Catedral. No vayas sin estar '
+                       'preparado. Bastian no es un barquero.'],
              'camino': ['¿Marisma vive? Gracias a la Llama. ...Perdón. Ya no sé a quién dar las gracias.',
                         '¿Los Hermanos Sanguijuela? Los vi en el muelle de la Catedral. Descargaban niños y cubos de '
                         'sangre. El Pontífice los saludaba por su nombre.',
@@ -503,7 +509,10 @@ VECINOS['brezal'] += [
          lines=['(Garza no te mira. Tararea muy bajito una canción sin letra.)',
                 '(Se esconde detrás de Odo. Tiene cera seca en el pelo y en las uñas.)'],
          by={'camino': ['(Cuando le dices que su abuela la espera, Garza deja de tararear y te mira por primera vez.)',
-                        '...¿La abuela ha hecho sopa de anguila? Odio la sopa de anguila. ...¿Ha hecho?']}),
+                        '...¿La abuela ha hecho sopa de anguila? Odio la sopa de anguila. ...¿Ha hecho?'],
+             'libro': ['¿Pardal? ¿Pardal ha vuelto? (Se le escapa una sonrisa.) Pardal canta fatal. Le dije que no '
+                       'cantara nunca, nunca, nunca.',
+                       '(Ha vuelto a tararear, pero ya no es la canción de la Santa. Es otra, más vieja, de la Ciénaga.)']}),
 ]
 _BY_ODO = {
     'fermina': {'odo': ['En el cuarto de arriba tengo a un monje y a una niña. Si alguien pregunta, son mis sobrinos. '
@@ -524,12 +533,35 @@ for _v in VECINOS['palafitos']:
                                   '¿Vienes de Brezal? ¿Qué se te ha perdido en la Ciénaga?'],
                     'camino': ['Garza está viva. Lo digo en voz alta para creérmelo. Garza está viva.',
                                'Las barcas blancas vienen por el Camino de la Ciénaga, el de las estacas. Si vas, que '
-                               'no te vean llegar.']}
+                               'no te vean llegar.'],
+                    'barcas': ['Dicen que en el embarcadero de los Sanguijuela ya no hay luz. ¿Has sido tú? ...Que la '
+                               'marea te lo pague, porque yo no puedo.'],
+                    'libro': ['¿Pardal, el de Fidel? ¡Toda la Ciénaga lo daba por perdido! Esta noche hay sopa de '
+                              'anguila en todas las casas, quieran o no.',
+                              '¿Un libro? Yo no sé leer. Pero si lo escribió la Iglesia, quémalo cuando acabes. Es lo '
+                              'que ellos hacen con lo nuestro.']}
     if _v['k'] == 'anguilero':
         _v['by'] = {'camino': ['Las barcas blancas pasan por delante de mi casa cada luna nueva. Yo apago el candil y '
                                'no miro. Que la Llama me perdone. O que no.',
                                'Los Sanguijuela me compran anguilas para cebar las sanguijuelas. Nunca les he cobrado de '
-                               'más. Nunca me he atrevido.']}
+                               'más. Nunca me he atrevido.',
+                               'Mi chico, Pardal, lleva tres días sin volver de las nasas. Se habrá ido con los de la otra '
+                               'orilla. Seguro que sí.'],
+                    'libro': ['Me lo has traído. Me lo has traído de una jaula, y yo les vendía anguilas para cebar a '
+                              'esos bichos. Para cebarlos con mi hijo.',
+                              'No tengo nada que darte. Toma una anguila. ...No, toma dos.',
+                              'Ya no vendo anguilas a nadie de la Iglesia. Que vengan a pedírmelas.']}
+        _v['by']['barcas'] = _v['by']['camino']
+
+# II-b: Pardal, el hijo de Fidel, vuelve a casa desde la barca blanca de los Sanguijuela
+VECINOS['palafitos'].append(
+    dict(k='pardal', name='Pardal', route=[('6', 1, 2), ('6', -1, 2)], wait=(2, 6), only=set(_LL.DESDE_LIBRO),
+         look=_look(S3, (96, 104, 84), (70, 72, 60), hair=(46, 36, 28), scale=0.7),
+         lines=['No he cantado. Ni una vez. Senén me pellizcaba para que cantara y yo nada. Mi padre dice que soy tonto. '
+                'Mi padre llora mucho desde que he vuelto.',
+                'En la barca había otros dos, más pequeños. Se los llevaron antes, en la barca de delante, a la Catedral. '
+                'Cantaban muy bien.',
+                '(Pardal te enseña a coger una anguila con las manos. Se le escapa. Se ríe por primera vez.)']))
 
 # los niños, en la celda del Castillo Gris (solo mientras están presos)
 _kid = {v['k']: v for v in VECINOS['brezal'] if v['k'] in ('nico', 'liebre')}

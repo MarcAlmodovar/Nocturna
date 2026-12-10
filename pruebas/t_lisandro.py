@@ -221,7 +221,7 @@ run(30)
 shot('L_hud')
 # --- el Diario, Brezal y Mirla
 assert g.qs_status(MS.QUEST_BY_KEY['perrera']) == 'done'
-assert g.vc_beat() == 'lisandro'
+assert g.vc_beat() == 'odo'          # al caer Lisandro empieza el Acto II: Odo llega a Brezal (llama.py)
 g.mg_met = True
 g.mg_open_mirla()
 assert g.mg_mirla['line'] == 'don', g.mg_mirla

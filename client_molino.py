@@ -44,7 +44,9 @@ class MolinoUI:
                  'lisandro': ['corvina', 'vuelta', 'hecho', 'prado'],
                  'odo': ['lisandro', 'corvina', 'vuelta', 'hecho', 'prado'],
                  'palafitos': ['odo', 'lisandro', 'corvina', 'vuelta', 'hecho', 'prado'],
-                 'camino': ['palafitos', 'odo', 'lisandro', 'corvina', 'vuelta', 'hecho', 'prado']}
+                 'camino': ['palafitos', 'odo', 'lisandro', 'corvina', 'vuelta', 'hecho', 'prado'],
+                 'barcas': ['camino', 'palafitos', 'odo', 'lisandro', 'corvina', 'vuelta', 'hecho', 'prado'],
+                 'libro': ['barcas', 'camino', 'palafitos', 'odo', 'lisandro', 'corvina', 'vuelta', 'hecho', 'prado']}
 
     def vc_shown(self, n):
         b = self.vc_beat()
@@ -115,7 +117,8 @@ class MolinoUI:
         got = self.qs_tracked_goal()           # la misión que sigues en el Diario (client_misiones.py)
         fight = next((k for k, state, _ in (self.me.get('ja') or []) if state == 1), None)
         if fight:
-            got = ('Derrota a ' + jefes.DEFS[jefes.ARENAS[fight]['boss']]['n'], None)
+            D_ = jefes.DEFS[jefes.ARENAS[fight]['boss']]
+            got = ('Derrota a ' + (D_['pair_n'][0].lower() + D_['pair_n'][1:] if D_.get('pair_n') else D_['n']), None)
         if not got:
             return
         goal, tgt = got

@@ -24,6 +24,7 @@ from server_plantas import PlantasMixin
 from server_fauna import FaunaMixin
 from server_puestos import PuestosMixin
 from server_llama import LlamaMixin
+from server_sanguijuela import SanguijuelaMixin
 from server_caminos import CaminosMixin
 import jefes as _J
 J_POSE_STAG = _J.POSE_ID['stagger']
@@ -240,7 +241,8 @@ class Ent:
 
 # =================================================================== mundo
 class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin, MagiaMixin, ArmasMixin, PrologoMixin, CasasMixin, MolinoMixin, CastilloMixin,
-            PerreraMixin, DonesMixin, PlantasMixin, FaunaMixin, CaminosMixin, PuestosMixin, LlamaMixin):
+            PerreraMixin, DonesMixin, PlantasMixin, FaunaMixin, CaminosMixin, PuestosMixin, LlamaMixin,
+            SanguijuelaMixin):
     def __init__(self, gm, mode, speed, players, hub=False):
         self.gm = gm
         self.mode = mode
@@ -4312,7 +4314,11 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
                                 break
                             ang = math.atan2(pr['vy'], pr['vx'])
                             far = math.hypot(e.x - pr['ox'], e.y - pr['oy'])
+                            hp0 = e.hp
                             self.player_hit(owner, e, pr['dmg'], pr['elem'], ang, 90)
+                            if pr.get('drain') and e.hp < hp0:
+                                self.heal(owner, (hp0 - max(0, e.hp)) * pr['drain'])      # el hechizo de las sanguijuelas
+                                self.ev('jdrain', int(e.x), int(e.y), int(owner.x), int(owner.y))
                             if pr.get('mark') and isinstance(e, Ent):
                                 e.status['mark'] = [8.0, 0]
                             if pr['pierce'] <= 0:
@@ -4334,9 +4340,13 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
                             self.ev('spark', int(pr['x']), int(pr['y']))
                             break
                         if isinstance(v, Player):
-                            self.hurt_player(v, pr['dmg'], pr['elem'], src, math.cos(ang) * 120, math.sin(ang) * 120)
+                            got = self.hurt_player(v, pr['dmg'], pr['elem'], src, math.cos(ang) * 120, math.sin(ang) * 120)
                             if pr.get('slow'):
                                 v.status['slow'] = [2.0, 0.5]
+                            if pr.get('drain') and got and src is not None and src.alive:
+                                # una sanguijuela de Senén: lo que te chupa se lo da a él (server_sanguijuela.py)
+                                src.hp = min(src.mhp, src.hp + got * pr['drain'])
+                                self.ev('jdrain', int(v.x), int(v.y), int(src.x), int(src.y))
                         else:
                             v.hp -= pr['dmg']
                             if v.hp <= 0:

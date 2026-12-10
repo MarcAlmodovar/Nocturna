@@ -13,6 +13,7 @@ import random
 
 from data import *
 import jefes as J
+from server_sanguijuela import SG
 
 TAU = math.tau
 
@@ -26,6 +27,7 @@ class JefesMixin:
         self.j_done = set(k for k in done if k in J.DEFS)     # jefes vencidos (se guarda)
         self.j_seen = set(k for k in seen if k in J.DEFS) | self.j_done     # jefes ya presentados (se guarda)
         self.j_boss = {}       # arena -> id del jefe puesto
+        self.j_pair = {}       # arena -> id del segundo jefe, si pelean dos (server_sanguijuela.py)
         self.j_fight = {}      # arena -> {'ps': ids de jugadores dentro, 't': tiempo}
         self.j_dag = []        # dagas de luz que esperan para lanzarse
         self.j_reward = []     # almas y runas pendientes de dar (al terminar la animación de muerte)
@@ -39,10 +41,18 @@ class JefesMixin:
 
     def j_spawn(self, k):
         a = J.ARENAS[k]
-        D = J.DEFS[a['boss']]
+        b = self.j_make(k, a['boss'], a['x'], a['y'] - 60)
+        self.j_boss[k] = b.id
+        if a.get('pair'):
+            self.j_spawn_pair(k)
+        return b
+
+    def j_make(self, k, kind, x, y):
+        D = J.DEFS[kind]
         import sys
         Ent = sys.modules[type(self).__module__].Ent
-        b = Ent(self.nid(), a['boss'], a['x'], a['y'] - 60, 1, BOSSES[a['boss']], 'e', boss=True)
+        b = Ent(self.nid(), kind, x, y, 1, BOSSES[kind], 'e', boss=True)
+        b.home = (x, y)
         b.sb = True
         b.arena = k
         b.base_hp, b.base_dmg = D['hp'], D['dmg']
@@ -53,7 +63,6 @@ class JefesMixin:
         b.active = True
         self.j_reset_boss(b)
         self.ents[b.id] = b
-        self.j_boss[k] = b.id
         return b
 
     def j_scale(self):
@@ -62,7 +71,7 @@ class JefesMixin:
 
     def j_reset_boss(self, b):
         a = J.ARENAS[b.arena]
-        b.x, b.y = a['x'], a['y'] - 60
+        b.x, b.y = getattr(b, 'home', (a['x'], a['y'] - 60))
         b.hp = b.mhp
         b.p2 = False
         b.gen = None
@@ -100,24 +109,24 @@ class JefesMixin:
                 continue
             if not self.j_open(a):
                 # todavía no toca (la historia no ha llegado): ni jefe ni niebla
-                b = self.j_get(k)
-                if b is not None and k not in self.j_fight:
-                    del self.ents[b.id]
-                    self.j_boss.pop(k, None)
+                if self.j_members(k) and k not in self.j_fight:
+                    self.j_drop(k)
                 continue
             ax, ay, R = a['x'], a['y'], a['r']
             near = any(abs(p.x - ax) < R + 1800 and abs(p.y - ay) < R + 1800 for p in pl)
-            b = self.j_get(k)
+            mem = self.j_members(k)
+            b = mem[0] if mem else None
             F = self.j_fight.get(k)
             if near and b is None and F is None:
                 b = self.j_spawn(k)
+                mem = self.j_members(k)
             elif not near and b is not None and F is None:
-                del self.ents[b.id]
-                self.j_boss.pop(k, None)
+                self.j_drop(k)
                 continue
             if b is None:
                 continue
-            b.active = True
+            for m in mem:
+                m.active = True
             if F is None:
                 if a.get('close') == 'niebla':
                     # nadie dentro: la niebla no deja pasar sin [E]
@@ -161,6 +170,9 @@ class JefesMixin:
         if need.startswith('cg>='):                  # etapas del castillo (castillo.py)
             import castillo as CG
             return hasattr(self, 'cg') and CG.IDX[self.cg] >= CG.IDX[need[4:]]
+        if need.startswith('a2>='):                  # etapas del Acto II (llama.py)
+            import llama as LL
+            return hasattr(self, 'a2_stage') and LL.IDX[self.a2_stage()] >= LL.IDX[need[4:]]
         return self.mol_reached(need) if hasattr(self, 'mol_reached') else False
 
     def j_hold(self, k):
@@ -188,7 +200,7 @@ class JefesMixin:
         if k is None:
             return False
         a = J.ARENAS[k]
-        b = self.j_get(k) or self.j_spawn(k)
+        b = self.j_get(k) or self.j_get_pair(k) or self.j_spawn(k)
         F = self.j_fight.get(k)
         if F and p.id in F['ps']:
             return False
@@ -221,22 +233,26 @@ class JefesMixin:
                 q.iframe = max(q.iframe, dur)
             b.gen = self.jm_scene(b, J.scene(b.kind, lines))
             b.skip = False
+            self.j_pair_begin(b, ps, J.scene(b.kind, lines))
         else:
             self.j_say(b, 'start')
             b.gen = self.jm_intro(b)
+            self.j_pair_begin(b, ps, None)
         b.wait = 0.0
 
     def j_end(self, k, b, won):
         self.j_fight.pop(k, None)
         self.j_dag = [d for d in self.j_dag if d.get('arena') != k]
         self.ev('jfight', k, b.id if b else 0, 0)
-        if not won and b is not None and b.alive:
+        if not won and J.ARENAS[k].get('pair'):
+            self.j_drop(k)              # en pareja vuelven los dos, aunque uno hubiera caído (se ponen otra vez al acercarte)
+        elif not won and b is not None and b.alive:
             self.j_reset_boss(b)
 
     def j_on_player_dead(self, p):
         for k, F in self.j_fight.items():
             if p.id in F['ps']:
-                b = self.j_get(k)
+                b = self.j_get(k) or self.j_get_pair(k)
                 if b:
                     self.j_say(b, 'kill', 0.7)
 
@@ -312,6 +328,8 @@ class JefesMixin:
             spd *= 0.7 + 0.5 * abs(math.sin(self.time * 4.0))      # trota
         elif b.kind == 'lisandro' and not b.p2:
             spd *= 0.8                                              # la cadena le pesa
+        elif b.kind in SG:
+            spd *= self.j_sg_speed(b)
         ux, uy = dx / dist, dy / dist
         if dist > 150:
             self.j_move(b, ux * spd * dt, uy * spd * dt)
@@ -365,6 +383,8 @@ class JefesMixin:
         """Qué ataque toca: lee al jugador."""
         D = J.DEFS[b.kind]
         behind = abs(_adiff(math.atan2(tgt.y - b.y, tgt.x - b.x), b.face)) > 2.0
+        if b.kind in SG:
+            return self.j_choose_sg(b, tgt, dist, behind)
         healing = getattr(tgt, 'flask_cd', 0) > 0.5
         if healing and dist < 560 and self.rnd.random() < 0.85:
             self.j_say(b, 'heal', 0.5)
@@ -1370,20 +1390,28 @@ class JefesMixin:
 
     # ================================================================ muerte
     def j_death(self, e, p):
+        if self.j_pair_down(e, p):
+            return                       # cae uno de la pareja: el otro sigue (y se enfurece)
         k = e.arena
         D = J.DEFS[e.kind]
         self.j_done.add(e.kind)
+        main = J.PAIR_OF.get(e.kind, e.kind)       # en pareja, el alma, las runas y el cartel son los del principal
+        if main != e.kind:
+            self.j_done.add(main)
+        elif main in J.PAIRS:
+            self.j_done.add(J.PAIRS[main])
         F = self.j_fight.get(k) or {'ps': []}
         fighters = [self.players[i] for i in F['ps'] if i in self.players] or ([p] if p else [])
         self.j_say(e, 'die')
         self.j_end(k, e, won=True)
         self.j_boss.pop(k, None)
+        self.j_pair.pop(k, None)
         self.ev('shake', e.x, e.y, 18)
         # el jefe no desaparece: el cliente lo anima cayendo (y deshaciéndose en cenizas o, si se retira, en luz)
         self.ev('jdown', e.kind, int(e.x), int(e.y), 1 if D['retreat'] else 0, round(e.face, 2), 1 if e.p2 else 0,
                 [q.id for q in fighters])
         # el alma y las runas llegan cuando termina de caer, directamente (como en los Souls)
-        self.j_reward.append([self.time + J.DEATH_T, e.kind, [q.id for q in fighters], e.x, e.y])
+        self.j_reward.append([self.time + J.DEATH_T, main, [q.id for q in fighters], e.x, e.y])
         self.story_save()
 
     def j_rewards(self):
@@ -1394,7 +1422,7 @@ class JefesMixin:
                 keep.append(r)
                 continue
             D = J.DEFS[kind]
-            self.banner('GRAN ENEMIGO ABATIDO', D['n'])
+            self.banner('GRAN ENEMIGO ABATIDO', D.get('pair_n', D['n']))
             if kind in J.LORE:
                 self.ev('jepi', kind)
             for i in ids:

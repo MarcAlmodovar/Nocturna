@@ -163,6 +163,13 @@ DISENO = {
     'odo': _c('h', 42, face='Alargada', hair='Coronilla calva', beard='Sombra', eshape='Hundidos', mexp=40, bags=90,
               cheek=36, fwid=40, nose='Fina', brow='Finas', browa=36),      # el maestro del coro: sin dormir, sin comer
     'garza': _c('a', 9, hair='Trenza', eyes=(100, 100, 108), mexp=44, eshape='Caídos', freck=20),
+    'pardal': _c('n', 10, hair='Despeinado', eyes=(110, 104, 90), mexp=40, eshape='Caídos', freck=30, nose='Respingona',
+               cheek=40),                                   # el hijo de Fidel, el anguilero: no ha cantado
+    # los Hermanos Sanguijuela, gemelos: la misma cara (nariz chata, ojos pequeños y juntos), uno gordo y otro chupado
+    'abdon': _c('h', 46, face='Redonda', hair='Calvo', beard='Sombra', eshape='Rasgados', esize=54, mexp=58, fwid=74, cheek=78,
+                nose='Chata', brow='Pobladas', neck=95, scar='Mejilla', scars='Derecho', blush=60),
+    'senen': _c('h', 46, face='Alargada', hair='Calvo', beard='Sin barba', eshape='Rasgados', esize=54, mexp=64, fwid=34, cheek=28,
+                nose='Chata', brow='Finas', bags=90),
     # --- los jefes con cara de persona
     'ulric': _c('h', 54, face='Alargada', beard='Barba corta', eshape='Hundidos', mexp=34, scar='Mejilla',
                 bags=85, nose='Romana', hcol=(48, 34, 26), bcol=(104, 100, 98)),   # el segador de Espigal
@@ -175,7 +182,7 @@ DISENO = {
 # los que salen en la historia con otra clave o con otro nombre
 ALIAS = {'liebre_celda': 'liebre', 'nico_celda': 'nico'}
 # quién lleva qué en la cabeza (y su ropa) cuando no viene de vecinos.py
-_JEFES_ROPA = {'ulric', 'gaspar', 'corvina'}
+_JEFES_ROPA = {'ulric', 'gaspar', 'corvina', 'abdon', 'senen'}
 BESTIAS = ('bestia', 'lisandro', 'ciervo')
 
 

@@ -127,6 +127,13 @@ SPELLS = {
                     col=(150, 30, 60), mv=A(t='pdaggers', cnt=5, cd=0.9, pk='cuervo'), boss='corvina',
                     desc='Cinco cuervos esperan en el aire y se lanzan, uno detrás de otro, contra lo que tengas delante.',
                     story='Lady Corvina criaba a sus cuervos con migas de pan y nombres de niños. Ellos nunca olvidan un nombre.'),
+    'sanguijuelas': dict(n='Las niñas de Senén', school='h', fp=20, req={'int': 13}, sl=1, dmg=10, fam='lanza',
+                         elem='sangrado', col=(150, 40, 44), mv=A(t='pdaggers', cnt=3, cd=0.9, pk='sanguijuela', drain=0.5),
+                         boss='abdon',
+                         desc='Tres sanguijuelas esperan en el aire y saltan contra lo que tengas delante; lo que chupan te '
+                              'lo devuelven a ti.',
+                         story='Senén Sanguijuela llamaba «las niñas» a sus sanguijuelas, y les cantaba. Ahora te '
+                               'obedecen a ti, que no les cantas.'),
 }
 SCHOOL_NAME = {'h': 'Hechicería', 'm': 'Milagro'}
 SCHOOL_ATTR = {'h': 'int', 'm': 'fe'}
@@ -148,6 +155,10 @@ SOULS = {
     'ciervo': dict(n='Corazón de musgo', runes=2600, col=(120, 170, 80),
                    story='Una bola de musgo que late despacio, como si durmiera. Huele a tierra después de la lluvia.',
                    opts=[('w', 'u_asta'), ('s', 'raices')]),
+    'abdon': dict(n='Tinaja de los Sanguijuela', runes=3600, col=(150, 40, 44),
+                  story='Una tinaja pequeña llena de sangre que no se cuaja. Dentro algo se mueve, gordo y contento. '
+                        'Huele a Ciénaga y a cera.',
+                  opts=[('w', 'u_garfio'), ('s', 'sanguijuelas')]),
     'corvina': dict(n='Pluma de la Castellana', runes=3000, col=(150, 30, 60),
                     story='Una pluma negra, más larga que una mano, que sigue caliente. Si la miras mucho rato, la pluma te mira a ti.',
                     opts=[('w', 'u_estoque'), ('s', 'bandada')]),

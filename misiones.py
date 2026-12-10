@@ -105,6 +105,17 @@ QUESTS = [
              ('a2>=camino', 'Marisma ha llorado y reído a la vez. Las barcas vienen por el Camino de la Ciénaga, el de '
                             'las estacas; las reman los Hermanos Sanguijuela, que le venden sangre y niños a la Iglesia.'),
          ]),
+    dict(k='barcas', name='Las barcas blancas', kind='main', where='El Camino de la Ciénaga', who='La vieja Marisma',
+         start='a2>=camino', done='a2>=libro', goal='a2',
+         entries=[
+             ('a2>=camino', 'Las barcas blancas paran en un embarcadero junto al Camino de la Ciénaga, entre los Palafitos '
+                            'y la Ciudad hundida. Allí viven los Hermanos Sanguijuela: uno te sujeta y el otro te chupa.'),
+             ('a2>=barcas', 'Han caído los Hermanos Sanguijuela: Abdón, el barquero del garfio, y Senén, el que criaba las '
+                            'sanguijuelas. En la barca blanca algo se mueve bajo la lona.'),
+             ('a2>=libro', 'Bajo la lona estaba Pardal, el hijo de Fidel el anguilero, que ya ha vuelto a casa. Y un libro '
+                           'de cargas: cada luna nueva, tres niños que cantan y doce cubos de «sangre de santo» al Muelle '
+                           'de la Catedral, para el Hermano Bastian. En el margen: «La Madre pide más».'),
+         ]),
     dict(k='raices', name='Echar raíces', kind='side', where='Brezal', who='Remedios, la alcaldesa',
          rumor='pro>=hecho', start='casa:brezal', done='casa:brezal',
          rumor_text='Remedios dice que el terreno del sureste de Brezal, el de la valla, está sin dueño desde que la '

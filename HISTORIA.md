@@ -323,7 +323,7 @@ También habrá **puerto**, **caminos con posadas**, **puentes**, **evergaols** 
 | 4 | I | **Lady Corvina, la Castellana Cuervo** ✔ | Torre del homenaje del Castillo Gris (Salón de los Cuervos) | Esgrima rápida; se deshace en cuervos y reaparece a tu espalda; bandadas. Manda a los niños de la Cosecha a la Perrera Real (H4d) |
 | 5 | I | **El Ciervo de Musgo** ✔ | Claro del Ciervo, en la linde del Bosque Umbrío | Guardián de los Primeros: cornadas, coces, embestidas, raíces que salen del suelo. Embiste a todo el que huela al Rey (H4e) |
 | 6 | I | **Lisandro, el Lobo de la Corona** ✔ | Foso de la Perrera Real (Bosque Umbrío) | Encadenado al poste: zarpazos, mordiscos, saltos, latigazo de cadena, aullido que te frena; arranca la cadena y al final suplica. Da el primer Don, el Paso del Alba (H4f, `perrera.py`, `dones.py`) |
-| 7 | II | **Los Hermanos Sanguijuela** | Camino de la Ciénaga | Pareja: uno te atrapa, el otro te drena; si muere uno el otro se enfurece |
+| 7 | II | **Los Hermanos Sanguijuela** ✔ | Embarcadero del Camino de la Ciénaga | Pareja: Abdón te engancha con el garfio y te sujeta, Senén te sangra y se cura; si muere uno el otro se enfurece (II-b, `server_sanguijuela.py`) |
 | 8 | II | **La Reina Ahogada** | Ciudad hundida | Lucha en agua poco profunda; la marea sube y baja |
 | 9 | II | **Osric, el Sepulturero Mayor** | Puertas de la Necrópolis | Pala y ataúd a la espalda; entierra la arena y saca muertos |
 | 10 | II | **Bastian, el Inquisidor** | Nave de la Catedral | Mangual y hogueras; te marca y castiga si te curas |

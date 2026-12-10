@@ -1021,18 +1021,23 @@ class JefesUI:
 
     def jf_beat(self):
         """El plano de la escena de presentación que toca ahora (o None)."""
+        return self.jf_beat_u()[0]
+
+    def jf_beat_u(self):
+        """El plano que toca y cuánto lleva (0..1, suavizado)."""
         ji = getattr(self, 'jf_intro', None)
         if not ji or ji['t'] >= ji['lt'] or not ji['beats']:
-            return None
+            return None, 0.0
         t0 = 0.0
         for b in ji['beats']:
             if ji['t'] < t0 + b['t']:
-                return b
+                u = max(0.0, min(1.0, (ji['t'] - t0) / b['t']))
+                return b, u * u * (3 - 2 * u)
             t0 += b['t']
-        return None
+        return None, 0.0
 
     def jf_camera(self):
-        b = self.jf_beat()
+        b, u = self.jf_beat_u()
         if b is None:
             return None
         ji = self.jf_intro
@@ -1051,11 +1056,16 @@ class JefesUI:
         else:
             x, y = bp
         ox, oy = b.get('off', (0, 0))
+        if b.get('off2'):                         # la cámara se desliza durante el plano
+            ox, oy = ox + (b['off2'][0] - ox) * u, oy + (b['off2'][1] - oy) * u
         return x + ox, y + oy - 40
 
     def jf_zoom(self):
-        b = self.jf_beat()
-        return b.get('cam', ('boss', 1.3))[1] if b else None
+        b, u = self.jf_beat_u()
+        if b is None:
+            return None
+        c = b.get('cam', ('boss', 1.3))
+        return c[1] + (c[2] - c[1]) * u if len(c) > 2 else c[1]
 
     def jf_skip(self):
         """[E] durante la escena de presentación: se salta (el servidor lleva al jefe a su sitio)."""
@@ -1082,53 +1092,26 @@ class JefesUI:
             elif n == 'cojo':                                   # arrastra la pierna: polvo a cada paso
                 P.burst(x - 8, y, 8, (170, 160, 140), spd=50, life=0.8, size=2)
             elif n == 'luz':                                    # la luz que el Rey le prestó
-                self.jf_fx.append(['pillar', x, y, 0.0, 0, 0, 0.0, 1.6, (255, 220, 140)])
+                self.jf_fx.append(['pillar', x, y, 0.0, 0, 0, 0.0, 2.6, (255, 220, 140)])
                 self.sfx.play('magic', 0.8)
-            elif n == 'harina':
-                P.burst(x, y - 30, 30, (236, 228, 210), spd=110, life=1.4, size=4)
-            elif n == 'mascar':
-                self.sfx.play('crush', 0.3)
-            elif n in ('rugido', 'brama', 'aullido'):
-                self.sfx.play('roar_big' if n != 'brama' else 'roar', 1.0)
-                self.shake = max(self.shake, 12 if n != 'brama' else 7)
-                self.jf_fx.append(['spin', x, y, 0.0, 220, 0.0, 0.0, 0.6, (240, 220, 200)])
-            elif n in ('cuervos', 'cuervos_posan'):
-                P.burst(x, y - 50, 26 if n == 'cuervos' else 10, (22, 18, 28), spd=210 if n == 'cuervos' else 70, life=1.1, size=4)
-                P.burst(x, y - 50, 6, (150, 30, 60), spd=120, life=0.6, size=2)
-                self.sfx.play('swing', 0.5)
-            elif n == 'hojas':
-                P.burst(x, y - 60, 16, (110, 150, 70), spd=60, life=2.0, size=3)
-            elif n == 'olfatea':
-                P.burst(x + 20, y - 40, 6, (220, 220, 220), spd=40, life=0.8, size=2)
-            elif n == 'flores':
-                P.burst(x, y - 70, 20, (200, 230, 140), spd=90, life=1.6, size=3)
-                P.burst(x, y - 70, 10, (240, 200, 220), spd=70, life=1.6, size=2)
-            elif n == 'raices':
-                for i in range(5):
-                    a_ = i / 5 * math.tau
-                    self.jf_fx.append(['roots', x + math.cos(a_) * 90, y + math.sin(a_) * 60, 0.0, 30, 0.0, 0.0, 1.4, (110, 84, 56)])
-                self.sfx.play('crush', 0.4)
-            elif n == 'roer':
-                self.sfx.play('crush', 0.25)
-                P.burst(x, y - 10, 6, (230, 226, 210), spd=60, life=0.7, size=2)
-            elif n == 'cadena':
-                P.burst(x, y - 20, 12, (150, 150, 160), spd=120, life=0.6, size=2)
-                self.sfx.play('crush', 0.5)
-            elif n == 'tension':
-                self.shake = max(self.shake, 6)
-            elif n == 'amarra':                                 # Abdón amarra la barca: el agua y la cuerda
-                P.burst(x, y + 20, 12, (110, 150, 150), spd=70, life=0.8, size=3)
-                self.sfx.play('swing', 0.3)
-            elif n == 'tinaja':                                 # Senén mete la mano en la tinaja
-                pk = J.ARENAS[ji['k']].get('pair')
-                q = next(((v.x, v.y) for v in self.ents.values() if v.d[1] == pk), (x, y))
-                P.burst(q[0], q[1] - 30, 10, (90, 20, 26), spd=60, life=0.9, size=3)
-            elif n == 'garfio':
-                self.jf_fx.append(['arc', x, y, 0.0, 120, 0.3, 0.0, 0.3, (200, 200, 200)])
-                self.sfx.play('swing', 0.7)
+            elif n == 'destello':                               # ...y te ciega un momento
+                self.jf_flash = 1.0
+                self.shake = max(self.shake, 10)
+            elif n == 'polvo':                                  # se levanta: polvo y el martillo que arrastra
+                P.burst(x, y + 4, 16, (170, 160, 140), spd=90, life=0.9, size=3)
+                self.sfx.play('crush', 0.35)
+            elif n == 'brasas':                                 # Valdris, que ardió: brasas que suben alrededor
+                r_ = self.rng
+                for _ in range(3):
+                    P.burst(x + r_.uniform(-260, 260), y + r_.uniform(-40, 160), 1, r_.choice(((255, 150, 50), (255, 200, 90),
+                            (230, 90, 30))), spd=40, life=2.4, size=2)
+            elif n == 'chispas':                                # la luz del Rey le corre por la armadura
+                P.burst(x + self.rng.uniform(-18, 18), y - 30 + self.rng.uniform(-30, 20), 2, (255, 236, 170), spd=70,
+                        life=0.6, size=2)
 
     def jf_update(self, dt):
         self.jf_dt = dt
+        self.jf_flash = max(0.0, getattr(self, 'jf_flash', 0.0) - dt * 1.4)
         ji = getattr(self, 'jf_intro', None)
         if ji:
             ji['t'] += dt
@@ -1137,8 +1120,14 @@ class JefesUI:
                 if ji['t'] < t0 + b['t']:
                     if i > ji['bi']:
                         ji['bi'] = i
+                        ji['rep'] = {}
                         if b.get('fx'):
                             self.jf_scene_fx(b['fx'])
+                    for n, every in b.get('rep', ()):        # los que se repiten durante el plano
+                        ji['rep'][n] = ji['rep'].get(n, 0.0) + dt
+                        if ji['rep'][n] >= every:
+                            ji['rep'][n] -= every
+                            self.jf_scene_fx([n])
                     break
                 t0 += b['t']
             if ji['t'] >= ji['lt'] and not ji['card']:
@@ -1147,6 +1136,8 @@ class JefesUI:
                 p = self.jf_boss_pos(ji['bid']) or (self.px, self.py)
                 D = J.DEFS[ji['kind']]
                 self.cine = dict(kind='boss', x=p[0], y=p[1], title=D['n'], sub=D['t'], lore=J.LORE[ji['kind']]['lore'], lvl=2, t=0.0, dur=4.4)
+                if ji['kind'] in J.CINE_CARD:
+                    self.cine['tint'], self.cine['ring'] = J.CINE_CARD[ji['kind']]
                 self.sfx.play('bell', 0.9)
             if ji['t'] >= ji['dur']:
                 self.jf_intro = None
@@ -1246,6 +1237,24 @@ class JefesUI:
         """Presentación del jefe (bandas negras y sus frases) y su epitafio cuando cae."""
         F = self.F
         ji = getattr(self, 'jf_intro', None)
+        b_, u_ = self.jf_beat_u()
+        if b_ is not None and b_.get('grade'):
+            # el color del plano (la noche azul ante la Puerta, el fuego de Valdris, la luz del Rey), con fundido
+            r_, g_, bb_, al_ = b_['grade']
+            k_ = min(1.0, u_ / 0.2, (1 - u_) / 0.2) if b_['t'] > 1 else 1.0
+            if sum((r_, g_, bb_)) > 120:              # luz (fuego, la luz del Rey): se suma
+                gr = pygame.Surface((W, H))
+                f_ = al_ * k_ / 255
+                gr.fill((int(r_ * f_), int(g_ * f_), int(bb_ * f_)))
+                s.blit(gr, (0, 0), special_flags=pygame.BLEND_RGB_ADD)
+            else:                                     # sombra (la noche ante la Puerta): se pinta encima
+                gr = pygame.Surface((W, H), pygame.SRCALPHA)
+                gr.fill((r_, g_, bb_, int(al_ * k_)))
+                s.blit(gr, (0, 0))
+        if getattr(self, 'jf_flash', 0.0) > 0:
+            fl = pygame.Surface((W, H), pygame.SRCALPHA)
+            fl.fill((255, 240, 200, int(220 * self.jf_flash ** 2)))
+            s.blit(fl, (0, 0))
         if ji and ji['t'] < ji['lt']:
             t = ji['t']
             a = min(1.0, t / 0.5, max(0.0, (ji['lt'] - t) / 0.4))

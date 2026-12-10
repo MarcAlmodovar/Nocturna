@@ -6,6 +6,7 @@ import os
 import pygame
 from data import *
 import mundo
+import jefes as J
 import gfx
 import personaje as pj
 W, H = 1280, 720
@@ -535,6 +536,8 @@ class StoryUI:
             mus, amb = 'aldren', ('hoguera', 0.8)
         elif st in PR.CUARTEL:
             mus = 'cuartel'
+        elif getattr(self, 'jf_intro', None) and self.jf_intro['kind'] in J.CINE_MUS:
+            mus = J.CINE_MUS[self.jf_intro['kind']]          # la cinemática de un jefe con música propia
         elif any(a[1] == 1 and a[2] for a in self.me.get('ja') or []):
             mus = 'jefe'
         else:

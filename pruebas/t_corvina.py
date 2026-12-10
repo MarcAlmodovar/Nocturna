@@ -78,15 +78,18 @@ b = w.j_get('torre')
 assert b is not None and b.kind == 'corvina', 'Corvina no aparece'
 w.tp(p, a['x'], a['y'] + 120); run(10)                # se entra andando: los cuervos tapan la escalera
 assert 'torre' in w.j_fight
-assert g.jf_intro
-run(int(J.line_time(J.LORE['corvina']['intro'][1][1]) * 30))
-shot('V_presenta')
-for _ in range(int(J.intro_time('corvina') * 30) + 30):
-    if g.jf_intro is None:
-        break
+# sin cinemática (2026-12-10): la pelea empieza ya y, la primera vez, dice sus frases mientras pelea
+assert not g.jf_intro and not J.SCENES.get('corvina')
+heard = []
+for _ in range(30 * 25):
     p.hp = p.mhp
     g.frame(1 / 30, [])
-assert not g.jf_intro
+    if g.jf_sub and g.jf_sub[1] not in heard:
+        heard.append(g.jf_sub[1])
+    if len(heard) == 1 and _ % 30 == 0:
+        pygame.image.save(screen, f'{OUT}/V_presenta.png')
+print('corvina dice:', heard)
+assert [t for _k, t in J.first_lines('corvina')] == heard[:len(J.first_lines('corvina'))], heard
 p.mhp = p.hp = 99999
 moves = collections.Counter(); last = None
 for i in range(30 * 30):
@@ -119,13 +122,15 @@ b.status.pop('stun', None)
 run(80)
 assert b.p2
 moves = collections.Counter(); last = None
-for i in range(30 * 30):
+for i in range(30 * 60):                  # hasta que salga uno de los de la fase 2 (se eligen al azar)
     g.frame(1 / 30, [])
     p.hp = p.mhp
     if b.last_mv != last:
         moves[b.last_mv] += 1; last = b.last_mv
     if i == 200:
         shot('V_fase2')
+    if i > 200 and moves['murder'] + moves['flurry'] + moves['tormenta'] > 0:
+        break
 print('corvina fase 2', dict(moves))
 assert moves['murder'] + moves['flurry'] + moves['tormenta'] > 0, moves
 # a por ella

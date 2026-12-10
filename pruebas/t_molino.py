@@ -102,16 +102,18 @@ assert b is not None and b.kind == 'bestia', 'la Bestia no aparece'
 assert g.jf_prompt(p.x, p.y), 'no sale el aviso de la niebla'
 shot('B_niebla')
 w.interact(p); run(10)
-assert g.jf_intro
-dur = J.intro_time('bestia')
-run(int(J.line_time(J.LORE['bestia']['intro'][1][1]) * 30))
-shot('B_presenta')
-for _ in range(int(dur * 30) + 30):
-    if g.jf_intro is None:
-        break
+# sin cinemática (2026-12-10): la pelea empieza ya y, la primera vez, Ruperto dice sus frases mientras pelea
+assert not g.jf_intro and not J.SCENES.get('bestia')
+heard = []
+for _ in range(30 * 25):
     p.hp = p.mhp
     g.frame(1 / 30, [])
-assert not g.jf_intro
+    if g.jf_sub and g.jf_sub[1] not in heard:
+        heard.append(g.jf_sub[1])
+        if len(heard) == 2:
+            run(1); shot('B_presenta')
+print('la Bestia dice:', heard)
+assert [t for _k, t in J.first_lines('bestia')] == heard[:3], heard
 p.mhp = p.hp = 99999
 moves = collections.Counter(); last = None
 for i in range(30 * 40):

@@ -75,17 +75,16 @@ print('objetivo', cl.qs_goal_of(q)[0], cl.qs_goal_of(q)[1])
 # 2) se entra andando por la pasarela: se cierra con estacas y se presentan
 ir(a['x'], a['y'] - 120, 0.4)
 assert 'embarcadero' in w.j_fight
-assert cl.jf_intro and cl.jf_intro['kind'] == 'abdon'
-beats = J.scene('abdon')
-t_pair = sum(bt['t'] for bt in beats[:2]) + 1.0
-run(t_pair - 0.4, 'sg_presenta.png')
-assert cl.jf_beat().get('cam', ('',))[0] == 'pair'
-for _ in range(int(J.intro_time('abdon') * 30) + 30):
-    if cl.jf_intro is None:
-        break
+assert not cl.jf_intro and not J.SCENES.get('abdon')       # sin cinemática (2026-12-10)
+heard = []
+for _ in range(30 * 16):
     run(1 / 30)
-assert not cl.jf_intro
-run(1.5)
+    if cl.jf_sub and (cl.jf_sub[3], cl.jf_sub[1]) not in heard:
+        heard.append((cl.jf_sub[3], cl.jf_sub[1]))
+        if len(heard) == 1:
+            run(0.5, 'sg_presenta.png')
+print('se presentan:', [k for k, _ in heard])
+assert heard[:2] == J.first_lines('abdon'), heard           # primero Senén, luego Abdón
 assert b.awake and b2.awake and not b.invuln and not b2.invuln
 # 3) pelean: los movimientos de cada uno
 moves = collections.Counter()
@@ -107,12 +106,14 @@ hp_s = b2.hp
 b.gen, b.wait = w.jm_gancho(b), 0.0
 b.rolls = 0
 grabbed = False
+was = False
 for i in range(30 * 4):
     p.iframe = 0
     run(1 / 30)
-    if cl.sg_locked() and not grabbed:
+    if cl.sg_locked() and not was:          # cada enganche (puede volver a engancharte antes de acabar): desde dónde
         grabbed = True
         x0, y0 = cl.px, cl.py
+    was = cl.sg_locked()
     if grabbed and i % 10 == 0 and cl.sg_locked():
         assert math.hypot(cl.px - x0, cl.py - y0) < 2, 'se mueve enganchado'
     if grabbed and cl.sg_locked() and math.hypot(b2.x - p.x, b2.y - p.y) < 70:

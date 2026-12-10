@@ -74,6 +74,7 @@ class JefesMixin:
         b.x, b.y = getattr(b, 'home', (a['x'], a['y'] - 60))
         b.hp = b.mhp
         b.p2 = False
+        b.first = []
         b.gen = None
         b.wait = 0.0
         b.awake = False
@@ -223,8 +224,8 @@ class JefesMixin:
         b.invuln = False
         b.target = p.id
         self.ev('jfight', k, b.id, 1)
-        if b.kind not in self.j_seen and b.kind in J.LORE:
-            # la primera vez: presentación (en el prólogo, Ulric ya ha hablado antes)
+        if b.kind not in self.j_seen and b.kind in J.CINE and J.scene(b.kind, True):
+            # la primera vez: cinemática (en el prólogo, Ulric ya ha hablado antes)
             self.j_seen.add(b.kind)
             lines = not (b.kind == 'ulric' and self.pr_on())
             dur = J.intro_time(b.kind, lines)
@@ -235,7 +236,13 @@ class JefesMixin:
             b.skip = False
             self.j_pair_begin(b, ps, J.scene(b.kind, lines))
         else:
-            self.j_say(b, 'start')
+            if b.kind not in self.j_seen:
+                # la primera vez, sin cinemática: dice sus frases de presentación mientras pelea (j_first)
+                self.j_seen.add(b.kind)
+                b.first = list(J.first_lines(b.kind))
+                b.first_t = self.time + 0.4
+            else:
+                self.j_say(b, 'start')
             b.gen = self.jm_intro(b)
             self.j_pair_begin(b, ps, None)
         b.wait = 0.0
@@ -257,7 +264,26 @@ class JefesMixin:
                     self.j_say(b, 'kill', 0.7)
 
     # ================================================================ frases
+    def j_first(self, b):
+        """Las frases de presentación de un jefe sin cinemática, una detrás de otra mientras pelea (j_begin)."""
+        if not getattr(b, 'first', None) or self.time < b.first_t:
+            return
+        kind, text = b.first.pop(0)
+        who = b
+        if kind != b.kind:
+            who = self.j_get_pair(b.arena) or b
+        self.ev('jsay', kind, text, who.id)
+        b.said['_'] = self.time
+        b.first_t = self.time + J.line_time(text) + 0.8
+
     def j_say(self, b, what, chance=1.0):
+        lead = self.j_get(b.arena) if getattr(b, 'arena', None) else None     # en pareja, la presentación es del principal
+        for q in {id(x): x for x in (b, lead) if x is not None}.values():
+            if getattr(q, 'first', None):
+                if what in ('p2', 'die', 'kill'):
+                    q.first = []                   # lo que pasa corta la presentación
+                else:
+                    return
         lines = J.DEFS[b.kind]['say'].get(what)
         if b.kind == 'ulric' and what == 'start' and self.pr_night():
             import prologo
@@ -278,6 +304,7 @@ class JefesMixin:
         if F is None or not b.awake:
             b.pose = J.POSE_ID['idle']
             return
+        self.j_first(b)
         tgt = self.j_target(b, F)
         if tgt is None:
             return
@@ -551,6 +578,12 @@ class JefesMixin:
                 break
             if bt.get('at'):
                 b.x, b.y = a['x'] + bt['at'][0], a['y'] + bt['at'][1]
+            if bt.get('you'):                          # te pone en tu marca, delante de él (en pareja, uno al lado del otro)
+                ids = self.j_fight.get(b.arena, {}).get('ps', ())
+                for n_, pid in enumerate(ids):
+                    q = self.players.get(pid)
+                    if q is not None:
+                        self.tp(q, a['x'] + bt['you'][0] + (n_ - (len(ids) - 1) / 2) * 56, a['y'] + bt['you'][1])
             if bt.get('face') is not None:
                 self.j_face(b, bt['face'])
             dur = bt['t']

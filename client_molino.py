@@ -114,6 +114,8 @@ class MolinoUI:
         """El objetivo de la historia después del prólogo (molino.py y castillo.py), con su rombo dorado."""
         if not self.story or self.pr_cam or (self.pr() or {}).get('s', 'hecho') != 'hecho':
             return
+        if getattr(self, 'jf_intro', None):     # en la cinemática de un jefe, nada encima
+            return
         got = self.qs_tracked_goal()           # la misión que sigues en el Diario (client_misiones.py)
         fight = next((k for k, state, _ in (self.me.get('ja') or []) if state == 1), None)
         if fight:

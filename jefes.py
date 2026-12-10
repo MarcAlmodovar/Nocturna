@@ -178,16 +178,12 @@ DEFS = {
              'kill': ['Perdón... perdón, Majestad...', 'Ya está... ya está... ¿me das la cena?'],
              'die': ['El collar... quítame el collar... hermano...']}),
     # H4e: el guardián del Bosque Umbrío, puesto por los Primeros. Desde que el Rey levantó la Perrera Real en su bosque, sus
-    # cazadores y Lisandro le han matado la manada; ahora embiste a todo el que huela al Rey. No habla: brama.
+    # cazadores y Lisandro le han matado la manada; ahora embiste a todo el que huela al Rey. No habla.
     'ciervo': dict(
         n='El Ciervo de Musgo', t='Guardián del Bosque Umbrío', hp=2660, dmg=42, spd=170, r=30, scale=1.0, runes=3000,
         p2=0.5, retreat=False,
         col=(70, 92, 52), col2=(150, 200, 110),
-        say={'start': ['(Baja la cornamenta. El musgo se le eriza como el pelo de un perro.)', '(Brama. El bosque entero brama con él.)'],
-             'p2': ['(Le florece la cornamenta. Todo el claro huele a tierra mojada.)', '(Brama otra vez. Las raíces responden.)'],
-             'heal': ['(Rasca el suelo con la pezuña. No le gusta lo que bebes.)'],
-             'kill': ['(Te huele un momento. Luego vuelve al centro del claro, cojeando.)'],
-             'die': ['(Se arrodilla despacio, como si fuera a dormir.)']}),
+        say={}),                                 # no habla (2026-12-10): ni frases ni acotaciones
     # II-b: los Hermanos Sanguijuela, gemelos de los Palafitos. Crían sanguijuelas en tinajas («las niñas») y reman las
     # barcas blancas de la Catedral: le llevan los niños que cantan y le venden «sangre de santo» (la de los que no
     # cantan). Pelean juntos: Abdón te engancha con el garfio y te sujeta, y Senén te sangra mientras tanto. Si cae uno,
@@ -258,10 +254,7 @@ LORE = {
                 'pecho, una luz que no se queda en el suelo: busca tu mano. Entra en ti como quien vuelve a casa. No te '
                 'pudre. Te enciende.'),
     'ciervo': dict(
-        intro=[(None, '(Un ciervo enorme, cubierto de musgo, te mira desde el centro del claro. Tiene flechas viejas clavadas '
-                      'en el costado y un trozo de cadena enredado en la cornamenta.)'),
-               (None, '(Huele el aire. Hueles a la Guardia Gris: a cuero, a hierro y a perro del Rey.)'),
-               (None, '(Baja la cabeza.)')],
+        intro=[],
         lore='El guardián que los Primeros dejaron en la linde del Bosque Umbrío. Desde que el Rey levantó la Perrera, sus '
              'cazadores le han matado la manada.',
         epitaph='El Ciervo de Musgo se arrodilla y el musgo lo cubre del todo. En la cornamenta llevaba un trozo de cadena con '
@@ -291,11 +284,21 @@ def line_time(text):
     return 2.4 + len(text) * 0.045
 
 
+# Cinemática solo para siete (2026-12-10, usuario: muy trabajadas, con cámara, animación, luz y música): Ulric (prólogo),
+# Gaspar, Madre Ilse, Ramiro (final del torneo), Sibila (se revela un Velo), Remedios y David Pons Thomas. Los demás
+# entran sin escena: la primera vez dicen sus frases de presentación mientras pelean (first_lines), y el Ciervo, nada.
+CINE = ('ulric', 'gaspar', 'ilse', 'ramiro', 'sibila', 'remedios', 'david')
+# lo propio de cada cinemática: su música (musica.py) y el color del cartel con su nombre (tinte, anillo)
+CINE_MUS = {'gaspar': 'heraldo'}
+CINE_CARD = {'gaspar': ((40, 28, 0), (255, 236, 170))}
+
 # Escenas de presentación (2026-12-09, usuario: «si los jefes hablan, que sea animación larga, no pantalla de cine y
 # punto»): la primera vez, el jefe hace cosas mientras habla y la cámara se mueve; se salta con [E]. Cada plano:
 #   say: qué frase de LORE[jefe]['intro'] se dice (el plano dura lo que la frase) · t: duración si no se dice nada
-#   cam: (a quién mira: 'boss', 'arena', 'player' o 'mid' (entre los dos), zoom) · off: desplazamiento de la cámara
-#   at: dónde aparece el jefe al empezar el plano · walk: adónde anda durante el plano (píxeles desde el centro)
+#   cam: (a quién mira: 'boss', 'arena', 'player' o 'mid' (entre los dos), zoom[, zoom al acabar el plano])
+#   off: desplazamiento de la cámara (off2: adónde llega al acabar el plano) · grade: color que tiñe el plano (r, g, b, a)
+#   rep: efectos que se repiten durante el plano [(nombre, cada cuántos segundos)]
+#   at: dónde aparece el jefe al empezar el plano · you: dónde te pone a ti (para que quepáis los dos en el plano) · walk: adónde anda durante el plano (píxeles desde el centro)
 #   face: 'player', 'away' o un ángulo · pose: la pose que hace · fx: efectos del cliente (client_jefes.jf_scene_fx)
 SCENES = {
     'ulric': [
@@ -305,47 +308,20 @@ SCENES = {
         dict(say=1, cam=('mid', 1.2), walk=(0, -40), face='player', pose='walk'),
         dict(say=2, cam=('boss', 1.45), pose='taunt', fx=['risa']),
     ],
+    # Gaspar (2026-12-10, pulida): espera de espaldas, arrodillado ante la Puerta del Castillo Gris, mientras dobla la
+    # campana; se levanta, te habla, y viene cojeando con las brasas de Valdris en el aire (lo que recuerda); un plano de
+    # ti; levanta el martillo y le baja la luz que el Rey le prestó. Música propia (musica.mus_heraldo).
     'gaspar': [
-        dict(t=2.8, cam=('arena', 1.1), off=(0, -260), at=(0, -60), face=-1.57, pose='idle', fx=['campana']),
-        dict(say=0, cam=('boss', 1.3), face='player', pose='idle'),
-        dict(say=1, cam=('boss', 1.35), walk=(0, 10), face='player', pose='walk', fx=['cojo']),
-        dict(t=2.2, cam=('boss', 1.5), pose='gold_w', fx=['luz']),
-        dict(say=2, cam=('mid', 1.25), face='player', pose='over_h'),
-    ],
-    'bestia': [
-        dict(t=2.6, cam=('boss', 1.35), at=(-40, -80), face='away', pose='kneel', fx=['harina', 'mascar']),
-        dict(say=0, cam=('boss', 1.4), face='player', pose='rise'),
-        dict(say=1, cam=('boss', 1.3), walk=(-10, -30), face='player', pose='walk', fx=['harina']),
-        dict(t=2.0, cam=('boss', 1.55), pose='summon', fx=['rugido']),
-        dict(say=2, cam=('mid', 1.2), face='player', pose='stab_w'),
-    ],
-    'corvina': [
-        dict(t=3.0, cam=('boss', 1.3), at=(0, -280), face=-1.57, pose='idle', fx=['cuervos_posan']),
-        dict(say=0, cam=('boss', 1.35), face='player', pose='taunt', fx=['cuervos']),
-        dict(say=1, cam=('boss', 1.25), walk=(0, -110), face='player', pose='walk'),
-        dict(t=1.8, cam=('boss', 1.5), pose='guard', fx=['cuervos']),
-        dict(say=2, cam=('mid', 1.2), face='player', pose='stab_w'),
-    ],
-    'ciervo': [
-        dict(t=3.0, cam=('boss', 1.25), at=(60, -90), face=3.1, pose='kneel', fx=['hojas']),
-        dict(say=0, cam=('boss', 1.35), face=3.1, pose='idle'),
-        dict(say=1, cam=('boss', 1.4), walk=(20, -70), face='player', pose='walk', fx=['olfatea']),
-        dict(t=2.2, cam=('boss', 1.5), pose='summon', fx=['brama', 'flores']),
-        dict(say=2, cam=('mid', 1.2), face='player', pose='stab_w', fx=['raices']),
-    ],
-    'abdon': [
-        dict(t=3.0, cam=('boss', 1.3), at=(-170, 140), face=1.57, pose='kneel', fx=['amarra']),
-        dict(say=0, cam=('boss', 1.3), face='player', pose='rise'),
-        dict(say=1, cam=('pair', 1.4), face='player', pose='idle', fx=['tinaja']),
-        dict(say=2, cam=('boss', 1.3), walk=(-80, 40), face='player', pose='walk'),
-        dict(t=1.8, cam=('mid', 1.2), face='player', pose='hook_w', fx=['garfio']),
-    ],
-    'lisandro': [
-        dict(t=3.0, cam=('boss', 1.35), at=(40, -40), face='away', pose='kneel', fx=['roer']),
-        dict(say=0, cam=('boss', 1.25), face='away', pose='kneel'),
-        dict(say=1, cam=('boss', 1.35), walk=(110, 20), face='player', pose='walk', fx=['cadena']),
-        dict(t=1.6, cam=('boss', 1.55), pose='stab_w', fx=['cadena', 'tension']),
-        dict(say=2, cam=('boss', 1.5), face='player', pose='summon', fx=['aullido']),
+        dict(t=3.6, cam=('arena', 0.95, 1.15), off=(0, -330), off2=(0, -150), at=(0, -130), you=(0, 190), face=-1.57,
+             pose='kneel', fx=['campana'], grade=(20, 24, 40, 60)),
+        dict(t=1.2, cam=('boss', 1.3, 1.35), face='player', pose='rise', fx=['polvo']),
+        dict(say=0, cam=('boss', 1.35, 1.55), face='player', pose='idle'),
+        dict(say=1, cam=('mid', 1.05, 1.2), walk=(0, 10), face='player', pose='walk', fx=['brasas'],
+             rep=[('cojo', 0.6), ('brasas', 0.25)], grade=(90, 30, 0, 50)),
+        dict(t=1.8, cam=('player', 1.55, 1.65), face='player', pose='idle'),
+        dict(say=2, cam=('mid', 1.2, 1.3), face='player', pose='over_h'),
+        dict(t=2.8, cam=('boss', 1.45, 1.8), pose='gold_w', fx=['luz', 'destello', 'campana'], rep=[('chispas', 0.15)],
+             grade=(70, 50, 0, 40)),
     ],
 }
 
@@ -362,8 +338,20 @@ def scene(kind, lines=True):
             d['who'], d['text'] = intro[d['say']]
             d['t'] = line_time(d['text'])
         out.append(d)
-    if not out and lines:                     # un jefe sin escena: sus frases, quieto
-        out = [dict(cam=('boss', 1.3), who=w, text=t, t=line_time(t)) for w, t in intro]
+    return out
+
+
+def first_lines(kind):
+    """Lo que dice la primera vez un jefe sin cinemática, mientras pelea: sus frases de presentación sin las acotaciones
+    (las que van entre paréntesis), cada una con quién la dice (el jefe o, en pareja, el otro: «Senén Sanguijuela»)."""
+    if kind in CINE:
+        return []
+    out = []
+    for who, text in LORE.get(kind, {}).get('intro', ()):
+        if text.startswith('('):
+            continue
+        k = kind if who is None else next((d for d, v in DEFS.items() if v['n'].startswith(who)), kind)
+        out.append((k, text))
     return out
 
 

@@ -126,15 +126,18 @@ assert b is not None and b.kind == 'lisandro'
 shot('L_foso')
 w.tp(p, a['x'] + a['r'] - 120, a['y']); run(10)      # se entra andando: cae la reja
 assert 'foso' in w.j_fight
-assert g.jf_intro
-run(int((J.line_time(J.LORE['lisandro']['intro'][0][1]) + J.line_time(J.LORE['lisandro']['intro'][1][1]) + 1) * 30))
-shot('L_presenta')
-for _ in range(int(J.intro_time('lisandro') * 30) + 30):
-    if g.jf_intro is None:
-        break
+# sin cinemática (2026-12-10): la pelea empieza ya y, la primera vez, dice sus frases mientras pelea
+assert not g.jf_intro and not J.SCENES.get('lisandro')
+heard = []
+for _ in range(30 * 25):
     p.hp = p.mhp
     g.frame(1 / 30, [])
-assert not g.jf_intro
+    if g.jf_sub and g.jf_sub[1] not in heard:
+        heard.append(g.jf_sub[1])
+    if len(heard) == 1 and _ % 30 == 0:
+        pygame.image.save(screen, f'{OUT}/L_presenta.png')
+print('lisandro dice:', heard)
+assert [t for _k, t in J.first_lines('lisandro')] == heard[:len(J.first_lines('lisandro'))], heard
 moves = collections.Counter(); last = None; far = 0.0
 for i in range(30 * 30):
     g.frame(1 / 30, [])

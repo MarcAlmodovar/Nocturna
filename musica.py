@@ -4,7 +4,7 @@
 `render(clave)` devuelve un array('h') mono a `sintesis.RATE`. Lo llama `sfx.py` en un proceso
 aparte la primera vez y lo guarda en caché; así el juego no se frena componiendo.
 
-Temas: menu, bastion, dia, noche, jefe, final; de la historia: cuartel, espigal, aldren, pueblo.
+Temas: menu, bastion, dia, noche, jefe, final; de la historia: cuartel, espigal, aldren, pueblo, heraldo.
 Ambientes: viento, bosque, cienaga, desierto, nieve, volcan, cristal, necro, mar, lluvia, tormenta,
 hoguera, cripta.
 """
@@ -196,6 +196,35 @@ def _horn(f, dur, seed=0):
     x = S.osc_vib(f, dur, S.SAW, 4.8, 0.004, seed)
     x = S.lowpass(S.lowpass(x, 0.12), 0.18)
     return S.env_adsr(x, 0.12, 0.2, 0.75, 0.35)
+
+
+def mus_heraldo(seed=91):
+    """La cinemática de Sir Gaspar: el motivo de la Guardia Gris (el del cuartel, las cuatro notas que bajan) muy
+    despacio, roto por la trompa; una campana grave que dobla, un bordón y un coro que va subiendo. Gaspar es tu
+    comandante: suena a la Guardia, pero a funeral."""
+    r = random.Random(seed)
+    bpm = 54
+    beat = 60 / bpm
+    prog = ((50, 'm'), (46, 'M'), (43, 'm'), (45, 'M'))
+    clen = beat * 8
+    L = secs(clen * len(prog))
+    buf = [0.0] * (L + secs(5))
+    motif = [(0, 7, 2.0), (2, 5, 1.0), (3, 3, 1.5), (4.5, 2, 1.0), (5.5, 0, 2.5)]
+    toll = S.bell(midi(38), 5.0, 0.7, 3)
+    for ci, (root, kind) in enumerate(prog):
+        t0 = ci * clen
+        S.mix_into(buf, S.lowpass(S.bass(midi(root - 12), clen + 0.6, S.SAW, 0.5), 0.14), secs(t0), 0.34)
+        S.mix_into(buf, S.choir([midi(root + 12 + i) for i in CH[kind]], clen + 1.4, 0.6, 1.6, ci), secs(t0),
+                   0.16 + 0.08 * ci)
+        S.mix_into(buf, toll, secs(t0), 0.3)
+        S.mix_into(buf, toll, secs(t0 + 4 * beat), 0.18)
+        if ci != 2:
+            for (tt, iv, d) in motif:
+                S.mix_into(buf, _horn(midi(root + 12 + iv), d * beat + 0.4, ci), secs(t0 + tt * beat), 0.26)
+        tim = S.tom(midi(root - 24) * 2, 1.1)
+        for b in (0, 6, 7):
+            S.mix_into(buf, tim, secs(t0 + b * beat + r.uniform(-0.01, 0.01)), 0.3 if b == 0 else 0.18)
+    return _finish(buf, L, ((0.37, 0.3), (0.61, 0.2)))
 
 
 def mus_cuartel(seed=61):
@@ -449,7 +478,8 @@ def amb_cripta(n, seed):
 
 
 MUSIC = {'menu': mus_menu, 'bastion': mus_bastion, 'dia': mus_dia, 'noche': mus_noche, 'jefe': mus_jefe, 'final': mus_final,
-         'cuartel': mus_cuartel, 'espigal': mus_espigal, 'aldren': mus_aldren, 'pueblo': mus_pueblo}
+         'cuartel': mus_cuartel, 'espigal': mus_espigal, 'aldren': mus_aldren, 'pueblo': mus_pueblo,
+         'heraldo': mus_heraldo}
 AMBIENT = {'viento': amb_viento, 'bosque': amb_bosque, 'cienaga': amb_cienaga, 'desierto': amb_desierto, 'nieve': amb_nieve,
            'volcan': amb_volcan, 'cristal': amb_cristal, 'necro': amb_necro, 'mar': amb_mar, 'lluvia': amb_lluvia,
            'tormenta': amb_tormenta, 'hoguera': amb_hoguera, 'cripta': amb_cripta}
@@ -459,7 +489,7 @@ def keys():
     """Orden de generación: primero lo que suena antes (menú, Bastión) y lo más corto."""
     return (['mus_menu', 'mus_bastion', 'amb_hoguera', 'amb_viento', 'mus_dia'] +
             ['amb_' + k for k in AMBIENT if k not in ('hoguera', 'viento')] + ['mus_noche', 'mus_jefe', 'mus_final'] +
-            ['mus_cuartel', 'mus_espigal', 'mus_aldren', 'mus_pueblo'])
+            ['mus_cuartel', 'mus_espigal', 'mus_aldren', 'mus_pueblo', 'mus_heraldo'])
 
 
 def render(key):

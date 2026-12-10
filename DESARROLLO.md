@@ -84,8 +84,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   3. ✔ (falta que lo pruebe el usuario) **Ébano, la Dama de Cera**, en Brezal: su casa (la casa de las velas, detrás del
      huerto de Mirla), su cara (velo de encaje y máscara de cera) y su historia; **subir de nivel solo con ella**
      («Canta para mí») y «Volver a Brezal» en el menú de cualquier gracia.
-  4. Jefes: fuera la presentación de los que no están en la lista de cinemáticas, el Ciervo sin habla, y la cinemática
-     de Gaspar muy trabajada (la de Ulric con el prólogo).
+  4. ✔ (falta que lo pruebe el usuario) Jefes: fuera la presentación de los que no están en la lista de cinemáticas
+     (la primera vez dicen sus frases mientras pelean), el Ciervo sin habla, y la cinemática de Gaspar trabajada (siete
+     planos, cámara que se mueve, luz, música propia).
   5. La casa a **Arena Eterna** (la escritura con la marca de Remedios). Novios y boda, cuando esa ciudad exista.
   6. Batería completa y prueba, y vuelta al Acto II (II-c).
 
@@ -289,6 +290,39 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-10** — **Mundo lineal, paso 4: los jefes** (el usuario: «sigue»).
+  - **Cinemática solo para los siete** (`jefes.CINE`: Ulric, Gaspar, Madre Ilse, Ramiro, Sibila, Remedios y David Pons
+    Thomas; de momento existen Ulric y Gaspar). La Bestia, Lady Corvina, Lisandro, el Ciervo y los Hermanos
+    Sanguijuela ya no tienen escena: entras, se cierra la arena y empieza la pelea. **La primera vez dicen sus frases de
+    presentación mientras pelean** (`jefes.first_lines`, `server_jefes.j_first`: sin las acotaciones entre paréntesis,
+    una detrás de otra como subtítulos; en pareja, primero Senén y luego Abdón). Las otras frases esperan a que acabe,
+    y si pasa algo (cambio de fase, muerte) se corta. Fuera los efectos de sus escenas (`client_jefes.jf_scene_fx`).
+  - **El Ciervo de Musgo no habla**: ni frases ni acotaciones (`say={}`, sin intro). Su historia sigue en el epitafio.
+  - **La cinemática de Gaspar, pulida** (`jefes.SCENES['gaspar']`):
+    1. Noche azul ante la Puerta: la cámara baja desde la Puerta del Castillo Gris hasta él, arrodillado de espaldas
+       mientras dobla la campana. A ti te pone en tu marca, delante de él (`you`), para que quepáis los dos en el plano.
+    2. Se levanta (polvo) y se gira.
+    3. «Te he buscado por media isla…», con la cámara acercándose.
+    4. «Me llaman el Heraldo Cojo…», mientras viene cojeando (polvo a cada paso) y suben brasas a vuestro alrededor
+       (Valdris, que ardió), con el plano teñido de fuego.
+    5. Un plano de ti.
+    6. «No sabes quién eres…», con el martillo en alto.
+    7. La luz que el Rey le prestó: columna de luz, destello, chispas por la armadura, la campana y un tono dorado.
+    - Su nombre sale en un cartel **dorado** (antes, morado como todos: `jefes.CINE_CARD`).
+    - **Música propia**, `musica.mus_heraldo`: el motivo de la Guardia Gris del cuartel muy despacio, con la trompa, una
+      campana grave que dobla, bordón y un coro que va subiendo («suena a la Guardia, pero a funeral»).
+    - Nuevo en las escenas: la cámara se mueve dentro del plano (zoom inicial y final, `off2`), color por plano
+      (`grade`), efectos que se repiten (`rep`) y tu marca (`you`).
+  - En cualquier cinemática de jefe ya no se ven el minimapa, el nombre de la zona ni el objetivo.
+  - **Pruebas:** `t_ciervo` (sin escena y sin una palabra en toda la pelea), `t_lisandro` y `t_corvina` (sin escena;
+    dicen sus frases en orden), `t_sanguijuela` (se presentan los dos hablando, sin escena) y `t_h3` (las dos
+    cinemáticas).
+  - **Dos pruebas que fallaban a veces**, arregladas:
+    - `t_sanguijuela`: si Abdón te enganchaba dos veces seguidas, comparaba con dónde estabas en el primer enganche.
+    - `t_fauna`: ponía al jugador a 150 px de la oveja más cercana, pero las ovejas de Brezal se asustan a 130; pasaba
+      solo si otra quedaba más cerca por casualidad.
+    - `t_corvina`: exigía que en 30 s de fase 2 saliera uno de sus ataques nuevos (al azar); ahora espera hasta 60 s.
 
 - **2026-12-10** — **Mundo lineal, paso 3: Ébano, la Dama de Cera** (`ebano.py`, `client_ebano.py`), decisión del usuario
   («que la que te suba de nivel sea una mujer gótica como siempre ha sido en los souls»).

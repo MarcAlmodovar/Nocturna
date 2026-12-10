@@ -3826,7 +3826,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         # --- fase y tiempo
         self.draw_phase(s)
         # --- minimapa
-        if not self.d_blind() and not scene:
+        if not self.d_blind() and not scene and not getattr(self, 'jf_intro', None):
             self.draw_minimap(s)
         self.draw_d_runinfo(s)
         # --- avisos (debajo del panel de eventos del mundo)
@@ -4017,14 +4017,16 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         bar = int(78 * a) if kind != 'tf' else int(40 * a)
         if (lvl >= 1 or kind == 'tf') and kind != 'fintro':
             tint = pygame.Surface((W, H), pygame.SRCALPHA)
-            tint.fill((30, 0, 50, int((70 if lvl == 1 else 120) * a)) if kind != 'tf' else (*CHARACTERS[self.me.get('char', 'vanguardia')]['col2'], int(40 * a)))
+            tint.fill((*C.get('tint', (30, 0, 50)), int((70 if lvl == 1 else 120) * a)) if kind != 'tf' else (*CHARACTERS[self.me.get('char', 'vanguardia')]['col2'], int(40 * a)))
             s.blit(tint, (0, 0))
         if kind in ('boss', 'trans') and lvl == 2:
             sx, sy = self.world_to_screen(C['x'], C['y'])
             rr = int(60 + t * 120)
             pygame.draw.circle(s, (255, 190, 90), (sx, sy - 10), rr, max(1, int(6 * a)))
-            pygame.draw.circle(s, (190, 80, 255), (sx, sy - 10), int(rr * 0.8), max(1, int(3 * a)))
-            gfx.add_glow(s, sx, sy - 10, int(rr * 0.9), (int(90 * a), int(30 * a), int(120 * a)))
+            rc = C.get('ring', (190, 80, 255))
+            pygame.draw.circle(s, rc, (sx, sy - 10), int(rr * 0.8), max(1, int(3 * a)))
+            gc = (90, 30, 120) if 'ring' not in C else (rc[0] // 2, rc[1] // 2, rc[2] // 3)
+            gfx.add_glow(s, sx, sy - 10, int(rr * 0.9), (int(gc[0] * a), int(gc[1] * a), int(gc[2] * a)))
             if t < 1.2:
                 self.shake = max(self.shake, 6)
         pygame.draw.rect(s, (0, 0, 0), (0, 0, W, bar))

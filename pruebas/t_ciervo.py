@@ -83,21 +83,18 @@ b = w.j_get('claro')
 assert b is not None and b.kind == 'ciervo', 'el Ciervo no aparece'
 w.tp(p, a['x'], a['y'] + a['r'] - 120); run(10)      # se entra andando: las raíces cierran el claro
 assert 'claro' in w.j_fight
-assert g.jf_intro
-run(int(J.line_time(J.LORE['ciervo']['intro'][0][1]) * 30))
+# sin cinemática (2026-12-10): la pelea empieza ya, y el Ciervo no dice nada (ni frases ni acotaciones)
+assert not g.jf_intro and not J.SCENES.get('ciervo') and J.DEFS['ciervo']['say'] == {} and not J.first_lines('ciervo')
+run(60)
+assert not g.jf_sub
 shot('U_presenta')
-for _ in range(int(J.intro_time('ciervo') * 30) + 30):
-    if g.jf_intro is None:
-        break
-    p.hp = p.mhp
-    g.frame(1 / 30, [])
-assert not g.jf_intro
 p.mhp = p.hp = 99999
 moves = collections.Counter(); last = None
 roots = 0
 for i in range(30 * 30):
     g.frame(1 / 30, [])
     p.hp = p.mhp
+    assert not g.jf_sub, ('el Ciervo habla', g.jf_sub)
     if b.last_mv != last:
         moves[b.last_mv] += 1; last = b.last_mv
     if any(h[0] == 'c' and h[7] == 7 for h in g.hz):

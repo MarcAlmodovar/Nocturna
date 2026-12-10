@@ -60,7 +60,7 @@ run(3)
 f = [e for e in fauna() if e.kind == 'oveja']
 e0 = min(f, key=lambda e: math.hypot(e.x - p.x, e.y - p.y))
 g = [e for e in fauna() if getattr(e, 'fa_g', None) == e0.fa_g]
-p.x, p.y = e0.x - 150, e0.y
+p.x, p.y = e0.x - 100, e0.y          # dentro de su miedo (las ovejas de Brezal se asustan a 130)
 d0 = [math.hypot(e.x - p.x, e.y - p.y) for e in g]
 run(0.6, 'fauna_huye.png')
 run(1.4)

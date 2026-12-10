@@ -99,8 +99,8 @@ def _brezal():
     """Brezal, aldea de pastores y herbolarios entre los brezales de Limhaven, lejos del Rey y de su Guardia.
     La plaza guarda la horca de los que se levantaron contra la primera Cosecha. Remedios, la alcaldesa, vive al
     oeste de la plaza; la posada de la Oveja Negra, al este. Mirla cultiva sus hierbas al noroeste; Anselmo tiene la
-    fragua abierta al suroeste. El molino del noreste está cerrado desde que el molinero «enfermó». Al sureste, un
-    terreno con su cartel de «Se vende»."""
+    fragua abierta al suroeste. El molino del noreste está cerrado desde que el molinero «enfermó». Al sureste, el
+    terreno vallado de los Ferrán, vacío desde que se los llevó la Guardia."""
     r = random.Random(212)
     C = Canvas(66, 42)
     # caminos: el de norte a sur (al Castillo Gris) y el de este a oeste (a Arena Eterna), cruzan en la plaza
@@ -182,7 +182,7 @@ def _brezal():
     C.put(44, 33, 'u')
     for (x, y) in ((36, 31), (36, 38)):
         C.put(x, y, 'l')
-    # --- el terreno en venta (sureste)
+    # --- el terreno de los Ferrán (sureste): vacío desde que se los llevó la Guardia; su cartel ya no dice nada
     C.fence(54, 30, 63, 38, gates=[(58, 30), (59, 30)])
     C.put(57, 29, 's')
     C.put(58, 34, '+')
@@ -196,7 +196,7 @@ def _brezal():
     C.scatter('f', 40, r, clear=0)
     MARKS['brezal'] = {'4': 'Mirla, la herbolaria', '5': 'Anselmo, el herrero', '6': 'Remedios, la alcaldesa',
                        '7': 'la posadera de la Oveja Negra', '8': 'la horca clavada en la plaza', '9': 'el altar de la plaza',
-                       '+': 'el terreno en venta', 'X': 'el molino'}
+                       '+': 'el terreno de los Ferrán', 'X': 'el molino'}
     return C.rows()
 
 
@@ -437,7 +437,7 @@ def _puerto():
     """El Puerto de Limhaven, puerto franco del Gremio de la Bolsa. La Guardia Gris no entra: el Gremio le paga al Rey
     para que lo dejen en paz, y por eso aquí vive gente que en otro sitio colgarían (desertores incluidos). Muralla por
     tierra con la Puerta del Gremio al este (por donde llega el camino de Brezal); la Plaza de la Balanza con su fuente y
-    el mercado; la Casa de la Bolsa, donde se cuenta todo; el Barrio Alto con el solar en venta (la casa grande); los
+    el mercado; la Casa de la Bolsa, donde se cuenta todo; el Barrio Alto con su solar vendido; los
     muelles con sus barcos, la lonja, la posada de la Sirena Desdentada y la capilla de Santa Brea de las Redes (la santa
     de los marineros, que no es de la Iglesia); el espigón con el faro; los almacenes del Gremio, el barrio del río y el
     astillero en la desembocadura."""
@@ -523,10 +523,10 @@ def _puerto():
     C.put(79, 23, 'S')
     C.put(71, 24, '6')            # el Contador Mayor
     C.put(69, 31, 's')
-    # --- el Barrio Alto: el solar en venta (la casa grande) y casas de mercaderes ricos
+    # --- el Barrio Alto: el solar vendido (lo compró alguien de fuera, en oro viejo) y casas de mercaderes ricos
     C.fence(8, 5, 30, 16, gates=[(19, 16), (20, 16)])
     C.put(19, 10, '+')
-    C.put(22, 17, 's')            # «Se vende. Razón en la Casa de la Bolsa.»
+    C.put(22, 17, 's')            # «Vendido.»
     for (x0, y0, door) in ((34, 5, (39, 12)), (47, 5, (52, 12)), (58, 5, (63, 12)), (70, 5, (75, 12)),
                            (16, 21, (20, 21)), (28, 21, (32, 21)), (40, 21, (44, 21)), (50, 21, (54, 21))):
         C.house(x0, y0, x0 + 9, y0 + 7, doors=[door])
@@ -618,7 +618,7 @@ def _puerto():
     C.scatter('f', 30, r, 4, 5, 130, 100, clear=1)
     MARKS['puerto'] = {'6': 'el Contador Mayor del Gremio', '7': 'la posadera de la Sirena Desdentada',
                        '8': 'la hermana de las Redes (capilla de Santa Brea)', '9': 'el maestro carpintero de ribera',
-                       '+': 'el solar en venta (la casa grande)', 'q': 'la fuente de la Balanza', 'v': 'barcos amarrados',
+                       '+': 'el solar vendido del Barrio Alto', 'q': 'la fuente de la Balanza', 'v': 'barcos amarrados',
                        'j': 'el faro', 'd': 'el barco a medio hacer'}
     return C.rows()
 
@@ -649,7 +649,8 @@ def _arena():
     arenisca con cuatro puertas (la de Brezal al oeste, la de Solmeria al norte, la de la Fragua al este y la del
     Coliseo al sureste); el Gran Zoco en el centro con la gracia y el aljibe; el oasis de las palmeras; el palacio del
     Patrono de los Juegos; la escuela de gladiadores de la lanista; el caravasar; el templo de la Llama; la casa de
-    apuestas del Gremio; y el Zoco Bajo, un laberinto de callejones donde dicen que está el mercado negro."""
+    apuestas del Gremio; el solar de la calle del Patrono (tu casa, casas.py); y el Zoco Bajo, un laberinto de
+    callejones donde dicen que está el mercado negro."""
     r = random.Random(2424)
     W, H = 124, 100
     C = Canvas(W, H)
@@ -749,6 +750,12 @@ def _arena():
     C.house(88, 40, 101, 47, doors=[(94, 47)])
     C.put(94, 43, '+')            # el corredor de apuestas
     C.put(92, 49, 's')
+    # --- el solar de la calle del Patrono (al este del palacio): la casa del jugador (casas.py, GRID_AT = (90, 24)). Lo
+    # vende Casiano, el mayordomo; la escritura lleva el lacre de brezo de Remedios. Tierra pisada dentro de la valla.
+    C.fence(88, 22, 110, 35, gates=[(99, 35), (100, 35)])
+    C.fill(89, 23, 109, 34, ',')
+    pave(86, 36, 110, 37)
+    C.put(102, 38, 's')           # «Solar de la calle del Patrono. Razón en el palacio.»
     # --- el Zoco Bajo (suroeste): callejones apretados; en uno, la puerta del mercado negro
     C.house(33, 86, 38, 91, doors=[(33, 88)])
     C.put(36, 89, '5')            # la puerta del Zoco Bajo

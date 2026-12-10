@@ -87,7 +87,8 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   4. ✔ (falta que lo pruebe el usuario) Jefes: fuera la presentación de los que no están en la lista de cinemáticas
      (la primera vez dicen sus frases mientras pelean), el Ciervo sin habla, y la cinemática de Gaspar trabajada (siete
      planos, cámara que se mueve, luz, música propia).
-  5. La casa a **Arena Eterna** (la escritura con la marca de Remedios). Novios y boda, cuando esa ciudad exista.
+  5. ✔ (falta que lo pruebe el usuario) La casa a **Arena Eterna** (la escritura con el lacre de brezo de Remedios).
+     Novios y boda, cuando se llegue a esa ciudad (Acto III).
   6. Batería completa y prueba, y vuelta al Acto II (II-c).
 
 - **Acto II, «La Llama Velada» (H6), acordado con el usuario el 2026-12-10** («continua»), en este orden:
@@ -290,6 +291,25 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-10** — **Mundo lineal, paso 5: la casa, a Arena Eterna** (el usuario: «continua»; su decisión: «que siga el
+  sistema de construir tu casa en una ciudad intermedia del juego»).
+  - **Fuera la casita de Brezal y la casa del Puerto.** Remedios ya no vende: el terreno de la valla era de los Ferrán
+    «y hay cosas que un pueblo no vende». Maese Ordóñez tampoco: el solar del Barrio Alto «ya está vendido; alguien de
+    fuera, por carta, en oro viejo y sin regatear» (y el pregonero lo grita).
+  - **La casa por cuartos, ahora en Arena Eterna** (`casas.py`): el solar de la calle del Patrono, junto al palacio del
+    Patrono de los Juegos, vallado y con tierra pisada (`pueblos._arena`). Lo vende **Casiano, el mayordomo del
+    Patrono** (6.000 runas), que solo lleva las cuentas de un dueño que «prefiere no figurar». La **Maestra Ilduara** se
+    muda allí: el Gremio la mandó a levantar la casa de apuestas, y se quedó. Los ocho cuartos y lo que hacen, igual que
+    antes; con tejados de azotea, como el resto de la ciudad.
+  - **El lacre de brezo:** al comprar, Casiano te da la escritura; el lacre no es del Patrono, es una ramita de brezo.
+    Lo has visto antes: en el Castillo Gris, las cartas de la castellana al Rey ahora acaban en un «No» cerrado con un
+    lacre que no es del Rey, una ramita de brezo. Remedios (Brezal, el brezo) es el Primer Velo; esto lo anuncia sin
+    decirlo.
+  - **Diario:** «Echar raíces» pasa a Arena Eterna; no sale hasta tener la casa (la ciudad es del Acto III y aún no se
+    llega). La cama de la casa sigue haciendo que despiertes allí al morir.
+  - **Pruebas:** `t_casa` (Remedios y Ordóñez sin opción de compra; Casiano vende, sale la escritura con el lacre de
+    brezo; Ilduara levanta los cuartos; cama, capilla, biblioteca, jardín y guardado) y `t_misiones`.
 
 - **2026-12-10** — **Mundo lineal, paso 4: los jefes** (el usuario: «sigue»).
   - **Cinemática solo para los siete** (`jefes.CINE`: Ulric, Gaspar, Madre Ilse, Ramiro, Sibila, Remedios y David Pons

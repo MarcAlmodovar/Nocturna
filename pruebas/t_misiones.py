@@ -68,7 +68,7 @@ def jkey():
 
 # --- sin prólogo: la Cosecha está cumplida; el molino y la casa son rumores
 st = estado()
-assert {k: st[k] for k in ('cosecha', 'molino', 'diezmo', 'raices', 'castellana', 'perrera')} == {'cosecha': 'done', 'molino': 'rumor', 'diezmo': None, 'raices': 'rumor', 'castellana': None, 'perrera': None}, st
+assert {k: st[k] for k in ('cosecha', 'molino', 'diezmo', 'raices', 'castellana', 'perrera')} == {'cosecha': 'done', 'molino': 'rumor', 'diezmo': None, 'raices': None, 'castellana': None, 'perrera': None}, st
 jkey(); run(3)
 assert g.show_quest and g.ui_blocking() and g.pad_mode() == 'menu'
 shot('Q_rumores')
@@ -114,8 +114,8 @@ assert not g.show_quest and not g.pause
 # en la historia no hay mapa grande (2026-12-10, mundo lineal): la M no hace nada
 key(pygame.K_m); run(2)
 assert not g.show_map
-# --- la casa: comprada, cumplida de golpe
-w.casas['brezal'] = True
+# --- la casa (Arena Eterna, Acto III): sin rumor hasta tenerla; comprada, cumplida de golpe
+w.casas['arena'] = {}
 w.ca_changed(); run(10)
 assert estado()['raices'] == 'done', estado()
 # el objetivo de arriba, en el juego

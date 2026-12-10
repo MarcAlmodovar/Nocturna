@@ -13,7 +13,7 @@ Condiciones (cadenas), que evalúa el cliente:
   'jd:jefe'     jefe vencido
   'open:puerta' puerta del castillo abierta (castillo.DOORS)
   'pe:puerta'   puerta de la Perrera Real abierta (perrera.DOORS)
-  'casa:brezal' tienes la casita de Brezal
+  'casa:arena' tienes el solar de Arena Eterna (casas.py)
   'a2>=etapa'   etapa del Acto II, la historia de Odo y Garza (llama.STAGES)
 Varias separadas por ' & ' tienen que cumplirse todas.
 """
@@ -119,12 +119,15 @@ QUESTS = [
                            'de cargas: cada luna nueva, tres niños que cantan y doce cubos de «sangre de santo» al Muelle '
                            'de la Catedral, para el Hermano Bastian. En el margen: «La Madre pide más».'),
          ]),
-    dict(k='raices', name='Echar raíces', kind='side', where='Brezal', who='Remedios, la alcaldesa',
-         rumor='pro>=hecho', start='casa:brezal', done='casa:brezal',
-         rumor_text='Remedios dice que el terreno del sureste de Brezal, el de la valla, está sin dueño desde que la '
-                    'Guardia se llevó a los Ferrán. Lo vende por 1500 runas.',
+    # 2026-12-10: la casa va en Arena Eterna (Acto III; casas.py). El rumor saldrá cuando se llegue a la ciudad.
+    dict(k='raices', name='Echar raíces', kind='side', where='Arena Eterna', who='Casiano, mayordomo del Patrono',
+         rumor='casa:arena', start='casa:arena', done='casa:arena',
+         rumor_text='Casiano, el mayordomo del Patrono, vende el solar de la calle del Patrono por 6000 runas.',
          entries=[
-             ('casa:brezal', 'He comprado la casita del sureste de Brezal. Una cama, un hogar y un sitio donde volver.'),
+             ('casa:arena', 'He comprado el solar de la calle del Patrono, en Arena Eterna. La Maestra Ilduara me levanta '
+                            'la casa cuarto a cuarto.'),
+             ('casa:arena', 'El lacre de la escritura es una ramita de brezo, como el del «No» de las cartas de la '
+                            'castellana. El dueño «prefiere no figurar».'),
          ]),
 ]
 QUEST_BY_KEY = {q['k']: q for q in QUESTS}

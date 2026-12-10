@@ -1,4 +1,4 @@
-"""La casa del jugador (casas.py): comprar el terreno de Brezal y el solar del Puerto, encargar módulos, usar los muebles y que se guarde.
+"""La casa del jugador (casas.py): en Arena Eterna (2026-12-10), comprarle el solar a Casiano (lacre de brezo), encargar módulos a Ilduara, usar los muebles y que se guarde; Brezal y el Puerto ya no venden.
 Guarda C_*.png en capturas."""
 import os, sys, math
 os.environ['NOCTURNA_SIN_PROLOGO'] = '1'; os.environ['SDL_VIDEODRIVER'] = 'dummy'; os.environ['SDL_AUDIODRIVER'] = 'dummy'; os.environ['NOCTURNA_SIN_MUSICA'] = '1'
@@ -61,38 +61,30 @@ def vecino(k):
     return next(n for n in g.vc_all() if n['k'] == k)
 
 
-# --- Brezal: Remedios vende el terreno
-rem = vecino('remedios')
-ir(rem['x'] + 30, rem['y'] + 30)
-rem = vecino('remedios')
-w.tp(p, rem['x'] + 30, rem['y'] + 20); run(10)
+# --- Brezal y el Puerto ya no venden casa (2026-12-10: la casa va en Arena Eterna, una ciudad de mitad del juego)
+for k in ('remedios', 'ordonez'):
+    n = vecino(k)
+    ir(n['x'] + 30, n['y'] + 30)
+    n = vecino(k)
+    w.tp(p, n['x'] + 30, n['y'] + 20); run(10)
+    key(pygame.K_e); run(5)
+    assert g.vc_dlg and g.vc_dlg['n']['k'] == k and not g.vc_dlg.get('opt'), (k, g.vc_dlg)
+    g.vc_dlg = None; run(3)
+assert list(CA.PLOTS) == ['arena'] and not CA.owned(w.casas)
+# --- Arena Eterna: Casiano, el mayordomo del Patrono, vende el solar; la escritura lleva el lacre de brezo
+cas = vecino('mayordomo')
+ir(cas['x'] + 30, cas['y'] + 30)
+cas = vecino('mayordomo')
+w.tp(p, cas['x'] + 30, cas['y'] + 20); run(10)
 key(pygame.K_e); run(5)
-assert g.vc_dlg and g.vc_dlg.get('opt') and g.vc_dlg['opt'][0] == 'buy', g.vc_dlg
-shot('C_remedios')
+assert g.vc_dlg['opt'][0] == 'buy' and g.vc_dlg['opt'][1] == 'arena', g.vc_dlg
+shot('C_casiano')
 key(pygame.K_1); run(20)
-assert w.casas['brezal'] and g.ca_state and g.ca_state['brezal'], 'no se ha comprado'
-assert p.runes == 30000 - CA.PLOTS['brezal']['price'], p.runes
-ox, oy = CA.origin('brezal')
-cx, cy = ox + CA.CASITA_AT[0], oy + CA.CASITA_AT[1]
-assert w.gm.tile(cx, cy) == T_WALL and g.gm.tile(cx, cy) == T_WALL, 'la casita no está en el mapa'
-assert w.gm.tile(cx + 3, cy) == T_FLOOR, 'la puerta'
-bed = next(f for f in g.ca_furn if f[2] == D_BED)
-ir(bed[0], bed[1] + 34, 60)
-assert g.ca_prompt(g.px, g.py).startswith('[E] Dormir'), g.ca_prompt(g.px, g.py)
-p.hp = 10
-key(pygame.K_e); run(10)
-assert p.hp == p.mhp and abs(p.st_grace[0] - p.x) < 40, (p.hp, p.st_grace)
-ir(bed[0] - 40, bed[1] + 200, 60)
-shot('C_casita')
-# --- el Puerto: Ordóñez vende el solar, Ilduara construye
-ordz = vecino('ordonez')
-ir(ordz['x'] + 30, ordz['y'] + 30)
-ordz = vecino('ordonez')
-w.tp(p, ordz['x'] + 30, ordz['y'] + 20); run(10)
-key(pygame.K_e); run(5)
-assert g.vc_dlg['opt'][0] == 'buy'
-key(pygame.K_1); run(20)
-assert w.casas['puerto'] == {}, w.casas
+assert w.casas['arena'] == {}, w.casas
+assert p.runes == 30000 - CA.PLOTS['arena']['price'], p.runes
+assert g.vc_dlg and g.vc_dlg['n']['name'] == 'La escritura' and 'brezo' in g.vc_dlg['text'], g.vc_dlg
+run(30); shot('C_escritura')
+g.vc_dlg = None
 ild = vecino('ilduara')
 ir(ild['x'] + 30, ild['y'] + 30)
 ild = vecino('ilduara')
@@ -106,10 +98,17 @@ for slot, mk in ((4, 'salon'), (1, 'dormitorio'), (3, 'biblioteca'), (5, 'capill
     g.ca_menu['sel'] = CA.MOD_ORDER.index(mk)
     key(pygame.K_RETURN); run(8)
 shot('C_menu')
-assert w.casas['puerto'] == {'4': 'salon', '1': 'dormitorio', '3': 'biblioteca', '5': 'capilla', '0': 'jardin', '2': 'trofeos'}, w.casas
+assert w.casas['arena'] == {'4': 'salon', '1': 'dormitorio', '3': 'biblioteca', '5': 'capilla', '0': 'jardin', '2': 'trofeos'}, w.casas
 key(pygame.K_ESCAPE); run(5)
 assert not g.ca_menu
-# dentro: la capilla da un frasco más (una vez)
+# dentro: la cama (despiertas aquí al morir)
+bed = next(f for f in g.ca_furn if f[2] == D_BED)
+ir(bed[0], bed[1] + 34, 60)
+assert g.ca_prompt(g.px, g.py).startswith('[E] Dormir'), g.ca_prompt(g.px, g.py)
+p.hp = 10
+key(pygame.K_e); run(10)
+assert p.hp == p.mhp and abs(p.st_grace[0] - p.x) < 40, (p.hp, p.st_grace)
+# la capilla da un frasco más (una vez)
 alt = next(f for f in g.ca_furn if f[2] == D_ALTAR)
 ir(alt[0], alt[1] + 40, 60)
 mf = p.mflasks
@@ -129,12 +128,12 @@ ir(hb[0], hb[1] + 40, 30)
 p.flasks = 0
 key(pygame.K_e); run(10)
 assert p.flasks == 1, p.flasks
-# vista de la casa grande desde la calle
-ox, oy = CA.origin('puerto')
-ir((ox + 19) * 32, (oy + 19) * 32, 90)
-shot('C_puerto')
+# vista de la casa desde la calle
+(cx, cy), (sx, sy) = CA.center()
+ir(cx * 32, (sy + 3) * 32, 90)
+shot('C_arena')
 # --- se guarda
 srv.world.story_save()
 sv = historia_guardado.load()
-assert CA.clean(sv.get('casas'))['puerto'] == w.casas['puerto'] and sv['casas']['brezal'], sv.get('casas')
+assert CA.clean(sv.get('casas'))['arena'] == w.casas['arena'] and sv['casas']['bless'], sv.get('casas')
 print('t_casa OK')

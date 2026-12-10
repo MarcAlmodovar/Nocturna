@@ -59,8 +59,8 @@ class MisionesUI:
             elif part.startswith('open:'):
                 if part[5:] not in self.cg_opened():
                     return False
-            elif part == 'casa:brezal':
-                if not self.ca_owned('brezal'):
+            elif part.startswith('casa:'):
+                if not self.ca_owned(part[5:]):
                     return False
         return True
 

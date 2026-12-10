@@ -34,10 +34,10 @@ BY_BREZAL = {
     },
     'remedios': {
         'prado': ['¿Una bestia en el prado del norte? Que nadie salga del pueblo hasta que se arregle. Tú sí, que llevas espada.',
-                  'El terreno del sureste sigue en venta, por cierto. Aunque ahora no sé quién querrá vivir en Brezal.'],
+                  'Ahora no sé quién querrá vivir en Brezal. Ni quién querrá quedarse.'],
         'hecho': ['Has librado a Brezal de... de Ruperto. Pobre hombre. Fermina no te cobrará la sopa en un mes.',
                   'Los pastores vuelven a subir por el camino del norte, hacia la Aldea de los Descendientes. Ya no les da miedo.',
-                  'El terreno del sureste sigue en venta. Ahora Brezal es un buen sitio para echar raíces. Gracias a ti.',
+                  'Brezal vuelve a ser un buen sitio para echar raíces. Gracias a ti.',
                   'Ese trigo de Espigal... Si la Guardia vende la Cosecha con eso dentro, no es solo cosa nuestra.'],
     },
     'nico': {
@@ -67,12 +67,12 @@ BY_BREZAL = {
 VECINOS = {
     # ======================================================================================== Brezal
     'brezal': [
-        dict(k='remedios', name='Remedios, la alcaldesa', route=['6', ('6', -3, -1), ('6', -3, 1)], wait=(4, 9), sells='brezal',
+        dict(k='remedios', name='Remedios, la alcaldesa', route=['6', ('6', -3, -1), ('6', -3, 1)], wait=(4, 9),
              look=_look(S2, (110, 70, 80), (70, 56, 60), hair=(150, 146, 140), robe=True, sash=(200, 170, 90), bw=1.05),
              lines=['Así que tú eres el que trajo la herbolaria del río. Bienvenido a Brezal. Aquí no preguntamos de dónde '
                     'viene nadie.',
-                    'El terreno del sureste, el de la valla, está sin dueño desde que se llevaron a los Ferrán. Si algún día '
-                    'quieres echar raíces, háblame.',
+                    'El terreno del sureste, el de la valla, era de los Ferrán. Desde que se los llevaron no lo toca nadie. '
+                    'Ni yo. Hay cosas que un pueblo no vende.',
                     'La Guardia viene a por la Cosecha cada siete años. Faltan dos. Este pueblo ya enterró a sus valientes '
                     'una vez: no quiero enterrar a nadie más.',
                     'Ruperto, el molinero, lleva tres semanas sin salir del molino. Su mujer dice que está enfermo. Yo digo '
@@ -122,20 +122,14 @@ VECINOS = {
 
     # ======================================================================================== Puerto de Limhaven
     'puerto': [
-        dict(k='ordonez', name='Maese Ordóñez, Contador Mayor', route=['6', ('6', 3, 2), ('6', -3, 2)], wait=(5, 10), sells='puerto',
+        dict(k='ordonez', name='Maese Ordóñez, Contador Mayor', route=['6', ('6', 3, 2), ('6', -3, 2)], wait=(5, 10),
              look=_look(S1, (30, 28, 34), (40, 38, 44), hair=(60, 56, 54), robe=True, sash=(200, 168, 70), bw=1.1),
              lines=['Casa de la Bolsa del Gremio. Todo lo que entra en el Puerto, entra en mis libros. Usted también, ya.',
                     'La Guardia Gris no pisa esta ciudad. El Gremio paga al Rey un diezmo por eso, y el Rey es muy '
                     'puntual cobrando.',
-                    'El solar del Barrio Alto está en venta. Caro, como todo lo bueno. Cuando tenga con qué, hablemos.',
+                    'El solar del Barrio Alto ya está vendido. Alguien de fuera, por carta, en oro viejo y sin regatear. '
+                    'No me gustan las compras sin cara.',
                     'Si encuentra… objetos raros, de los que brillan sin luz, tráigalos. El Gremio paga bien y no pregunta.']),
-        dict(k='ilduara', name='Maestra Ilduara, constructora del Gremio', route=[(24, 17), (28, 17)], wait=(4, 9), builds=True,
-             look=_look(S2, (140, 110, 70), (90, 80, 64), hair=(110, 60, 40), sash=(200, 168, 70), bw=1.1, shw=1.1,
-                        kerchief=(170, 150, 110)),
-             lines=['¿El solar? Si es tuyo, yo te levanto lo que quieras: salón, dormitorio, forja, capilla... Cuarto a cuarto, '
-                    'como se hacen las casas que duran.',
-                    'Una casa no se hace de una vez. Se hace como una vida: un cuarto cuando hace falta, y otro cuando sobra.',
-                    'Antes construía murallas para el Rey. Ahora construyo casas para quien paga. Se duerme mejor.']),
         dict(k='rufina', name='Rufina, la Desdentada', route=['7', ('7', 3, 2), ('7', -4, 1)], wait=(3, 7),
              look=_look(S2, (90, 110, 120), (70, 70, 80), hair=(170, 60, 40), robe=True, sash=(220, 200, 160), bw=1.15),
              lines=['¡Bienvenido a la Sirena Desdentada! La sirena es el cartel. La desdentada soy yo. Las dos cobramos.',
@@ -165,7 +159,7 @@ VECINOS = {
              lines=['¡Noticias del Puerto! ¡El que quiera saber, que pregunte, y el que quiera saber más, que pague!',
                     'Se dice que en Arena Eterna han abierto otra vez el Gran Coliseo. Se dice que el campeón no ha perdido '
                     'en cien años. Se dice mucho.'],
-             amb=['¡Se vende solar en el Barrio Alto, razón en la Casa de la Bolsa!',
+             amb=['¡Vendido el solar del Barrio Alto! ¡A quién, no se sabe!',
                   '¡Llega la «Golondrina» con sal y especias del sur!',
                   '¡El Gremio busca hombres para la ruta del Desierto! ¡Paga doble, vuelve la mitad!']),
         dict(k='pita', name='Pita', route=[('q', -3, -2), ('q', 3, -2), ('q', 3, 3), ('q', -3, 3)], loop=True, wait=(0, 1),
@@ -226,10 +220,22 @@ VECINOS = {
              look=_look(S4, (220, 214, 196), (170, 150, 120), hair=(30, 26, 24), helm='capucha', head=(220, 214, 196), carry=True),
              lines=['¡Agua del oasis, fresca como la sombra! Para el que viene de las dunas, la primera es gratis. La segunda, no.',
                     'El oasis no se seca nunca. Dicen que debajo hay una de esas piedras que lloran. Yo no he bajado a mirar.']),
+        dict(k='ilduara', name='Maestra Ilduara, constructora del Gremio', route=[(96, 36), (104, 36)], wait=(4, 9), builds=True,
+             look=_look(S2, (140, 110, 70), (90, 80, 64), hair=(110, 60, 40), sash=(200, 168, 70), bw=1.1, shw=1.1,
+                        kerchief=(170, 150, 110)),
+             lines=['¿El solar de la calle del Patrono? Si es tuyo, yo te levanto lo que quieras: salón, dormitorio, forja, '
+                    'capilla... Cuarto a cuarto, como se hacen las casas que duran.',
+                    'El Gremio me mandó a Arena a levantar la casa de apuestas. Me quedé: aquí siempre hay alguien con runas '
+                    'y ganas de tener una puerta que cerrar.',
+                    'Una casa no se hace de una vez. Se hace como una vida: un cuarto cuando hace falta, y otro cuando sobra.',
+                    'Antes construía murallas para el Rey. Ahora construyo casas para quien paga. Se duerme mejor.']),
         dict(k='mayordomo', name='Casiano, mayordomo del Patrono', route=['6', ('6', 4, 2), ('6', -4, 2)], wait=(4, 9),
+             sells='arena',
              look=_look(S1, (90, 40, 70), (60, 30, 50), hair=(200, 196, 190), robe=True, sash=(220, 190, 100)),
              lines=['El Patrono de los Juegos no recibe a nadie sin cita. La cita se pide por escrito. El escrito se paga.',
-                    'Los juegos dan de comer a media ciudad. La otra media se los come. Así ha sido siempre.']),
+                    'Los juegos dan de comer a media ciudad. La otra media se los come. Así ha sido siempre.',
+                    'El solar de la calle del Patrono está en venta. No es del Patrono: yo solo llevo las cuentas de su '
+                    'dueño, que prefiere no figurar. Seis mil runas, y la escritura es suya.']),
         dict(k='lanista', name='Doña Sabina, la lanista', route=['7', ('7', -6, 0), ('7', 6, 0)], wait=(3, 6),
              look=_look(S2, (120, 50, 40), (80, 60, 50), hair=(40, 30, 26), sash=(180, 150, 80), bw=1.15, shw=1.15, cape=(100, 40, 34)),
              lines=['¿Vienes a mirar o a sangrar? Si es a mirar, paga. Si es a sangrar, ponte en la fila.',
@@ -393,7 +399,7 @@ _BY_CG = {
         'vuelta': ['Brezal no olvida, forastero. Ni lo malo ni lo bueno. Lo tuyo es de lo bueno.',
                    'Esa castellana de los cuervos... Dicen que nunca baja de su torre. Que los cuervos le cuentan todo.',
                    '¿La Perrera Real? Está en el Bosque Umbrío, al noroeste: el camino que sale del castillo hacia las Ruinas. Nadie que haya entrado ha vuelto para contarlo.',
-                   'El terreno del sureste sigue en venta. Ahora más barato: aquí ya eres de los nuestros.'],
+                   'Aquí ya eres de los nuestros, forastero. Brezal cuida a los suyos. A su manera.'],
     },
     'fermina': {
         'castillo': ['No he abierto la posada. ¿Para qué? Nadie tiene hambre esta mañana.',

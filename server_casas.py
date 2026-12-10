@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Modo historia: la casa del jugador en el servidor (mixin de World). Los datos están en casas.py.
 
-Comprar el terreno de Brezal (a Remedios) o el solar del Puerto (a Maese Ordóñez), encargar módulos a la constructora
-del Gremio, y usar los muebles con [E]: la cama (curarse, frascos y despertar aquí al morir), el hogar (curarse y
+Comprar el solar de Arena Eterna (a Casiano, el mayordomo del Patrono), encargar módulos a la constructora del
+Gremio, y usar los muebles con [E]: la cama (curarse, frascos y despertar aquí al morir), el hogar (curarse y
 frascos), el yunque de la forja (reforzar armas como con Anselmo), el altar de la capilla (un frasco más, una vez) y los
 bancales del jardín (un frasco, cada cinco minutos). Las estanterías y los trofeos se miran en el cliente.
 """
@@ -48,30 +48,28 @@ class CasasMixin:
             place = mundo.PLACE_BY_KEY[pl['place']]
             if abs(p.x / TILE - place['x']) > 80 or abs(p.y / TILE - place['y']) > 70:
                 return True
-            owned = self.casas['brezal'] if k == 'brezal' else self.casas['puerto'] is not None
-            if owned:
+            if self.casas.get(k) is not None:
                 p.pev.append(['msg', 'Ya es tuyo'])
                 return True
             if p.runes < pl['price']:
                 p.pev.append(['msg', f"Te faltan runas: cuesta {pl['price']}"])
                 return True
             p.runes -= pl['price']
-            if k == 'brezal':
-                self.casas['brezal'] = True
-            else:
-                self.casas['puerto'] = {}
+            self.casas[k] = {}
             self.ev('casa', 'buy', k, p.id)
             self.ca_changed()
             return True
         if len(a) == 4 and a[1] == 'mod':
             slot, mk = a[2], a[3]
-            if self.casas['puerto'] is None or not isinstance(slot, int) or not (0 <= slot < CA.GRID_W * CA.GRID_H) \
+            home = self.casas.get(CA.HOME)
+            if home is None or not isinstance(slot, int) or not (0 <= slot < CA.GRID_W * CA.GRID_H) \
                     or mk not in CA.MODULES:
                 return True
-            ox, oy = CA.origin('puerto')
-            if abs(p.x / TILE - (ox + 19)) > 30 or abs(p.y / TILE - (oy + 11)) > 22:
+            ox, oy = CA.origin(CA.PLOTS[CA.HOME]['place'])
+            (cx, cy), (sx, sy) = CA.center()
+            if abs(p.x / TILE - cx) > 30 or abs(p.y / TILE - cy) > 22:
                 return True
-            if self.casas['puerto'].get(str(slot)) == mk:
+            if home.get(str(slot)) == mk:
                 return True
             price = CA.MODULES[mk]['price']
             if p.runes < price:
@@ -81,9 +79,9 @@ class CasasMixin:
             x0, y0, x1, y1 = CA.slot_box(slot)
             for q in self.plist():
                 if ox + x0 <= q.x / TILE <= ox + x1 + 1 and oy + y0 <= q.y / TILE <= oy + y1 + 1:
-                    self.tp(q, (ox + 19.5) * TILE, (oy + 15.5) * TILE)
+                    self.tp(q, sx * TILE, sy * TILE)
             p.runes -= price
-            self.casas['puerto'][str(slot)] = mk
+            home[str(slot)] = mk
             self.ev('casa', 'mod', mk, p.id)
             self.ca_changed()
             return True

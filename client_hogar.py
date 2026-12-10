@@ -3,8 +3,8 @@
 
 Levanta la casa en el mapa cuando llega el estado del servidor (y la vuelve a dibujar), pone los tejados de los módulos,
 los avisos de los muebles, los trofeos encima de los pedestales, los libros de la biblioteca (lo que sabes de los jefes
-vencidos), la opción de comprar en el diálogo de Remedios y de Maese Ordóñez, y el menú de la constructora para
-encargar módulos.
+vencidos), la opción de comprar en el diálogo de Casiano (el mayordomo del Patrono, en Arena Eterna) y el menú de la
+constructora para encargar módulos.
 """
 import math
 import pygame
@@ -24,6 +24,9 @@ USE_TEXT = {
     'hierbas': 'Coges hierbas del jardín: un frasco más.',
     'hierbas_lleno': 'Ya llevas los frascos llenos.',
 }
+DEED = ('Casiano te da la escritura del solar, doblada en tres. El lacre no es el del Patrono: es una ramita de brezo. '
+        '«El dueño prefiere no figurar», dice. «Cobra a tiempo y no pregunta. Como usted.» Has visto ese lacre antes: '
+        'debajo de un «No», en las cartas de la castellana del Castillo Gris.')
 TROPHY = {  # color y forma del recuerdo de cada jefe en su pedestal
     'ulric': ((150, 150, 160), 'yelmo'), 'gaspar': ((200, 170, 90), 'copa'), 'bestia': ((200, 60, 50), 'piedra'),
     'corvina': ((40, 36, 48), 'pluma'), 'ciervo': ((110, 150, 80), 'asta'),
@@ -56,9 +59,8 @@ class HogarUI:
         self.ca_furn = CA.furniture(st)
         self._cs_dyn = [[rect, sty, seed, None, place] for (rect, sty, seed, place) in CA.roofs(st)]
 
-    def ca_owned(self, plot):
-        st = self.ca_state or CA.clean({})
-        return st['brezal'] if plot == 'brezal' else st['puerto'] is not None
+    def ca_owned(self, plot=CA.HOME):
+        return CA.owned(self.ca_state, plot)
 
     def ca_near(self, x, y, kinds, rad=62):
         best, bd = None, rad * rad
@@ -147,8 +149,12 @@ class HogarUI:
     def ca_ev(self, ev):
         _, what, k, pid = ev[:4]
         if what == 'buy':
-            self.banner('CASA NUEVA', CA.PLOTS[k]['name'].capitalize())
+            nm = CA.PLOTS[k]['name']
+            self.banner('CASA NUEVA', nm[:1].upper() + nm[1:])
             self.sfx.play('grace', 0.7)
+            if pid == self.myid:
+                # la escritura: el lacre no es del Patrono (casas.py: el de Remedios, el Primer Velo)
+                self.ca_say('La escritura', DEED)
         elif what == 'mod':
             self.notify(f"La constructora ha levantado: {CA.MODULES[k]['name']}", (240, 220, 160))
             self.sfx.play('ui_open', 0.6)
@@ -159,7 +165,7 @@ class HogarUI:
         if n.get('sells') and not self.ca_owned(n['sells']):
             pl = CA.PLOTS[n['sells']]
             return ('buy', n['sells'], pl['price'])
-        if n.get('builds') and self.ca_owned('puerto'):
+        if n.get('builds') and self.ca_owned():
             return ('menu',)
         return None
 
@@ -223,7 +229,7 @@ class HogarUI:
     def ca_build(self):
         m = self.ca_menu
         mk = CA.MOD_ORDER[m['sel']]
-        cur = (self.ca_state or {}).get('puerto') or {}
+        cur = (self.ca_state or {}).get(CA.HOME) or {}
         if cur.get(str(m['slot'])) == mk:
             return
         price = CA.MODULES[mk]['price']
@@ -241,11 +247,11 @@ class HogarUI:
         shade.fill((0, 0, 0, 150))
         s.blit(shade, (0, 0))
         bx, by, bw, bh = 140, 80, 1000, 560
-        panel(s, (bx, by, bw, bh), 235, title='La casa del Barrio Alto', F=self.F)
+        panel(s, (bx, by, bw, bh), 235, title='La casa de la calle del Patrono', F=self.F)
         self.F.blit(s, 'small', 'Maestra Ilduara, constructora del Gremio: «Elige el sitio y el cuarto. Yo pongo las manos; '
                     'tú, las runas.»', bx + bw // 2, by + 62, (220, 210, 190), 'tc')
         hits = []
-        cur = (self.ca_state or {}).get('puerto') or {}
+        cur = (self.ca_state or {}).get(CA.HOME) or {}
         # la cuadrícula del solar (vista desde arriba, la calle abajo)
         gx, gy, cw, ch = bx + 40, by + 120, 120, 96
         self.F.blit(s, 'small', 'El solar', gx, gy - 22, GOLD)

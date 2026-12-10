@@ -514,6 +514,7 @@ LOOK['libro'] = ('El Libro de la Cosecha', 'Siete años por hoja, un pueblo por 
                  'Servirá».')
 LOOK['cartas'] = ('Las cartas de la castellana', 'Cartas al Rey, todas sin enviar. «Majestad: vuestro perro tiene hambre y '
                   'Limhaven ya no tiene niños que darle. Os ruego que me relevéis de la Cosecha.» La última está a '
-                  'medias. Debajo, con otra letra, una sola palabra: «No».')
+                  'medias. Debajo, con otra letra, una sola palabra: «No». Lo cierra un lacre que no es el del Rey: '
+                  'una ramita de brezo.')
 LOOK['poterna'] = ('La poterna', 'Una puerta pequeña en la muralla, por donde salen los carros de noche. Está atrancada '
                    'por dentro.')

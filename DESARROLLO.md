@@ -87,6 +87,12 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 
 ## Decisiones del usuario
 
+- 2026-12-10, **cambio de rumbo: mundo lineal como Dark Souls 3** (en vez de mundo abierto): **un solo mundo conectado**
+  con camino principal y zonas opcionales, **zonas anchas que se exploran** (con bordes naturales y pasos entre ellas),
+  **sigue habiendo ciudades**, atajos que vuelven a la gracia anterior. **Se sube de nivel solo en Brezal**, con
+  **alguien nuevo con su historia** (se viaja allí desde cualquier gracia). Se quedan **los viajeros del camino**; se
+  quitan **el caballo, el mapa grande del mundo** (solo minimapa y rombo) y **la fauna suelta de relleno** (los animales
+  con historia se quedan). Las partidas guardadas **empiezan de cero** (copia antes).
 - 2026-12-10: los enemigos (y la fauna) están siempre en su sitio y reaparecen al descansar en una gracia **y al morir**,
   como en los Souls; los muertos siguen muertos al salir y volver a entrar. Al hablar se ve la cara de cada personaje,
   diseñada a mano (nada al azar); los jefes que no son personas tienen un retrato propio dibujado.

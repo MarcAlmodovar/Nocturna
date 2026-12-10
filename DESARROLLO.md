@@ -237,6 +237,11 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-10** — **Arreglo: el juego se congelaba al entrar** (avisado por el usuario: «me peta antes de entrar… ahora
+  de repente va»). `server_puestos.pu_tick` decidía de golpe los grupos de las 25 celdas de alrededor, y eso obligaba a
+  generar en ese momento todo el terreno que tocaban (unos 0,2 s por trozo, decenas de trozos). Ahora una celda solo se
+  decide cuando su trozo de terreno ya está hecho (lo va haciendo `mundo.prefetch` poco a poco), y su grupo sale en
+  cuanto lo está. Además, `main.py` apunta en `errores.log` los cierres de golpe (faulthandler).
 - **2026-12-10** — **Retoque antes del Acto II: enemigos en su sitio y caras al hablar** (pedido por el usuario).
   **Puestos fijos** (`server_puestos.py`): el mundo se parte en celdas de 32 casillas y cada una decide, siempre igual
   (con su semilla), si tiene un grupo de enemigos (de `server_story.PACKS`) y/o uno de animales (`server_fauna.GROUPS`),

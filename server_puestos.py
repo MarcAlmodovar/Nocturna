@@ -138,6 +138,10 @@ class PuestosMixin:
         for (cx, cy) in cells:
             if cx < 0 or cy < 0:
                 continue
+            # solo con el terreno ya hecho: generarlo aquí de golpe congelaba el juego al entrar (2026-12-10); lo va
+            # haciendo poco a poco mundo.prefetch, y el grupo sale en cuanto su trozo está listo
+            if (cx, cy) not in self.pu_cache and (cx * CELL // mundo.GCH, cy * CELL // mundo.GCH) not in mundo._base_cache:
+                continue
             for g in self.pu_cell(cx, cy):
                 if g['key'] in self.pu_live:
                     continue

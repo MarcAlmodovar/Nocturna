@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Modo historia en el servidor (H1): mundo grande sin tormenta ni días.
 
-Los enemigos viven en sitios fijos (server_puestos.py: grupos de PACKS en cada celda del mundo, siempre los mismos) y se
+Los enemigos viven en sitios fijos (server_puestos.py: grupos colocados a mano en grupos.py, siempre los mismos) y se
 retiran cuando nadie anda cerca; los muertos no vuelven hasta descansar en una gracia o morir. Al morir se vuelve al último Lugar de Gracia en el que se descansó.
 """
 import math
@@ -15,31 +15,6 @@ import jefes
 
 STORY_FAR = 2700         # más lejos que esto de todos los jugadores, el enemigo se retira
 SITE_WAKE = 1250         # a esta distancia de un sitio aparecen sus enemigos
-# 2026-12-09, paso 5: los grupos sueltos del Acto I, cada uno con su razón (nada de mezclas al azar del bioma).
-# bioma -> [(peso, nombre, [(especie, (mín, máx))], frases al verte)]. Los biomas sin entrada usan BIOMES[b]['enemies'].
-# Los reparte server_puestos.pu_make por las celdas del mundo.
-PACKS = {
-    B_PLAINS: [
-        (4, 'manada de lobos', [('lobo', (2, 4))], None),
-        (3, 'jabalíes', [('jabali', (1, 2))], None),
-        (2, 'cuervos de la Castellana', [('cuervo', (3, 5))], None),      # Lady Corvina vigila las praderas con ellos
-        (2, 'cazarrecompensas', [('cazarrecompensas', (1, 2)), ('cazarrecompensas_arco', (0, 1))],
-         ['¡Esa cara es la del cartel!', 'Cien coronas, y no pone si entero.', 'Quieto. Ni el Rey ni yo tenemos prisa.']),
-    ],
-    B_FOREST: [
-        (3, 'manada de lobos', [('lobo', (2, 3))], None),
-        (2, 'oso', [('oso', (1, 1))], None),
-        (3, 'arañas tejedoras', [('arana', (2, 3))], None),
-        (2, 'duendes', [('duende', (3, 5))], None),
-        (2, 'rincón podrido', [('hongo', (2, 4)), ('enredadera', (0, 1))], None),
-        (1, 'ent joven', [('treant', (1, 1)), ('hongo', (0, 2))], None),
-        # la Perrera Real está en el Umbrío: los monteros de Lisandro sacan a los sabuesos a cazar (a ti)
-        (2, 'partida de caza del Rey', [('sabueso_rey', (2, 3)), ('gris_ballestero', (1, 1))],
-         ['¡Los perros han olido algo!', '¡Suelta! ¡Suéltalos!', 'El montero quiere la pieza viva.']),
-    ],
-}
-
-
 class StoryMixin:
     def story_init(self):
         self.story = True
@@ -269,6 +244,8 @@ class StoryMixin:
             out.update(self.cg_snap_me(p))
         if hasattr(self, 'pe_open'):
             out.update(self.pe_snap_me(p))
+        if hasattr(self, 'at_open'):
+            out.update(self.at_snap_me(p))
         out.update(self.dn_snap_me(p))
         # arenas de jefe cercanas: [clave, estado (0 niebla, 1 pelea, 2 vencido), ¿estoy dentro?]
         out['ja'] = [[k, self.j_arena_state(k), 1 if p.id in self.j_fight.get(k, {}).get('ps', ()) else 0]
@@ -326,12 +303,22 @@ class StoryMixin:
                     p.st_graces.add(gi)
                     p.pev.append(['gracefound', gi])
         # región en la que está cada jugador
+        # (mundo lineal: es la zona o el paso; donde se tocan dos, el nombre tiene que durar 2 s para que no parpadee)
         for p in pl:
             name = self.gm.region_name(p.x, p.y)
-            if self.st_region.get(p.id) != name:
-                if p.id in self.st_region:
-                    p.pev.append(['region', name])
+            if self.st_region.get(p.id) == name:
+                p.st_rpend = None
+                continue
+            if p.id not in self.st_region:
                 self.st_region[p.id] = name
+                continue
+            pend = getattr(p, 'st_rpend', None)
+            if not pend or pend[0] != name:
+                p.st_rpend = (name, self.time)
+            elif self.time - pend[1] >= 2.0:
+                p.pev.append(['region', name])
+                self.st_region[p.id] = name
+                p.st_rpend = None
         # retirar enemigos lejanos (los de un sitio volverán cuando alguien se acerque)
         for k in [k for k, e in self.ents.items() if getattr(e, 'st', False) and not e.boss and
                   all(abs(e.x - p.x) > STORY_FAR or abs(e.y - p.y) > STORY_FAR for p in pl)]:

@@ -21,7 +21,7 @@ import plantas as _plantas
 HWORLD = WORLD + _plantas.BAND     # debajo del mundo, la franja de las plantas (interiores: plantas.py)
 NGC_H = HWORLD // GCH
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 16
+VERSION = 17
 # Las posiciones del diseño se escribieron para un mundo de 9216 casillas: los lugares y los sitios «sueltos» se escalan
 # (SC); lo que va pegado a otro sitio se escribe relativo a él (at=(ancla, dx, dy)) y no se escala.
 OLD_WORLD = 9216
@@ -148,11 +148,21 @@ EXTRA_GRACES = [
     ('claro_ciervo', 33, 42, 'Linde del Bosque Umbrío'),
     # H4f: delante de la puerta de la Perrera Real, donde el sendero sale del camino. Aquí paraba el carro de la Cosecha.
     ('perrera', 30, 6, 'Puerta de la Perrera Real'),
+    # Mundo lineal, paso 2 (2026-12-10): menos gracias y cada una con su razón (las de «Camino de A a B» se quitan).
+    # La hoguera de Sir Aldren en el Recodo, donde despiertas tras el Salto. Él se queda aquí con Ceniza toda la historia
+    # (en el Acto II te cuenta tu origen junto a este fuego).
+    ('recodo', -2, 1, 'Hoguera de Aldren'),
+    # Al final del Paso del Espinazo, donde el desfiladero se abre a la Ciénaga: los de los Palafitos cuelgan aquí un farol
+    # para que los que bajan de noche no se metan en el agua honda. Es el último sitio seco antes de las pasarelas.
+    (None, 1222, 1815, 'Farol del Espinazo'),
+    # Pasadas las Puertas de la Necrópolis: el banco de piedra donde los dolientes dejaban a sus muertos para que los
+    # recogiera el Sepulturero. Los de fuera no pasaban de aquí.
+    (None, 2933, 937, 'Banco de los Dolientes'),
 ]
 
 # caminos entre lugares (se trazan con curvas suaves): (a, b) o (a, b, opciones)
 #   via=[ancla, ...]  sitios por los que pasa el camino
-#   main=False        camino secundario: sin Lugar de Gracia a media ruta
+#   main=False        camino secundario (antes del mundo lineal, los principales llevaban una gracia a media ruta)
 # Los lugares y sitios con spur=(dx, dy) (su puerta, relativa al centro) sacan un sendero hasta el camino más cercano.
 ROADS = [
     # el camino real y los que salen de él (los de 2026-12-07; cada uno con su gracia a media ruta)
@@ -413,16 +423,11 @@ class Plan:
                 gx, gy = planos.grace_pos(p['plan'])
                 self.graces.append(((p['x'] - len(bp[0]) // 2 + gx) * TILE + TILE // 2, (p['y'] - len(bp) // 2 + gy) * TILE + TILE // 2))
                 self.grace_names.append(p['name'])
-        # gracias a media ruta de los caminos principales: llevan el nombre del camino que une los dos lugares
-        for (a, b, main), pts in zip(self.road_info, self.roads):
-            if not main:
-                continue
-            m = pts[len(pts) // 2]
-            self.graces.append((int(m[0]) * TILE + 16 + 3 * TILE, int(m[1]) * TILE + 16))
-            self.grace_names.append(f"Camino de {PLACE_BY_KEY[a]['name']} a {PLACE_BY_KEY[b]['name']}")
-        # gracias sueltas con su historia
+        # (mundo lineal, paso 2: ya no hay gracias a media ruta de cada camino principal, «Camino de A a B»; van a mano en
+        # EXTRA_GRACES, pocas y con su razón, como las hogueras de Dark Souls)
+        # gracias sueltas con su historia (ancla None: dx, dy son casillas del mundo)
         for (k, dx, dy, name) in EXTRA_GRACES:
-            self.graces.append(anchor_pt(k, dx, dy))
+            self.graces.append(anchor_pt(k, dx, dy) if k else (dx * TILE + TILE // 2, dy * TILE + TILE // 2))
             self.grace_names.append(name)
         # gracias de las plantas (interiores bajo el mundo, plantas.py): la 'G' de su plano
         for f in _plantas.layout().values():
@@ -1338,8 +1343,11 @@ class BigMap(GameMap):
             bp = planos.PLANOS[p['plan']]
             if abs(tx - p['x']) < len(bp[0]) / 2 + 6 and abs(ty - p['y']) < len(bp) / 2 + 6:
                 return p['name']
+        z = zonas.zone_at(tx, ty)          # mundo lineal: el nombre de la zona o del paso (zonas.py)
         if self.biome_at(x, y) == B_BEACH:
-            return 'Costa de ' + REGIONS[self.region_at(x, y)][1].split(' de ')[-1].split(',')[0]
+            return 'Costa de ' + (zonas.ZONE_NAME[z] if z else REGIONS[self.region_at(x, y)][1]).split(' de ')[-1].split(',')[0]
+        if z:
+            return zonas.ZONE_NAME[z]
         return REGIONS[self.region_at(x, y)][1]
 
     def rebuild_solid(self):

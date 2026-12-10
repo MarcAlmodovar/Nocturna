@@ -31,6 +31,7 @@ from client_hogar import HogarUI  # noqa: E402
 from client_muerte import MuerteUI  # noqa: E402
 from client_molino import MolinoUI  # noqa: E402
 from client_castillo import CastilloUI  # noqa: E402
+from client_atajos import AtajosUI  # noqa: E402
 from client_sitios import SitiosUI  # noqa: E402
 from client_ecos import EcosUI  # noqa: E402
 from client_escritos import EscritosUI  # noqa: E402
@@ -270,7 +271,7 @@ class View:
 
 # =================================================================== cliente
 class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI,
-                 VecinosUI, HogarUI, MuerteUI, MolinoUI, CastilloUI, MisionesUI,
+                 VecinosUI, HogarUI, MuerteUI, MolinoUI, CastilloUI, AtajosUI, MisionesUI,
                  PerreraUI, DonesUI, SitiosUI, EcosUI, EscritosUI, CarasUI, LlamaUI,
                  SanguijuelaUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
@@ -1068,6 +1069,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.es_update(dt)
         self.cg_sync()
         self.pe_sync()
+        self.at_sync()
         self.qs_update(dt)
         self.md_update(dt)
         self.mg_update(dt)
@@ -1287,6 +1289,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.a2_pev(pe)
         elif k == 'cg':
             self.cg_pev(pe)
+        elif k == 'at':
+            self.at_pev(pe)
         elif k == 'pe':
             self.pe_pev(pe)
         elif k == 'don':
@@ -1443,6 +1447,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             return
         if k == 'cg':
             self.cg_ev(ev)
+            return
+        if k == 'at':
+            self.at_ev(ev)
             return
         if k == 'pe':
             self.pe_ev(ev)
@@ -4504,7 +4511,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                         break
             if not prompt and self.story:
                 prompt = self.ec_prompt(x, y) or self.pr_prompt(x, y) or self.jf_prompt(x, y) or self.mg_prompt(x, y) or self.ar_prompt(x, y) or \
-                    self.ca_prompt(x, y) or self.mol_prompt(x, y) or self.cg_prompt(x, y) or self.pe_prompt(x, y) or \
+                    self.ca_prompt(x, y) or self.mol_prompt(x, y) or self.cg_prompt(x, y) or self.pe_prompt(x, y) or self.at_prompt(x, y) or \
                     self.vc_prompt(x, y) or self.a2_prompt(x, y) or self.si_prompt(x, y)
             if not prompt:
                 prompt = self.d_smith_prompt(x, y)

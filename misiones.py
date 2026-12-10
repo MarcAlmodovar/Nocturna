@@ -101,7 +101,8 @@ QUESTS = [
              ('a2>=palafitos', 'El monje es el Hermano Odo, maestro del coro de la Catedral. Las barcas blancas de la '
                                'Iglesia se llevan a los niños que cantan bien, «para cantarle a la Santa». Bajo la '
                                'Catedral los ha visto dentro de la cera. La niña, Garza, iba a ser la siguiente. Su '
-                               'abuela, Marisma, vive en los Palafitos de la Ciénaga.'),
+                               'abuela, Marisma, vive en los Palafitos de la Ciénaga. Odo me ha dado la llave de la '
+                               'cancela del Espinazo, la que puso la Iglesia: por ahí huyó con Garza.'),
              ('a2>=camino', 'Marisma ha llorado y reído a la vez. Las barcas vienen por el Camino de la Ciénaga, el de '
                             'las estacas; las reman los Hermanos Sanguijuela, que le venden sangre y niños a la Iglesia.'),
          ]),

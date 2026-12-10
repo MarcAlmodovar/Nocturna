@@ -75,8 +75,12 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 - **Mundo lineal como Dark Souls 3 (cambio de rumbo del usuario, 2026-12-10)**, antes de seguir con el Acto II (II-c):
   1. ✔ (falta que lo pruebe el usuario) **El mapa lineal** (`zonas.py`): zonas anchas que se exploran, unidas por pasos,
      con riscos y espesura alrededor; fuera el caballo, el mapa grande y la fauna de relleno; partidas desde cero.
-  2. Atajos (puertas de un solo lado, puentes levadizos, ascensores, escaleras), **menos gracias** y mejor puestas,
-     enemigos **colocados a mano** en cada zona, y **el mapa que cambia con la historia**.
+  2. ✔ (falta que lo pruebe el usuario) **Menos gracias** y mejor puestas (de 20 a 12 en las zonas, cada una con su
+     razón), enemigos **colocados a mano** (`grupos.py`: 50 grupos con su porqué), **cancelas que abre la historia** en
+     los pasos (`atajos.py`: la del Espinazo con la llave de Odo, la de la Necrópolis con la de Osric) y el nombre de la
+     zona al entrar. Atajos de un solo lado: los del Castillo Gris (poterna y reja); los de la Catedral y la Ciudad
+     hundida, con su parte. El resto del mapa que cambia con la historia va con su parte: la Iglesia buscando a Odo en
+     Brezal (II-e), el agua de la Ciudad hundida (II-g), Brezal llenándose con los que salvas (según se salvan).
   3. **Ébano, la Dama de Cera**, en Brezal: su casa, su cara y su historia; **subir de nivel solo con ella** y viajar a
      Brezal desde cualquier gracia.
   4. Jefes: fuera la presentación de los que no están en la lista de cinemáticas, el Ciervo sin habla, y la cinemática
@@ -284,6 +288,33 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-10** — **Mundo lineal, paso 2: gracias, enemigos a mano y cancelas** (`grupos.py`, `atajos.py`,
+  `server_atajos.py`, `client_atajos.py`).
+  - **Gracias** (`mundo.EXTRA_GRACES`): fuera las de «Camino de A a B» a media ruta (eran genéricas). En las zonas
+    quedan 12, como las hogueras de Dark Souls: las de los pueblos, la Encrucijada del Heraldo, la capilla del castillo,
+    la Linde, la Puerta de la Perrera y tres nuevas con su razón: la **Hoguera de Aldren** en el Recodo (el caballero
+    se queda ahí con Ceniza; en el Acto II te cuenta tu origen junto a ese fuego), el **Farol del Espinazo** (el que
+    cuelgan los de los Palafitos al final del desfiladero) y el **Banco de los Dolientes** (pasadas las Puertas de la
+    Necrópolis, donde se dejaba a los muertos para el Sepulturero).
+  - **Enemigos colocados a mano** (`grupos.py`, `server_puestos.pu_make`): se acabó el sorteo por celdas. 50 grupos
+    (17 en Limhaven, 14 en el Umbrío, 12 en la Ciénaga y 7 en la Necrópolis), cada uno con su razón en el comentario:
+    los cuervos de la Castellana vigilando el camino de su castillo, los cazarrecompensas que leyeron tu cartel en el
+    Puesto, los lobos de la granja quemada de los Olmedo, los monteros de Lisandro con sus sabuesos, los herejes que
+    huyeron de la Catedral, la gente de los Sanguijuela en su pasarela, los ahogados de la ciudad hundida, los templarios
+    del camino de la Catedral... El servidor busca cerca de cada uno el primer sitio donde se pueda estar. Fuera
+    `server_story.PACKS`.
+  - **Cancelas que abre la historia** (`atajos.py`): cortan el paso de risco a risco, como la capa 'atajos' del mapa.
+    La **cancela del Espinazo** (de la Iglesia, para que nadie de la Ciénaga suba a contar lo de las barcas): el
+    Hermano Odo te da su llave al aceptar ir a los Palafitos (frase nueva y entrada nueva del Diario). Las **Puertas de
+    la Necrópolis**: la verja que abrirá la llave de Osric, el Sepulturero (II-d). Antes de tener la llave, [E] la mira.
+    Se guarda en la partida ('atajos').
+  - **El nombre de la zona** al entrar (y en el mapa, el guardado...) sale ahora de `zonas.py` («Paso del Espinazo»,
+    «Ciénaga Podrida»...); donde se tocan dos, tiene que durar 2 s para que no parpadee.
+  - **Pruebas:** nueva `pruebas/t_atajos.py` (las cancelas se miran, se abren con la llave, se guardan y el cliente las
+    ve; las gracias nuevas); `t_zonas_fuga` comprueba que con la cancela del Espinazo cerrada no se llega a la Ciénaga y
+    con la de las Puertas no se llega a la Necrópolis; `t_puestos` comprueba que todos los grupos tienen sitio en su
+    zona, lejos de pueblos, gracias y sitios, y a más de 40 casillas unos de otros.
 
 - **2026-12-10** — **Mundo lineal, paso 1: el mapa** (`zonas.py`, `mundo.py`), decisión del usuario («hacer uno como el
   dark souls 3, lineal pero con zonas opcionales»).

@@ -39,7 +39,7 @@ def fill(x0, y0, limit=4_000_000):
             if (nx, ny) in seen or not (0 <= nx < mundo.WORLD and 0 <= ny < mundo.WORLD):
                 continue
             seen.add((nx, ny))
-            if tile(nx, ny) in SOLID_TILES:
+            if tile(nx, ny) in SOLID_TILES or (nx, ny) in SHUT:
                 continue
             q.append((nx, ny))
         if len(seen) > limit:
@@ -49,6 +49,7 @@ def fill(x0, y0, limit=4_000_000):
 
 
 FILL = []
+SHUT = set()          # casillas de las cancelas cerradas (atajos.py)
 
 
 def reach(x, y, r=4, k=0):
@@ -58,12 +59,26 @@ def reach(x, y, r=4, k=0):
 t = time.time()
 bx, by = mundo.anchor('brezal')
 n, worst, zon = fill(bx, by + 30)
-print('desde Brezal:', n, 'casillas; lo más fuera:', worst, 'zonas:', sorted(zon), round(time.time() - t), 's')
+print('desde Brezal, todo abierto:', n, 'casillas; lo más fuera:', worst, 'zonas:', sorted(zon), round(time.time() - t), 's')
 assert worst[0] > -FUERA, worst
 for k, *_ in zonas.ZONES:
     if k != 'espigal':
         assert k in zon, k
 assert 'espigal' not in zon
+# (paso 2) las cancelas de los pasos cierran de verdad: con la del Espinazo cerrada no se llega a la Ciénaga, y con la de
+# las Puertas cerrada no se llega a la Necrópolis
+import atajos
+SHUT.update(atajos.tiles('espinazo'))
+n_, w_, zon_ = fill(bx, by + 30)
+print('con la cancela del Espinazo cerrada:', n_, sorted(zon_))
+assert 'cienaga' not in zon_ and 'necropolis' not in zon_ and 'umbrio' in zon_, zon_
+SHUT.clear()
+SHUT.update(atajos.tiles('necropolis'))
+n_, w_, zon_ = fill(bx, by + 30)
+print('con la de la Necrópolis cerrada:', n_, sorted(zon_))
+assert 'cienaga' in zon_ and 'necropolis' not in zon_, zon_
+SHUT.clear()
+FILL[1:] = []
 # todo lo que está dentro de las zonas se alcanza andando: gracias, lugares, sitios y arenas de jefe
 import jefes
 from data import TILE

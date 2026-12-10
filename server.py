@@ -26,6 +26,7 @@ from server_puestos import PuestosMixin
 from server_llama import LlamaMixin
 from server_sanguijuela import SanguijuelaMixin
 from server_caminos import CaminosMixin
+from server_atajos import AtajosMixin
 import jefes as _J
 J_POSE_STAG = _J.POSE_ID['stagger']
 import personaje
@@ -242,7 +243,7 @@ class Ent:
 # =================================================================== mundo
 class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin, MagiaMixin, ArmasMixin, PrologoMixin, CasasMixin, MolinoMixin, CastilloMixin,
             PerreraMixin, DonesMixin, PlantasMixin, FaunaMixin, CaminosMixin, PuestosMixin, LlamaMixin,
-            SanguijuelaMixin):
+            SanguijuelaMixin, AtajosMixin):
     def __init__(self, gm, mode, speed, players, hub=False):
         self.gm = gm
         self.mode = mode
@@ -1432,7 +1433,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
     def interact(self, p):
         if self.story and (self.pr_interact(p) or self.j_interact(p) or self.mg_interact(p) or self.ar_interact(p) or
                            self.ca_interact(p) or self.mol_interact(p) or self.cg_interact(p) or
-                           (hasattr(self, 'pe_open') and self.pe_interact(p))):
+                           (hasattr(self, 'pe_open') and self.pe_interact(p)) or self.at_interact(p)):
             return
         if self.hub:
             for poi in self.gm.pois:
@@ -4817,6 +4818,7 @@ class Server:
         self.world.a2_init(sv.get('acto2'))
         self.world.cg_init(sv.get('castillo'))
         self.world.pe_init(sv.get('perrera'))
+        self.world.at_init(sv.get('atajos'))     # las cancelas de los pasos (atajos.py)
         self.world.pu_load(sv)                  # los muertos siguen muertos (server_puestos)
         import os
         new = 'hecho' if os.environ.get('NOCTURNA_SIN_PROLOGO') else 'intro'

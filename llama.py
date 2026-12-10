@@ -48,8 +48,10 @@ GOAL_LIBRO = None          # II-c/II-d: el camino sigue hacia la Catedral
 # lo que se dice al elegir la opción (quién, frase), en orden; el cliente lo pasa con [E]
 ACEPTA_ODO = [
     ('Hermano Odo', 'Gracias. No sé cómo se dan las gracias a alguien con la cara de los carteles, pero gracias.'),
-    ('Hermano Odo', 'Sigue el camino del norte hasta que la tierra se vuelva agua. Los Palafitos están sobre la Ciénaga. '
-                    'Pregunta por Marisma.'),
+    ('Hermano Odo', 'Sigue el camino del norte, pasa la aldea de los Descendientes y baja por el Paso del Espinazo '
+                    'hasta que la tierra se vuelva agua. Los Palafitos están sobre la Ciénaga. Pregunta por Marisma.'),
+    ('Hermano Odo', 'Toma: la llave de la cancela del Espinazo. La Iglesia cerró el paso para que nadie de la Ciénaga '
+                    'suba a contar nada. Yo tenía llave por el coro: por ahí subimos Garza y yo, de noche.'),
     ('Hermano Odo', 'Y si ves barcas blancas, no te acerques. Las reman los Hermanos Sanguijuela.'),
 ]
 ACEPTA_MARISMA = [

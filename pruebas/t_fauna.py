@@ -88,22 +88,12 @@ run(4)
 far = [e for e in fauna() if math.hypot(e.x - p.x, e.y - p.y) > 4000]
 print('lejanos que quedan', len(far))
 assert not far
-# 7) los grupos del Acto I (server_story.PACKS): cada uno con su razón, sin mezclas ni bandidos
-from server_story import PACKS
-from data import B_PLAINS, B_FOREST
-for b, k in ((B_PLAINS, 'brezal'), (B_FOREST, 'aldea_desc')):
-    allowed = {e for _, _, parts, _ in PACKS[b] for e, _ in parts}
-    x0, y0 = mundo.anchor_pt(k, 0, 0)
-    got = Counter()
-    cx0, cy0 = int(x0 // 1024), int(y0 // 1024)
-    for cy in range(cy0 - 4, cy0 + 5):          # los puestos fijos de las celdas de alrededor (server_puestos)
-        for cx in range(cx0 - 4, cx0 + 5):
-            for g in w.pu_make(cx, cy):
-                if not g['fauna'] and w.gm.biome_at(g['x'], g['y']) == b:
-                    got.update(g['kinds'])
-    print(b, dict(got))
-    assert got and set(got) <= allowed, set(got) - allowed
-    assert 'bandido' not in got
+# 7) los grupos del Acto I (grupos.py, colocados a mano): cada uno con su razón, sin bandidos
+import grupos
+from data import ENEMIES
+for (key, gx, gy, parts, elite, says) in grupos.GROUPS:
+    if key[:2] in ('l_', 'u_'):
+        assert all(k in ENEMIES and k != 'bandido' for k, _ in parts), key
 # 8) los cazarrecompensas gritan al verte
 x, y = mundo.anchor_pt('brezal', 0, -120)
 e = w.spawn_enemy('cazarrecompensas', x, y, 1); e.st = True; e.st_says = ['¡Esa cara es la del cartel!']

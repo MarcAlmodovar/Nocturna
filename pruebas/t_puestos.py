@@ -10,7 +10,7 @@ from server import Server
 import heroe, personaje as pj, mundo
 import historia_guardado as hg
 from collections import Counter
-from data import TILE
+from data import TILE, ENEMIES
 OUT = os.path.join(__import__('tempfile').gettempdir(), 'nocturna_pruebas', 'capturas'); os.makedirs(OUT, exist_ok=True)
 screen = pygame.display.set_mode((W, H)); F = Fonts(); sfx = Sfx()
 SLOT = 18
@@ -44,8 +44,8 @@ def grupos(k, fauna):
     x0, y0 = mundo.anchor_pt(k, 0, 0)
     cx0, cy0 = int(x0 // 1024), int(y0 // 1024)
     out = []
-    for cy in range(cy0 - 5, cy0 + 6):
-        for cx in range(cx0 - 5, cx0 + 6):
+    for cy in range(cy0 - 8, cy0 + 9):
+        for cx in range(cx0 - 8, cx0 + 9):
             out += [g for g in w.pu_cell(cx, cy) if g['fauna'] == fauna]
     return out
 
@@ -63,7 +63,7 @@ def ir(x, y):
 
 # 1) siempre lo mismo en cada celda (también en otro mundo)
 G = grupos('brezal', False)
-assert len(G) >= 8, len(G)
+assert len(G) >= 2, len(G)
 w.pu_cache.clear()
 assert [(g['key'], g['kinds'], round(g['x'])) for g in grupos('brezal', False)] == [(g['key'], g['kinds'], round(g['x'])) for g in G]
 print('grupos de enemigos alrededor de Brezal', len(G), G[0]['kinds'])
@@ -87,6 +87,25 @@ assert len(es2) == len(g['kinds']) - 1 and dead not in [e.st_key for e in es2]
 # 4) (2026-12-10, decisión del usuario) ya no hay animales sueltos en las celdas; y los enemigos, solo dentro de las zonas
 assert not grupos('brezal', True)
 assert all(mundo.zone_d(q['x'] / TILE, q['y'] / TILE) >= 8 for q in grupos('brezal', False))
+# 4b) (mundo lineal, paso 2) todos los grupos colocados a mano tienen sitio, en su zona, lejos de pueblos, gracias y sitios
+import grupos as GR, zonas
+from collections import Counter
+ZK = {'l': 'limhaven', 'u': 'umbrio', 'c': 'cienaga', 'n': 'necropolis'}
+spots = []
+for (key, gx, gy, parts, elite, says) in GR.GROUPS:
+    for _ in range(40):
+        mundo.prefetch(gx, gy, 1)
+    at = w.pu_place(gx, gy)
+    assert at, ('sin sitio', key, gx, gy)
+    z = zonas.zone_at(at[0] / TILE, at[1] / TILE)
+    assert z == ZK[key[0]], (key, z)
+    assert not w.story_safe(*at), key
+    assert all(k in ENEMIES for k, _ in parts), key
+    for (k2, x2, y2) in spots:
+        assert math.hypot(at[0] - x2, at[1] - y2) > 40 * TILE, ('demasiado juntos', key, k2)
+    spots.append((key, at[0], at[1]))
+assert len({g[0] for g in GR.GROUPS}) == len(GR.GROUPS)
+print('grupos a mano', dict(Counter(ZK[g[0][0]] for g in GR.GROUPS)))
 # 5) se guarda: al salir y entrar, siguen muertos
 w.story_save()
 sv = hg.load()

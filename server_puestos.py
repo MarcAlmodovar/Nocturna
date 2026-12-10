@@ -2,37 +2,37 @@
 """Modo historia: enemigos y animales en sitios fijos (2026-12-10, pedido por el usuario: «que los enemigos estén en un
 sitio y que respawneen solo cuando descansas en la hoguera, hasta la vida sin historia»). Mixin de World.
 
-El mundo se parte en celdas de CELL casillas. Cada celda decide (siempre igual, con su propia semilla) si tiene un grupo
-de enemigos y/o un grupo de animales, dónde y de qué: el grupo de enemigos sale de server_story.PACKS (cada uno con su
-razón) y el de animales de server_fauna.GROUPS. Aparecen cuando alguien se acerca y se retiran cuando todos se alejan,
-pero siempre en su sitio y con los mismos miembros.
+Los grupos de enemigos están colocados a mano, cada uno con su razón (grupos.py; mundo lineal, 2026-12-10). Se
+indexan por celdas de CELL casillas. Aparecen cuando alguien se acerca y se retiran cuando todos se alejan, pero siempre
+en su sitio y con los mismos miembros.
 
 Los muertos quedan muertos (st_dead, se guarda con la partida) hasta que un jugador descansa en una gracia o muere: como
 en los Souls, entonces vuelve todo (story_reset). Lo mismo para los sitios pequeños, las patrullas, el rebaño de Brezal,
 la guarnición del Castillo Gris y la Perrera.
 
-Claves de st_dead: 'e:cx:cy:i' enemigo de celda, 'f:cx:cy:i' animal de celda, 's:sitio:i', 'p:patrulla:k', 'h:rebaño:i'.
+Claves de st_dead: 'e:grupo:i' enemigo de un grupo, 's:sitio:i', 'p:patrulla:k', 'h:rebaño:i'.
 Un enemigo de puesto que persigue demasiado lejos de su sitio lo deja y vuelve (LEASH).
 """
 import math
 import random
 import zlib
 import mundo
-from data import TILE, ENEMIES, BIOMES, B_MOUNTAIN, T_SHALLOW, T_DEEP, T_LAVA, T_ROAD, T_BRIDGE, T_FLOOR
+from data import TILE, ENEMIES, BIOMES, T_SHALLOW, T_DEEP, T_LAVA, T_ROAD, T_BRIDGE, T_FLOOR
 from worldgen import blocked
-import server_fauna as FA
+import grupos as G
 
 CELL = 32                 # casillas por lado de celda (1024 px)
-P_ENEMY = 0.42            # probabilidad de que una celda tenga un grupo de enemigos
-P_FAUNA = 0.0             # ... y un grupo de animales (2026-12-10, decisión del usuario: fuera la fauna de relleno; los
-                          # animales con historia, como las ovejas de Brezal o los perros de la Perrera, se quedan)
+# (2026-12-10, decisión del usuario: fuera la fauna de relleno; los animales con historia, como las ovejas de Brezal o los
+# perros de la Perrera, se quedan. Y los enemigos, colocados a mano: grupos.py)
 WAKE = 1450               # a esta distancia del sitio de un grupo, aparece
 LEASH = 1000              # un enemigo de puesto no persigue más lejos de su sitio
-SEED = 0x5EED
 
 
-def _rnd(cx, cy, k):
-    return random.Random((cx * 92821 + cy * 68917 + k * 7) ^ SEED)
+# mundo lineal, paso 2 (2026-12-10): los grupos ya no se sortean por celda; están puestos a mano (grupos.py). Se indexan
+# por la celda de su casilla.
+_BY_CELL = {}
+for _g in G.GROUPS:
+    _BY_CELL.setdefault((_g[1] // CELL, _g[2] // CELL), []).append(_g)
 
 
 class PuestosMixin:
@@ -81,47 +81,31 @@ class PuestosMixin:
             return False
         return self.gm.biome_at(x, y) in BIOMES
 
-    def pu_fauna_ok(self, x, y):
-        if blocked(self.gm, x, y, 16) or self.gm.tile_at(x, y) not in FA.GROUND:
-            return False
-        tx, ty = x / TILE, y / TILE
-        return not any(abs(tx - q['x']) < 40 and abs(ty - q['y']) < 34 for q in mundo.PLACES)
-
     def pu_make(self, cx, cy):
-        from server_story import PACKS
+        """Los grupos colocados a mano (grupos.GROUPS) cuyo sitio cae en esta celda, ya en un sitio donde se pueda estar."""
         out = []
-        r = _rnd(cx, cy, 1)
-        if r.random() < P_ENEMY:
-            at = self.pu_spot(r, cx, cy, self.pu_enemy_ok)
-            if at:
-                b = self.gm.biome_at(*at)
-                lvl = BIOMES[b]['tier'] * 2 - 1
-                says = None
-                if b in PACKS:
-                    _, _, parts, says = r.choices(PACKS[b], [o[0] for o in PACKS[b]])[0]
-                    kinds = [k for k, (n0, n1) in parts for _ in range(r.randint(n0, n1))]
-                else:
-                    pool = {k: w for k, w in (BIOMES[b].get('enemies') or {}).items() if k in ENEMIES}
-                    kinds = r.choices(list(pool), list(pool.values()), k=r.choice((1, 2, 2, 3, 3, 4))) if pool else []
-                if kinds:
-                    out.append(dict(key=f'e:{cx}:{cy}', x=at[0], y=at[1], kinds=kinds, says=says,
-                                    lvls=[lvl + (1 if r.random() < 0.3 else 0) for _ in kinds],
-                                    elite=[r.random() < 0.06 for _ in kinds], fauna=False))
-        r = _rnd(cx, cy, 2)
-        if P_FAUNA and r.random() < P_FAUNA:
-            at = self.pu_spot(r, cx, cy, self.pu_fauna_ok)
-            if at:
-                b = self.gm.biome_at(*at)
-                tx, ty = int(at[0] // TILE), int(at[1] // TILE)
-                if self.gm.hgt[ty * self.gm.w + tx] >= 2:
-                    b = B_MOUNTAIN
-                opts = FA.GROUPS.get(b)
-                if opts:
-                    _, sp, (n0, n1) = r.choices(opts, [o[0] for o in opts])[0]
-                    n = r.randint(n0, n1)
-                    kinds = [('ciervo' if i == 0 else 'cierva') if sp == 'ciervos' else sp for i in range(n)]
-                    out.append(dict(key=f'f:{cx}:{cy}', x=at[0], y=at[1], kinds=kinds, fauna=True))
+        for (key, gx, gy, parts, elite, says) in _BY_CELL.get((cx, cy), ()):
+            at = self.pu_place(gx, gy)
+            if not at:
+                continue
+            b = self.gm.biome_at(*at)
+            lvl = BIOMES[b]['tier'] * 2 - 1 if b in BIOMES else 1
+            kinds = [k for k, n in parts for _ in range(n) if k in ENEMIES]
+            out.append(dict(key='e:' + key, x=at[0], y=at[1], kinds=kinds, says=says, lvls=[lvl] * len(kinds),
+                            elite=[elite and i == 0 for i in range(len(kinds))], fauna=False))
         return out
+
+    def pu_place(self, gx, gy):
+        """Píxel donde se pone un grupo: su casilla o, si no vale (agua, camino, muro...), la primera que valga alrededor,
+        en anillos de 2 casillas hasta 16. Siempre la misma."""
+        for r in range(0, 17, 2):
+            ring = [(0, 0)] if r == 0 else ([(dx, -r) for dx in range(-r, r + 1, 2)] + [(dx, r) for dx in range(-r, r + 1, 2)] +
+                                            [(-r, dy) for dy in range(-r + 2, r - 1, 2)] + [(r, dy) for dy in range(-r + 2, r - 1, 2)])
+            for dx, dy in ring:
+                x, y = (gx + dx) * TILE + TILE // 2, (gy + dy) * TILE + TILE // 2
+                if self.pu_enemy_ok(x, y):
+                    return x, y
+        return None
 
     # ------------------------------------------------------------ aparecer y retirarse
     def pu_tick(self, pl):

@@ -1,8 +1,13 @@
 # El mapa nuevo — propuesta (2026-12-11)
 
 Petición del usuario: rehacer el mapa entero, más al estilo de Dark Souls 3, «teniendo muy en cuenta que sea explorable
-más o menos», con la gran ciudad del desierto (Arena Eterna) y zonas opcionales. **Es una propuesta: no se toca nada
-hasta que el usuario la apruebe.**
+más o menos», con la gran ciudad del desierto (Arena Eterna) y zonas opcionales.
+
+**Aprobado por el usuario (2026-12-11):**
+- el anillo, «pero que la forma tenga sentido en la historia, la ruta y todo» (abajo, «Por qué va así la ruta»);
+- **unos 5 minutos** para cruzar una zona por el camino principal, sin pelear: zonas compactas y densas;
+- **viajar desde cualquier gracia**, como ahora;
+- empezar por **el esqueleto y el Acto I**, y después el Acto II.
 
 El esquema está en `docs/mapa_nuevo_propuesta.png`.
 
@@ -24,6 +29,29 @@ El esquema está en `docs/mapa_nuevo_propuesta.png`.
 - **La Puerta de Solmeria está junto a Limhaven y cerrada desde el principio**: la ves en el Acto I y la abres en el
   Acto V, como el ascensor de Firelink.
 - Cada zona, de peor en peor (la corrupción ya hecha), con su luz y su color.
+
+## Por qué va así la ruta (la historia manda)
+
+- **El mundo.** Solmeria está en lo alto de una meseta. De ella bajan los ríos y alrededor quedan las tierras bajas.
+  Hacia el este, a la sombra de la meseta, no llueve: allí están el desierto, el volcán y, más allá, las Cumbres.
+- **Prólogo.** **Espigal** cultiva el trigo de Solmeria, así que está en las laderas del sur de la meseta. El torrente
+  del Salto del Segador baja hasta el río de Limhaven y te deja en el **Recodo del Náufrago**.
+- **Acto I.** El **Castillo Gris** guarda el **Camino Real**, que sube a la **Puerta de Solmeria**: el Rey vigila la
+  entrada a su capital, y por eso la Puerta está ahí, cerrada, desde el principio. Corvina manda a los niños de la Cosecha
+  a la **Perrera Real**. Sigues **el camino de los niños** hacia el oeste, al Bosque Umbrío, donde el Ciervo de Musgo
+  embiste a todo el que huele al Rey.
+- **Acto II.** Odo llega huyendo de la Catedral, y su llave abre el **Paso del Espinazo**. Sigues **a las barcas
+  blancas** que llevan a los niños que cantan: cruzan la Ciénaga, desembarcan en la Barca Varada y siguen a pie por la
+  Necrópolis hasta la **Catedral**, en el norte. Es **el mismo hilo**: los niños que el Rey y la Iglesia se llevan.
+- **Acto III.** Las pruebas de la Catedral apuntan **al oro**: la Iglesia vende sus santos y los Hijos a Arena Eterna.
+  Por detrás de la Catedral, el **Camino de los Peregrinos** baja al este, al **Desierto de Ceniza Dorada**, dorado
+  por la ceniza del volcán. De Arena Eterna sale el camino de las caravanas hacia la **Fragua**, donde Bruna forja las
+  cadenas de los Hijos.
+- **Acto IV.** Las cadenas suben por **el camino de los carros de hierro** hasta las **Cumbres** y la Ciudadela del
+  Invierno: Halvard, el comandante de la Guardia Gris, guarda allí a los Hijos. Al sur de las Cumbres, en su falda, está
+  el **Bosque Cristalino** con la **Torre de las Mil Lentes**, donde Elías te cuenta la verdad.
+- **Acto V.** Elías sabe cómo se abre **la Puerta de Solmeria**. Del Bosque Cristalino vuelves al sur, cerca de
+  **Brezal**, donde empezó todo y donde vive Remedios, el Primer Velo. El anillo se cierra en casa.
 
 ## Cómo es cada zona (la receta de Dark Souls 3)
 

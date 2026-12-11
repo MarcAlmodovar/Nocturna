@@ -109,6 +109,12 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
 
 ## Decisiones del usuario
 
+- **(usuario, 2026-12-11) El mapa nuevo** (`MAPA_NUEVO.md`, `docs/mapa_nuevo_propuesta.png`):
+  - **el anillo de zonas alrededor de Solmeria**, en el orden de los actos, con la Puerta de Solmeria junto a Limhaven
+    cerrada hasta el final, «pero que la forma tenga sentido en la historia, la ruta y todo»;
+  - **unos 5 minutos** para cruzar cada zona por el camino principal, sin pelear;
+  - **viajar desde cualquier gracia**, como ahora;
+  - empezar por **el esqueleto y el Acto I**, y después el Acto II.
 - **(usuario, 2026-12-11) El mundo, corroído y reventado** («veo demasiado verde, para ser un mundo reventado y corrupto
   todos los bosques son verde brillante, los pantanos son muy vívidos y las Puertas de la Necrópolis es un bosque ultra
   sano»):

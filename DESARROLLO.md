@@ -119,14 +119,22 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   5. II-e: la Catedral de la Llama Velada, en tres partes:
      - ✔ (falta que lo pruebe el usuario) II-e1: **la Catedral por dentro** (`catedral.py`) y **Bastian, el
        Inquisidor** (jefe 10) en la nave.
-     - II-e2: el **laboratorio de santos bajo la Catedral** (plantas, como los calabozos del Castillo), bajando por la
-       escalera de la sacristía.
+     - II-e2: **la Catedral como escenario gigante** (decisión del usuario del 2026-12-11: unos 30 minutos), con el
+       **laboratorio de santos** debajo (plantas), bajando por la escalera de la sacristía.
      - II-e3: **Madre Ilse, la Santa de Cera** (jefe 11) en el presbiterio, con su escena y lo que deja al caer.
   6. II-f: **la decisión de Odo** tras vencer a Ilse (leer las pruebas en la plaza o huir) y **Aldren te cuenta tu
      origen** junto a su hoguera.
   7. II-g (opcional): la Ciudad hundida y **la Reina Ahogada** (jefe 8).
+  8. Agrandar **el Castillo Gris** a escenario entero (decisión del usuario del 2026-12-11).
 
 ## Decisiones del usuario
+
+- **(usuario, 2026-12-11) Los castillos son escenarios enteros, gigantes** («espero que los castillos sean escenarios
+  enteros, que sean gigantes»): como los grandes de Dark Souls 3, **unos 30 minutos** la primera vez con sus peleas (sin
+  el jefe final): varias plantas, murallas, torres y tejados a distintas alturas, varios caminos, atajos que se abren de
+  vuelta a la gracia, 2–3 gracias dentro y jefes menores. **Primero la Catedral** (ahora, antes del laboratorio y de
+  Ilse, que van dentro), **luego agrandar el Castillo Gris**, y cuando les toque en la historia: **Solmeria, la
+  Ciudadela del Invierno, la Forja de los Juramentos, la Torre de las Mil Lentes y el Bastión de las Cumbres**.
 
 - **(usuario, 2026-12-11) El mapa nuevo** (`MAPA_NUEVO.md`, `docs/mapa_nuevo_propuesta.png`):
   - **el anillo de zonas alrededor de Solmeria**, en el orden de los actos, con la Puerta de Solmeria junto a Limhaven

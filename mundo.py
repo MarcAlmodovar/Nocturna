@@ -21,7 +21,7 @@ import plantas as _plantas
 HWORLD = WORLD + _plantas.BAND     # debajo del mundo, la franja de las plantas (interiores: plantas.py)
 NGC_H = HWORLD // GCH
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 19
+VERSION = 22
 # Las posiciones del diseño se escribieron para un mundo de 9216 casillas: los lugares y los sitios «sueltos» se escalan
 # (SC); lo que va pegado a otro sitio se escribe relativo a él (at=(ancla, dx, dy)) y no se escala.
 OLD_WORLD = 9216
@@ -158,6 +158,9 @@ EXTRA_GRACES = [
     # Pasadas las Puertas de la Necrópolis: el banco de piedra donde los dolientes dejaban a sus muertos para que los
     # recogiera el Sepulturero. Los de fuera no pasaban de aquí.
     (None, 2933, 937, 'Banco de los Dolientes'),
+    # II-d (2026-12-11): donde se acaba el agua, antes de las Puertas de la Necrópolis. Las barcas blancas dejan aquí a los
+    # niños, que siguen a pie; los de los Palafitos encienden velas en la barca varada (sitios.py 'barca_varada').
+    ('barca_varada', 0, 4, 'La Barca Varada'),
 ]
 
 # caminos entre lugares (se trazan con curvas suaves): (a, b) o (a, b, opciones)

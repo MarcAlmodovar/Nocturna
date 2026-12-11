@@ -71,6 +71,8 @@ class JefesMixin:
 
     def j_reset_boss(self, b):
         a = J.ARENAS[b.arena]
+        if hasattr(self, 'os_clear'):
+            self.os_clear(b.arena)
         b.x, b.y = getattr(b, 'home', (a['x'], a['y'] - 60))
         b.hp = b.mhp
         b.p2 = False
@@ -249,6 +251,7 @@ class JefesMixin:
 
     def j_end(self, k, b, won):
         self.j_fight.pop(k, None)
+        self.os_clear(k)                # los muertos que levantó Osric vuelven a la tierra (server_osric.py)
         self.j_dag = [d for d in self.j_dag if d.get('arena') != k]
         self.ev('jfight', k, b.id if b else 0, 0)
         if not won and J.ARENAS[k].get('pair'):
@@ -357,6 +360,8 @@ class JefesMixin:
             spd *= 0.8                                              # la cadena le pesa
         elif b.kind in SG:
             spd *= self.j_sg_speed(b)
+        elif b.kind == 'osric':
+            spd *= self.os_speed(b)
         ux, uy = dx / dist, dy / dist
         if dist > 150:
             self.j_move(b, ux * spd * dt, uy * spd * dt)
@@ -423,6 +428,8 @@ class JefesMixin:
                 return 'dcharge' if dist > 200 else 'gore'
             if b.kind == 'lisandro':
                 return 'howl' if dist > 260 else 'bite'
+            if b.kind == 'osric':
+                return 'fosa' if dist > 200 else 'palada'
             return 'lunge' if b.kind == 'ulric' else self.rnd.choice(['stab', 'daggers'])
         # con rabia, su ataque propio (jefes.P2_MOVES), no más de una vez cada ocho segundos
         p2m = J.P2_MOVES.get(b.kind)
@@ -437,6 +444,8 @@ class JefesMixin:
             return self.j_choose_ciervo(b, tgt, dist, behind)
         if b.kind == 'lisandro':
             return self.j_choose_lisandro(b, tgt, dist, behind)
+        if b.kind == 'osric':
+            return self.j_choose_osric(b, tgt, dist, behind)
         if dist > 360:
             if b.kind == 'ulric':
                 return 'harvest' if b.p2 and self.rnd.random() < 0.6 else 'lunge'

@@ -27,7 +27,11 @@ _MARKS = {'Y': (None, D_GALLOWS), 'c': (None, D_CART), 'V': (T_FLOOR, D_BARS), '
 
 def site(k, name, plan, story, at, kinds=(), elite=0.0, looks=None, marks=None, spur=None):
     """Registra un sitio. at = (lugar o sitio, dx, dy) en casillas o (x, y) del mundo. kinds = sus enemigos (o ninguno)."""
-    rows = [r for r in plan.split('\n') if r.strip()]
+    rows = plan.split('\n')
+    while rows and not rows[0].strip():
+        rows.pop(0)
+    while rows and not rows[-1].strip():
+        rows.pop()                       # (2026-12-11: las filas en blanco de en medio se quedan: son suelo despejado)
     wd = max(len(r) for r in rows)
     PLANS[k] = '\n'.join(r.ljust(wd) for r in rows)    # rectángulo entero: lo que no se escribe es suelo del bioma
     LOCAL[k] = dict(_MARKS, **(marks or {}))
@@ -361,3 +365,96 @@ site('garita_diezmo', 'La Garita del Diezmo de Cera', """
             '2': ('El cartel', 'Un cartel nuevo, con el sello de la Llama Velada: «Se busca al Hermano Odo, maestro del coro, '
                   'por robo de una cantora. Treinta monedas de plata a quien lo entregue vivo en la Catedral». La cantora '
                   'robada es Garza.')})
+
+
+# =========================================================================================== Acto II, II-d: las Puertas
+# (2026-12-11, el usuario: «sigue con el II-d»: la Necrópolis y Osric, el Sepulturero Mayor.)
+site('barca_varada', 'La Barca Varada', """
+~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~
+~~~~ ,,B,, ~~~~
+  ,,1,,,,,2,,  
+   ,,,,,,,,,   
+""", 'Aquí se acaba el agua. Las barcas blancas dejan a los niños en esta orilla y el resto del camino hasta la Catedral '
+     'lo hacen a pie, por las Puertas de la Necrópolis. Una barca se quedó varada y nadie la ha vuelto a echar al agua.',
+     at=(2325, 868), marks=dict(_CIENAGA, B=(None, D_BOAT)),
+     looks={'1': ('Las velas de la barca', 'En la borda de la barca varada hay velas pequeñas pegadas con su propia cera, en '
+                  'fila: unas gastadas, otras nuevas. Alguien de los Palafitos baja a encenderlas cada luna nueva. Una por '
+                  'cada niño que pasó por aquí.'),
+            '2': ('Las huellas', 'En el barro, huellas pequeñas de pies descalzos, todas hacia el este, hacia las Puertas de '
+                  'la Necrópolis. Al lado, las de unas botas muy grandes que van y vuelven.')})
+
+site('explanada_sepulturero', 'La Explanada del Sepulturero', """
+ x  x  x  x  x  x  x  x  x 
+                          `
+ x  x  x  x  x  x  x  x  x 
+                          `
+ x  x  x             ##### 
+ x  x  x  1          #.J3# 
+                     #...# 
+ x  x  x             ##.## 
+                          `
+                          `
+                          `
+                          `
+                          `
+    c2                     
+                          `
+                          `
+ x  x  x  x  x  x  x  x  x 
+                          `
+ x  x  x  x  x  x  x  x  x 
+                          `
+ x  x  x  x  x  x  x  x  x 
+""", 'Delante de la verja de la Necrópolis la tierra está removida y llena de fosas pequeñas, en hileras. Al fondo, la '
+     'chabola del Sepulturero. Huele a tierra mojada y a cera.',
+     at=(2445, 890), marks={'3': (T_FLOOR, 0)},
+     looks={'1': ('Las fosas pequeñas', 'Hileras de fosas del largo de un brazo, con una tablilla clavada en cada una. Sin '
+                  'nombres: números, a punta de navaja. El último es el cuatrocientos doce. Al lado hay una fosa abierta, a '
+                  'medio cavar, todavía sin número.'),
+            '2': ('La carretilla', 'Una carretilla de mano con el fondo forrado de sábanas blancas dobladas, de las de la '
+                  'Catedral, con la llama roja bordada en una esquina. Huelen a cera.'),
+            '3': ('El libro de las fosas', 'Un cuaderno con tapas de madera. Cada línea, un número, una luna nueva y una nota '
+                  'con la letra torcida de quien aprendió a escribir de mayor: «412. Luna nueva de otoño. Pesaba poco. Traía '
+                  'una cinta verde». «411. Cinta azul. Olía a cera». En la primera hoja, con otra letra, cuidadosa, de monje: '
+                  '«Para el Hermano Osric. Son santos. Que duerman. Bastian».')})
+
+# =========================================================================================== Acto II, II-d: la Necrópolis
+site('osario_lazaro', 'El Osario del Hermano Lázaro', """
+ x   x   x   x   x 
+                  `
+  ###.######.###   
+  #..1.......k.#   
+  #.J........2.#   
+  #..u...A.....#   
+  ##############   
+                  `
+ x   x   x   x   x 
+""", 'Un osario de la Iglesia en mitad de la Necrópolis. El Hermano Lázaro levanta aquí a los muertos de pie para la '
+     'nave de la Catedral: guardias que no comen, ni duermen, ni cobran.',
+     at=(3120, 870), kinds=['nigromante', 'esqueleto', 'esqueleto'],
+     marks={'1': (T_FLOOR, 0), '2': (T_FLOOR, 0)},
+     looks={'1': ('La orden', 'Un papel clavado en la mesa con un cuchillo de hueso: «Al Hermano Lázaro: cuarenta muertos de '
+                  'pie para la nave de la Catedral, que no coman ni duerman ni cobren. Los templarios ya no bastan. '
+                  'Bastian».'),
+            '2': ('Los huesos', 'Huesos de adulto, por tamaños, en cestos con etiqueta: «fémures», «costillas», «manos». '
+                  'Aparte, un cesto con tapa y lacre: «Pequeños. No tocar. Son de Osric».')})
+
+site('cripta_cantores', 'La Cripta de los Cantores', """
+RRRRRRRRRRRRRRRRRRR
+R.................R
+R.P.....1.....P...R
+R.................R
+R..2..........x...R
+R.P...........P...R
+R.................R
+RRRRRRRR...RRRRRRRR
+""", 'Aquí entierra la Catedral a los maestros de su coro, cada uno en su nicho y con su placa. Dicen que, de noche, los '
+     'cantores muertos siguen ensayando, y que no les gusta que los interrumpan.',
+     at=(3250, 945), kinds=['espectro', 'espectro'], marks={'1': (T_FLOOR, 0), '2': (T_FLOOR, 0), 'R': (T_WALL, 0)},
+     looks={'1': ('El nicho tapiado', 'Un nicho tapiado con ladrillo, más nuevo que todos los demás. Sin placa. En la '
+                  'argamasa, cuando aún estaba blanda, alguien dibujó con el dedo una llama, la de la Iglesia. Si acercas '
+                  'la oreja, no se oye nada. Ya no.'),
+            '2': ('Las placas del coro', 'Placas de bronce con los nombres de los maestros del coro de la Catedral. La '
+                  'última: «Hermano Ezequiel, maestro del coro». Sin fecha de muerte. Debajo ya han clavado los clavos para '
+                  'la siguiente, sin placa todavía. El maestro que vino después de Ezequiel fue el Hermano Odo.')})

@@ -41,4 +41,7 @@ LIBROS = {
     # II-c: los de la Ciénaga
     'diezmo': ('garita_diezmo', '1', 'El libro del diezmo de cera'),
     'recetario': ('choza_bruja', '1', 'El recetario de la bruja de los juncos'),
+    # II-d
+    'fosas': ('explanada_sepulturero', '3', 'El libro de las fosas'),
+    'orden': ('osario_lazaro', '1', 'La orden del Hermano Lázaro'),
 }

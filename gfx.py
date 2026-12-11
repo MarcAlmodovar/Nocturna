@@ -1932,6 +1932,14 @@ def draw_unique_weapon(s, cat, x, y, a, k=1.0):
         pygame.draw.lines(s, (120, 120, 128), False, [P(40), P(42, 6), P(38, 10), P(34, 8)], W_(2))
         pygame.draw.line(s, (150, 40, 40), P(36, 9), P(34, 8), W_(1))
         return P(48)
+    if cat == 'u_pala':
+        # la pala de Osric: mango largo con puño en T y hoja de hierro ancha y gastada, con tierra pegada
+        pygame.draw.line(s, (58, 42, 30), P(-12), P(30), W_(3))
+        pygame.draw.line(s, (96, 72, 50), P(-12, -1), P(30, -1), 1)
+        pygame.draw.line(s, (58, 42, 30), P(-12, -4), P(-12, 4), W_(2))
+        pygame.draw.polygon(s, (120, 120, 128), [P(29, -4), P(29, 4), P(40, 5), P(45, 0), P(40, -5)])
+        pygame.draw.polygon(s, (92, 72, 52), [P(38, -4), P(44, 0), P(38, 4), P(41, 0)])
+        return P(45)
     if cat == 'u_estoque':
         # el estoque de Lady Corvina: hoja fina y larga, cazoleta de lazo negro y una pluma atada al pomo
         pygame.draw.line(s, (30, 26, 34), P(-8), P(4), W_(3))

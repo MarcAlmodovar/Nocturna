@@ -134,6 +134,10 @@ SPELLS = {
                               'lo devuelven a ti.',
                          story='Senén Sanguijuela llamaba «las niñas» a sus sanguijuelas, y les cantaba. Ahora te '
                                'obedecen a ti, que no les cantas.'),
+    'fosas': dict(n='Fosas del Sepulturero', school='h', fp=22, req={'int': 14}, sl=1, dmg=16, fam='lanza', elem='',
+                  col=(110, 84, 56), mv=A(t='spikes', cnt=8, sp=46, r=42, cd=1.0, grave=1), boss='osric',
+                  desc='El suelo se abre en fila hacia donde apuntas, fosa tras fosa.',
+                  story='Osric cavaba de noche para que nadie lo viera. Ahora la tierra se abre sola cuando tú se lo dices.'),
 }
 SCHOOL_NAME = {'h': 'Hechicería', 'm': 'Milagro'}
 SCHOOL_ATTR = {'h': 'int', 'm': 'fe'}
@@ -159,6 +163,10 @@ SOULS = {
                   story='Una tinaja pequeña llena de sangre que no se cuaja. Dentro algo se mueve, gordo y contento. '
                         'Huele a Ciénaga y a cera.',
                   opts=[('w', 'u_garfio'), ('s', 'sanguijuelas')]),
+    'osric': dict(n='Cinta del Sepulturero', runes=3800, col=(110, 160, 90),
+                  story='Una cinta verde, de las que los niños traían atadas a la muñeca. La última que guardó Osric. Pesa '
+                        'más de lo que debería.',
+                  opts=[('w', 'u_pala'), ('s', 'fosas')]),
     'corvina': dict(n='Pluma de la Castellana', runes=3000, col=(150, 30, 60),
                     story='Una pluma negra, más larga que una mano, que sigue caliente. Si la miras mucho rato, la pluma te mira a ti.',
                     opts=[('w', 'u_estoque'), ('s', 'bandada')]),

@@ -100,7 +100,7 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
      su historia.
   2. ✔ (falta que lo pruebe el usuario) II-b: el Camino de la Ciénaga y **los Hermanos Sanguijuela** (jefe 7).
   3. ✔ (falta que lo pruebe el usuario) II-c: la Ciénaga llena de sitios con historia, ecos y vida (como el Acto I).
-  4. II-d: la Necrópolis y **Osric, el Sepulturero Mayor** (jefe 9) en sus puertas.
+  4. ✔ (falta que lo pruebe el usuario) II-d: la Necrópolis y **Osric, el Sepulturero Mayor** (jefe 9) en sus puertas.
   5. II-e: la Catedral de la Llama Velada: **Bastian, el Inquisidor** (jefe 10) en la nave, el **laboratorio de santos
      bajo la Catedral** (plantas, como los calabozos del Castillo) y **Madre Ilse, la Santa de Cera** (jefe 11).
   6. II-f: **la decisión de Odo** tras vencer a Ilse (leer las pruebas en la plaza o huir) y **Aldren te cuenta tu
@@ -108,6 +108,17 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   7. II-g (opcional): la Ciudad hundida y **la Reina Ahogada** (jefe 8).
 
 ## Decisiones del usuario
+
+- **(usuario, 2026-12-11) El mundo, corroído y reventado** («veo demasiado verde, para ser un mundo reventado y corrupto
+  todos los bosques son verde brillante, los pantanos son muy vívidos y las Puertas de la Necrópolis es un bosque ultra
+  sano»):
+  - **A peor por zonas:** Limhaven enferma pero con algo de vida (Brezal, refugio), el Umbrío oscuro y podrido, la
+    Ciénaga y la Necrópolis reventadas; cuanto más cerca del Rey o de la Catedral, peor.
+  - **Todo esto:** árboles muertos y hierba seca; niebla, ceniza y luz apagada (tinte por zona); ruinas, huesos y restos;
+    agua negra y carne corrupta (raíces o bultos de carne donde hay Resquicios).
+  - **Primero el aspecto** (la pasada de corrupción en todo el mundo); **después, rehacer el mapa entero** más al estilo
+    de Dark Souls 3, «teniendo muy en cuenta que sea explorable más o menos», con **la gran ciudad del desierto** y
+    **zonas opcionales**.
 
 - 2026-12-10, **cambio de rumbo: mundo lineal como Dark Souls 3** (en vez de mundo abierto): **un solo mundo conectado**
   con camino principal y zonas opcionales, **zonas anchas que se exploran** (con bordes naturales y pasos entre ellas),
@@ -313,6 +324,32 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-11** — **Acto II, II-d: las Puertas de la Necrópolis y Osric, el Sepulturero Mayor** (el usuario: «sigue con
+  el II-d»).
+  - **La Barca Varada** (sitio y gracia nueva antes del jefe): donde se acaba el agua; las barcas blancas dejan aquí a los
+    niños, que siguen a pie. Velas en la borda (las encienden los de los Palafitos, una por niño) y huellas pequeñas hacia
+    las Puertas, con las de unas botas muy grandes que van y vuelven.
+  - **La Explanada del Sepulturero** (sitio y arena `puertas`, con niebla), delante de la verja: hileras de fosas
+    pequeñas con números, la carretilla con sábanas de la Catedral y la chabola con **el libro de las fosas** («412. Pesaba
+    poco. Traía una cinta verde»; en la primera hoja, de Bastian: «Son santos. Que duerman»), que va a la estantería.
+  - **Osric, el Sepulturero Mayor** (jefe 9, `jefes.py`, `server_osric.py`, `client_osric.py`): enorme y lento, pala de
+    sepulturero y un ataúd de niño a la espalda. Palada, barrido, tierra en abanico (frena), **fosas** que se abren en
+    fila hacia ti (la última a tus pies; se ven como hoyos en el suelo), **levanta a los viejos muertos** (esqueletos, como
+    mucho cuatro; vuelven a la tierra al acabar) y, con rabia, **hace girar el ataúd** con la cadena. Sin cinemática:
+    dice sus frases mientras pelea («Cuatrocientos doce agujeros pequeños, y todos los he cavado yo»). Al caer: dentro
+    del ataúd no hay huesos, hay cintas, una por fosa. Su llave abre la verja de la Necrópolis.
+  - **Su alma, la Cinta del Sepulturero:** la **Pala del Sepulturero** (arma; el arte hace girar el ataúd) o el hechizo
+    **Fosas del Sepulturero**. Cara para los diálogos.
+  - **Diario:** «Las Puertas de la Necrópolis» (desde el libro de cargas hasta vencer a Osric), con objetivo.
+  - **La Necrópolis:** el **Osario del Hermano Lázaro** (el nigromante de la Iglesia que levanta muertos de pie para la
+    nave de la Catedral; la orden de Bastian, a la estantería; un cesto lacrado «Pequeños. Son de Osric») y la **Cripta de
+    los Cantores** (los maestros del coro; un nicho tapiado sin placa). Eco **«Silencio»**: el Hermano Ezequiel, maestro
+    del coro antes que Odo, vio a los niños en la cera y Bastian lo tapió en su nicho. Odo fue su sucesor.
+  - **Arreglado:** `sitios.site()` quitaba las filas en blanco de en medio de los planos (se perdían filas de suelo
+    despejado); ahora solo quita las de los bordes.
+  - `mundo.VERSION` 22. **Pruebas:** `t_osric` nueva (la gracia fuera de la arena, el Diario, las frases, los ataques, las
+    fosas, los muertos y que vuelven a la tierra, las poses, la fase 2 con el ataúd, el alma, el epitafio y la verja);
+    `t_sitios` (20), `t_ecos` (10), `t_escritos` (los libros nuevos).
 - **2026-12-11** — **Acto II, II-c: la Ciénaga, con sus sitios, ecos y vida** (el usuario: «si, continua con el II-c»).
   - **Cinco sitios con su historia** (`sitios.py`, leyenda propia de la Ciénaga: agua, juncos, tablas, estacas):
     - **El Islote de los Herejes**: monjes que huyeron de la Catedral cuando oyeron cantar a la cera. Tres herejes (los del

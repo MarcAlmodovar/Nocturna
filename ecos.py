@@ -176,4 +176,30 @@ ECOS = {
                     say=('Un monje', '(Se quita el hábito y lo echa al fuego.)')),
                dict(d=4.6, fx='humo', say=('', 'Esa noche doce monjes dejaron la Catedral de la Llama Velada. Ninguno volvió '
                                                 'a cantar.'))]),
+    # =============================================================================== Acto II, II-d: la Necrópolis
+    # ------------------------------------------------------------------------------- la Cripta de los Cantores
+    # el Hermano Ezequiel, maestro del coro antes que Odo, vio a los niños en la cera; Bastian lo tapió en su nicho
+    'cripta': dict(site='cripta_cantores', name='Silencio', at=('1', 0, 2),
+        actors={'ezequiel': dict(look=_look(S2, (220, 214, 196), (200, 194, 176), robe=True, hair=(150, 140, 130),
+                                            sash=(186, 46, 40)), at=('1', 0, 1), face=D),
+                'bastian': dict(look=_look(S3, (180, 170, 150), (150, 140, 124), robe=True, helm='mitra',
+                                           head=(200, 190, 170), cape=(150, 30, 30)), at=('1', 0, 5), face=U),
+                'p1': dict(look=_look(S2, (214, 206, 186), (190, 184, 166), robe=True, helm='capucha', head=(186, 46, 40)),
+                           at=('1', -3, 5), face=U),
+                'p2': dict(look=_look(S1, (214, 206, 186), (190, 184, 166), robe=True, helm='capucha', head=(186, 46, 40)),
+                           at=('1', 3, 5), face=U)},
+        beats=[dict(d=4.8, mv={'bastian': ('1', 0, 3)},
+                    say=('Hermano Ezequiel', 'Hermano Bastian, los he visto. Debajo de la nave. Están dentro de la cera, de '
+                                             'pie. ¡Están vivos!')),
+               dict(d=3.4, say=('Hermano Bastian', 'Están santos, Ezequiel. Que es mejor.')),
+               dict(d=4.2, face={'ezequiel': 'bastian'},
+                    say=('Hermano Ezequiel', 'Se lo diré al Arzobispo. Se lo diré a la Ciénaga entera.')),
+               dict(d=4.4, mv={'p1': ('1', -1, 2), 'p2': ('1', 1, 2)},
+                    say=('Hermano Bastian', 'A la Ciénaga no. Al coro. Siempre te gustó tanto el coro.')),
+               dict(d=4.0, mv={'ezequiel': ('1', 0, 0)}, face={'ezequiel': D},
+                    say=('Hermano Bastian', 'Canta, hermano. Aquí dentro se oye muy bien.')),
+               dict(d=3.4, fx='tiza', hide=['ezequiel'], say=('', '(Ladrillo. Argamasa. Ladrillo.)')),
+               dict(d=5.0, mv={'bastian': ('1', 0, 6), 'p1': ('1', -1, 6), 'p2': ('1', 1, 6)},
+                    say=('', 'El coro de la Catedral tuvo maestro nuevo esa misma semana: un monje joven que se llamaba '
+                             'Odo.'))]),
 }

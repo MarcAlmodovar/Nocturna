@@ -46,6 +46,11 @@ ARENAS = {
                         gates=[(-1, -7), (0, -7)],
                         story='Una plataforma de tablas sobre la Ciénaga. Aquí paran las barcas blancas de la Catedral, '
                               'y aquí viven los dos hermanos que las reman.'),
+    # II-d: la explanada delante de la verja de la Necrópolis, entre los riscos del paso (sitios.py 'explanada_sepulturero')
+    'puertas': dict(name='La Explanada del Sepulturero', boss='osric', at=('explanada_sepulturero', 0, 0), r=330,
+                    close='niebla',
+                    story='Delante de la verja de la Necrópolis, entre los riscos, la tierra está removida y llena de fosas '
+                          'pequeñas. Aquí entierra Osric lo que la Catedral le baja de noche.'),
     'molino': dict(name='Prado del Molino', boss='bestia', at=('arena_molino', 0, 0), r=470, need='prado', close='niebla',
                    story='El prado al norte del molino de Brezal, donde las ovejas ya no pastan. Ahí duerme lo que fue Ruperto.'),
 }
@@ -212,6 +217,22 @@ DEFS = {
              'die': ['Las niñas... ¿quién les dará de comer a las niñas...?', 'Abdón... ¿remas tú...?']}),
 }
 
+# II-d: Osric, el Sepulturero Mayor. Entierra de noche, sin nombre, lo que la Catedral le baja envuelto en sábanas
+# blancas: los niños que se mueren en la cera. Cree que son santos que se van a dormir, y no deja que nadie las cuente.
+# Lleva al hombro un ataúd pequeño, vacío de huesos: dentro guarda las cintas que traían atadas a la muñeca (LORE).
+DEFS['osric'] = dict(
+    n='Osric, el Sepulturero Mayor', t='Guarda las Puertas de la Necrópolis', hp=3500, dmg=48, spd=118, r=26, scale=1.95,
+    runes=6400, p2=0.5, retreat=False,
+    col=(84, 74, 62), col2=(176, 166, 150),
+    say={'start': ['Otro que viene a contar. Aquí no se cuenta.', 'Vuelve por donde has venido. O quédate: sitio hay.'],
+         'p2': ['(Se descuelga el ataúd de la espalda.) Pesa poco. Todos pesan poco.',
+                'Cuatrocientos doce. No voy a cavar el cuatrocientos trece para ti. ¿O sí?'],
+         'heal': ['Bebe, bebe. Abajo no hay sed.', 'Cúrate. Me gusta enterrar a la gente sana.'],
+         'muertos': ['Despertad, viejos. Hay visita.', 'Arriba. No es para vosotros esta tierra.',
+                     'Los grandes no se quedan quietos. Nunca.'],
+         'kill': ['Al hoyo. Sin sábana: no eres santo.', 'Este es grande. Este no cuenta.'],
+         'die': ['Cuatrocientos... trece...', 'La llave... en el cinto... que no los despierte nadie...']})
+
 # los jefes que pelean en pareja: el primero manda (su arena, su alma y su cartel); el segundo aparece con él
 PAIRS = {'abdon': 'senen'}
 PAIR_OF = {v: k for k, v in PAIRS.items()}
@@ -219,7 +240,8 @@ PAIR_OF = {v: k for k, v in PAIRS.items()}
 # 2026-12-09 (usuario: «quitan poco, y sus patrones son simples»): el doble de daño y un 40% más de vida, combos que
 # enlazan (server_jefes.j_recover) y, con rabia, un ataque propio de cada jefe que solo sale en la fase 2:
 P2_MOVES = {'ulric': 'gransiega', 'gaspar': 'juicio', 'bestia': 'hambre', 'corvina': 'tormenta', 'ciervo': 'estampida',
-            'lisandro': 'caceria', 'abdon': 'ahogadilla', 'senen': 'plaga'}
+            'lisandro': 'caceria', 'abdon': 'ahogadilla', 'senen': 'plaga',
+            'osric': 'ataud'}
 
 DEATH_T = 3.2      # lo que dura la caída del jefe antes de darte su alma
 
@@ -270,6 +292,18 @@ LORE = {
              'los niños que cantan y le venden lo demás como «sangre de santo».',
         epitaph='Los Hermanos Sanguijuela caen en las tablas del embarcadero, juntos, como cayeron juntos al mundo. En las '
                 'tinajas, las sanguijuelas siguen gordas y rojas, y todavía no saben que ya no las va a alimentar nadie.'),
+    'osric': dict(
+        intro=[(None, '(Un hombre enorme cava sin parar una fosa pequeña. A la espalda lleva un ataúd de niño, atado con '
+                      'una cadena.)'),
+               (None, 'Cuatrocientos doce. Cuatrocientos doce agujeros pequeños, y todos los he cavado yo.'),
+               (None, 'La Catedral me los baja de noche, envueltos en sábanas blancas. Santos, dicen. Los santos pesan muy '
+                      'poco.'),
+               (None, 'Nadie pasa a contar las fosas. Nadie. Tú no vas a ser el primero.')],
+        lore='Sepulturero de la Catedral de la Llama Velada. Entierra de noche, sin nombre, lo que la Catedral baja envuelto '
+             'en sábanas blancas, y guarda la llave de la verja para que nadie cuente las fosas.',
+        epitaph='Osric se sienta en el borde de una fosa a medio cavar y deja la pala a un lado. En el cinto lleva la llave de '
+                'la verja. El ataúd de la espalda no tiene huesos: está lleno de cintas, cientos, de las que traían atadas a '
+                'la muñeca. No sabía cómo se llamaban, así que guardaba las cintas.'),
     'corvina': dict(
         intro=[(None, 'Así que tú eres el desertor. Mis cuervos te han seguido desde Espigal. Te imaginaba más alto.'),
                (None, 'Esos dos niños iban a la Perrera Real. El perro del Rey tiene hambre, y el Rey no deja que pase hambre.'),

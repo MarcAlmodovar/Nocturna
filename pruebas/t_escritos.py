@@ -23,6 +23,7 @@ msgs = conn.recv(); wi = [i for i, m in enumerate(msgs) if m.get('t') == 'welcom
 cl = GameClient(screen, conn, msgs[wi], srv, sfx, F, 'T', msgs[wi + 1:])
 w = srv.world
 p = list(w.players.values())[0]
+w.j_done.add('osric')          # II-d: en la explanada del Sepulturero se lee después de vencerle (si no, su niebla)
 p.inv = 9999
 
 
@@ -69,6 +70,7 @@ assert not cl.es_mirla()                      # ya no queda nada: se abre su men
 # 3) los libros se guardan al leerlos (en los sitios y en el castillo)
 leer('atalaya_brezo', '1'); leer('cabana_monteros', '1')
 leer('garita_diezmo', '1'); leer('choza_bruja', '1')          # II-c
+leer('explanada_sepulturero', '3'); leer('osario_lazaro', '1')          # II-d
 cl.es_cg_text('libro'); cl.es_cg_text('cartas'); cl.es_cg_text('carro')
 print('libros', cl.es_books())
 assert sorted(cl.es_books()) == sorted(ES.LIBROS)

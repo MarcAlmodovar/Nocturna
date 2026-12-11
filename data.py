@@ -346,6 +346,16 @@ STORY_UNIQUE = {
                             A(t='thrust', rng=160, w=26, m=1.3, lunge=50, cd=0.62, n='Enganche')],
                      heavy=A(t='thrust', rng=190, w=30, m=2.0, lunge=90, cd=0.9, st=22, n='Garfio a fondo'),
                      art=A(t='dash', dist=260, m=2.2, acd=7, st=16, n='Remada')),
+    # II-d: la pala de Osric, el Sepulturero Mayor. Lenta y pesada; el arte hace girar el ataúd con la cadena.
+    'u_pala': dict(name='Pala del Sepulturero', kind='melee', dmg=29, cd=0.85, st=18, kb=320, unique=True, story=True,
+                   look='martillo', ucol=(120, 120, 128), elem='', upass='ejecutor',
+                   udesc='La pala con la que Osric cavó cuatrocientas doce fosas pequeñas. El mango está gastado donde ponía '
+                         'las manos, siempre en el mismo sitio.',
+                   combo=[A(t='slam', off=70, aoe=84, cd=0.85, n='Palada'),
+                          A(t='arc', rng=110, arc=150, dir=-1, cd=0.8, n='Tajo de pala'),
+                          A(t='slam', off=80, aoe=96, m=1.4, cd=1.0, n='Clavar la pala')],
+                   heavy=A(t='slam', off=84, aoe=112, m=1.9, cd=1.2, st=26, n='Cavar'),
+                   art=A(t='whirl', dur=1.2, r=130, tick=0.25, m=0.6, acd=9, st=20, n='El ataúd')),
 }
 WEAPON_CATS.update(STORY_UNIQUE)
 import magia as _magia     # catalizadores de la historia (bastones y sellos con potencia y requisitos)
@@ -856,6 +866,9 @@ BOSSES['abdon'] = dict(n='Abdón Sanguijuela, el Barquero', t='Rema las barcas b
                        shape='jefe_h', col=(92, 98, 86), col2=(196, 190, 170), elem='', atks=[], runes=5200, story=True)
 BOSSES['senen'] = dict(n='Senén Sanguijuela, el Sangrador', t='Cría las sanguijuelas', hp=1500, dmg=17, spd=168, r=17,
                        shape='jefe_h', col=(110, 40, 44), col2=(214, 200, 176), elem='sangrado', atks=[], runes=0, story=True)
+# II-d: Osric, el Sepulturero Mayor, en las Puertas de la Necrópolis (jefes.ARENAS['puertas'], server_osric.py)
+BOSSES['osric'] = dict(n='Osric, el Sepulturero Mayor', t='Guarda las Puertas de la Necrópolis', hp=3500, dmg=24, spd=118, r=26,
+                       shape='jefe_h', col=(84, 74, 62), col2=(176, 166, 150), elem='', atks=[], runes=6400, story=True)
 BOSSES['corvina'] = dict(n='Lady Corvina, la Castellana Cuervo', t='Señora del Castillo Gris', hp=1750, dmg=19, spd=150, r=18, shape='jefe_h',
                          col=(40, 36, 48), col2=(150, 30, 60), elem='', atks=[], runes=2800, story=True)
 

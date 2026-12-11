@@ -136,6 +136,10 @@ KF['senen'].update({
     'taunt': ((0.6, 12, 0, 0.3, -0.2), (-0.1, 10, 22, -0.1, 0.7), (-3, 0, 0, 0)),       # enseña el tarro
     'summon': ((0.4, 10, 24, 0.2, 0.8), (-0.4, 10, 26, -0.2, 0.9), (-6, 0, 0, 0)),      # se bebe la tinaja
 })
+# II-d, Osric: la pala con las dos manos, como Abdón el garfio; con rabia hace girar el ataúd como Lisandro la cadena
+_I['osric'] = _I['abdon']
+KF['osric'] = dict(KF['abdon'])
+KF['osric'].update({k_: KF['lisandro'][k_] for k_ in ('flurry_w', 'flurry_s')})
 BODY0 = (0, 0, 0, 0)
 
 # estilo del muñeco de cada jefe
@@ -165,6 +169,10 @@ STYLE['abdon'] = dict(helm='calvo', head=(196, 150, 128), skin=(196, 150, 128), 
 STYLE['senen'] = dict(helm='capucha', head=(110, 40, 44), skin=(214, 190, 172), eyes=(30, 20, 20), bw=0.95, shw=1.0, armw=1.0,
                       armc=(110, 40, 44), handc=(214, 190, 172), legc=(80, 44, 44), bootc=(40, 30, 28), cape=None,
                       sash=(214, 200, 176), robe=True)
+# Osric: un hombretón encorvado, con capucha de saco, la cara blanca de no ver el sol, el delantal de cuero hasta los pies
+STYLE['osric'] = dict(helm='capucha', head=(74, 62, 50), skin=(206, 194, 180), eyes=(24, 20, 18), bw=1.7, shw=1.4, armw=2.0,
+                      armc=(84, 74, 62), handc=(150, 130, 110), legc=(60, 52, 44), bootc=(40, 34, 28), cape=None,
+                      sash=(120, 92, 62), robe=True)
 GOLDL = (255, 222, 120)
 
 
@@ -300,8 +308,14 @@ class JefesUI:
         if p2:
             glows.append((v.x, v.y - 20, 70 * k / 1.6, (200, 160, 60) if kind == 'gaspar' else (170, 30, 30)))
         lights.append((v.x, v.y, 220, (255, 220, 160) if kind == 'gaspar' else (200, 120, 110)))
+        Cw = (lambda c: (255, 255, 255)) if flash else (lambda c: c)
+        coffin_back = kind == 'osric' and pose not in ('flurry_w', 'flurry_s') and math.sin(face) >= 0
+        if coffin_back:                         # el ataúd de Osric, detrás de él cuando te mira (client_osric.py)
+            self.os_coffin(s, x, y, face, k, Cw, pose, pp, hands)
         gfx34.draw_humanoid(s, x, y, face, col, col2, '_jefe', t, k, None, None, flash, v.mv > 0.4, None,
                             styles={'_jefe': sty}, extra=beast_extra)
+        if kind == 'osric' and not coffin_back:
+            self.os_coffin(s, x, y, face, k, Cw, pose, pp, hands)
         if kind == 'bestia':
             self.jf_beast_head(s, x, y - 35 * k + sty['crouch'] * k, face, k, p2, flash)
         if kind == 'lisandro':
@@ -650,6 +664,8 @@ class JefesUI:
         hx, hy = hand
         if kind in ('abdon', 'senen'):
             return self.sg_weapon(s, kind, side, hand, a, k, C, pose, p2)       # client_sanguijuela.py
+        if kind == 'osric':
+            return self.os_weapon(s, side, hand, a, k, C, pose, p2)              # client_osric.py
         if kind == 'corvina':
             if side != 'r':
                 return
@@ -938,6 +954,8 @@ class JefesUI:
             self.jf_fx.append(['arc', x, y, ang, rng, 0.28, 0.0, 0.25, (190, 190, 200)])
             self.sfx.play('swing', 0.8)
             return True
+        if k == 'jfosa':
+            return self.os_ev(ev)                       # Osric: una fosa que se abre (client_osric.py)
         if k == 'jroots':
             # raíces que salen del suelo (el Ciervo de Musgo y lo que deja: el asta y el hechizo)
             x, y, r = ev[1:4]
@@ -1202,6 +1220,8 @@ class JefesUI:
                     if L > 30:
                         pygame.draw.circle(s, (110, 160, 80), (int(mid[0]), int(mid[1])), 4)
                         pygame.draw.circle(s, (150, 200, 110), (int(mid[0]) - 1, int(mid[1]) - 1), 2)
+            elif kind == 'fosa':
+                pass                                    # en el suelo, debajo de todos (client_osric.os_draw_ground)
             elif kind == 'spin':
                 r = rng * (0.6 + 0.5 * p)
                 pygame.draw.ellipse(s, col, (sx - r, sy - r * PY, 2 * r, 2 * r * PY), max(1, int(6 * (1 - p))))

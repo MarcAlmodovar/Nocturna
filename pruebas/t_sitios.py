@@ -23,6 +23,7 @@ msgs = conn.recv(); wi = [i for i, m in enumerate(msgs) if m.get('t') == 'welcom
 cl = GameClient(screen, conn, msgs[wi], srv, sfx, F, 'T', msgs[wi + 1:])
 w = srv.world
 p = list(w.players.values())[0]
+w.j_done.add('osric')          # II-d: en la explanada del Sepulturero se lee después de vencerle (si no, su niebla)
 p.inv = 9999
 
 
@@ -38,7 +39,7 @@ from data import TILE
 P = mundo.plan()
 sts = {st['k']: st for st in P.sites if st['k'] in SI.SITES}
 print('sitios', len(sts))
-assert len(sts) == len(SI.SITES) == 16          # los 10 del Acto I, el embarcadero (II-b) y los 5 de la Ciénaga (II-c)
+assert len(sts) == len(SI.SITES) == 20          # los 10 del Acto I, el embarcadero (II-b), 5 de la Ciénaga (II-c) y 4 de II-d
 import planos as _pl
 for k in SI.LOOKS:
     for c in SI.LOOKS[k]:

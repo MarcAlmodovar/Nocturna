@@ -39,6 +39,7 @@ from client_escritos import EscritosUI  # noqa: E402
 from client_caras import CarasUI  # noqa: E402
 from client_llama import LlamaUI  # noqa: E402
 from client_sanguijuela import SanguijuelaUI  # noqa: E402
+from client_osric import OsricUI  # noqa: E402
 from client_misiones import MisionesUI  # noqa: E402
 from client_perrera import PerreraUI  # noqa: E402
 from client_dones import DonesUI  # noqa: E402
@@ -274,7 +275,7 @@ class View:
 class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI,
                  VecinosUI, HogarUI, MuerteUI, MolinoUI, CastilloUI, AtajosUI, EbanoUI, MisionesUI,
                  PerreraUI, DonesUI, SitiosUI, EcosUI, EscritosUI, CarasUI, LlamaUI,
-                 SanguijuelaUI):
+                 SanguijuelaUI, OsricUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -2167,6 +2168,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if self.storm[9] in ('final', 'alba'):
             if not self.draw_final_floor(self.alpha, ox, oy):
                 self.draw_arena(self.alpha, ox, oy)
+        if self.story:
+            self.os_draw_ground(self.alpha, ox, oy)      # las fosas de Osric, en el suelo (client_osric.py)
         self.draw_hazards(self.alpha, ox, oy, glows, lights)
         if self.timestops:
             self.draw_timestops(self.alpha, ox, oy)

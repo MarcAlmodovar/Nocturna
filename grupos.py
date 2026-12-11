@@ -100,8 +100,8 @@ GROUPS = [
     ('n_arqueros', 3200, 860, [('esq_arquero', 2), ('esqueleto', 1)], False, None),
     # los templarios de la Iglesia guardan el camino de la Catedral
     ('n_templarios', 3300, 880, [('templario', 2)], True, _TEMPLARIOS),
-    # un nigromante de la Iglesia levanta a los muertos para la nave de la Catedral
-    ('n_nigromante', 3120, 870, [('nigromante', 1), ('esqueleto', 2)], False, None),
+    # (II-d, 2026-12-11: el nigromante de la Iglesia que levanta a los muertos para la nave de la Catedral está ahora en
+    # su sitio, el Osario del Hermano Lázaro, sitios.py)
     ('n_banshees', 3460, 860, [('banshee', 2)], False, None),
     ('n_inquisidor', 3410, 790, [('inquisidor', 1), ('templario', 1)], True, _TEMPLARIOS),
 ]

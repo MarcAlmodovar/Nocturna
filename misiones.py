@@ -119,6 +119,18 @@ QUESTS = [
                            'de cargas: cada luna nueva, tres niños que cantan y doce cubos de «sangre de santo» al Muelle '
                            'de la Catedral, para el Hermano Bastian. En el margen: «La Madre pide más».'),
          ]),
+    # II-d (2026-12-11): las barcas no llegan a la Catedral; los niños siguen a pie por las Puertas de la Necrópolis
+    dict(k='sepulturero', name='Las Puertas de la Necrópolis', kind='main', where='Las Puertas de la Necrópolis',
+         who='El libro de cargas', start='a2>=libro', done='jd:osric', goal='osric',
+         entries=[
+             ('a2>=libro', 'El libro de cargas dice «al Muelle de la Catedral», pero la Catedral está tierra adentro. Las '
+                           'barcas siguen por el agua hasta pasada la Ciudad hundida; donde se acaba el agua, los niños '
+                           'siguen a pie, por las Puertas de la Necrópolis.'),
+             ('jd:osric', 'Delante de la verja vivía Osric, el Sepulturero Mayor. Enterraba de noche lo que la Catedral le '
+                          'bajaba envuelto en sábanas blancas: cuatrocientas doce fosas pequeñas. En el ataúd de la '
+                          'espalda guardaba las cintas que traían atadas a la muñeca. Su llave abre la verja: detrás, la '
+                          'Necrópolis y el camino a la Catedral.'),
+         ]),
     # 2026-12-10: la casa va en Arena Eterna (Acto III; casas.py). El rumor saldrá cuando se llegue a la ciudad.
     dict(k='raices', name='Echar raíces', kind='side', where='Arena Eterna', who='Casiano, mayordomo del Patrono',
          rumor='casa:arena', start='casa:arena', done='casa:arena',

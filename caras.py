@@ -177,6 +177,9 @@ DISENO = {
                 nose='Chata', brow='Pobladas', neck=95, scar='Mejilla', scars='Derecho', blush=60),
     'senen': _c('h', 46, face='Alargada', hair='Calvo', beard='Sin barba', eshape='Rasgados', esize=54, mexp=64, fwid=34, cheek=28,
                 nose='Chata', brow='Finas', bags=90),
+    # Osric, el Sepulturero: cara ancha y blanca de no ver el sol, los ojos hundidos y mansos, la barba de días con tierra
+    'osric': _c('h', 60, face='Cuadrada', hair='Coronilla calva', beard='Sombra', eshape='Caídos', esize=48, mexp=46,
+                fwid=82, cheek=60, nose='Ancha', brow='Pobladas', bags=95, hgray=60, skin=(214, 202, 188)),
     # --- los jefes con cara de persona
     'ulric': _c('h', 54, face='Alargada', beard='Barba corta', eshape='Hundidos', mexp=34, scar='Mejilla',
                 bags=85, nose='Romana', hcol=(48, 34, 26), bcol=(104, 100, 98)),   # el segador de Espigal
@@ -189,7 +192,7 @@ DISENO = {
 # los que salen en la historia con otra clave o con otro nombre
 ALIAS = {'liebre_celda': 'liebre', 'nico_celda': 'nico'}
 # quién lleva qué en la cabeza (y su ropa) cuando no viene de vecinos.py
-_JEFES_ROPA = {'ulric', 'gaspar', 'corvina', 'abdon', 'senen'}
+_JEFES_ROPA = {'ulric', 'gaspar', 'corvina', 'abdon', 'senen', 'osric'}
 BESTIAS = ('bestia', 'lisandro', 'ciervo')
 
 

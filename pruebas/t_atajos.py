@@ -97,7 +97,7 @@ assert 'necropolis' in w.at_open and solid(w.gm, 'necropolis') == solid(BASE, 'n
 w.j_done.discard('osric')
 # 7) (paso 2 del mapa nuevo) los atajos de un solo lado (side 'n'): desde fuera solo se miran, atrancados; desde dentro
 # se abren sin pedir nada, y abiertos se pasan por los dos lados
-for k in ('trocha_lobos', 'senda_raices'):
+for k in ('trocha_lobos', 'senda_raices', 'coro'):
     g = AT.GATES[k]
     assert g['side'] == 'n' and not g.get('need') and g.get('back')
     x, y = AT.center(k)

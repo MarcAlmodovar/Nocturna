@@ -54,6 +54,16 @@ GATES = {
         back=('La valla de los Descendientes', 'La senda sube entre raíces y acaba en una valla de ramas trenzadas, '
               'atada desde el otro lado. Tiene pintadas letras de los Primeros: Mirla sabría leerlas.'),
         opened='Desatas la valla: la Senda de las Raíces baja por la Hondonada hasta las Ruinas de los Primeros'),
+    # El Camino del Coro (paso 3): el coro de la Catedral bajaba por aquí en procesión a enterrar a sus maestros en la
+    # Cripta de los Cantores. El Hermano Bastian lo cerró con una reja por arriba cuando tapió a Ezequiel en su nicho.
+    'coro': dict(
+        name='Reja del Coro', row=(880, 3550), decor=D_BARS, side='n', what='la reja',
+        look=('La reja del Coro', 'Una reja nueva, cerrada con un pasador por este lado. Abajo, el camino del coro baja '
+              'entre los panteones hasta la Cripta de los Cantores. En los barrotes hay cera seca, como si alguien se '
+              'hubiera agarrado a ellos con las manos llenas de cera.'),
+        back=('La reja del Coro', 'El camino de la procesión sube hacia la Catedral y acaba en una reja con el pasador '
+              'echado por el otro lado. Desde aquí se oye el órgano.'),
+        opened='Corres el pasador: el Camino del Coro baja a la Cripta de los Cantores'),
     # ---- mapa nuevo (2026-12-11, MAPA_NUEVO.md): las cancelas de la mitad este del anillo. Sus actos aún no están
     # hechos: se abren con el jefe que cierra cada tramo (need) cuando exista.
     # Por detrás de la Catedral: la puerta de los peregrinos que bajan al desierto con el oro de la Iglesia.

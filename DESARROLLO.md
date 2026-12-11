@@ -104,7 +104,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
      (el Vado, la Hoz del Carro), subidas (las Lomas del Brezo, el Otero de los Primeros), monte cerrado en medio (la
      Espesura del Rey, la Hondonada de las Raíces) y dos atajos de un solo lado (la Trocha de los Lobos, la Senda de las
      Raíces). El Acto I se queda en su sitio (`MAPA_NUEVO.md`, «Paso 2»).
-  4. Lo mismo con **la Ciénaga y la Necrópolis** (Acto II).
+  4. ✔ (falta que lo pruebe el usuario) Lo mismo con **la Ciénaga y la Necrópolis**: los Cañaverales, el estrecho
+     de la Garita del Diezmo, la Ciudad hundida en su rama opcional, las terrazas del Monte de la Llama, las Calles de
+     los Panteones y el atajo del Camino del Coro (`MAPA_NUEVO.md`, «Paso 3»).
   5. Vuelta al Acto II (II-e).
 
 - **Acto II, «La Llama Velada» (H6), acordado con el usuario el 2026-12-10** («continua»), en este orden:
@@ -342,6 +344,21 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-11** — **Mapa nuevo, paso 3: la Ciénaga y la Necrópolis** (`MAPA_NUEVO.md`, «Paso 3»).
+  - **Ciénaga:** los **Cañaverales** (tres islas de monte cerrado, `zonas.HOLES`, con varios caminos entre ellas), la
+    **Garita del Diezmo** como estrecho y la Choza de la Bruja en su rincón. **La Ciudad hundida** sale del camino de las
+    barcas: rama opcional al noroeste (`mundo.PLACES` 2048, 736), con el Campanario del Arrabal por el camino.
+  - **Caminos:** «Palafitos → Barca Varada» y «Barca Varada → Catedral» son el camino principal (antes iba por la
+    Ciudad hundida) y la ciudad tiene el suyo. Casta y Cirilo andan por el de las barcas (`vecinos.py`).
+  - **Necrópolis:** el **Monte de la Llama** (cordillera pequeña: la Catedral arriba, terrazas con escaleras) y **las
+    Calles de los Panteones** (una manzana larga en medio: la calle del norte sube a la Catedral; la del sur, por la
+    Cripta de los Cantores, acaba en el atajo).
+  - **Atajo del Camino del Coro** (`zonas.LINKS` y `atajos.GATES['coro']`, reja que solo se abre desde la Catedral):
+    Bastian la cerró cuando tapió a Ezequiel.
+  - Grupos recolocados (`grupos.py`): templarios en la calle del norte, banshees al pie del Camino del Coro, ahogados en
+    la rama de la ciudad, y los que el borde nuevo dejaba fuera. `t_atajos` mira también la Reja del Coro.
+    `mundo.VERSION` 30.
 
 - **2026-12-11** — **Mapa nuevo, paso 2: Limhaven y el Umbrío con la receta de Dark Souls 3** (`MAPA_NUEVO.md`, «Paso 2»).
   - **El Acto I se queda donde estaba:** las dos zonas ya tenían el tamaño (unos 5 minutos) y estaban en el anillo. Les

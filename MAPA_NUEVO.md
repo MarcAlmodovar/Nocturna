@@ -122,3 +122,25 @@ Ciudad hundida–Descendientes).
 
 Herramientas nuevas (para las demás zonas): `zonas.HOLES` (islas cerradas dentro de una zona) y `zonas.LINKS` (sendas
 estrechas por encima de todo), y las cancelas de un solo lado (`atajos.GATES[k]['side']`).
+
+## Paso 3: la Ciénaga y la Necrópolis (hecho el 2026-12-11)
+
+El Acto II también se queda donde estaba, salvo **la Ciudad hundida**, que estaba en mitad del camino de las barcas y
+es opcional: ahora tiene su rama al noroeste, con el Campanario del Arrabal por el camino (el arrabal está antes que la
+ciudad). Lo demás:
+
+- **Los Cañaverales** (Ciénaga): tres islas de monte cerrado entre el Farol del Espinazo y los Palafitos. Entre ellas
+  se va de islote en islote por varios caminos: por el de los Herejes, por el de los Zuecos o por en medio.
+- **La Garita del Diezmo** (Ciénaga): la pasarela se estrecha delante de la garita. Todo el que va a la Catedral pasa
+  por delante de los que cobran la cera. La Choza de la Bruja queda en su rincón entre los juncos, justo detrás.
+- **El Monte de la Llama** (Necrópolis): la Catedral está en lo alto y el cementerio sube hacia ella por terrazas, con
+  escaleras.
+- **Las Calles de los Panteones** (Necrópolis): una manzana larga de panteones parte el cementerio en dos calles. La
+  del norte, por el Osario de Lázaro, sube a la Catedral. La del sur, por la Cripta de los Cantores, acaba en…
+- **El Camino del Coro** (atajo): la senda por la que el coro de la Catedral bajaba en procesión a enterrar a sus
+  maestros en la Cripta. El Hermano Bastian la cerró con **una reja por arriba** cuando tapió a Ezequiel en su nicho.
+  Se abre desde la Catedral y te devuelve a la Cripta y al Banco de los Dolientes.
+
+Los viajeros Casta y Cirilo andan ahora por el camino de los Palafitos a la Barca Varada (el de las barcas), y algunos
+grupos se han movido a las calles nuevas (las banshees, al pie del Camino del Coro: los cantores muertos que siguen
+ensayando).

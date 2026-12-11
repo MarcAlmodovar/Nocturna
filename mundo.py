@@ -22,7 +22,7 @@ import plantas as _plantas
 HWORLD = WORLD + _plantas.BAND     # debajo del mundo, la franja de las plantas (interiores: plantas.py)
 NGC_H = HWORLD // GCH
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 29
+VERSION = 30
 # Las posiciones del diseño se escribieron para un mundo de 9216 casillas: los lugares y los sitios «sueltos» se escalan
 # (SC); lo que va pegado a otro sitio se escribe relativo a él (at=(ancla, dx, dy)) y no se escala.
 OLD_WORLD = 9216
@@ -103,7 +103,7 @@ PLACES = [
     dict(k='aldea_desc', name='Aldea de los Descendientes', x=40 * C, y=108 * C, plan='descendientes', grace=True),
     dict(k='ruinas_primeros', name='Ruinas de los Primeros', x=66 * C, y=146 * C, plan='ruina', grace=False),
     dict(k='palafitos', name='Aldea de los Palafitos', x=78 * C, y=66 * C, plan='palafitos', grace=True),
-    dict(k='ciudad_hundida', name='Ciudad hundida', x=106 * C, y=40 * C, plan='ruina', grace=False),
+    dict(k='ciudad_hundida', name='Ciudad hundida', x=96 * C, y=34.5 * C, plan='ruina', grace=False),   # (paso 3: rama opcional)
     dict(k='catedral', name='Catedral de la Llama Velada', x=168 * C, y=36 * C, plan='castillo', grace=True),
     dict(k='arena_eterna', name='Arena Eterna', x=150 * C, y=236 * C, plan='arena', grace=True),
     dict(k='coliseo', name='Gran Coliseo', x=164 * C, y=250 * C, plan='coliseo', grace=False, road=(0, 16)),
@@ -188,8 +188,16 @@ ROADS = [
         (1580, 3371), (1545, 3320), (1540, 3245), (1510, 3165), (1450, 3125)])),       # por la linde, el claro y la Perrera
     ('ruinas_primeros', 'aldea_desc', dict(path=[(1300, 3060), (1170, 2960), (1060, 2820), (1010, 2660), (1040, 2510),
                                                   (1100, 2440), (960, 2400)])),     # rodeando la Hondonada
-    ('aldea_desc', 'palafitos', dict(path=[(1219.37, 1820.58)])), ('palafitos', 'ciudad_hundida', dict(path=[(2003.7, 1174.82)])),
-    ('ciudad_hundida', 'catedral', dict(path=[(2930.68, 937.79)])),
+    ('aldea_desc', 'palafitos', dict(path=[(1219.37, 1820.58)])),
+    # paso 3 del mapa nuevo: el camino de las barcas va por la Garita del Diezmo hasta la Barca Varada, y de allí a pie
+    # por las Puertas y la Necrópolis hasta la Catedral; la Ciudad hundida queda en su rama
+    ('palafitos', 'barca_varada', dict(path=[(1800, 1330), (1930, 1255), (2003, 1180), (2050, 1146), (2085, 1102),
+                                             (2122, 1045), (2170, 988), (2210, 940), (2270, 895)])),
+    ('barca_varada', 'catedral', dict(path=[(2400, 880), (2481, 893), (2631, 918), (2800, 935), (2930, 937), (3040, 880),
+                                            (3150, 855), (3260, 830), (3370, 805), (3470, 790)])),
+    ('cripta_cantores', 'catedral', dict(main=False, path=[(3300, 935), (3370, 930), (3450, 935), (3530, 905),
+                                                            (3575, 850)])),      # el Camino del Coro (atajo)
+    ('ciudad_hundida', 'barca_varada', dict(main=False, path=[(2090, 800), (2148, 872), (2210, 940), (2270, 895)])),
     # mapa nuevo (2026-12-11): la mitad este del anillo, en el orden de los actos (MAPA_NUEVO.md)
     # (cada uno por dentro de sus zonas y de su paso: zonas.py)
     ('catedral', 'arena_eterna', dict(path=[(3700, 762), (3880, 780), (4040, 810), (4200, 860), (4360, 880), (4540, 830),
@@ -238,6 +246,8 @@ RANGES = [
     # Primeros, el cerro sobre el que están sus Ruinas
     ([(2060, 4230), (2170, 4080)], 140, 2.6),                               # las Lomas del Brezo
     ([(1380, 3130), (1430, 3090)], 120, 2.6),                               # el Otero de los Primeros
+    # paso 3: el Monte de la Llama, con la Catedral en lo alto y la Necrópolis subiendo hacia ella por terrazas
+    ([(3380, 820), (3590, 770)], 230, 2.8),
 ]
 # conos: (x, y, radio, altura, radio del cráter): el volcán
 CONES = [(5480, 2480, 380, 4.6, 85)]              # el volcán, al este (mapa nuevo)

@@ -65,8 +65,16 @@ ZONES = [
     ]),
     # Acto II. La Ciénaga Podrida: el Paso del Espinazo, los Palafitos, el embarcadero y la Ciudad hundida (opcional)
     ('cienaga', 'Ciénaga Podrida', [
+        # del Farol del Espinazo a los Palafitos, entre los Cañaverales (HOLES), y al Embarcadero de los Sanguijuela
         [(1210, 1830, 80), (1310, 1726, 100), (1412, 1630, 112), (1514, 1539, 104), (1664, 1408, 120), (1800, 1320, 96),
-         (1925, 1290, 72), (2003, 1174, 88), (2124, 1037, 80), (2261, 853, 104)],
+         (1925, 1290, 72), (1995, 1205, 54)],
+        # paso 3 del mapa nuevo: la Garita del Diezmo cierra la pasarela (todo el que va a la Catedral pasa por delante de
+        # los que cobran la cera); detrás, la Choza de la Bruja y la orilla de la Barca Varada
+        [(1995, 1205, 54), (2050, 1150, 21), (2082, 1108, 24), (2112, 1062, 50), (2170, 990, 56), (2210, 940, 60),
+         (2270, 893, 56), (2325, 868, 52)],
+        [(2112, 1062, 40), (2062, 1060, 30)],          # el rincón de la Choza de la Bruja, entre los juncos
+        # (opcional) la Ciudad hundida, al noroeste, fuera del camino de las barcas: primero su arrabal, con el campanario
+        [(2210, 940, 44), (2148, 872, 40), (2090, 800, 52), (2040, 735, 96)],
     ]),
     # Acto II. La Necrópolis Maldita: de las puertas (Osric) a la Catedral de la Llama Velada
     ('necropolis', 'Necrópolis Maldita', [
@@ -123,6 +131,16 @@ HOLES = [
     # El Bosque Umbrío. La Espesura del Rey: el monte cerrado entre la Perrera y las Ruinas, que los monteros dejan crecer
     # para que la caza no se escape; el camino la rodea por los dos lados (por la cabaña de los monteros o por el altar)
     ('umbrio', 'La Espesura del Rey', [(1405, 3225, 30), (1440, 3195, 26)]),
+    # La Ciénaga. Los Cañaverales: juncos y árboles muertos tan cerrados que no se pasa ni en barca; entre ellos, las
+    # lenguas de agua por las que se va de islote en islote (por el de los Herejes, por el de los Zuecos o por en medio)
+    ('cienaga', 'El Cañaveral de los Herejes', [(1300, 1700, 24), (1340, 1650, 22)]),
+    ('cienaga', 'El Cañaveral Grande', [(1450, 1660, 26), (1500, 1610, 30), (1560, 1580, 24)]),
+    ('cienaga', 'El Cañaveral de los Zuecos', [(1540, 1440, 22), (1600, 1390, 24)]),
+    # La Necrópolis. Las Calles de los Panteones: una manzana larga de panteones de las familias ricas de Solmeria, con
+    # su tapia, parte el cementerio en dos calles (la del norte, por el Osario, sube a la Catedral; la del sur, por la
+    # Cripta de los Cantores, acaba en el Camino del Coro, LINKS)
+    ('necropolis', 'Las Calles de los Panteones', [(3000, 912, 16), (3110, 902, 20), (3220, 888, 22), (3340, 862, 22),
+                                                   (3440, 846, 26), (3500, 880, 32), (3580, 902, 36), (3665, 885, 34)]),
 ]
 
 # atajos: sendas estrechas que cruzan un hueco o unen dos partes de una zona por el camino corto, con su cancela de un
@@ -133,6 +151,10 @@ LINKS = [
     # abre desde el lado del bosque (atajos.py 'trocha_lobos')
     ('trocha_lobos', 'limhaven', [(1590, 4285, 9), (1660, 4150, 9), (1730, 4040, 9), (1790, 3930, 9), (1850, 3820, 9),
                                   (1895, 3765, 9)]),
+    # El Camino del Coro: la senda por la que el coro de la Catedral bajaba en procesión a enterrar a sus maestros en la
+    # Cripta de los Cantores. El Hermano Bastian la cerró con una reja por arriba cuando tapió a Ezequiel en su nicho;
+    # se abre desde la Catedral (atajos.py 'coro')
+    ('coro', 'necropolis', [(3370, 930, 9), (3450, 935, 9), (3530, 905, 9), (3575, 850, 9), (3590, 800, 9)]),
     # La Senda de las Raíces: de las Ruinas de los Primeros al Árbol Hueco, por el fondo de la Hondonada, entre raíces.
     # Los Descendientes bajaban por aquí a rezar a sus antepasados; cuando los monteros del Rey empezaron a cazarlos, la
     # cerraron con una valla de su lado (atajos.py 'senda_raices')

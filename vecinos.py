@@ -384,10 +384,10 @@ VIAJEROS = [
                 'al lado. Una hoguera muy bien hecha. De soldado.',
                 'Al día siguiente el río bajaba rojo y con trigo. Trigo de Espigal. No pesqué nada en una semana: no '
                 'tenía estómago.']),
-    # =========================================================== Acto II, II-c: el camino de los Palafitos a la Ciudad hundida
+    # =========================================================== Acto II, II-c: el camino de los Palafitos a la Barca Varada
     # Casta es la madre del eco de la Garita del Diezmo (ecos.py, «Treinta y siete»): le faltaron tres velas y se llevaron
     # a su hija, Alondra. Desde entonces anda cada día hasta la garita a preguntar por ella.
-    dict(k='casta', name='Casta, de los Palafitos', road=('palafitos', 'ciudad_hundida'), at=0.3, wait=(40, 80), speed=38,
+    dict(k='casta', name='Casta, de los Palafitos', road=('palafitos', 'barca_varada'), at=0.3, wait=(40, 80), speed=38,
          look=_look(S2, (110, 96, 70), (80, 70, 56), hair=(60, 40, 30), robe=True, carry=True),
          amb=['Alondra... Alondra...', 'Cuarenta velas. Las he contado tres veces.'],
          lines=['¿Vienes de la Catedral? ¿Has visto a una niña de nueve años, con trenzas? Se llama Alondra. Canta regular. '
@@ -397,7 +397,7 @@ VIAJEROS = [
                 'En la garita me dicen que está bien, que canta para la Santa, que es un honor. Y yo les doy las gracias. '
                 '¿Qué otra cosa les voy a dar?']),
     # el Hermano Cirilo sube la cera del diezmo a la Catedral; fue amigo de Odo y no quiere saber nada de las barcas
-    dict(k='cirilo', name='Hermano Cirilo, el cerero', road=('palafitos', 'ciudad_hundida'), at=0.75, wait=(25, 50),
+    dict(k='cirilo', name='Hermano Cirilo, el cerero', road=('palafitos', 'barca_varada'), at=0.75, wait=(25, 50),
          speed=42, look=_look(S3, (220, 214, 196), (200, 194, 176), hair=(110, 90, 70), robe=True, helm='capucha',
                               head=(230, 226, 210), sash=(186, 46, 40), carry=True),
          amb=['Velas a la Catedral, velas a la Catedral...', 'Bendita sea la Llama. Y bendita la mula que no tengo.'],

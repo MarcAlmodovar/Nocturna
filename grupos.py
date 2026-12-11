@@ -88,22 +88,23 @@ GROUPS = [
     ('c_mosquitos', 1545, 1500, [('mosquitos', 2)], False, None),
     # la gente de los Hermanos Sanguijuela vigila la pasarela de su embarcadero
     ('c_barqueros', 1800, 1365, [('bandido', 2), ('ballestero', 1)], True, _BARQUEROS),
-    ('c_limos', 1750, 1255, [('limo', 3)], False, None),
+    ('c_limos', 1765, 1259, [('limo', 3)], False, None),
     ('c_ahogados2', 1990, 1215, [('ahogado', 3)], False, None),
     # el barro se levanta solo donde se hundieron las casas de la ciudad
     ('c_golem', 2150, 985, [('golem_lodo', 1)], False, None),
-    ('c_ahogados3', 2160, 900, [('ahogado', 4)], True, None),
-    ('c_herejes2', 1560, 1600, [('hereje', 2), ('bruja', 1)], False, _HEREJES),
+    ('c_ahogados3', 2090, 800, [('ahogado', 4)], True, None),
+    ('c_herejes2', 1608, 1572, [('hereje', 2), ('bruja', 1)], False, _HEREJES),
 
     # =================================================================== Necrópolis Maldita
     # los muertos que el Sepulturero no llegó a enterrar
-    ('n_esqueletos', 3010, 900, [('esqueleto', 3)], False, None),
+    ('n_esqueletos', 3003, 873, [('esqueleto', 3)], False, None),
     ('n_gules', 3100, 965, [('gul', 2)], False, None),
-    ('n_arqueros', 3200, 860, [('esq_arquero', 2), ('esqueleto', 1)], False, None),
-    # los templarios de la Iglesia guardan el camino de la Catedral
-    ('n_templarios', 3300, 880, [('templario', 2)], True, _TEMPLARIOS),
+    ('n_arqueros', 3196, 845, [('esq_arquero', 2), ('esqueleto', 1)], False, None),
+    # los templarios de la Iglesia guardan el camino de la Catedral (la calle del norte, la que sube)
+    ('n_templarios', 3300, 815, [('templario', 2)], True, _TEMPLARIOS),
     # (II-d, 2026-12-11: el nigromante de la Iglesia que levanta a los muertos para la nave de la Catedral está ahora en
     # su sitio, el Osario del Hermano Lázaro, sitios.py)
-    ('n_banshees', 3460, 860, [('banshee', 2)], False, None),
+    # (paso 3) en la calle del sur, al pie del Camino del Coro: los cantores muertos que siguen ensayando
+    ('n_banshees', 3380, 905, [('banshee', 2)], False, None),
     ('n_inquisidor', 3410, 790, [('inquisidor', 1), ('templario', 1)], True, _TEMPLARIOS),
 ]

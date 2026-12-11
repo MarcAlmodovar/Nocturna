@@ -300,7 +300,7 @@ site('campanario_arrabal', 'El Campanario del Arrabal', """
 ~~^~~~~~~~,,,~~~~~~~~~~~
 """, 'Lo que queda del arrabal de la Ciudad hundida. El agua llegó hasta aquí en una sola noche; el campanario aguantó. '
      'Los que vivían alrededor siguen andando por sus calles, debajo del agua.',
-     at=(2230, 940), kinds=['ahogado', 'ahogado', 'ahogado'], marks=_CIENAGA, spur=(0, 5),
+     at=(2148, 872), kinds=['ahogado', 'ahogado', 'ahogado'], marks=_CIENAGA, spur=(0, 5),
      looks={'1': ('La campana', 'La campana está caída dentro del campanario, partida por la mitad. Tiene grabada una '
                   'corona sobre las olas y unas letras: «Que el agua obedezca a la Reina».'),
             '2': ('La puerta del campanario', 'En el quicio de la puerta, rayas hechas con cuchillo, una encima de otra, cada '

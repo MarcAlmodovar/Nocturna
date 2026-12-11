@@ -26,6 +26,8 @@ from server_puestos import PuestosMixin
 from server_llama import LlamaMixin
 from server_sanguijuela import SanguijuelaMixin
 from server_osric import OsricMixin
+from server_bastian import BastianMixin
+from server_catedral import CatedralMixin
 from server_caminos import CaminosMixin
 from server_atajos import AtajosMixin
 import jefes as _J
@@ -244,7 +246,7 @@ class Ent:
 # =================================================================== mundo
 class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin, MagiaMixin, ArmasMixin, PrologoMixin, CasasMixin, MolinoMixin, CastilloMixin,
             PerreraMixin, DonesMixin, PlantasMixin, FaunaMixin, CaminosMixin, PuestosMixin, LlamaMixin,
-            SanguijuelaMixin, OsricMixin, AtajosMixin):
+            SanguijuelaMixin, OsricMixin, BastianMixin, CatedralMixin, AtajosMixin):
     def __init__(self, gm, mode, speed, players, hub=False):
         self.gm = gm
         self.mode = mode
@@ -949,6 +951,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
                 self.cg_tick(dt)
             if hasattr(self, 'pe_open'):
                 self.pe_tick(dt)
+            if hasattr(self, 'ct_open'):
+                self.ct_tick(dt)
             self.dn_tick(dt)
             self.mg_tick(dt)
             self.ar_tick(dt)
@@ -1434,7 +1438,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
     def interact(self, p):
         if self.story and (self.pr_interact(p) or self.j_interact(p) or self.mg_interact(p) or self.ar_interact(p) or
                            self.ca_interact(p) or self.mol_interact(p) or self.cg_interact(p) or
-                           (hasattr(self, 'pe_open') and self.pe_interact(p)) or self.at_interact(p)):
+                           (hasattr(self, 'pe_open') and self.pe_interact(p)) or
+                           (hasattr(self, 'ct_open') and self.ct_interact(p)) or self.at_interact(p)):
             return
         if self.hub:
             for poi in self.gm.pois:
@@ -2098,7 +2103,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
                     x_, y_ = tx + math.cos(aa) * d_, ty + math.sin(aa) * d_
                 tt = mv['delay'] + i * mv.get('iv', 0)
                 h = {'k': 'circle', 'x': x_, 'y': y_, 'r': mv['r'], 't': tt, 'tt': tt, 'dmg': base * D, 'team': 'p', 'elem': elem or 'fuego',
-                     'owner': p.id, 'meteor': 1}
+                     'owner': p.id}
+                h['pillar' if mv.get('pillar') else 'meteor'] = 1      # columna de fuego (la Hoguera del Inquisidor) o meteoro
                 if mv['np'] == 1:
                     h['after'] = {'k': 'field', 'kind': 'fuego', 'x': x_, 'y': y_, 'r': mv['r'] * 0.8, 'dur': 3.0, 'dps': base * 0.4 * D,
                                   'team': 'p', 'elem': 'fuego', 'owner': p.id, 'tick': 0}
@@ -4822,6 +4828,7 @@ class Server:
         self.world.a2_init(sv.get('acto2'))
         self.world.cg_init(sv.get('castillo'))
         self.world.pe_init(sv.get('perrera'))
+        self.world.ct_init(sv.get('catedral'))  # las rejas de la Catedral (catedral.py)
         self.world.at_init(sv.get('atajos'))     # las cancelas de los pasos (atajos.py)
         self.world.pu_load(sv)                  # los muertos siguen muertos (server_puestos)
         import os

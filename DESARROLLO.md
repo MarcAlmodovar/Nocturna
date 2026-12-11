@@ -107,7 +107,7 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   4. ✔ (falta que lo pruebe el usuario) Lo mismo con **la Ciénaga y la Necrópolis**: los Cañaverales, el estrecho
      de la Garita del Diezmo, la Ciudad hundida en su rama opcional, las terrazas del Monte de la Llama, las Calles de
      los Panteones y el atajo del Camino del Coro (`MAPA_NUEVO.md`, «Paso 3»).
-  5. Vuelta al Acto II (II-e).
+  5. ✔ Vuelta al Acto II (II-e).
 
 - **Acto II, «La Llama Velada» (H6), acordado con el usuario el 2026-12-10** («continua»), en este orden:
   1. ✔ (falta que lo pruebe el usuario) II-a: tras vencer a Lisandro, el **Hermano Odo** llega a Brezal huyendo de la Catedral con **Garza**, una niña de los
@@ -116,8 +116,12 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   2. ✔ (falta que lo pruebe el usuario) II-b: el Camino de la Ciénaga y **los Hermanos Sanguijuela** (jefe 7).
   3. ✔ (falta que lo pruebe el usuario) II-c: la Ciénaga llena de sitios con historia, ecos y vida (como el Acto I).
   4. ✔ (falta que lo pruebe el usuario) II-d: la Necrópolis y **Osric, el Sepulturero Mayor** (jefe 9) en sus puertas.
-  5. II-e: la Catedral de la Llama Velada: **Bastian, el Inquisidor** (jefe 10) en la nave, el **laboratorio de santos
-     bajo la Catedral** (plantas, como los calabozos del Castillo) y **Madre Ilse, la Santa de Cera** (jefe 11).
+  5. II-e: la Catedral de la Llama Velada, en tres partes:
+     - ✔ (falta que lo pruebe el usuario) II-e1: **la Catedral por dentro** (`catedral.py`) y **Bastian, el
+       Inquisidor** (jefe 10) en la nave.
+     - II-e2: el **laboratorio de santos bajo la Catedral** (plantas, como los calabozos del Castillo), bajando por la
+       escalera de la sacristía.
+     - II-e3: **Madre Ilse, la Santa de Cera** (jefe 11) en el presbiterio, con su escena y lo que deja al caer.
   6. II-f: **la decisión de Odo** tras vencer a Ilse (leer las pruebas en la plaza o huir) y **Aldren te cuenta tu
      origen** junto a su hoguera.
   7. II-g (opcional): la Ciudad hundida y **la Reina Ahogada** (jefe 8).
@@ -344,6 +348,28 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-11** — **Acto II, II-e1: la Catedral de la Llama Velada y el Hermano Bastian, el Inquisidor** (el usuario:
+  «continua»; II-e va en tres partes).
+  - **La Catedral por dentro** (`catedral.py`, plano propio de 80×50 en vez del castillo genérico): el atrio con la
+    gracia, los santos fundadores y los cirios; la nave con columnas, bancos y braseros; el crucero con la
+    **sacristía** al norte (reja con la llave de Bastian; dentro, el libro de la sacristía y la escalera que bajará al
+    laboratorio) y el pasillo del coro al sur (allí llega el Camino del Coro); el **presbiterio** tras su reja, con el
+    altar de la Santa y los **santos de cera** contra las paredes (no se abre desde la nave: se llegará por debajo); y
+    la puerta de atrás con un rastrillo que sube al caer Ilse (si no, se entraba al presbiterio rodeando la Catedral).
+  - Dos piezas nuevas (`data.D_WAX`, `D_CANDLES`; `gfx_pueblo`): **el santo de cera** (un niño de cera con una vela
+    entre las manos; algunos con la boca abierta, cantando) y **los cirios** de la Iglesia. Los dos dan luz.
+  - **Bastian** (`server_bastian.py`, `client_bastian.py`; `jefes.ARENAS['nave']`, que se cierra con **leña ardiendo**
+    en la puerta grande y en la del pasillo del coro): mangual en la derecha y antorcha en la izquierda. Ataques:
+    mangual, latigazo, remolino, **hogueras** que siguen ardiendo, **la marca del hereje** (una llama roja sobre tu
+    cabeza) y, si te curas con la marca, **el castigo** (una columna de fuego casi sin aviso, que renueva la marca).
+    Con rabia, el **auto de fe** (tres anillos de fuego). Habla mientras pelea; su epitafio cuenta por qué lo hacía.
+  - **Lo que deja:** la Antorcha del Inquisidor (alma): el **Mangual del Inquisidor** o el milagro **Hoguera del
+    Inquisidor** (columna de fuego que deja el suelo ardiendo). Su llave abre la sacristía (se guarda).
+  - **Diario:** «La Catedral de la Llama Velada» (empieza al caer Osric). Cara propia (`caras.py`).
+  - `pruebas/t_bastian.py` (en la batería); `t_historia` va a la gracia de un lugar si su centro cae en una arena (si
+    no, empezaba la pelea con Bastian y la encerraba). `mundo.VERSION` 31. Pendiente que ya se ve: **dentro de los edificios
+    llueve** (también en el Castillo Gris): el juego no sabe todavía qué sitios tienen techo.
 
 - **2026-12-11** — **Mapa nuevo, paso 3: la Ciénaga y la Necrópolis** (`MAPA_NUEVO.md`, «Paso 3»).
   - **Ciénaga:** los **Cañaverales** (tres islas de monte cerrado, `zonas.HOLES`, con varios caminos entre ellas), la

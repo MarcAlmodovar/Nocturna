@@ -423,6 +423,9 @@ PLANOS.update(_cg.FLOOR_PLANS)          # sus plantas (plantas.py): los calabozo
 # la Perrera Real (H4f, perrera.py)
 import perrera as _pe
 PLANOS['perrera'] = _pe.PLAN
+# la Catedral de la Llama Velada (II-e, catedral.py)
+import catedral as _ca
+PLANOS['catedral'] = _ca.PLAN
 
 CH_TILE = {'#': T_WALL, '.': T_FLOOR, ',': T_ROAD, '=': T_BRIDGE, '~': T_SHALLOW, 'w': T_DEEP, 'R': T_ROCK,
            'P': T_FLOOR, 'S': T_FLOOR, 'G': T_FLOOR, 'F': None, 't': None, 'T': None, 'B': None, 'x': None, 'f': None, ' ': None,
@@ -506,6 +509,27 @@ for _k, _txt in _si.PLANS.items():
             _out += _c
         _g.append(_out)
     GROUND[_k] = _g
+
+
+# la Catedral (II-e): las rejas (D: la de la sacristía, V: la del presbiterio), el altar de la Santa, los santos de cera,
+# los cirios, el atril del libro de la sacristía, la estantería de los misales y los braseros de la nave. Lo que está
+# encima de algo deja ver el suelo de debajo (las losas de dentro o el enlosado del atrio).
+LOCAL['catedral'] = {
+    'D': (T_FLOOR, D_BARS), 'V': (T_FLOOR, D_BARS), 'Q': (T_FLOOR, D_PORTCULLIS), 'A': (None, D_ALTAR), 'Z': (None, D_WAX), 'l': (None, D_CANDLES),
+    'J': (None, D_TABLE), 'B': (None, D_SHELF), 'F': (None, D_CAMPFIRE), 'n': (None, D_BENCH), 'k': (None, D_CRATES),
+    'u': (None, D_BARREL), 'S': (None, D_STATUE), 'P': (None, D_PILLAR)}
+_rows = PLANOS['catedral']
+_g = []
+for _j, _row in enumerate(_rows):
+    _out = ''
+    for _i, _c in enumerate(_row):
+        if _c in LOCAL['catedral'] and LOCAL['catedral'][_c][0] is None:
+            _nb = [_rows[_j + _dy][_i + _dx] for _dx, _dy in ((-1, 0), (1, 0), (0, -1), (0, 1))
+                   if 0 <= _j + _dy < len(_rows) and 0 <= _i + _dx < len(_row)]
+            _c = max((',', '.'), key=lambda _ch: _nb.count(_ch))
+        _out += _c
+    _g.append(_out)
+GROUND['catedral'] = _g
 
 
 def find(key, ch):

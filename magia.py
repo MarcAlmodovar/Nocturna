@@ -138,6 +138,12 @@ SPELLS = {
                   col=(110, 84, 56), mv=A(t='spikes', cnt=8, sp=46, r=42, cd=1.0, grave=1), boss='osric',
                   desc='El suelo se abre en fila hacia donde apuntas, fosa tras fosa.',
                   story='Osric cavaba de noche para que nadie lo viera. Ahora la tierra se abre sola cuando tú se lo dices.'),
+    'hoguera': dict(n='Hoguera del Inquisidor', school='m', fp=24, req={'fe': 16}, sl=1, dmg=24, fam='fuego', elem='fuego',
+                    col=(230, 90, 40), mv=A(t='meteors', np=1, r=70, delay=0.55, spread=0, cd=1.1, pillar=1),
+                    boss='bastian',
+                    desc='Una columna de fuego cae donde apuntas y deja el suelo ardiendo un rato.',
+                    story='El Hermano Bastian la llamaba «la luz que limpia». La usaba con los que preguntaban demasiado '
+                          'por los niños que subían a cantar.'),
 }
 SCHOOL_NAME = {'h': 'Hechicería', 'm': 'Milagro'}
 SCHOOL_ATTR = {'h': 'int', 'm': 'fe'}
@@ -167,6 +173,10 @@ SOULS = {
                   story='Una cinta verde, de las que los niños traían atadas a la muñeca. La última que guardó Osric. Pesa '
                         'más de lo que debería.',
                   opts=[('w', 'u_pala'), ('s', 'fosas')]),
+    'bastian': dict(n='Antorcha del Inquisidor', runes=4200, col=(200, 60, 30),
+                    story='La antorcha con la que el Hermano Bastian encendía las hogueras. Se apaga cuando la sueltas y '
+                          'vuelve a prender cuando la coges, como si no supiera hacer otra cosa.',
+                    opts=[('w', 'u_mangual'), ('s', 'hoguera')]),
     'corvina': dict(n='Pluma de la Castellana', runes=3000, col=(150, 30, 60),
                     story='Una pluma negra, más larga que una mano, que sigue caliente. Si la miras mucho rato, la pluma te mira a ti.',
                     opts=[('w', 'u_estoque'), ('s', 'bandada')]),

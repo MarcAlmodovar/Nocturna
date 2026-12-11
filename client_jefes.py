@@ -140,6 +140,16 @@ KF['senen'].update({
 _I['osric'] = _I['abdon']
 KF['osric'] = dict(KF['abdon'])
 KF['osric'].update({k_: KF['lisandro'][k_] for k_ in ('flurry_w', 'flurry_s')})
+# II-e1, Bastian: el mangual en la derecha, como Gaspar el martillo; la antorcha, en alto en la izquierda
+_I['bastian'] = ((0.9, 11, -2, 0.7, -0.35), (-0.8, 10, 6, -0.4, 0.6))
+KF['bastian'] = dict(KF['gaspar'])
+KF['bastian'].update({
+    'taunt': ((0.9, 11, -2, 0.7, -0.35), (-0.15, 22, 12, -0.05, 0.1), (-2, 0, 0, 0)),     # te señala con la antorcha
+    'summon': ((0.9, 11, -2, 0.7, -0.35), (-0.3, 8, 34, -0.2, 1.0), (-4, 0, 0, 0)),       # levanta la antorcha
+    'kneel': ((0.6, 14, -8, 0.4, -0.7), (-0.4, 10, 8, -0.3, 0.8), (3, 13, 0, 0)),         # reza con la antorcha en alto
+    'gold_w': ((0.9, 11, -2, 0.7, -0.35), (-0.2, 6, 30, 0.0, 1.0), (-4, 0, 0, 0)),
+    'gold_s': ((0.9, 11, -2, 0.7, -0.35), (-0.05, 24, 8, 0.0, 0.0), (8, 4, 0, 0)),
+})
 BODY0 = (0, 0, 0, 0)
 
 # estilo del muñeco de cada jefe
@@ -173,6 +183,10 @@ STYLE['senen'] = dict(helm='capucha', head=(110, 40, 44), skin=(214, 190, 172), 
 STYLE['osric'] = dict(helm='capucha', head=(74, 62, 50), skin=(206, 194, 180), eyes=(24, 20, 18), bw=1.7, shw=1.4, armw=2.0,
                       armc=(84, 74, 62), handc=(150, 130, 110), legc=(60, 52, 44), bootc=(40, 34, 28), cape=None,
                       sash=(120, 92, 62), robe=True)
+# Bastian: un monje enorme con la capucha y la capa rojas de la Inquisición, hábito negro y un cordón de oro
+STYLE['bastian'] = dict(helm='capucha', head=(150, 34, 28), skin=(220, 204, 190), eyes=(40, 44, 56), bw=1.5, shw=1.35,
+                        armw=1.6, armc=(44, 38, 42), handc=(70, 52, 42), legc=(40, 34, 38), bootc=(30, 26, 28),
+                        cape=(120, 28, 24), sash=(200, 170, 90), robe=True)
 GOLDL = (255, 222, 120)
 
 
@@ -666,6 +680,8 @@ class JefesUI:
             return self.sg_weapon(s, kind, side, hand, a, k, C, pose, p2)       # client_sanguijuela.py
         if kind == 'osric':
             return self.os_weapon(s, side, hand, a, k, C, pose, p2)              # client_osric.py
+        if kind == 'bastian':
+            return self.bs_weapon(s, side, hand, a, k, C, pose, p2)              # client_bastian.py
         if kind == 'corvina':
             if side != 'r':
                 return
@@ -883,6 +899,8 @@ class JefesUI:
                     pygame.draw.circle(s, (96, 146, 70), (int(mid[0]), int(mid[1])), 3)
         elif kind == 'estacas':
             self.sg_barrier(s, sx, sy, i, h)              # estacas con redes en la pasarela del embarcadero
+        elif kind == 'hoguera':
+            self.bs_barrier(s, sx, sy, i, h)              # leña ardiendo en las puertas de la nave (client_bastian.py)
         elif kind == 'reja':
             # la reja del foso, que cae de golpe
             import gfx_pueblo
@@ -956,6 +974,8 @@ class JefesUI:
             return True
         if k == 'jfosa':
             return self.os_ev(ev)                       # Osric: una fosa que se abre (client_osric.py)
+        if k == 'jmark':
+            return self.bs_ev(ev)                       # Bastian te marca como hereje (client_bastian.py)
         if k == 'jroots':
             # raíces que salen del suelo (el Ciervo de Musgo y lo que deja: el asta y el hechizo)
             x, y, r = ev[1:4]
@@ -1014,7 +1034,7 @@ class JefesUI:
             # la arena se cierra (jefes.ARENAS close): el ruido de lo que se levanta
             kind = J.ARENAS[ev[1]].get('close')
             self.__dict__.setdefault('jf_closed', {})[ev[1]] = self.t
-            self.sfx.play({'carros': 'crush', 'lanzas': 'magic', 'cuervos': 'swing', 'raices': 'crush', 'reja': 'crush', 'estacas': 'crush'}.get(kind, 'bell'),
+            self.sfx.play({'carros': 'crush', 'lanzas': 'magic', 'cuervos': 'swing', 'raices': 'crush', 'reja': 'crush', 'estacas': 'crush', 'hoguera': 'fire'}.get(kind, 'bell'),
                           0.7)
             self.shake = max(self.shake, 5)
             return True
@@ -1181,6 +1201,7 @@ class JefesUI:
 
     def jf_draw_fx(self, s, ox, oy):
         self.sg_draw_grabs(s, ox, oy)                     # la cuerda del garfio de Abdón
+        self.bs_draw_mark(s, ox, oy)                      # la marca del hereje de Bastian (client_bastian.py)
         for kind, x, y, ang, rng, half, tt, dur, col in self.jf_fx:
             p = tt / dur
             sx, sy = x - ox, y - oy - gfx34.LIFT

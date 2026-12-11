@@ -55,6 +55,10 @@ D_BOAT, D_STAKE = 64, 65
 VILLAGE_DECOR |= {D_BOAT, D_STAKE}
 # el mundo podrido (corrupcion.py, 2026-12-11): bultos y raíces de carne donde la tierra está reventada o cayó un Resquicio
 D_FLESH = 66
+# Acto II, la Catedral de la Llama Velada (catedral.py): los santos de cera (niños sellados en cera, de pie, con una vela
+# entre las manos) y los cirios de la Iglesia (un candelabro de hierro con velas que no se apagan)
+D_WAX, D_CANDLES = 67, 68
+VILLAGE_DECOR |= {D_WAX, D_CANDLES}
 # vida de los elementos destructibles y en qué se convierten al romperse
 DECOR_HP = {D_TREE: 60, D_BIGTREE: 170, D_GIANTTREE: 400, D_LOG: 90, D_PINE: 55, D_SNOWPINE: 55, D_DEADTREE: 25, D_PALM: 45, D_CACTUS: 30, D_BOULDER: 110,
             D_CRYSTAL: 80, D_TOMB: 60, D_ICESPIKE: 45, D_OBSIDIAN: 130, D_TENT: 35, D_PILLAR: 200, D_STATUE: 200, D_BUSH: 4,
@@ -69,7 +73,7 @@ SOLID_DECOR = {D_TREE, D_PINE, D_DEADTREE, D_PALM, D_CACTUS, D_BOULDER, D_CRYSTA
                D_OBSIDIAN, D_TENT, D_PILLAR, D_STATUE, D_BIGTREE, D_SNOWPINE, D_GIANTTREE, D_LOG,
                D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_SIGN, D_ANVIL, D_MILLBASE, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS,
                D_BED, D_TABLE, D_HEARTH, D_SHELF, D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH,
-               D_BOAT, D_STAKE}
+               D_BOAT, D_STAKE, D_WAX, D_CANDLES}
 
 # ---------------------------------------------------------------- biomas
 (B_OCEAN, B_BEACH, B_PLAINS, B_FOREST, B_SWAMP, B_DESERT, B_SNOW, B_VOLCANO, B_CRYSTAL, B_CURSED,
@@ -358,6 +362,16 @@ STORY_UNIQUE = {
                           A(t='slam', off=80, aoe=96, m=1.4, cd=1.0, n='Clavar la pala')],
                    heavy=A(t='slam', off=84, aoe=112, m=1.9, cd=1.2, st=26, n='Cavar'),
                    art=A(t='whirl', dur=1.2, r=130, tick=0.25, m=0.6, acd=9, st=20, n='El ataúd')),
+    # II-e1: el mangual del Hermano Bastian. Lento y largo; los golpes fuertes queman, y el arte enciende una hoguera.
+    'u_mangual': dict(name='Mangual del Inquisidor', kind='melee', dmg=28, cd=0.78, st=18, kb=300, unique=True, story=True,
+                      look='mangual', ucol=(170, 40, 30), elem='fuego', upass='explosivo',
+                      udesc='El mangual con el que el Hermano Bastian guardaba la nave de la Catedral. La bola tiene la '
+                            'llama de la Iglesia grabada en cada pincho, y huele a cera quemada.',
+                      combo=[A(t='arc', rng=124, arc=150, cd=0.78, n='Volteo de cadena'),
+                             A(t='slam', off=96, aoe=86, m=1.2, cd=0.85, n='Bola de hierro'),
+                             A(t='spin', r=124, m=1.15, cd=0.9, n='Molinete')],
+                      heavy=A(t='slam', off=120, aoe=100, m=2.0, cd=1.15, st=26, n='Castigo'),
+                      art=A(t='whirl', dur=1.4, r=136, tick=0.22, m=0.6, acd=10, st=22, n='Auto de fe')),
 }
 WEAPON_CATS.update(STORY_UNIQUE)
 import magia as _magia     # catalizadores de la historia (bastones y sellos con potencia y requisitos)
@@ -871,6 +885,10 @@ BOSSES['senen'] = dict(n='Senén Sanguijuela, el Sangrador', t='Cría las sangui
 # II-d: Osric, el Sepulturero Mayor, en las Puertas de la Necrópolis (jefes.ARENAS['puertas'], server_osric.py)
 BOSSES['osric'] = dict(n='Osric, el Sepulturero Mayor', t='Guarda las Puertas de la Necrópolis', hp=3500, dmg=24, spd=118, r=26,
                        shape='jefe_h', col=(84, 74, 62), col2=(176, 166, 150), elem='', atks=[], runes=6400, story=True)
+# II-e1: el Hermano Bastian, el Inquisidor, en la nave de la Catedral (jefes.ARENAS['nave'], server_bastian.py)
+BOSSES['bastian'] = dict(n='Hermano Bastian, el Inquisidor', t='Guarda la nave de la Catedral', hp=3800, dmg=25, spd=110,
+                         r=24, shape='jefe_h', col=(44, 38, 42), col2=(170, 40, 30), elem='fuego', atks=[], runes=7200,
+                         story=True)
 BOSSES['corvina'] = dict(n='Lady Corvina, la Castellana Cuervo', t='Señora del Castillo Gris', hp=1750, dmg=19, spd=150, r=18, shape='jefe_h',
                          col=(40, 36, 48), col2=(150, 30, 60), elem='', atks=[], runes=2800, story=True)
 

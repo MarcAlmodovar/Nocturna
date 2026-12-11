@@ -103,6 +103,9 @@ class MisionesUI:
             a = jefes.ARENAS['puertas']
             return 'Sigue a las barcas hasta donde se acaba el agua, y luego a pie, a las Puertas de la Necrópolis', \
                 (a['x'] - a['r'] - 60, a['y'])
+        if g == 'bastian':
+            a = jefes.ARENAS['nave']
+            return 'Sube por la Necrópolis hasta la Catedral de la Llama Velada', (a['box'][0] - 160, a['y'])
         if g == 'pro':
             p = self.pr()
             t = PR.GOALS.get(p['s']) if p else None

@@ -23,6 +23,7 @@ POSE_ID = {n: i for i, n in enumerate(POSES)}
 #   cuervos: un remolino de cuervos tapa la escalera   raices: raíces y zarzas entre los árboles
 #   reja: una reja cae en la entrada del foso   niebla: niebla de harina en los huecos del matorral (con [E])
 #   estacas: estacas con redes de pescar y garfios clavadas en la pasarela del embarcadero
+#   hoguera: los monjes echan leña en las puertas de la nave y Bastian la prende con la antorcha
 ARENAS = {
     'cosecha': dict(name='Plaza de la Cosecha', boss='ulric', at=('arena_cosecha', 0, 0), r=440, close='carros',
                     story='La plaza donde la Guardia Gris reúne cada año a los elegidos para la Cosecha. Ulric los espera con sus hoces.'),
@@ -51,6 +52,12 @@ ARENAS = {
                     close='niebla',
                     story='Delante de la verja de la Necrópolis, entre los riscos, la tierra está removida y llena de fosas '
                           'pequeñas. Aquí entierra Osric lo que la Catedral le baja de noche.'),
+    # II-e1: la nave de la Catedral de la Llama Velada (catedral.py): la nave y el crucero, entre la puerta grande y la
+    # del coro. Las rejas de la sacristía y del presbiterio están cerradas: Bastian lleva la llave de la sacristía.
+    'nave': dict(name='La Nave de la Llama Velada', boss='bastian', at=('catedral', -5, 0), r=420, close='hoguera',
+                 rect=(-15, -14, 15, 14), gates=[(-16, g) for g in range(-2, 3)] + [(g, 15) for g in range(10, 13)],
+                 story='La nave de la Catedral: columnas, bancos vacíos y braseros. Al fondo, tras la reja, el altar de '
+                       'la Santa entre cientos de velas. Huele a cera caliente.'),
     'molino': dict(name='Prado del Molino', boss='bestia', at=('arena_molino', 0, 0), r=470, need='prado', close='niebla',
                    story='El prado al norte del molino de Brezal, donde las ovejas ya no pastan. Ahí duerme lo que fue Ruperto.'),
 }
@@ -233,6 +240,25 @@ DEFS['osric'] = dict(
          'kill': ['Al hoyo. Sin sábana: no eres santo.', 'Este es grande. Este no cuenta.'],
          'die': ['Cuatrocientos... trece...', 'La llave... en el cinto... que no los despierte nadie...']})
 
+# II-e1: el Hermano Bastian, el Inquisidor. Guarda la nave de la Catedral y trae a la Madre Ilse los niños que cantan; a
+# los que preguntan por ellos, los quema. Él tapió al Hermano Ezequiel en la Cripta de los Cantores y cerró la Reja del
+# Coro. Lleva la llave de la sacristía, por donde se baja al laboratorio. Cree de verdad que los niños están mejor
+# quietos en la cera: su hermano pequeño subió a cantar hace treinta años (LORE).
+DEFS['bastian'] = dict(
+    n='Hermano Bastian, el Inquisidor', t='Guarda la nave de la Catedral', hp=3800, dmg=50, spd=110, r=24, scale=1.85,
+    runes=7200, p2=0.5, retreat=False,
+    col=(44, 38, 42), col2=(170, 40, 30),
+    say={'start': ['Aquí se canta o se arde. Tú no cantas.', 'Fuera de la casa de la Santa, hereje.'],
+         'p2': ['(Mete la antorcha en un brasero y la saca chorreando fuego.) La Madre me perdonará el ruido.',
+                '¡Ezequiel también gritaba! ¡Y ahora es santo!'],
+         'heal': ['¿Te curas? Eso es no fiarse de la Santa.', 'Bebe, hereje. Bebe, y luego arde.'],
+         'marca': ['Hereje.', 'Te marco, para que la Santa sepa a quién no mirar.', 'Ya llevas la llama. No la apagues con agua.'],
+         'castigo': ['¡Te lo advertí!', 'La Santa no perdona dos veces.', '¡Arde!'],
+         'hoguera': ['Leña para el hereje.', 'Arde, y quedarás limpio.'],
+         'autodefe': ['Señora, acepta este fuego.', 'Por la Llama que no se apaga...'],
+         'kill': ['Al osario. Sin vela.', 'Ni para santo sirves.'],
+         'die': ['Madre... los de abajo... ¿quién les cambiará las velas...?', 'La llave... no bajes... no la despiertes...']})
+
 # los jefes que pelean en pareja: el primero manda (su arena, su alma y su cartel); el segundo aparece con él
 PAIRS = {'abdon': 'senen'}
 PAIR_OF = {v: k for k, v in PAIRS.items()}
@@ -241,7 +267,7 @@ PAIR_OF = {v: k for k, v in PAIRS.items()}
 # enlazan (server_jefes.j_recover) y, con rabia, un ataque propio de cada jefe que solo sale en la fase 2:
 P2_MOVES = {'ulric': 'gransiega', 'gaspar': 'juicio', 'bestia': 'hambre', 'corvina': 'tormenta', 'ciervo': 'estampida',
             'lisandro': 'caceria', 'abdon': 'ahogadilla', 'senen': 'plaga',
-            'osric': 'ataud'}
+            'osric': 'ataud', 'bastian': 'autodefe'}
 
 DEATH_T = 3.2      # lo que dura la caída del jefe antes de darte su alma
 
@@ -304,6 +330,18 @@ LORE = {
         epitaph='Osric se sienta en el borde de una fosa a medio cavar y deja la pala a un lado. En el cinto lleva la llave de '
                 'la verja. El ataúd de la espalda no tiene huesos: está lleno de cintas, cientos, de las que traían atadas a '
                 'la muñeca. No sabía cómo se llamaban, así que guardaba las cintas.'),
+    'bastian': dict(
+        intro=[(None, '(Un monje enorme, con capucha roja, reza de rodillas ante la reja del presbiterio. A su lado, en el '
+                      'suelo, un mangual y una antorcha encendida.)'),
+               (None, '¿Vienes a cantar? No. Los que vienen a cantar suben de noche, por las Puertas, y no traen espada.'),
+               (None, 'Detrás de esa reja está la Madre. Cuida de los niños como nadie los cuidó nunca: quietos, calientes, '
+                      'a salvo. Ninguno vuelve a tener hambre.'),
+               (None, 'Yo guardo su casa. Le subo la cera y arranco la mala hierba. Y tú eres mala hierba.')],
+        lore='Inquisidor de la Iglesia de la Llama Velada y guardián de la Catedral. Le lleva a la Madre Ilse los niños que '
+             'cantan y quema a quien pregunta por ellos. Tapió al Hermano Ezequiel en la Cripta de los Cantores.',
+        epitaph='El Hermano Bastian cae de rodillas ante la reja del presbiterio, de cara a la Santa, como rezaba. Del cinto '
+                'le cuelga la llave de la sacristía. En la mano aprieta una cinta de niño, azul y gastada de tanto tocarla: '
+                'la de su hermano pequeño, que subió a cantar hace treinta años.'),
     'corvina': dict(
         intro=[(None, 'Así que tú eres el desertor. Mis cuervos te han seguido desde Espigal. Te imaginaba más alto.'),
                (None, 'Esos dos niños iban a la Perrera Real. El perro del Rey tiene hambre, y el Rey no deja que pase hambre.'),

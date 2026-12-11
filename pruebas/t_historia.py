@@ -51,6 +51,11 @@ sitios = ['brezal', 'castillo_gris', 'aldea_desc', 'palafitos', 'catedral', 'col
 for k in sitios:
     pl = mundo.PLACE_BY_KEY[k]
     x, y = w.free_spot_near(pl['x'] * TILE + 16, (pl['y'] + 4) * TILE, 16, 200)
+    import jefes as _J
+    if any(_J.inside(a_, x, y, -60) for a_ in _J.ARENAS.values()):
+        # en medio de una arena (la nave de la Catedral): a su gracia, que si no empieza la pelea y te encierra
+        x, y = mundo.plan().graces[mundo.plan().grace_names.index(pl['name'])]
+        x, y = w.free_spot_near(x, y + 40, 16, 200)
     w.tp(p, x, y)
     run(30, k); g.banners = []; run(1)
     pygame.image.save(screen, f'{OUT}/H_{k}.png')

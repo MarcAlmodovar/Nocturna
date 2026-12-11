@@ -131,6 +131,18 @@ QUESTS = [
                           'espalda guardaba las cintas que traían atadas a la muñeca. Su llave abre la verja: detrás, la '
                           'Necrópolis y el camino a la Catedral.'),
          ]),
+    # II-e1 (2026-12-11): la Catedral de la Llama Velada, en lo alto de la Necrópolis; el Hermano Bastian guarda la nave
+    dict(k='catedral', name='La Catedral de la Llama Velada', kind='main', where='La Catedral de la Llama Velada',
+         who='El libro de cargas', start='jd:osric', done='jd:bastian', goal='bastian',
+         entries=[
+             ('jd:osric', 'Detrás de la verja, la Necrópolis sube por el Monte de la Llama hasta la Catedral. Los niños '
+                          'que cantan entran por la puerta grande «a cantarle a la Santa». El libro de cargas nombra al '
+                          'Hermano Bastian.'),
+             ('jd:bastian', 'En la nave me esperaba el Hermano Bastian, el Inquisidor: el que tapió a Ezequiel en la '
+                            'Cripta de los Cantores. Marcaba como hereje a quien se curaba delante de él. Llevaba la '
+                            'llave de la sacristía; detrás de su reja hay una escalera que baja, y de ella sube un olor '
+                            'a cera caliente.'),
+         ]),
     # 2026-12-10: la casa va en Arena Eterna (Acto III; casas.py). El rumor saldrá cuando se llegue a la ciudad.
     dict(k='raices', name='Echar raíces', kind='side', where='Arena Eterna', who='Casiano, mayordomo del Patrono',
          rumor='casa:arena', start='casa:arena', done='casa:arena',

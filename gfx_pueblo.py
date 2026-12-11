@@ -4,7 +4,7 @@ tablones, yunques, huertos de hierbas y bancales. Se dibujan como la decoración
 import pygame
 from data import (D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_BENCH, D_SIGN,
                   D_ANVIL, D_HERBS, D_CROPS, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS, D_BED, D_TABLE, D_HEARTH, D_SHELF,
-                  D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH, D_BOAT, D_STAKE)
+                  D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH, D_BOAT, D_STAKE, D_WAX, D_CANDLES)
 import math
 import random
 from gfx import shade
@@ -31,7 +31,7 @@ def prop(d, r, v):
          D_CROPS: _crops, D_FOUNTAIN: _fountain, D_DUMMY: _dummy, D_RACK: _rack, D_JARS: _jars,
          D_BED: _bed, D_TABLE: _table, D_HEARTH: _hearth, D_SHELF: _shelf, D_PEDESTAL: _pedestal, D_ALTAR: _altar,
          D_PORTCULLIS: _portcullis, D_GALLOWS: _gallows, D_LEVER: _lever, D_BARS: _bars, D_PERCH: _perch,
-         D_BOAT: _boat, D_STAKE: _stake}[d]
+         D_BOAT: _boat, D_STAKE: _stake, D_WAX: _wax, D_CANDLES: _candles}[d]
     return f(r, v)
 
 
@@ -711,4 +711,62 @@ def _stake(r, v):
     pygame.draw.polygon(s, (232, 230, 220), [(ax + 2 + lean, ay - 40), (ax + 11 + lean, ay - 37), (ax + 9 + lean, ay - 33),
                                              (ax + 2 + lean, ay - 35)])
     pygame.draw.line(s, (40, 60, 50), (ax - 3, ay - 2), (ax + 3, ay - 1), 1)                  # el agua contra la estaca
+    return ([(s, False)], ax, ay)
+
+
+WAX = (232, 220, 190)
+
+
+def _wax(r, v):
+    """Un santo de cera (la Catedral, catedral.py): del tamaño de un niño, de pie, con las manos juntas y una vela
+    encendida entre ellas. La cera chorrea hasta el suelo y forma un charco; por debajo se adivina algo más oscuro.
+    Algunos tienen la boca abierta, como si cantaran (v)."""
+    W_, H_ = 40, 82
+    ax, ay = 20, 74
+    s = _surf(W_, H_)
+    rr = random.Random(v * 13 + 5)
+    _shadow(s, ax + 2, ay, 30, 8)
+    pygame.draw.ellipse(s, shade(WAX, 0.86), (ax - 15, ay - 6, 30, 9))               # el charco de cera
+    for i in range(4):
+        pygame.draw.circle(s, shade(WAX, 0.92), (ax + rr.randint(-13, 13), ay - 1 + rr.randint(-2, 2)), rr.randint(2, 4))
+    body = [(ax - 9, ay - 3), (ax - 8, ay - 34), (ax - 6, ay - 42), (ax + 6, ay - 42), (ax + 8, ay - 34), (ax + 9, ay - 3)]
+    pygame.draw.polygon(s, WAX, body)                                                 # el cuerpo, una túnica de cera
+    pygame.draw.polygon(s, shade(WAX, 0.55), [(ax - 4, ay - 30), (ax + 3, ay - 33), (ax + 5, ay - 12), (ax - 3, ay - 9)])
+    pygame.draw.polygon(s, WAX, [(ax - 6, ay - 30), (ax + 6, ay - 32), (ax + 7, ay - 10), (ax - 5, ay - 8)])
+    pygame.draw.line(s, shade(WAX, 1.08), (ax - 8, ay - 34), (ax - 8, ay - 4), 2)
+    for i in range(3):                                                                # chorreones
+        x = ax - 7 + rr.randint(0, 14)
+        pygame.draw.line(s, shade(WAX, 0.9), (x, ay - 40 + rr.randint(0, 10)), (x, ay - 4 - rr.randint(0, 8)), 2)
+    pygame.draw.circle(s, WAX, (ax, ay - 49), 7)                                      # la cabeza
+    pygame.draw.circle(s, shade(WAX, 0.78), (ax + 2, ay - 47), 5)
+    pygame.draw.circle(s, WAX, (ax - 1, ay - 50), 5)
+    pygame.draw.line(s, shade(WAX, 0.5), (ax - 3, ay - 51), (ax - 1, ay - 51), 1)    # los ojos, cerrados
+    pygame.draw.line(s, shade(WAX, 0.5), (ax + 1, ay - 51), (ax + 3, ay - 51), 1)
+    if v % 3 == 0:
+        pygame.draw.ellipse(s, (70, 48, 40), (ax - 1, ay - 47, 3, 3))                 # la boca abierta: canta
+    pygame.draw.ellipse(s, shade(WAX, 1.05), (ax - 4, ay - 32, 8, 5))                 # las manos juntas
+    pygame.draw.rect(s, (246, 240, 222), (ax - 1, ay - 44, 3, 12))                    # la vela
+    pygame.draw.circle(s, (255, 232, 150), (ax + 1, ay - 46), 2)
+    pygame.draw.line(s, (255, 200, 90), (ax + 1, ay - 47), (ax + 1, ay - 50), 1)
+    return ([(s, False)], ax, ay)
+
+
+def _candles(r, v):
+    """Cirios de la Iglesia de la Llama Velada: un candelabro de hierro de tres brazos, con velas gruesas que no se apagan
+    nunca y la cera colgando en barbas hasta el suelo."""
+    W_, H_ = 34, 70
+    ax, ay = 17, 64
+    s = _surf(W_, H_)
+    rr = random.Random(v * 7 + 1)
+    _shadow(s, ax + 2, ay, 24, 6)
+    iron = (52, 46, 48)
+    pygame.draw.ellipse(s, shade(WAX, 0.85), (ax - 10, ay - 4, 20, 6))
+    pygame.draw.polygon(s, iron, [(ax - 7, ay), (ax + 7, ay), (ax + 2, ay - 6), (ax - 2, ay - 6)])
+    pygame.draw.rect(s, iron, (ax - 1, ay - 40, 3, 36))
+    pygame.draw.line(s, iron, (ax - 12, ay - 36), (ax + 12, ay - 36), 2)
+    for x, h in ((ax - 12, 10 + rr.randint(0, 6)), (ax, 16 + rr.randint(0, 6)), (ax + 12, 10 + rr.randint(0, 6))):
+        pygame.draw.rect(s, (240, 232, 210), (x - 2, ay - 38 - h, 5, h))
+        pygame.draw.line(s, shade(WAX, 0.9), (x - 2, ay - 38), (x - 2, ay - 30 - rr.randint(0, 6)), 1)
+        pygame.draw.circle(s, (255, 236, 160), (x, ay - 41 - h), 2)
+        pygame.draw.line(s, (255, 196, 80), (x, ay - 42 - h), (x, ay - 45 - h), 1)
     return ([(s, False)], ax, ay)

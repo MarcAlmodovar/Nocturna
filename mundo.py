@@ -22,7 +22,7 @@ import plantas as _plantas
 HWORLD = WORLD + _plantas.BAND     # debajo del mundo, la franja de las plantas (interiores: plantas.py)
 NGC_H = HWORLD // GCH
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 30
+VERSION = 31
 # Las posiciones del diseño se escribieron para un mundo de 9216 casillas: los lugares y los sitios «sueltos» se escalan
 # (SC); lo que va pegado a otro sitio se escribe relativo a él (at=(ancla, dx, dy)) y no se escala.
 OLD_WORLD = 9216
@@ -104,7 +104,7 @@ PLACES = [
     dict(k='ruinas_primeros', name='Ruinas de los Primeros', x=66 * C, y=146 * C, plan='ruina', grace=False),
     dict(k='palafitos', name='Aldea de los Palafitos', x=78 * C, y=66 * C, plan='palafitos', grace=True),
     dict(k='ciudad_hundida', name='Ciudad hundida', x=96 * C, y=34.5 * C, plan='ruina', grace=False),   # (paso 3: rama opcional)
-    dict(k='catedral', name='Catedral de la Llama Velada', x=168 * C, y=36 * C, plan='castillo', grace=True),
+    dict(k='catedral', name='Catedral de la Llama Velada', x=168 * C, y=36 * C, plan='catedral', grace=True),
     dict(k='arena_eterna', name='Arena Eterna', x=150 * C, y=236 * C, plan='arena', grace=True),
     dict(k='coliseo', name='Gran Coliseo', x=164 * C, y=250 * C, plan='coliseo', grace=False, road=(0, 16)),
     dict(k='fragua', name='Fragua de los Juramentos', x=218 * C, y=228 * C, plan='fragua', grace=True),
@@ -196,7 +196,8 @@ ROADS = [
     ('barca_varada', 'catedral', dict(path=[(2400, 880), (2481, 893), (2631, 918), (2800, 935), (2930, 937), (3040, 880),
                                             (3150, 855), (3260, 830), (3370, 805), (3470, 790)])),
     ('cripta_cantores', 'catedral', dict(main=False, path=[(3300, 935), (3370, 930), (3450, 935), (3530, 905),
-                                                            (3575, 850)])),      # el Camino del Coro (atajo)
+                                                            (3575, 850), (3590, 812)])),   # el Camino del Coro (atajo):
+    # llega a la puerta del coro, en el crucero de la Catedral (catedral.py)
     ('ciudad_hundida', 'barca_varada', dict(main=False, path=[(2090, 800), (2148, 872), (2210, 940), (2270, 895)])),
     # mapa nuevo (2026-12-11): la mitad este del anillo, en el orden de los actos (MAPA_NUEVO.md)
     # (cada uno por dentro de sus zonas y de su paso: zonas.py)

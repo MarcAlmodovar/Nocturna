@@ -54,8 +54,8 @@ ARENAS = {
                           'pequeñas. Aquí entierra Osric lo que la Catedral le baja de noche.'),
     # II-e1: la nave de la Catedral de la Llama Velada (catedral.py): la nave y el crucero, entre la puerta grande y la
     # del coro. Las rejas de la sacristía y del presbiterio están cerradas: Bastian lleva la llave de la sacristía.
-    'nave': dict(name='La Nave de la Llama Velada', boss='bastian', at=('catedral', -5, 0), r=420, close='hoguera',
-                 rect=(-15, -14, 15, 14), gates=[(-16, g) for g in range(-2, 3)] + [(g, 15) for g in range(10, 13)],
+    'nave': dict(name='La Nave de la Llama Velada', boss='bastian', at=('catedral', -35, 0), r=900, close='hoguera',
+                 rect=(-28, -14, 28, 14), gates=[(-29, g) for g in range(-4, 5)] + [(g, 15) for g in range(20, 25)],
                  story='La nave de la Catedral: columnas, bancos vacíos y braseros. Al fondo, tras la reja, el altar de '
                        'la Santa entre cientos de velas. Huele a cera caliente.'),
     'molino': dict(name='Prado del Molino', boss='bestia', at=('arena_molino', 0, 0), r=470, need='prado', close='niebla',

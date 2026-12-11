@@ -78,7 +78,10 @@ ZONES = [
     ]),
     # Acto II. La Necrópolis Maldita: de las puertas (Osric) a la Catedral de la Llama Velada
     ('necropolis', 'Necrópolis Maldita', [
-        [(2800, 935, 64), (2930, 937, 92), (3072, 917, 96), (3224, 880, 96), (3400, 830, 90), (3584, 768, 112)],
+        # (la Catedral grande, 2026-12-11: la zona acaba en su Escalinata; el resto del Monte de la Llama es la roca sobre
+        # la que está, catedral.py; el Camino del Coro llega a la puerta del coro por su senda, LINKS)
+        [(2800, 935, 64), (2930, 937, 92), (3072, 917, 96), (3224, 880, 96), (3400, 830, 90), (3462, 776, 34),
+         (3584, 768, 40)],
     ]),
     # ---- mapa nuevo (2026-12-11, MAPA_NUEVO.md): la mitad este del anillo, de momento solo la forma (sin contenido)
     ('desierto', 'Desierto de Ceniza Dorada', [                 # Acto III: las dunas de Zahir y Arena Eterna
@@ -154,7 +157,7 @@ LINKS = [
     # El Camino del Coro: la senda por la que el coro de la Catedral bajaba en procesión a enterrar a sus maestros en la
     # Cripta de los Cantores. El Hermano Bastian la cerró con una reja por arriba cuando tapió a Ezequiel en su nicho;
     # se abre desde la Catedral (atajos.py 'coro')
-    ('coro', 'necropolis', [(3370, 930, 9), (3450, 935, 9), (3530, 905, 9), (3575, 850, 9), (3590, 800, 9)]),
+    ('coro', 'necropolis', [(3370, 930, 9), (3450, 935, 9), (3530, 905, 9), (3562, 878, 9), (3571, 856, 9)]),
     # La Senda de las Raíces: de las Ruinas de los Primeros al Árbol Hueco, por el fondo de la Hondonada, entre raíces.
     # Los Descendientes bajaban por aquí a rezar a sus antepasados; cuando los monteros del Rey empezaron a cazarlos, la
     # cerraron con una valla de su lado (atajos.py 'senda_raices')

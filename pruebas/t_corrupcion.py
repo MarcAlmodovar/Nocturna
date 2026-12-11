@@ -49,7 +49,7 @@ def contar(x0, y0, r):
         for gx in range((x0 - r) // mundo.GCH, (x0 + r) // mundo.GCH + 1):
             n += gm.chunk(gx, gy)[1].count(D_FLESH)
     return n
-nc, nb = contar(cx, cy, 90), contar(bx, by, 90)
+nc, nb = contar(3300, 860, 90), contar(bx, by, 90)      # (en la Necrópolis, delante de la Catedral: dentro es su plano)
 print('carne cerca de la Catedral:', nc, ' en Brezal:', nb)
 assert nc > 20 and nb == 0, (nc, nb)
 # los mapas: el general y los trozos del minimapa se pintan (y la Necrópolis sale más oscura que Brezal)

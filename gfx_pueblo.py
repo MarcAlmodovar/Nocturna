@@ -4,7 +4,7 @@ tablones, yunques, huertos de hierbas y bancales. Se dibujan como la decoración
 import pygame
 from data import (D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_BENCH, D_SIGN,
                   D_ANVIL, D_HERBS, D_CROPS, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS, D_BED, D_TABLE, D_HEARTH, D_SHELF,
-                  D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH, D_BOAT, D_STAKE, D_WAX, D_CANDLES)
+                  D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH, D_BOAT, D_STAKE, D_WAX, D_CANDLES, D_ORGAN, D_BELL)
 import math
 import random
 from gfx import shade
@@ -31,7 +31,7 @@ def prop(d, r, v):
          D_CROPS: _crops, D_FOUNTAIN: _fountain, D_DUMMY: _dummy, D_RACK: _rack, D_JARS: _jars,
          D_BED: _bed, D_TABLE: _table, D_HEARTH: _hearth, D_SHELF: _shelf, D_PEDESTAL: _pedestal, D_ALTAR: _altar,
          D_PORTCULLIS: _portcullis, D_GALLOWS: _gallows, D_LEVER: _lever, D_BARS: _bars, D_PERCH: _perch,
-         D_BOAT: _boat, D_STAKE: _stake, D_WAX: _wax, D_CANDLES: _candles}[d]
+         D_BOAT: _boat, D_STAKE: _stake, D_WAX: _wax, D_CANDLES: _candles, D_ORGAN: _organ, D_BELL: _bell}[d]
     return f(r, v)
 
 
@@ -769,4 +769,45 @@ def _candles(r, v):
         pygame.draw.line(s, shade(WAX, 0.9), (x - 2, ay - 38), (x - 2, ay - 30 - rr.randint(0, 6)), 1)
         pygame.draw.circle(s, (255, 236, 160), (x, ay - 41 - h), 2)
         pygame.draw.line(s, (255, 196, 80), (x, ay - 42 - h), (x, ay - 45 - h), 1)
+    return ([(s, False)], ax, ay)
+
+
+def _organ(r, v):
+    """El órgano del Coro Alto: tubos de estaño de distintos altos sobre una caja de madera oscura con la llama tallada.
+    Ocupa una casilla pero es alto, como los de verdad."""
+    W_, H_ = 44, 120
+    ax, ay = 22, 112
+    s = _surf(W_, H_)
+    _shadow(s, ax + 3, ay, 40, 10)
+    pygame.draw.rect(s, shade(WOOD_D, 0.8), (ax - 19, ay - 30, 38, 30))                # la caja
+    pygame.draw.rect(s, WOOD_D, (ax - 19, ay - 34, 38, 6))
+    pygame.draw.polygon(s, (170, 40, 30), [(ax, ay - 22), (ax - 4, ay - 12), (ax + 4, ay - 12)])   # la llama tallada
+    tin = (176, 176, 168)
+    for i in range(9):                                                                # los tubos
+        x = ax - 18 + i * 4.4
+        h = 40 + 46 * (1 - abs(i - 4) / 4) + (i % 2) * 6
+        pygame.draw.rect(s, tin, (x, ay - 34 - h, 3.6, h))
+        pygame.draw.line(s, shade(tin, 1.25), (x, ay - 34 - h), (x, ay - 34), 1)
+        pygame.draw.ellipse(s, (40, 38, 40), (x, ay - 46, 3.6, 3))                    # la boca del tubo
+    return ([(s, False)], ax, ay)
+
+
+def _bell(r, v):
+    """Una campana de bronce colgada de una viga, con la cuerda que baja a la sala de abajo."""
+    W_, H_ = 60, 96
+    ax, ay = 30, 88
+    s = _surf(W_, H_)
+    _shadow(s, ax + 3, ay, 46, 10)
+    for x in (ax - 24, ax + 22):
+        pygame.draw.rect(s, WOOD_D, (x, ay - 84, 4, 84))                              # los postes
+    pygame.draw.rect(s, WOOD, (ax - 26, ay - 86, 52, 6))                               # la viga
+    bronze = (170, 120, 50)
+    body = [(ax - 7, ay - 78), (ax + 7, ay - 78), (ax + 11, ay - 56), (ax + 18, ay - 40), (ax - 18, ay - 40),
+            (ax - 11, ay - 56)]
+    pygame.draw.polygon(s, bronze, body)
+    pygame.draw.polygon(s, shade(bronze, 0.7), [(ax + 2, ay - 78), (ax + 7, ay - 78), (ax + 11, ay - 56), (ax + 18, ay - 40),
+                                                (ax + 6, ay - 40)])
+    pygame.draw.ellipse(s, shade(bronze, 0.55), (ax - 18, ay - 44, 36, 8))
+    pygame.draw.circle(s, (60, 50, 40), (ax, ay - 37), 3)                              # el badajo
+    pygame.draw.line(s, (196, 180, 140), (ax + 16, ay - 52), (ax + 16, ay), 1)          # la cuerda
     return ([(s, False)], ax, ay)

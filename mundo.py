@@ -22,7 +22,7 @@ import plantas as _plantas
 HWORLD = WORLD + _plantas.BAND     # debajo del mundo, la franja de las plantas (interiores: plantas.py)
 NGC_H = HWORLD // GCH
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 31
+VERSION = 32
 # Las posiciones del diseño se escribieron para un mundo de 9216 casillas: los lugares y los sitios «sueltos» se escalan
 # (SC); lo que va pegado a otro sitio se escribe relativo a él (at=(ancla, dx, dy)) y no se escala.
 OLD_WORLD = 9216
@@ -160,6 +160,10 @@ EXTRA_GRACES = [
     ('claro_ciervo', 33, 42, 'Linde del Bosque Umbrío'),
     # H4f: delante de la puerta de la Perrera Real, donde el sendero sale del camino. Aquí paraba el carro de la Cosecha.
     ('perrera', 30, 6, 'Puerta de la Perrera Real'),
+    # La Catedral grande (2026-12-11, catedral.py): el pozo del Claustro de los Cantores, donde los niños se lavaban la
+    # cara antes de ensayar, y el Nártex, al pie de la escalera del Coro Alto, donde esperan los que van a cantar
+    ('catedral', -45, -52, 'Claustro de los Cantores'),
+    ('catedral', -70, 2, 'Nártex de la Catedral'),
     # Mundo lineal, paso 2 (2026-12-10): menos gracias y cada una con su razón (las de «Camino de A a B» se quitan).
     # La hoguera de Sir Aldren en el Recodo, donde despiertas tras el Salto. Él se queda aquí con Ceniza toda la historia
     # (en el Acto II te cuenta tu origen junto a este fuego).
@@ -194,14 +198,14 @@ ROADS = [
     ('palafitos', 'barca_varada', dict(path=[(1800, 1330), (1930, 1255), (2003, 1180), (2050, 1146), (2085, 1102),
                                              (2122, 1045), (2170, 988), (2210, 940), (2270, 895)])),
     ('barca_varada', 'catedral', dict(path=[(2400, 880), (2481, 893), (2631, 918), (2800, 935), (2930, 937), (3040, 880),
-                                            (3150, 855), (3260, 830), (3370, 805), (3470, 790)])),
+                                            (3150, 855), (3260, 830), (3370, 805), (3440, 776), (3462, 768)])),   # a la Escalinata
     ('cripta_cantores', 'catedral', dict(main=False, path=[(3300, 935), (3370, 930), (3450, 935), (3530, 905),
-                                                            (3575, 850), (3590, 812)])),   # el Camino del Coro (atajo):
+                                                            (3562, 878), (3571, 860), (3571, 800)])),   # el Camino del Coro (atajo):
     # llega a la puerta del coro, en el crucero de la Catedral (catedral.py)
     ('ciudad_hundida', 'barca_varada', dict(main=False, path=[(2090, 800), (2148, 872), (2210, 940), (2270, 895)])),
     # mapa nuevo (2026-12-11): la mitad este del anillo, en el orden de los actos (MAPA_NUEVO.md)
     # (cada uno por dentro de sus zonas y de su paso: zonas.py)
-    ('catedral', 'arena_eterna', dict(path=[(3700, 762), (3880, 780), (4040, 810), (4200, 860), (4360, 880), (4540, 830),
+    ('catedral', 'arena_eterna', dict(path=[(3706, 768), (3760, 768), (3880, 780), (4040, 810), (4200, 860), (4360, 880), (4540, 830),
                                             (4690, 950), (4620, 1120)])),     # el Camino de los Peregrinos
     ('arena_eterna', 'coliseo', dict(path=[(4640, 1420)])),
     ('coliseo', 'fragua', dict(path=[(4800, 1660), (4840, 1720), (4880, 1880), (4900, 2040), (4890, 2180)])),  # las caravanas
@@ -541,11 +545,14 @@ class Plan:
         # el mundo lineal (zonas.py): las estructuras que caen dentro de una zona cuentan enteras como «dentro», aunque el
         # borde con ruido les muerda una esquina
         self.zcover = {}
+        # (las de planos.ZTIGHT ponen ellas su borde, con su roca: cuentan como dentro solo de su borde para adentro, y
+        # se sale por las entradas que les dejan las zonas, los caminos y los atajos)
         for (sx, sy, w, h, bp, key) in self.structs:
             if zonas.field(sx + w / 2, sy + h / 2) > 0:
+                m = -10 if bp in planos.ZTIGHT else 6
                 for gx in range((sx - 8) // GCH, (sx + w + 8) // GCH + 1):
                     for gy in range((sy - 8) // GCH, (sy + h + 8) // GCH + 1):
-                        self.zcover.setdefault((gx, gy), []).append((sx - 6, sy - 6, sx + w + 6, sy + h + 6))
+                        self.zcover.setdefault((gx, gy), []).append((sx - m, sy - m, sx + w + m, sy + h + m))
         self.site_idx = {}
         for st in self.sites:
             self.site_idx.setdefault((st['x'] // GCH, st['y'] // GCH), []).append(st)

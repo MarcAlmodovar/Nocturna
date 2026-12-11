@@ -361,6 +361,8 @@ class StoryMixin:
             self.cg_enemy_died(e)
         if hasattr(self, 'pe_open'):
             self.pe_enemy_died(e)
+        if hasattr(self, 'ct_dead'):
+            self.ct_enemy_died(e)
         sid = getattr(e, 'st_site', None)
         if sid is not None and sid in self.st_site_live:
             live = self.st_site_live[sid]

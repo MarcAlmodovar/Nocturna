@@ -90,8 +90,13 @@ for (gx, gy), name in zip(P.graces, P.grace_names):
 for k, a in J.ARENAS.items():
     lv0 = gm.hgt[a['ty'] * gm.w + a['tx']]
     rr = int(a['r'] / TILE) - 2
-    odd = [(x, y) for y in range(a['ty'] - rr, a['ty'] + rr + 1) for x in range(a['tx'] - rr, a['tx'] + rr + 1)
-           if (x - a['tx']) ** 2 + (y - a['ty']) ** 2 <= rr * rr and (gm.tile(x, y) in (T_CLIFF, T_STAIRS) or gm.hgt[y * gm.w + x] != lv0)]
+    if a.get('box'):              # arena con su caja (la nave de la Catedral): lo que se pisa dentro, en llano
+        x0, y0, x1, y1 = [int(v // TILE) for v in a['box']]
+        odd = [(x, y) for y in range(y0, y1) for x in range(x0, x1)
+               if not gm.is_solid(x, y) and (gm.tile(x, y) == T_STAIRS or gm.hgt[y * gm.w + x] != lv0)]
+    else:
+        odd = [(x, y) for y in range(a['ty'] - rr, a['ty'] + rr + 1) for x in range(a['tx'] - rr, a['tx'] + rr + 1)
+               if (x - a['tx']) ** 2 + (y - a['ty']) ** 2 <= rr * rr and (gm.tile(x, y) in (T_CLIFF, T_STAIRS) or gm.hgt[y * gm.w + x] != lv0)]
     assert not odd, (k, odd[:5])
 print('gracias y arenas en llano')
 # --- subir por unas escaleras y chocar con un acantilado

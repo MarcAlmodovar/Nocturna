@@ -11,6 +11,7 @@ Leyenda:
 from data import *
 
 PLANOS = {}
+ZTIGHT = set()          # planos que ponen ellos su borde con el mundo lineal (mundo.zcover): la Catedral
 
 PLANOS['aldea'] = """
 ``````  T     T      ,      T      T  ``````
@@ -427,7 +428,7 @@ PLANOS['perrera'] = _pe.PLAN
 import catedral as _ca
 PLANOS['catedral'] = _ca.PLAN
 
-CH_TILE = {'#': T_WALL, '.': T_FLOOR, ',': T_ROAD, '=': T_BRIDGE, '~': T_SHALLOW, 'w': T_DEEP, 'R': T_ROCK,
+CH_TILE = {'"': T_GRASS, '#': T_WALL, '.': T_FLOOR, ',': T_ROAD, '=': T_BRIDGE, '~': T_SHALLOW, 'w': T_DEEP, 'R': T_ROCK,
            'P': T_FLOOR, 'S': T_FLOOR, 'G': T_FLOOR, 'F': None, 't': None, 'T': None, 'B': None, 'x': None, 'f': None, ' ': None,
            'C': None, 'M': None, 'b': None, 'r': None, 'm': None,
            'A': None, 'K': None, 'E': None, 'N': None, 'D': None, 'W': None, '1': None, '2': None, '3': None,
@@ -511,25 +512,28 @@ for _k, _txt in _si.PLANS.items():
     GROUND[_k] = _g
 
 
-# la Catedral (II-e): las rejas (D: la de la sacristía, V: la del presbiterio), el altar de la Santa, los santos de cera,
-# los cirios, el atril del libro de la sacristía, la estantería de los misales y los braseros de la nave. Lo que está
-# encima de algo deja ver el suelo de debajo (las losas de dentro o el enlosado del atrio).
+# la Catedral (II-e; escenario entero desde el 2026-12-11, catedral.py): las puertas (R: la Puerta Grande, D: la reja de
+# la sacristía, V: la del presbiterio, W: las de las celdas de los herejes, Q: el rastrillo de atrás), la escalera ('/'),
+# el altar, los santos de cera y los moldes, los cirios, el órgano y las campanas, lo de la Cerería, el Claustro y el
+# Quemadero, y dónde está la guarnición (números). Lo que está encima de algo deja ver el suelo de debajo (catedral.GROUND).
 LOCAL['catedral'] = {
-    'D': (T_FLOOR, D_BARS), 'V': (T_FLOOR, D_BARS), 'Q': (T_FLOOR, D_PORTCULLIS), 'A': (None, D_ALTAR), 'Z': (None, D_WAX), 'l': (None, D_CANDLES),
-    'J': (None, D_TABLE), 'B': (None, D_SHELF), 'F': (None, D_CAMPFIRE), 'n': (None, D_BENCH), 'k': (None, D_CRATES),
-    'u': (None, D_BARREL), 'S': (None, D_STATUE), 'P': (None, D_PILLAR)}
-_rows = PLANOS['catedral']
-_g = []
-for _j, _row in enumerate(_rows):
-    _out = ''
-    for _i, _c in enumerate(_row):
-        if _c in LOCAL['catedral'] and LOCAL['catedral'][_c][0] is None:
-            _nb = [_rows[_j + _dy][_i + _dx] for _dx, _dy in ((-1, 0), (1, 0), (0, -1), (0, 1))
-                   if 0 <= _j + _dy < len(_rows) and 0 <= _i + _dx < len(_row)]
-            _c = max((',', '.'), key=lambda _ch: _nb.count(_ch))
-        _out += _c
-    _g.append(_out)
-GROUND['catedral'] = _g
+    '/': (T_STAIRS, 0), 'R': (T_FLOOR, D_PORTCULLIS), 'D': (T_FLOOR, D_BARS), 'V': (T_FLOOR, D_BARS), 'W': (T_FLOOR, D_BARS),
+    'Q': (T_FLOOR, D_PORTCULLIS),
+    'A': (None, D_ALTAR), 'Z': (None, D_WAX), 'z': (None, D_WAX), 'l': (None, D_CANDLES), 'O': (None, D_ORGAN),
+    'C': (None, D_BELL), 'J': (None, D_TABLE), 'M': (None, D_TABLE), 'L': (None, D_TABLE), 'N': (None, D_TABLE),
+    't': (None, D_TABLE), 'B': (None, D_SHELF), 'F': (None, D_CAMPFIRE), 'n': (None, D_BENCH), 'k': (None, D_CRATES),
+    '@': (T_ROCK, 0), 'u': (None, D_BARREL), 'S': (None, D_STATUE), 'P': (None, D_PILLAR), 'E': (None, D_BED), 'Y': (None, D_BED),
+    'H': (None, D_HEARTH), ';': (None, D_JARS), '&': (None, D_RACK), 'o': (None, D_WELL), 'T': (None, D_DEADTREE),
+    'f': (None, D_FLOWERS), 'x': (None, D_TOMB), 'b': (None, D_BONES), 'K': (None, D_STAKE), 'c': (None, D_CART),
+    'G': (T_FLOOR, 0), '1': (None, 0), '2': (None, 0), '3': (None, 0), '4': (None, 0), '5': (None, 0), '6': (None, 0),
+    '7': (None, 0)}
+HEIGHTS['catedral'] = _ca.HEIGHT
+ZTIGHT.add('catedral')                  # su roca es su borde (mundo.zcover): no se rodea por fuera
+GROUND['catedral'] = _ca.GROUND
+PLANOS.update(_ca.FLOOR_PLANS)          # las plantas del Campanario
+for _k in _ca.FLOOR_PLANS:
+    LOCAL[_k] = {**LOCAL['catedral'], **{_ch: (T_FLOOR, _d) for _ch, (_t, _d) in LOCAL['catedral'].items() if _t is None}}
+_ca.register()
 
 
 def find(key, ch):

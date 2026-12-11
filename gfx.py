@@ -1213,6 +1213,9 @@ HUMAN_STYLES = {
     # II-c: los penitentes de la Llama Velada (data.py): hábito blanco con capucha y la faja roja de la llama
     'penitente': dict(helm='capucha', robe=True, shield=True, cape=(226, 218, 198), sash=(186, 46, 40)),
     'penitente_ballestero': dict(helm='capucha', quiver=True, cape=(226, 218, 198), sash=(186, 46, 40)),
+    # la Catedral grande: los Hermanos de la Llama (hábito pardo y tonsura) y el Cerero Mayor (delantal de cuero con cera)
+    'hermano_llama': dict(helm='calvo', robe=True, sash=(186, 46, 40)),
+    'cerero': dict(helm='calvo', robe=True, shield=False, cape=None, sash=(232, 220, 190)),
 }
 
 

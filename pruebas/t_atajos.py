@@ -59,7 +59,7 @@ for n, z in (('Hoguera de Aldren', 'limhaven'), ('Farol del Espinazo', 'cienaga'
 ACT12 = ('limhaven', 'umbrio', 'cienaga', 'necropolis', 'paso:espinazo', 'paso:puertas_necropolis')
 inz = [n for g, n in zip(P.graces, P.grace_names) if g[1] < mundo.WORLD * TILE and zonas.zone_at(g[0] / TILE, g[1] / TILE) in ACT12]
 print('gracias en las zonas:', len(inz), inz)
-assert len(inz) <= 13
+assert len(inz) <= 15             # (+ las de dentro de la Catedral grande, 2026-12-11)
 # 2) al empezar, todas las cancelas cerradas (servidor y cliente)
 assert w.at_open == set()
 for k in AT.GATES:

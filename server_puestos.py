@@ -179,6 +179,8 @@ class PuestosMixin:
                 self.cg_dead.clear()
         if hasattr(self, 'pe_dead'):
             self.pe_rest(p)
+        if hasattr(self, 'ct_dead'):
+            self.ct_rest(p)
         others = [q for q in self.plist() if q is not p and q.alive and not q.dead]
         for j in [j for j, e in self.ents.items() if e.team == 'e' and not e.boss and
                   (getattr(e, 'st_key', None) or getattr(e, 'pt_id', None) is not None) and

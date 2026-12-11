@@ -119,8 +119,10 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   5. II-e: la Catedral de la Llama Velada, en tres partes:
      - ✔ (falta que lo pruebe el usuario) II-e1: **la Catedral por dentro** (`catedral.py`) y **Bastian, el
        Inquisidor** (jefe 10) en la nave.
-     - II-e2: **la Catedral como escenario gigante** (decisión del usuario del 2026-12-11: unos 30 minutos), con el
-       **laboratorio de santos** debajo (plantas), bajando por la escalera de la sacristía.
+     - ✔ (falta que lo pruebe el usuario) **La Catedral como escenario entero** (decisión del usuario del 2026-12-11:
+       unos 30 minutos; `CATEDRAL.md`): 240×180, Atrio → Cementerio → Claustro → Cerería → Campanario → Galerías Altas
+       → Coro Alto → Nártex → nave, tres gracias, 40 enemigos y el Cerero Mayor.
+     - II-e2: el **laboratorio de santos** debajo (plantas), bajando por la escalera de la sacristía.
      - II-e3: **Madre Ilse, la Santa de Cera** (jefe 11) en el presbiterio, con su escena y lo que deja al caer.
   6. II-f: **la decisión de Odo** tras vencer a Ilse (leer las pruebas en la plaza o huir) y **Aldren te cuenta tu
      origen** junto a su hoguera.
@@ -356,6 +358,55 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-11** — **La Catedral de la Llama Velada, escenario entero** (decisión del usuario: «que los castillos sean
+  escenarios enteros, que sean gigantes», unos 30 minutos la primera vez; el diseño y el porqué, en **`CATEDRAL.md`**, y
+  el plano en `docs/catedral_plano.png`).
+  - **`catedral.py` rehecho**: 240×180 casillas (antes 80×50) y alturas propias. Todo el recinto está en alto; las
+    Galerías Altas y el Coro Alto, en 3.
+  - **El recorrido**, como en Dark Souls 3: rodeas la Catedral por fuera y por arriba antes de entrar.
+    - La Escalinata sube al **Atrio** (gracia). La **Puerta Grande** está atrancada por dentro.
+    - Después, el **Cementerio de los Hermanos**.
+    - El **Claustro de los Cantores** tiene gracia junto al pozo del jardín. Alrededor: el dormitorio de los niños con
+      sus cintas, el aula de canto, la celda del Hermano Odo y el refectorio.
+    - La **Cerería**, con calderos, secaderos y moldes del tamaño de un niño. Allí está el **Hermano Fabián, el Cerero
+      Mayor**, un élite: fue el maestro de Cirilo.
+    - El **Patio de las Campanas** y el **Campanario**, con dos plantas: las cuerdas y las campanas, con nombres de
+      niños.
+    - El paso del tejado lleva a las **Galerías Altas**, sobre la nave, y de ahí al **Coro Alto**, con el órgano.
+    - Se baja al **Nártex** (gracia). Desde allí se quita la tranca de la Puerta Grande: es el atajo, y se guarda.
+    - Al lado, la **nave** con Bastian.
+  - **Fuera del camino** quedan el **Quemadero** y la **Casa de la Inquisición**, con el tribunal, las celdas y el libro
+    de herejes. Detrás están el presbiterio (II-e3), el rastrillo de atrás y el **Patio de los Peregrinos**, de donde
+    sale el camino al desierto.
+  - **Diez cosas que mirar con [E]**, cada una con su texto: las camas, la celda de Odo, el libro de pedidos, los
+    moldes, el órgano, las campanas, el libro de herejes, más el libro de la sacristía y los santos.
+  - **La guarnición**: 40 enemigos colocados en el plano (`server_catedral.py`). Cada uno aparece al acercarte y vuelve
+    al descansar.
+    - Hay dos nuevos: el **Hermano de la Llama** (`llama_hermano`, monje de hábito pardo) y el **Cerero Mayor**.
+    - El resto son penitentes, ballesteros, templarios, inquisidores y cantoras (banshees).
+  - **Piezas nuevas**: el órgano (`D_ORGAN`) y la campana (`D_BELL`).
+  - **Gracias nuevas**: Claustro de los Cantores y Nártex de la Catedral (`mundo.EXTRA_GRACES`).
+  - **La arena de Bastian** pasa a ser la nave nueva con el crucero (`jefes.ARENAS['nave']`).
+  - **Los caminos** llegan a la Escalinata, a la puerta del coro y a la salida de los peregrinos.
+  - **No se puede rodear por fuera**:
+    - la Catedral está sobre la roca del monte (`@` → `T_ROCK`) y está en `planos.ZTIGHT`, así que el mundo lineal no
+      le pone margen andable alrededor (`mundo.zcover`);
+    - la zona de la Necrópolis acaba en la Escalinata;
+    - antes se podía ir por fuera de la Escalinata a la puerta del coro y entrar a la nave sin hacer nada.
+  - **Detalles técnicos**: el carácter `"` en un plano es hierba (`planos.CH_TILE`). `mundo.VERSION` pasa a 32.
+  - **`pruebas/t_catedral.py`** (en la batería) comprueba:
+    - que se llega a cada parte andando, y que a la parte de arriba solo se llega subiendo al Campanario;
+    - las escaleras, las gracias y la Puerta Grande (solo desde dentro);
+    - lo que se mira y la guarnición (el Cerero Mayor vuelve al descansar);
+    - además saca capturas `CT_*`.
+  - `t_bastian` está al día. También se han ajustado otras pruebas:
+    - `t_corrupcion` cuenta la carne podrida delante de la Catedral, porque dentro ahora está su plano;
+    - `t_atajos` admite 15 gracias en los actos I y II;
+    - `t_montanas` mira el llano de las arenas con caja dentro de la caja.
+  - **Batería**:
+    - todo OK, salvo `t_consumibles` y `t_herrero`, que nunca imprimen OK;
+    - las dos pasadas de fuzz dan ERRS 0.
 
 - **2026-12-11** — **Acto II, II-e1: la Catedral de la Llama Velada y el Hermano Bastian, el Inquisidor** (el usuario:
   «continua»; II-e va en tres partes).

@@ -1,12 +1,17 @@
 # -*- coding: utf-8 -*-
 """Modo historia, Acto II (II-e): la Catedral de la Llama Velada en el cliente (mixin de GameClient). Datos en catedral.py.
 
-- Las rejas abiertas se aplican a la capa 'catedral' del mapa (me['ct']).
-- Los avisos de [E]: las rejas, el libro de la sacristía, los santos de cera y de piedra y el rastrillo de atrás.
-- La reja de la sacristía que se abre con la llave de Bastian.
+- Las puertas abiertas se aplican a la capa 'catedral' del mapa (me['ct']).
+- Los avisos de [E]: la Puerta Grande, las rejas, el rastrillo de atrás y lo que se mira (catedral.LOOKS).
+- La Puerta Grande que se abre desde el Nártex y la reja de la sacristía que se abre con la llave de Bastian.
 """
 import catedral as CT
-from server_catedral import LOOKS
+from server_catedral import door_pts
+
+LOOK_PROMPT = {'libro': '[E] Leer el libro', 'pedidos': '[E] Leer el libro', 'herejes': '[E] Leer el libro',
+               'santos': '[E] Mirar las estatuas', 'santo': '[E] Mirar el santo', 'camas': '[E] Mirar las camas',
+               'celda': '[E] Mirar la mesa', 'moldes': '[E] Mirar el molde', 'organo': '[E] Mirar el órgano',
+               'campanas': '[E] Mirar las campanas'}
 
 
 class CatedralUI:
@@ -24,21 +29,33 @@ class CatedralUI:
 
     def ct_pts(self):
         if getattr(self, '_ct_pts', None) is None:
-            self._ct_pts = {ch: CT.px(ch) for ch in LOOKS}
+            self._ct_pts = door_pts()
+            self._ct_looks = CT.look_pts()
         return self._ct_pts
 
     def ct_prompt(self, x, y):
         if not self.story:
             return None
-        best, bd = None, 62 ** 2
-        for ch, pts in self.ct_pts().items():
-            for (qx, qy) in pts:
+        pts = self.ct_pts()
+        best, bd, bq = None, 62 ** 2, None
+        for (key, qx, qy) in self._ct_looks:
+            d2 = (qx - x) ** 2 + (qy - y) ** 2
+            if d2 < bd:
+                best, bd, bq = 'look:' + key, d2, (qx, qy)
+        for ch, ps in pts.items():
+            for (qx, qy) in ps:
                 d2 = (qx - x) ** 2 + (qy - y) ** 2
                 if d2 < bd:
-                    best, bd = ch, d2
+                    best, bd, bq = ch, d2, (qx, qy)
         if best is None:
             return None
+        if best.startswith('look:'):
+            return LOOK_PROMPT.get(best[5:], '[E] Mirar')
         op = self.ct_opened()
+        if best == 'R':
+            if 'puerta' in op:
+                return None
+            return '[E] Quitar la tranca' if x > bq[0] + 8 else '[E] Mirar la puerta'
         if best == 'D':
             if 'sacristia' in op:
                 return None
@@ -46,8 +63,7 @@ class CatedralUI:
             return '[E] Abrir la sacristía con la llave de Bastian' if 'bastian' in jd else '[E] Mirar la reja'
         if best == 'Q':
             return None if 'atras' in op else '[E] Mirar el rastrillo'
-        return {'V': '[E] Mirar la reja', 'J': '[E] Leer el libro', 'Z': '[E] Mirar el santo',
-                'S': '[E] Mirar las estatuas'}[best]
+        return '[E] Mirar la reja'
 
     def ct_pev(self, pe):
         if pe[1] == 'txt' and pe[2] in CT.LOOK:
@@ -58,3 +74,7 @@ class CatedralUI:
             self.sfx.play('crush', 0.5)
             self.parts.burst(ev[2], ev[3], 12, (150, 140, 130), spd=90, life=0.7, size=3)
             self.notify('La llave de Bastian abre la sacristía. Al fondo, una escalera baja hacia el calor', (230, 200, 160))
+        elif ev[1] == 'puerta':
+            self.sfx.play('crush', 0.6)
+            self.parts.burst(ev[2], ev[3], 16, (120, 90, 60), spd=110, life=0.8, size=3)
+            self.notify('Quitas la tranca: la Puerta Grande se abre al Atrio', (230, 200, 160))

@@ -1,15 +1,22 @@
 # -*- coding: utf-8 -*-
 """Modo historia, Acto II (II-e): la Catedral de la Llama Velada en el servidor (mixin de World). Datos en catedral.py.
 
+- La guarnición (los Hermanos de la Llama, los penitentes, los templarios, los inquisidores, las cantoras y el Cerero
+  Mayor): cada uno aparece cuando alguien se le acerca; los muertos vuelven al descansar en una gracia.
+- La Puerta Grande se abre con [E] desde dentro (el Nártex): el atajo del Atrio a la nave. Desde fuera está atrancada.
 - La reja de la sacristía se abre con [E] cuando ha caído el Hermano Bastian (lleva la llave). Se guarda.
 - La reja del presbiterio no se abre desde la nave (II-e3: se llega por debajo).
 - El rastrillo de la puerta de atrás sube solo cuando cae la Madre Ilse.
-- [E] en las rejas, el libro de la sacristía, los santos de cera, los santos fundadores del atrio y el rastrillo de
-  atrás: lo que se ve (texto en el cliente).
+- [E] en lo que se mira (catedral.LOOKS): texto en el cliente.
 """
 import catedral as CT
+from data import ENEMIES
 
-LOOKS = 'DVJZSQ'          # las marcas del plano que se miran con [E]
+DOOR_MARKS = 'RDVQ'       # las puertas del plano de arriba que responden a [E]
+
+
+def door_pts():
+    return {ch: CT.px(ch, (CT.SURFACE,)) for ch in DOOR_MARKS}
 
 
 class CatedralMixin:
@@ -18,7 +25,11 @@ class CatedralMixin:
         self.ct_open = {d for d in st.get('open', []) if d in CT.DOORS}
         self.ct_applied = None
         self.ct_t = 0.0
-        self.ct_pts = {ch: CT.px(ch) for ch in LOOKS}
+        self.ct_pts = door_pts()
+        self.ct_looks = CT.look_pts()
+        self.ct_gar = CT.garrison()
+        self.ct_live = {}            # número de la guarnición -> id del enemigo
+        self.ct_dead = set()
         self.ct_apply()
 
     def ct_opened(self):
@@ -39,16 +50,43 @@ class CatedralMixin:
     def ct_snap_me(self, p):
         return {'ct': sorted(self.ct_opened())}
 
+    def ct_rest(self, p):
+        self.ct_dead.clear()
+
+    def ct_enemy_died(self, e):
+        idx = getattr(e, 'ct', None)
+        if idx is not None:
+            self.ct_dead.add(idx)
+
     def ct_tick(self, dt):
         self.ct_t -= dt
         if self.ct_t > 0:
             return
-        self.ct_t = 0.5
+        self.ct_t = 0.4
         self.ct_apply()
+        for idx, eid in list(self.ct_live.items()):
+            e = self.ents.get(eid)
+            if e is None or not e.alive:
+                del self.ct_live[idx]
+        pl = [p for p in self.plist() if p.alive and not p.dead]
+        for idx, (k, x, y) in enumerate(self.ct_gar):
+            if idx in self.ct_live or idx in self.ct_dead:
+                continue
+            if not any((p.x - x) ** 2 + (p.y - y) ** 2 < 1300 ** 2 for p in pl):
+                continue
+            ex, ey = self.free_spot_near(x, y, ENEMIES[k]['r'], 40)
+            e = self.spawn_enemy(k, ex, ey, CT.GLEVEL + (1 if ENEMIES[k].get('elite') else 0))
+            e.st = True
+            e.ct = idx
+            self.ct_live[idx] = e.id
 
     # ------------------------------------------------------------ [E]
     def ct_near(self, x, y):
         best, bd = None, 62 ** 2
+        for (key, qx, qy) in self.ct_looks:
+            d2 = (qx - x) ** 2 + (qy - y) ** 2
+            if d2 < bd:
+                best, bd = ('look:' + key, qx, qy), d2
         for ch, pts in self.ct_pts.items():
             for (qx, qy) in pts:
                 d2 = (qx - x) ** 2 + (qy - y) ** 2
@@ -61,9 +99,22 @@ class CatedralMixin:
         if not hit:
             return False
         ch, qx, qy = hit
+        op = self.ct_opened()
         say = lambda k: p.pev.append(['ct', 'txt', k])
-        if ch == 'D':
-            if 'sacristia' in self.ct_open:
+        if ch.startswith('look:'):
+            say(ch[5:])
+        elif ch == 'R':
+            if 'puerta' in op:
+                return False
+            if p.x < qx + 8:
+                say('puerta')                   # desde el Atrio no se abre: está atrancada por dentro
+                return True
+            self.ct_open.add('puerta')
+            self.ct_apply()
+            self.ev('ct', 'puerta', int(qx), int(qy))
+            self.story_save()
+        elif ch == 'D':
+            if 'sacristia' in op:
                 return False
             if 'bastian' not in self.j_done:
                 say('sacristia')
@@ -75,9 +126,7 @@ class CatedralMixin:
         elif ch == 'V':
             say('presbiterio')
         elif ch == 'Q':
-            if 'atras' in self.ct_opened():
+            if 'atras' in op:
                 return False
             say('atras')
-        else:
-            say({'J': 'libro', 'Z': 'santo', 'S': 'santos'}[ch])
         return True

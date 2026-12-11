@@ -66,7 +66,7 @@ assert all(dec(x, y) == D_WAX for (x, y) in CT.tiles('Z'))
 assert all(dec(x, y) == D_CANDLES for (x, y) in CT.tiles('l'))
 # la puerta del coro da al Camino del Coro (zonas.LINKS 'coro'), y el pasillo, a la arena
 import zonas
-coro = [(x, y) for (x, y) in CT.find('.') if y == CT.H - 1]
+coro = [(x, y) for (x, y) in CT.find('/') if y == CT.H - 1]
 assert coro, 'no hay puerta del coro'
 sx, sy = CT.origin()
 for (x, y) in coro:

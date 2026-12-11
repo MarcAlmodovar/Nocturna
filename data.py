@@ -62,6 +62,9 @@ VILLAGE_DECOR |= {D_WAX, D_CANDLES}
 # la Catedral grande (2026-12-11): el órgano del Coro Alto y las campanas del Campanario
 D_ORGAN, D_BELL = 69, 70
 VILLAGE_DECOR |= {D_ORGAN, D_BELL}
+# el laboratorio de santos (II-e2): la tina de cera caliente, con su polea, y el molde roto (el de Ébano: se rajó)
+D_VAT, D_MOLD = 71, 72
+VILLAGE_DECOR |= {D_VAT, D_MOLD}
 # vida de los elementos destructibles y en qué se convierten al romperse
 DECOR_HP = {D_TREE: 60, D_BIGTREE: 170, D_GIANTTREE: 400, D_LOG: 90, D_PINE: 55, D_SNOWPINE: 55, D_DEADTREE: 25, D_PALM: 45, D_CACTUS: 30, D_BOULDER: 110,
             D_CRYSTAL: 80, D_TOMB: 60, D_ICESPIKE: 45, D_OBSIDIAN: 130, D_TENT: 35, D_PILLAR: 200, D_STATUE: 200, D_BUSH: 4,
@@ -76,7 +79,7 @@ SOLID_DECOR = {D_TREE, D_PINE, D_DEADTREE, D_PALM, D_CACTUS, D_BOULDER, D_CRYSTA
                D_OBSIDIAN, D_TENT, D_PILLAR, D_STATUE, D_BIGTREE, D_SNOWPINE, D_GIANTTREE, D_LOG,
                D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_SIGN, D_ANVIL, D_MILLBASE, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS,
                D_BED, D_TABLE, D_HEARTH, D_SHELF, D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH,
-               D_BOAT, D_STAKE, D_WAX, D_CANDLES, D_ORGAN, D_BELL}
+               D_BOAT, D_STAKE, D_WAX, D_CANDLES, D_ORGAN, D_BELL, D_VAT, D_MOLD}
 
 # ---------------------------------------------------------------- biomas
 (B_OCEAN, B_BEACH, B_PLAINS, B_FOREST, B_SWAMP, B_DESERT, B_SNOW, B_VOLCANO, B_CRYSTAL, B_CURSED,
@@ -942,6 +945,10 @@ ENEMIES['llama_ballestero'] = _gris('ballestero', n='Ballestero de la Llama Vela
 # hace la cera de la Catedral en la Cerería y vierte los moldes. Maestro del Hermano Cirilo, que se fue; él se quedó.
 ENEMIES['llama_hermano'] = _gris('monje', n='Hermano de la Llama', col=(110, 84, 62), col2=(186, 46, 40), style='hermano_llama',
                                  hp=110, dmg=14, runes=50)
+# II-e2, el laboratorio de santos: la Hermana Clemencia, la de los Baños. Baja a los niños a la tina con la polea y les
+# canta para que no lloren; la sangre de santo se la echa ella a la cera. Lleva el cucharón de la cera caliente.
+ENEMIES['banera'] = _gris('inquisidor', n='Hermana Clemencia, la de los Baños', col=(226, 218, 200), col2=(150, 96, 56),
+                          style='banera', hp=820, dmg=26, spd=120, r=17, runes=950, elite=True, undead=False)
 ENEMIES['cerero_mayor'] = _gris('templario', n='Hermano Fabián, el Cerero Mayor', col=(150, 120, 86), col2=(232, 220, 190),
                                 style='cerero', hp=900, dmg=30, spd=110, r=19, runes=900, elite=True, undead=False)
 # 2026-12-09, paso 5: la fauna que huye (server_fauna.py). ai 'flee': no atacan; fear = a qué distancia se asustan;

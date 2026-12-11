@@ -13,16 +13,26 @@ import catedral as CT
 from data import ENEMIES
 
 DOOR_MARKS = 'RDVQ'       # las puertas del plano de arriba que responden a [E]
+# las del laboratorio (catedral.FLOOR_DOORS): marca → (clave, desde dónde se abren)
+FLOOR_MARKS = {ch: (k, side) for k, (sec, ch, side) in CT.FLOOR_DOORS.items()}
 
 
 def door_pts():
-    return {ch: CT.px(ch, (CT.SURFACE,)) for ch in DOOR_MARKS}
+    out = {ch: CT.px(ch, (CT.SURFACE,)) for ch in DOOR_MARKS}
+    for k, (sec, ch, side) in CT.FLOOR_DOORS.items():
+        out[ch] = CT.px(ch, (sec,))
+    return out
+
+
+def from_side(side, x, y, qx, qy):
+    """¿Está (x, y) del lado desde el que se abre la puerta de (qx, qy)?"""
+    return {'sur': y > qy + 8, 'norte': y < qy - 8, 'este': x > qx + 8, 'oeste': x < qx - 8}[side]
 
 
 class CatedralMixin:
     def ct_init(self, st=None):
         st = st if isinstance(st, dict) else {}
-        self.ct_open = {d for d in st.get('open', []) if d in CT.DOORS}
+        self.ct_open = {d for d in st.get('open', []) if d in CT.DOORS or d in CT.FLOOR_DOORS}
         self.ct_applied = None
         self.ct_t = 0.0
         self.ct_pts = door_pts()
@@ -129,4 +139,15 @@ class CatedralMixin:
             if 'atras' in op:
                 return False
             say('atras')
+        elif ch in FLOOR_MARKS:
+            k, side = FLOOR_MARKS[ch]
+            if k in op:
+                return False
+            if not from_side(side, p.x, p.y, qx, qy):
+                say(k)                          # desde este lado no: el pasador está al otro
+                return True
+            self.ct_open.add(k)
+            self.ct_apply()
+            self.ev('ct', 'abre', k, int(qx), int(qy))
+            self.story_save()
         return True

@@ -426,7 +426,7 @@ site('osario_lazaro', 'El Osario del Hermano Lázaro', """
   ###.######.###   
   #..1.......k.#   
   #.J........2.#   
-  #..u...A.....#   
+  #..u...A..>..#   
   ##############   
                   `
  x   x   x   x   x 

@@ -46,6 +46,31 @@ el atajo a la gracia.
 10. **La Nave**: el Hermano Bastian (jefe 10). La arena es la nave con el crucero y se cierra con leña ardiendo en la
     puerta del Nártex y en la del pasillo del coro.
 
+## El laboratorio de santos (II-e2)
+
+Se baja por la escalera de la sacristía, que se abre con la llave de Bastian. Son dos plantas, en `catedral.py`
+(`ct_banos` y `ct_coro`).
+
+1. **Los Baños de Cera** (80×52):
+   - el rellano de la escalera;
+   - **la Espera**, el pasillo de las celdas donde pasan los niños su única noche. En una celda abierta están sus
+     nombres rayados en la pared: «Ébano», «Tilo», «recuerda»… y los nuevos, «Tomé», «Garza»;
+   - **la Sala de los Baños**, con doce tinas de cobre con su polea y su arnés pequeño. Allí está la **Hermana
+     Clemencia, la de los Baños**, una élite: baja a los niños a la tina y les canta para que no lloren;
+   - **la Despensa**, con los barriles de «sangre de santo» de los Hermanos Sanguijuela;
+   - **el Escritorio del Pontífice**, con la carta de Lucan. Explica por qué se llevan a los niños que cantan: el
+     Resquicio de la Madre se aquieta con voces, y cuando esté llena la subirán a Solmeria, para el Rey;
+   - **la Bajada**. Desde allí, la **portezuela de servicio** se abre desde abajo y vuelve al rellano: es el atajo.
+2. **El Coro de Cera** (84×56):
+   - una sala redonda con dos filas de santos de cera alrededor de un altar de cera. Cantan sin mover la boca;
+   - entre ellos, **Tilo**, el amigo de Ébano, que aún tararea dentro, y **el molde roto** del que salió ella;
+   - al este, **la escalera de la Santa**, con su gracia («Bajo el Altar de la Santa»). Sube al presbiterio, por debajo
+     del altar, donde estará Ilse (II-e3);
+   - al sur, **el Pasadizo de los Viejos**: los carros con los santos que «ya no cantan», camino del Osario de Lázaro.
+     Su reja se abre desde el laboratorio y la escalera sale **al Osario, en la Necrópolis**: el atajo de vuelta.
+
+Diario: «Bajo la Catedral» (de Bastian a Ilse). Pendiente para II-f: contarle a Ébano lo de Tilo.
+
 ## Lo que queda alrededor
 
 - **La sacristía**, al norte del crucero, tras su reja, que se abre con la llave de Bastian. De ella baja la escalera al

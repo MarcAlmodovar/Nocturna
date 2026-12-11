@@ -96,8 +96,10 @@ def _plan_of(side):
     if side in FLOORS:
         return FLOORS[side]['plan']
     import mundo
-    p = mundo.PLACE_BY_KEY.get(side) or mundo.SITE_BY_KEY.get(side)
-    return p['plan']
+    p = mundo.PLACE_BY_KEY.get(side)
+    if p:
+        return p['plan']
+    return mundo.SITES[side]['plan']          # un sitio diseñado (sitios.py): su plano lleva su clave
 
 
 def floor_at_tile(tx, ty):

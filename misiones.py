@@ -143,6 +143,16 @@ QUESTS = [
                             'llave de la sacristía; detrás de su reja hay una escalera que baja, y de ella sube un olor '
                             'a cera caliente.'),
          ]),
+    # II-e2 (2026-12-11): el laboratorio de santos, bajo la Catedral (catedral.py, plantas ct_banos y ct_coro)
+    dict(k='laboratorio', name='Bajo la Catedral', kind='main', where='La Catedral de la Llama Velada',
+         who='La llave de Bastian', start='jd:bastian', done='jd:ilse', goal='lab',
+         entries=[
+             ('jd:bastian', 'La llave de Bastian abre la sacristía. De la escalera del fondo sube un olor a cera caliente: '
+                            'ahí abajo es donde Odo vio a los niños de pie dentro de la cera.'),
+             ('ct:osario', 'Bajo la Catedral están los Baños de Cera y el Coro de Cera, donde los santos cantan sin mover '
+                           'la boca. Entre ellos estaba Tilo, el amigo de Ébano, y el molde roto del que salió ella. Un '
+                           'pasadizo lleva los santos viejos al Osario de Lázaro, y una escalera sube hasta la Madre.'),
+         ]),
     # 2026-12-10: la casa va en Arena Eterna (Acto III; casas.py). El rumor saldrá cuando se llegue a la ciudad.
     dict(k='raices', name='Echar raíces', kind='side', where='Arena Eterna', who='Casiano, mayordomo del Patrono',
          rumor='casa:arena', start='casa:arena', done='casa:arena',

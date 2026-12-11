@@ -53,6 +53,9 @@ class MisionesUI:
             elif part.startswith('jd:'):
                 if part[3:] not in (self.me.get('jd') or []):
                     return False
+            elif part.startswith('ct:'):
+                if part[3:] not in self.ct_opened():
+                    return False
             elif part.startswith('pe:'):
                 if part[3:] not in self.pe_opened():
                     return False
@@ -106,6 +109,11 @@ class MisionesUI:
         if g == 'bastian':
             a = jefes.ARENAS['nave']
             return 'Sube por la Necrópolis hasta la Catedral de la Llama Velada', (a['box'][0] - 160, a['y'])
+        if g == 'lab':
+            import catedral as CT
+            if 'sacristia' not in self.ct_opened():
+                return 'Abre la reja de la sacristía con la llave de Bastian', CT.px('D', (CT.SURFACE,))[2]
+            return 'Baja por la escalera de la sacristía y busca a la Madre', CT.px('^', ('ct_coro',))[0]
         if g == 'pro':
             p = self.pr()
             t = PR.GOALS.get(p['s']) if p else None

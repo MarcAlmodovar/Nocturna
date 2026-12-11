@@ -39,30 +39,45 @@ CENTER = (W // 2, H // 2)
 # puertas que se abren: clave → marca. La Puerta Grande se abre desde dentro (el Nártex); la sacristía, con la llave de
 # Bastian; el presbiterio no se abre desde la nave (II-e3); el rastrillo de atrás, al caer Ilse.
 DOORS = {'puerta': 'R', 'sacristia': 'D', 'presbiterio': 'V', 'atras': 'Q'}
+# las del laboratorio (II-e2), que se abren desde un lado: clave → (planta, marca, lado desde el que se abren). La
+# portezuela de servicio, de la Bajada al rellano de la sacristía (atajo); la reja del Pasadizo de los Viejos, del
+# laboratorio al Osario de Lázaro (atajo a la Necrópolis)
+FLOOR_DOORS = {'servicio': ('ct_banos', '$', 'sur'), 'osario': ('ct_coro', 'X', 'este')}
 
 # la guarnición: marca → clase de enemigo (data.ENEMIES), y su nivel
 GARRISON = {'1': 'llama_hermano', '2': 'llama_penitente', '3': 'llama_ballestero', '4': 'templario', '5': 'inquisidor',
-            '6': 'banshee', '7': 'cerero_mayor'}
+            '6': 'banshee', '7': 'cerero_mayor', '8': 'banera'}
 GLEVEL = 5
 
-# las plantas: el Campanario (dos pisos hacia arriba)
+# las plantas: el Campanario (dos pisos hacia arriba) y el laboratorio de santos (dos hacia abajo, II-e2)
 SURFACE = 'catedral'
+OSARIO = 'osario_lazaro'              # el sitio de la Necrópolis (sitios.py) al que sale el Pasadizo de los Viejos
 FLOOR_DEFS = [
-    ('ct_cuerdas', 'Campanario: la sala de las cuerdas', (96, 84, 76)),
-    ('ct_campanas', 'Campanario: las campanas', (110, 104, 120)),
+    ('ct_cuerdas', 'Campanario: la sala de las cuerdas', (96, 84, 76), None),
+    ('ct_campanas', 'Campanario: las campanas', (110, 104, 120), None),
+    ('ct_banos', 'El laboratorio de santos: los Baños de Cera', (124, 98, 76), None),
+    ('ct_coro', 'El laboratorio de santos: el Coro de Cera', (112, 96, 88), 'Bajo el Altar de la Santa'),
 ]
-SECTIONS = [SURFACE] + [k for k, _, _ in FLOOR_DEFS]
+SECTIONS = [SURFACE] + [k for k, _, _, _ in FLOOR_DEFS]
 # escaleras: (parte, marca, 'dn'/'up', hacia dónde sales) y cómo se unen
 STAIRS = [(SURFACE, '^', 'up', (0, 1)), (SURFACE, '}', 'up', (-1, 0)),
           ('ct_cuerdas', '>', 'dn', (0, -1)), ('ct_cuerdas', '<', 'up', (0, 1)),
-          ('ct_campanas', '>', 'dn', (0, -1)), ('ct_campanas', '{', 'dn', (1, 0))]
+          ('ct_campanas', '>', 'dn', (0, -1)), ('ct_campanas', '{', 'dn', (1, 0)),
+          (SURFACE, '>', 'dn', (0, 1)), (SURFACE, 'v', 'dn', (0, -1)),
+          ('ct_banos', '<', 'up', (0, 1)), ('ct_banos', '>', 'dn', (0, -1)),
+          ('ct_coro', '<', 'up', (0, 1)), ('ct_coro', '^', 'up', (-1, 0)), ('ct_coro', '{', 'up', (1, 0)),
+          (OSARIO, '>', 'dn', (0, -1))]
 LINKS = [((SURFACE, '^'), ('ct_cuerdas', '>')), (('ct_cuerdas', '<'), ('ct_campanas', '>')),
-         (('ct_campanas', '{'), (SURFACE, '}'))]
+         (('ct_campanas', '{'), (SURFACE, '}')),
+         ((SURFACE, '>'), ('ct_banos', '<')), (('ct_banos', '>'), ('ct_coro', '<')),
+         (('ct_coro', '^'), (SURFACE, 'v')), (('ct_coro', '{'), (OSARIO, '>'))]
 
 # lo que se mira con [E]: (parte, marca) → clave de LOOK
 LOOKS = {(SURFACE, 'J'): 'libro', (SURFACE, 'Z'): 'santo', (SURFACE, 'S'): 'santos', (SURFACE, 'Y'): 'camas', (SURFACE, 'N'): 'celda',
          (SURFACE, 'M'): 'pedidos', (SURFACE, 'L'): 'herejes', (SURFACE, 'z'): 'moldes', (SURFACE, 'O'): 'organo',
-         ('ct_campanas', 'C'): 'campanas'}
+         ('ct_campanas', 'C'): 'campanas',
+         ('ct_banos', 'y'): 'nombres', ('ct_banos', 'q'): 'tinas', ('ct_banos', 'j'): 'sangre', ('ct_banos', 'p'): 'lucan',
+         ('ct_coro', 'r'): 'tilo', ('ct_coro', 'e'): 'hueco', ('ct_coro', 'i'): 'viejos', ('ct_coro', 'A'): 'coro'}
 
 # zonas del plano (x0, y0, x1, y1, incluidas), para el plano y las pruebas
 ATRIO = (15, 62, 44, 118)
@@ -172,6 +187,8 @@ def _plan():
     c.put(102, 46, 'B')
     c.put(103, 46, 'B')
     c.put(107, 52, 'J')                                         # el atril con el libro de la sacristía
+    c.put(107, 46, '>')                                         # la escalera que baja al laboratorio (II-e2)
+    c.put(108, 46, '>')
     for (x, y, k) in ((112, 46, 'k'), (112, 47, 'k'), (101, 72, 'u'), (113, 72, 'u'), (102, 60, 'l'), (112, 60, 'l')):
         c.put(x, y, k)
     for y in range(112, 170, 10):                               # (los de la puerta los apaga el aire)
@@ -183,6 +200,8 @@ def _plan():
     for y in range(76, 105):
         c.put(x0, y, 'V')
     c.put(130, 90, 'A')
+    c.put(130, 104, 'v')                                        # la escalera de debajo del altar, del laboratorio
+    c.put(131, 104, 'v')
     for (x, y) in ((126, 85), (126, 95), (134, 84), (134, 96), (136, 90), (122, 90)):
         c.put(x, y, 'l')
     for x in range(117, 141, 3):
@@ -389,8 +408,113 @@ def _campanas():
     return c.rows()
 
 
+def _banos():
+    """El laboratorio de santos, primera planta (80×52): los Baños de Cera. Se baja por la escalera de la sacristía.
+    El rellano; la Espera, el pasillo de las celdas donde esperan los niños la noche que llegan (en una pared, sus
+    nombres); la Sala de los Baños, con las tinas y sus poleas (la Hermana Clemencia); la Despensa de la sangre de santo;
+    el Escritorio del Pontífice (la carta de Lucan); y la Bajada al Coro, con la portezuela de servicio que vuelve al
+    rellano (se abre desde abajo: atajo)."""
+    c = Canvas(80, 52, '#')
+    c.fill(1, 1, 10, 12, '.')                                   # el rellano
+    c.put(4, 1, '<')
+    c.put(5, 1, '<')
+    c.put(2, 11, 'l')
+    c.put(9, 11, 'l')
+    c.fill(11, 4, 56, 8, '.')                                   # la Espera
+    for i, x0 in enumerate(range(13, 53, 7)):
+        c.fill(x0, 10, x0 + 5, 17, '.')
+        for x in range(x0 + 1, x0 + 5):
+            c.put(x, 9, 'W')
+        c.put(x0 + 1, 16, 'E')
+        c.put(x0 + 4, 16, 'E')
+        if i == 3:                                              # la celda abierta, con los nombres en la pared
+            c.put(x0 + 2, 9, '.')
+            c.put(x0 + 3, 9, '.')
+            c.put(x0 + 2, 11, 'y')
+    c.fill(57, 1, 78, 30, '.')                                  # la Sala de los Baños
+    for x in (61, 67, 73):
+        for y in (5, 11, 17, 23):
+            c.put(x, y, 'q')
+    for (x, y) in ((58, 2), (77, 2), (58, 29), (77, 29)):
+        c.put(x, y, 'l')
+    c.fill(65, 31, 68, 32, '.')
+    c.fill(57, 33, 78, 50, '.')                                 # la Despensa de la sangre de santo
+    for y in (36, 39, 42):
+        for x in range(60, 76, 2):
+            c.put(x, y, 'u')
+    c.put(60, 47, 'j')
+    c.put(61, 47, ';')
+    c.put(76, 47, ';')
+    c.fill(12, 44, 56, 48, '.')                                 # el pasillo del sur
+    c.fill(14, 21, 40, 40, '.')                                 # el Escritorio del Pontífice
+    c.fill(26, 41, 28, 43, '.')
+    for x in range(15, 40, 2):
+        c.put(x, 22, 'B')
+    for (x, y) in ((20, 28), (21, 28), (32, 28), (33, 28), (20, 34), (21, 34)):
+        c.put(x, y, 't')
+    c.put(27, 31, 'p')                                          # la carta de Lucan
+    c.put(15, 39, 'l')
+    c.put(39, 39, 'l')
+    c.fill(1, 40, 11, 50, '.')                                  # la Bajada
+    c.put(3, 50, '>')
+    c.put(4, 50, '>')
+    c.fill(4, 14, 6, 39, '.')                                   # el pasadizo de servicio, con su portezuela
+    for x in (4, 5, 6):
+        c.put(x, 13, '$')
+    for (x, y, k) in ((20, 6, '1'), (38, 7, '1'), (50, 5, '2'), (62, 14, '3'), (74, 26, '3'), (67, 20, '8'), (64, 40, '1'),
+                      (72, 45, '2'), (40, 46, '4'), (27, 36, '5'), (8, 46, '1')):
+        c.put(x, y, k)
+    return c.rows()
+
+
+def _coro():
+    """El laboratorio de santos, abajo (84×56): el Coro de Cera. Una sala redonda con cientos de santos de cera de pie,
+    en dos filas, mirando hacia arriba, hacia el altar de la Santa; entre ellos, Tilo y el molde roto de Ébano. Al
+    este, la escalera que sube al presbiterio, con su gracia. Al sur, el Pasadizo de los Viejos, por donde Lázaro se
+    lleva al osario los santos que ya no cantan; su reja se abre desde este lado (atajo a la Necrópolis)."""
+    c = Canvas(84, 56, '#')
+    c.fill(1, 1, 14, 26, '.')                                   # la llegada
+    c.put(3, 1, '<')
+    c.put(4, 1, '<')
+    c.put(2, 25, 'l')
+    c.put(13, 25, 'l')
+    c.fill(15, 20, 19, 24, '.')
+    c.ellipse(42, 22, 24, 17, '.', over='#')                    # el Coro de Cera
+    import math
+    for (rx, ry, n) in ((21, 14.5, 40), (13, 8.5, 24)):
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            x, y = int(round(42 + rx * math.cos(a))), int(round(22 + ry * math.sin(a)))
+            if c.get(x, y) == '.' and not (abs(y - 22) <= 3 and (x < 30 or x > 54)) and not (abs(x - 42) <= 3 and y > 30):
+                c.put(x, y, 'Z')
+    c.put(42, 22, 'A')                                          # el altar de cera
+    for (x, y) in ((39, 20), (45, 20), (39, 24), (45, 24)):
+        c.put(x, y, 'l')
+    c.put(31, 9, 'r')                                           # Tilo
+    c.put(34, 8, 'e')                                           # el molde roto de Ébano
+    c.fill(64, 20, 68, 24, '.')
+    c.fill(67, 14, 82, 30, '.')                                 # la escalera de la Santa, con su gracia
+    c.put(81, 21, '^')
+    c.put(81, 22, '^')
+    c.put(73, 22, 'G')
+    c.put(68, 15, 'l')
+    c.put(68, 29, 'l')
+    c.fill(40, 38, 44, 43, '.')                                 # el Pasadizo de los Viejos
+    c.fill(2, 44, 81, 49, '.')
+    for (x, y) in ((22, 46), (38, 47), (60, 46), (74, 47)):
+        c.put(x, y, 'i')
+    for y in range(44, 50):
+        c.put(10, y, 'X')                                       # la reja del osario
+    c.put(3, 46, '{')
+    c.put(3, 47, '{')
+    for (x, y, k) in ((6, 8, '1'), (10, 18, '1'), (30, 16, '6'), (54, 16, '6'), (36, 32, '6'), (50, 31, '6'), (42, 12, '4'),
+                      (42, 33, '4'), (26, 24, '5'), (30, 46, '2'), (56, 47, '2'), (70, 46, '1')):
+        c.put(x, y, k)
+    return c.rows()
+
+
 PLAN, HEIGHT = _plan()
-FLOOR_PLANS = {'ct_cuerdas': _cuerdas(), 'ct_campanas': _campanas()}
+FLOOR_PLANS = {'ct_cuerdas': _cuerdas(), 'ct_campanas': _campanas(), 'ct_banos': _banos(), 'ct_coro': _coro()}
 
 
 def _ground(rows):
@@ -418,8 +542,8 @@ GROUND = _ground(PLAN)
 def register():
     """Da de alta las plantas del Campanario, sus escaleras y cómo se unen (plantas.py). La llama planos.py."""
     import plantas
-    for k, name, amb in FLOOR_DEFS:
-        plantas.floor(k, name, k, amb=amb, above=SURFACE, region=0)
+    for k, name, amb, grace in FLOOR_DEFS:
+        plantas.floor(k, name, k, amb=amb, above=SURFACE, region=0, grace=grace)
     for (sec, ch, kind, out) in STAIRS:
         plantas.stairs(sec, ch, kind, out)
     for (a, ca), (b, cb) in LINKS:
@@ -428,6 +552,9 @@ def register():
 
 # ------------------------------------------------------------ en el mundo
 def plan_of(section):
+    if section == OSARIO:
+        import planos
+        return planos.PLANOS[OSARIO]
     return PLAN if section == SURFACE else FLOOR_PLANS[section]
 
 
@@ -481,10 +608,17 @@ def door_px(k):
     return px(DOORS[k], (SURFACE,))
 
 
+def door_tiles(k):
+    if k in DOORS:
+        return tiles(DOORS[k], (SURFACE,))
+    sec, ch, _side = FLOOR_DOORS[k]
+    return tiles(ch, (sec,))
+
+
 def cells(opened):
     """La capa 'catedral' de BigMap.over: las puertas abiertas quedan como suelo limpio."""
     from data import T_FLOOR
-    return {t: (T_FLOOR, 0) for d in opened if d in DOORS for t in tiles(DOORS[d], (SURFACE,))}
+    return {t: (T_FLOOR, 0) for d in opened if d in DOORS or d in FLOOR_DOORS for t in door_tiles(d)}
 
 
 def garrison():
@@ -542,5 +676,34 @@ LOOK = {
                'cantan los niños.'),
     'campanas': ('Las campanas', 'Cinco campanas de bronce. En cada una, un nombre de niño grabado, y una fecha. Tocan a '
                  'misa cada vez que sube una barca: así sabe la Madre que llegan voces nuevas.'),
+    # el laboratorio de santos (II-e2)
+    'nombres': ('La pared de la celda', 'A la altura de un niño, nombres rayados con una uña o con la punta de una vela. '
+                'Muchos. Los de abajo, casi borrados: «Ébano», «Tilo», y debajo, de la misma mano, «recuerda». Los de '
+                'arriba, nuevos: «Tomé», «Garza». Al lado de «Garza» alguien escribió «mañana» y luego lo tachó.'),
+    'tinas': ('Una tina de cera', 'Una tina de cobre llena de cera blanca, caliente, sobre las brasas. Encima, una polea '
+              'con un arnés de cuero pequeño. En el borde hay rayas hechas a cuchillo, una por baño. Esta tiene treinta y '
+              'una.'),
+    'sangre': ('Los barriles de la despensa', 'Barriles con la llama de la Iglesia y una etiqueta: «Sangre de santo. De '
+               'los Hermanos Sanguijuela. Para la cera». La sangre de los que no cantaban, sacada a peso por las '
+               'sanguijuelas de Senén. Con ella la cera no se enfría.'),
+    'lucan': ('Una carta con el sello del Pontífice', '«Hermana Clemencia: el Resquicio de la Madre no se aquieta con '
+              'oraciones. Se aquieta con voces. Que sean niños, que canten afinado y que no hayan conocido otra madre. La '
+              'cera guarda la voz cuando el cuerpo ya no puede. Cuando la Madre esté llena, la subiremos a Solmeria, y el '
+              'Rey nos dará las gracias. Lucan, Pontífice de la Llama Velada.»'),
+    'tilo': ('Un santo de cera viejo', 'Más viejo que los otros, amarillento y agrietado. En el pie, casi borrado: «Tilo, '
+             'de los Descendientes». Lleva atada a la muñeca una cinta descolorida, de las del Árbol Hueco. Si acercas la '
+             'oreja, por dentro, muy bajito, alguien tararea.'),
+    'hueco': ('Un molde roto', 'Rajado de arriba abajo, abierto y vacío. Por dentro se ve la forma de una niña con las '
+              'manos juntas, y arañazos en la cera, de dentro hacia fuera. En el pie: «Ébano, de los Descendientes». '
+              'Debajo, con otra letra: «Se rajó. Que no se repita».'),
+    'viejos': ('Un carro del pasadizo', 'Santos de cera viejos, amarillos y rajados, tumbados unos encima de otros como '
+               'leña. Una etiqueta atada a la vara: «Para el Hermano Lázaro, al osario. Ya no cantan».'),
+    'coro': ('El Coro de Cera', 'Un altar de cera en medio de la sala y, alrededor, en dos filas, de pie, cientos de '
+             'santos del tamaño de un niño. Todos miran hacia arriba, hacia donde está la Madre. Se oye cantar, muy '
+             'bajito, sin que se mueva ninguna boca.'),
+    'servicio': ('La portezuela de servicio', 'Una portezuela de hierro con el cerrojo echado por el otro lado. Por la '
+                 'rendija sube el calor de las tinas.'),
+    'osario': ('La reja del pasadizo', 'Una reja con el pasador echado por el otro lado. Al fondo, un pasadizo largo con '
+               'carros, y un olor a cera vieja. Por aquí bajan los santos que ya no cantan.'),
 }
 GOAL = 'Sube a la Catedral de la Llama Velada'

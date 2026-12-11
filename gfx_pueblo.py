@@ -4,7 +4,8 @@ tablones, yunques, huertos de hierbas y bancales. Se dibujan como la decoración
 import pygame
 from data import (D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_BENCH, D_SIGN,
                   D_ANVIL, D_HERBS, D_CROPS, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS, D_BED, D_TABLE, D_HEARTH, D_SHELF,
-                  D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH, D_BOAT, D_STAKE, D_WAX, D_CANDLES, D_ORGAN, D_BELL)
+                  D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH, D_BOAT, D_STAKE, D_WAX, D_CANDLES, D_ORGAN, D_BELL,
+                  D_VAT, D_MOLD)
 import math
 import random
 from gfx import shade
@@ -31,7 +32,7 @@ def prop(d, r, v):
          D_CROPS: _crops, D_FOUNTAIN: _fountain, D_DUMMY: _dummy, D_RACK: _rack, D_JARS: _jars,
          D_BED: _bed, D_TABLE: _table, D_HEARTH: _hearth, D_SHELF: _shelf, D_PEDESTAL: _pedestal, D_ALTAR: _altar,
          D_PORTCULLIS: _portcullis, D_GALLOWS: _gallows, D_LEVER: _lever, D_BARS: _bars, D_PERCH: _perch,
-         D_BOAT: _boat, D_STAKE: _stake, D_WAX: _wax, D_CANDLES: _candles, D_ORGAN: _organ, D_BELL: _bell}[d]
+         D_BOAT: _boat, D_STAKE: _stake, D_WAX: _wax, D_CANDLES: _candles, D_ORGAN: _organ, D_BELL: _bell, D_VAT: _vat, D_MOLD: _mold}[d]
     return f(r, v)
 
 
@@ -810,4 +811,60 @@ def _bell(r, v):
     pygame.draw.ellipse(s, shade(bronze, 0.55), (ax - 18, ay - 44, 36, 8))
     pygame.draw.circle(s, (60, 50, 40), (ax, ay - 37), 3)                              # el badajo
     pygame.draw.line(s, (196, 180, 140), (ax + 16, ay - 52), (ax + 16, ay), 1)          # la cuerda
+    return ([(s, False)], ax, ay)
+
+
+def _vat(r, v):
+    """Una tina de cera del laboratorio de santos (II-e2): de cobre, sobre las brasas, llena de cera blanca que humea.
+    Encima, una viga con su polea y una cuerda con un arnés pequeño: así bajan a los niños al baño."""
+    W_, H_ = 64, 104
+    ax, ay = 32, 96
+    s = _surf(W_, H_)
+    rr = random.Random(v * 17 + 3)
+    _shadow(s, ax + 3, ay, 56, 12)
+    pygame.draw.ellipse(s, (60, 30, 20), (ax - 24, ay - 10, 48, 12))                  # las brasas
+    for i in range(6):
+        pygame.draw.circle(s, (255, 120 + rr.randint(0, 60), 40), (ax - 18 + rr.randint(0, 36), ay - 4 + rr.randint(-2, 2)), 2)
+    cop = (170, 96, 56)
+    pygame.draw.polygon(s, cop, [(ax - 24, ay - 34), (ax + 24, ay - 34), (ax + 20, ay - 8), (ax - 20, ay - 8)])
+    pygame.draw.polygon(s, shade(cop, 0.7), [(ax + 6, ay - 34), (ax + 24, ay - 34), (ax + 20, ay - 8), (ax + 4, ay - 8)])
+    for y in (ay - 28, ay - 16):
+        pygame.draw.line(s, shade(cop, 0.55), (ax - 23, y), (ax + 23, y), 2)          # los aros
+    pygame.draw.ellipse(s, shade(cop, 0.6), (ax - 25, ay - 40, 50, 13))
+    pygame.draw.ellipse(s, WAX, (ax - 22, ay - 38, 44, 9))                             # la cera
+    pygame.draw.ellipse(s, shade(WAX, 1.06), (ax - 12, ay - 37, 16, 4))
+    for x in (ax - 26, ax + 24):
+        pygame.draw.rect(s, WOOD_D, (x, ay - 98, 3, 66))                              # los postes y la viga
+    pygame.draw.rect(s, WOOD, (ax - 28, ay - 100, 56, 5))
+    pygame.draw.circle(s, (90, 86, 82), (ax, ay - 92), 4)                              # la polea
+    pygame.draw.line(s, (196, 180, 140), (ax + 3, ay - 92), (ax + 3, ay - 56), 1)      # la cuerda
+    pygame.draw.line(s, (196, 180, 140), (ax - 3, ay - 92), (ax - 12, ay - 95), 1)
+    pygame.draw.rect(s, (110, 80, 54), (ax - 3, ay - 58, 12, 4))                       # el arnés, pequeño
+    pygame.draw.line(s, (110, 80, 54), (ax - 2, ay - 54), (ax - 4, ay - 48), 2)
+    pygame.draw.line(s, (110, 80, 54), (ax + 8, ay - 54), (ax + 10, ay - 48), 2)
+    for i in range(3):                                                                 # el vapor
+        x = ax - 10 + i * 10
+        pygame.draw.circle(s, (220, 214, 200, 70), (x, ay - 46 - (v + i * 5) % 8), 4)
+    return ([(s, False)], ax, ay)
+
+
+def _mold(r, v):
+    """Un molde de cera roto (II-e2), del tamaño de un niño de pie: la cáscara rajada de arriba abajo y abierta, vacía.
+    Por dentro se ve la forma de la que estuvo: las manos juntas, la cara. De aquí salió Ébano."""
+    W_, H_ = 44, 84
+    ax, ay = 22, 76
+    s = _surf(W_, H_)
+    _shadow(s, ax + 2, ay, 32, 8)
+    pygame.draw.ellipse(s, shade(WAX, 0.86), (ax - 16, ay - 6, 32, 9))
+    dark = (66, 52, 46)
+    pygame.draw.polygon(s, WAX, [(ax - 13, ay - 3), (ax - 12, ay - 40), (ax - 7, ay - 56), (ax - 2, ay - 58), (ax - 3, ay - 30),
+                                 (ax - 1, ay - 3)])                                     # la mitad izquierda
+    pygame.draw.polygon(s, shade(WAX, 0.8), [(ax + 13, ay - 3), (ax + 12, ay - 38), (ax + 8, ay - 54), (ax + 3, ay - 57),
+                                             (ax + 4, ay - 28), (ax + 2, ay - 3)])      # la derecha, abierta
+    pygame.draw.polygon(s, dark, [(ax - 1, ay - 4), (ax - 2, ay - 30), (ax - 1, ay - 56), (ax + 3, ay - 55), (ax + 4, ay - 28),
+                                  (ax + 2, ay - 4)])                                    # el hueco de dentro
+    pygame.draw.circle(s, shade(dark, 1.4), (ax + 1, ay - 49), 3)                      # la forma de la cara
+    pygame.draw.ellipse(s, shade(dark, 1.4), (ax - 1, ay - 33, 4, 4))                  # y de las manos
+    for (x0, y0, x1, y1) in ((ax - 2, ay - 58, ax - 6, ay - 63), (ax + 3, ay - 57, ax + 6, ay - 61)):
+        pygame.draw.line(s, shade(WAX, 0.7), (x0, y0), (x1, y1), 2)                    # las grietas de arriba
     return ([(s, False)], ax, ay)

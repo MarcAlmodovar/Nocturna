@@ -325,6 +325,8 @@ class Terrain:
                             lights.append((tx * TILE + 16, ty * TILE - 26, 120, (255, 200, 120)))
                         elif d == D_WAX:
                             lights.append((tx * TILE + 17, ty * TILE - 14, 46, (255, 214, 140)))
+                        elif d == D_VAT:
+                            lights.append((tx * TILE + 16, ty * TILE + 2, 110, (255, 150, 70)))
                         elif d == D_CAMPFIRE:
                             fires.append((tx * TILE + 16, ty * TILE + 16))
         self._live = None
@@ -1216,6 +1218,7 @@ HUMAN_STYLES = {
     # la Catedral grande: los Hermanos de la Llama (hábito pardo y tonsura) y el Cerero Mayor (delantal de cuero con cera)
     'hermano_llama': dict(helm='calvo', robe=True, sash=(186, 46, 40)),
     'cerero': dict(helm='calvo', robe=True, shield=False, cape=None, sash=(232, 220, 190)),
+    'banera': dict(helm='capucha', robe=True, cape=(232, 220, 190), sash=(150, 96, 56)),
 }
 
 

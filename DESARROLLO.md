@@ -122,7 +122,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
      - ✔ (falta que lo pruebe el usuario) **La Catedral como escenario entero** (decisión del usuario del 2026-12-11:
        unos 30 minutos; `CATEDRAL.md`): 240×180, Atrio → Cementerio → Claustro → Cerería → Campanario → Galerías Altas
        → Coro Alto → Nártex → nave, tres gracias, 40 enemigos y el Cerero Mayor.
-     - II-e2: el **laboratorio de santos** debajo (plantas), bajando por la escalera de la sacristía.
+     - ✔ (falta que lo pruebe el usuario) II-e2: el **laboratorio de santos** debajo (Baños de Cera y Coro de Cera),
+       bajando por la escalera de la sacristía, con la Hermana Clemencia, Tilo, el molde de Ébano y el pasadizo al
+       Osario de Lázaro.
      - II-e3: **Madre Ilse, la Santa de Cera** (jefe 11) en el presbiterio, con su escena y lo que deja al caer.
   6. II-f: **la decisión de Odo** tras vencer a Ilse (leer las pruebas en la plaza o huir) y **Aldren te cuenta tu
      origen** junto a su hoguera.
@@ -358,6 +360,29 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-11** — **Acto II, II-e2: el laboratorio de santos, bajo la Catedral** (el usuario: «Continúa»; el detalle, en
+  `CATEDRAL.md`).
+  - **Dos plantas** bajo la sacristía (`catedral.py`: `ct_banos`, `ct_coro`).
+    - **Los Baños de Cera**: la Espera, con las celdas y los nombres de los niños en la pared; la Sala de los Baños, con
+      doce tinas; la Despensa de la «sangre de santo»; el Escritorio del Pontífice, con la carta de Lucan; y la Bajada.
+    - **El Coro de Cera**: una sala redonda con dos filas de santos; Tilo, que aún tararea, y el molde roto de Ébano; la
+      escalera de la Santa con gracia («Bajo el Altar de la Santa»), que sube al presbiterio por debajo del altar; y el
+      Pasadizo de los Viejos.
+  - **Dos atajos de un solo lado** (`catedral.FLOOR_DOORS`):
+    - la portezuela de servicio, de la Bajada al rellano de la sacristía;
+    - la reja del Pasadizo de los Viejos. Su escalera sale **al Osario de Lázaro**, en la Necrópolis: ahora tiene
+      escalera en su plano, y `plantas` admite sitios como lado de una escalera.
+  - **Enemigos y piezas nuevas**:
+    - la élite **Hermana Clemencia, la de los Baños** (`banera`), y 23 enemigos más en el laboratorio (63 en toda la
+      Catedral);
+    - dos piezas: **la tina de cera** con su polea (`D_VAT`, da luz) y **el molde roto** (`D_MOLD`).
+  - **Ocho cosas nuevas que mirar**: los nombres, la tina, la sangre, la carta de Lucan, Tilo, el molde, los carros de
+    los viejos y el Coro.
+  - **Diario**: misión «Bajo la Catedral» (de Bastian a Ilse; `ct:` en las condiciones). El rombo lleva por la sacristía
+    a la escalera de la Santa.
+  - `t_catedral` lo comprueba todo: las escaleras, los atajos de un solo lado, que se llega a todo andando, la gracia,
+    Clemencia y lo que se mira.
 
 - **2026-12-11** — **La Catedral de la Llama Velada, escenario entero** (decisión del usuario: «que los castillos sean
   escenarios enteros, que sean gigantes», unos 30 minutos la primera vez; el diseño y el porqué, en **`CATEDRAL.md`**, y

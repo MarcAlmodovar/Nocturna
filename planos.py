@@ -526,7 +526,11 @@ LOCAL['catedral'] = {
     'H': (None, D_HEARTH), ';': (None, D_JARS), '&': (None, D_RACK), 'o': (None, D_WELL), 'T': (None, D_DEADTREE),
     'f': (None, D_FLOWERS), 'x': (None, D_TOMB), 'b': (None, D_BONES), 'K': (None, D_STAKE), 'c': (None, D_CART),
     'G': (T_FLOOR, 0), '1': (None, 0), '2': (None, 0), '3': (None, 0), '4': (None, 0), '5': (None, 0), '6': (None, 0),
-    '7': (None, 0)}
+    '7': (None, 0), '8': (None, 0),
+    # el laboratorio de santos (II-e2): las tinas, los barriles de sangre, los nombres de la celda, la carta de Lucan,
+    # Tilo, el molde de Ébano, los carros de los viejos, la reja del osario y la portezuela de servicio
+    'q': (None, D_VAT), 'j': (None, D_BARREL), 'y': (T_FLOOR, 0), 'p': (None, D_TABLE), 'r': (None, D_WAX),
+    'e': (None, D_MOLD), 'i': (None, D_CART), 'X': (T_FLOOR, D_BARS), '$': (T_FLOOR, D_BARS), ';': (None, D_JARS)}
 HEIGHTS['catedral'] = _ca.HEIGHT
 ZTIGHT.add('catedral')                  # su roca es su borde (mundo.zcover): no se rodea por fuera
 GROUND['catedral'] = _ca.GROUND

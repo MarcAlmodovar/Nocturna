@@ -89,6 +89,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
      planos, cámara que se mueve, luz, música propia).
   5. ✔ (falta que lo pruebe el usuario) La casa a **Arena Eterna** (la escritura con el lacre de brezo de Remedios).
      Novios y boda, cuando se llegue a esa ciudad (Acto III).
+     Más adelante (2026-12-11): **Ébano se muda a tu casa** si le haces su cuarto; **NPCs con oficio** (herreros,
+     vendedores…) que invitas a vivir contigo; **noviazgo y boda** con los que viven en tu casa (si los tratas bien y
+     decoras su cuarto), con ventajas.
   6. Batería completa y prueba, y vuelta al Acto II (II-c).
 
 - **Acto II, «La Llama Velada» (H6), acordado con el usuario el 2026-12-10** («continua»), en este orden:
@@ -134,6 +137,24 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   laboratorio de santos va bajo la Catedral; la decisión de Odo llega tras vencer a Ilse.
 - Planes para más adelante (2026-12-10): amistad con los NPCs, noviazgo y boda, y elegir el género del personaje (se
   hará junto con la amistad y el romance, para que encajen los pronombres y las frases de los NPCs).
+- 2026-12-11, **la casa como hogar de los NPCs** (para cuando se llegue a Arena Eterna y a la casa):
+  - **Ébano está en Brezal de forma provisional.** Cuando avance la historia y tengas la casa, puede **vivir en tu
+    casa** si le construyes **un cuarto hecho para ella**.
+  - Habrá **NPCs con oficio**: herreros y herreras, vendedores y vendedoras… Cada uno con sus cosas (lo que vende,
+    lo que hace, su historia), y **puedes invitarlos a vivir en tu casa**.
+  - **Noviazgo con los NPCs**: Ébano, la herrera, alguna vendedora y, en general, los que invites a tu casa, **si los
+    tratas bien o les decoras bien su cuarto**. Después, **boda**. Ser pareja y casarte **da ventajas**.
+  - Respuestas del usuario (2026-12-11):
+    - **Ventajas** de la pareja y la boda:
+      - **según su oficio**: Ébano te sube de nivel más barato, la herrera refuerza mejor tus armas, la vendedora te
+        guarda cosas raras y te hace descuento;
+      - **regalos y cuidados**: te deja algo en casa cada día (frascos, comida que cura, materiales);
+      - **una bendición para siempre**: un poco más de vida, aguante o algún atributo mientras dure.
+    - **Parejas:** de normal, **una sola**. Una **misión secundaria difícil y larga** permite tener **varias a la
+      vez**.
+    - **Mudanza:** el NPC que invitas **se lleva su taller o su tienda** al cuarto que le construyes. En su ciudad queda
+      su sitio vacío, y los vecinos lo comentan.
+    - **Género:** los NPCs con los que se puede tener pareja **aceptan a tu personaje sea del género que sea**.
 
 - Modo historia: ver `HISTORIA.md` (decisiones del 2026-12-06: mapa fijo enorme de ~15 min a caballo, ciudades con NPCs
   amistosos, casa por módulos tipo Tears of the Kingdom, niveles y atributos, runas perdidas al morir, cooperativo,

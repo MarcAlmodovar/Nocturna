@@ -1147,6 +1147,9 @@ HUMAN_STYLES = {
     'templario': dict(helm='yelmo', pauldron=True, cape=(230, 220, 200), sash=(200, 40, 40)),
     'danzarin': dict(helm='turbante', scarf=(240, 200, 120), cape=None),
     'inquisidor': dict(helm='mitra', robe=True, cape=(150, 30, 30)),
+    # II-c: los penitentes de la Llama Velada (data.py): hábito blanco con capucha y la faja roja de la llama
+    'penitente': dict(helm='capucha', robe=True, shield=True, cape=(226, 218, 198), sash=(186, 46, 40)),
+    'penitente_ballestero': dict(helm='capucha', quiver=True, cape=(226, 218, 198), sash=(186, 46, 40)),
 }
 
 

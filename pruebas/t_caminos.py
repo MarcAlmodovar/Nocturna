@@ -101,7 +101,8 @@ assert not pb['ids']
 # 7) los viajeros del cliente: andan por su camino aunque estén lejos, y se puede hablar con ellos
 vs = {n['k']: n for n in cl.vc_all() if n.get('road')}
 print('viajeros', sorted(vs))
-assert len(vs) == 6
+assert len(vs) == 8          # los 6 del Acto I y Casta y Cirilo en la Ciénaga (II-c)
+assert vs['casta']['x'] and vs['cirilo']['x']
 n = vs['fermin']
 a = (n['x'], n['y'])
 run(3)

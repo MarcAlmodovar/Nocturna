@@ -894,6 +894,13 @@ ENEMIES['gris_montero'] = _gris('ballestero', n='Ilario, el montero mayor', col=
 # 2026-12-09, paso 5: los cazarrecompensas del Acto I (server_story.PACKS): el Rey paga por tu cabeza desde la Cosecha
 ENEMIES['cazarrecompensas'] = _gris('espadachin', n='Cazarrecompensas', col=(110, 84, 62), col2=(170, 60, 50), runes=34)
 ENEMIES['cazarrecompensas_arco'] = _gris('arquero', n='Cazarrecompensas con arco', col=(96, 88, 64), col2=(170, 60, 50), runes=26)
+# II-c (2026-12-11): los penitentes de la Llama Velada, la tropa de la Iglesia: hábito blanco con la llama roja en el pecho.
+# Cobran el diezmo de cera, guardan los caminos de la Ciénaga y, desde que huyó el Hermano Odo, lo buscan (y en II-e, la
+# Catedral).
+ENEMIES['llama_penitente'] = _gris('guardia_norte', n='Penitente de la Llama Velada', col=(214, 206, 186), col2=(186, 46, 40),
+                                   style='penitente', hp=130, dmg=16, runes=52)
+ENEMIES['llama_ballestero'] = _gris('ballestero', n='Ballestero de la Llama Velada', col=(206, 198, 178), col2=(186, 46, 40),
+                                    style='penitente_ballestero', runes=44)
 # 2026-12-09, paso 5: la fauna que huye (server_fauna.py). ai 'flee': no atacan; fear = a qué distancia se asustan;
 # meat = carne que dejan al cazarlos. Dibujo: gfx34.draw_critter (style). La cierva no lleva cuerna: col2 = col.
 _FAUNA = dict(dmg=0, ai='flee', shape='quad', rng=0, cd=99.0, wu=0.0)

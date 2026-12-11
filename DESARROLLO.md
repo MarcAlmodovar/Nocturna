@@ -99,7 +99,7 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
      Palafitos que la Iglesia se llevaba («los que cantan bien»). Te pide ayuda: misión en el Diario. Los Palafitos con
      su historia.
   2. ✔ (falta que lo pruebe el usuario) II-b: el Camino de la Ciénaga y **los Hermanos Sanguijuela** (jefe 7).
-  3. II-c: la Ciénaga llena de sitios con historia, ecos y vida (como el Acto I).
+  3. ✔ (falta que lo pruebe el usuario) II-c: la Ciénaga llena de sitios con historia, ecos y vida (como el Acto I).
   4. II-d: la Necrópolis y **Osric, el Sepulturero Mayor** (jefe 9) en sus puertas.
   5. II-e: la Catedral de la Llama Velada: **Bastian, el Inquisidor** (jefe 10) en la nave, el **laboratorio de santos
      bajo la Catedral** (plantas, como los calabozos del Castillo) y **Madre Ilse, la Santa de Cera** (jefe 11).
@@ -313,6 +313,35 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-11** — **Acto II, II-c: la Ciénaga, con sus sitios, ecos y vida** (el usuario: «si, continua con el II-c»).
+  - **Cinco sitios con su historia** (`sitios.py`, leyenda propia de la Ciénaga: agua, juncos, tablas, estacas):
+    - **El Islote de los Herejes**: monjes que huyeron de la Catedral cuando oyeron cantar a la cera. Tres herejes (los del
+      grupo `c_herejes`, ahora aquí). Se mira el sermón del Hermano Teodulfo, que fue cantor, y los hábitos quemados.
+    - **El Campanario del Arrabal**, junto a la Ciudad hundida: el agua subió en una noche; tres ahogados. La campana
+      («Que el agua obedezca a la Reina»), las rayas de las horas en la puerta y un cimiento que es una piedra de los
+      Primeros puesta del revés.
+    - **El Árbol de los Zuecos**, frente a los Palafitos: cuando las barcas se llevan a un niño, su madre cuelga aquí sus
+      zuecos (los de Garza y Pardal, tachados). Una cinta de lana nueva con «Tilo» y «Ébano» y «recuerda». El árbol se
+      dibuja muerto y con los zuecos colgando (`gfx34._zuecos`).
+    - **La Choza de la Bruja de los Juncos**: vende remedios a los Palafitos y a los barqueros de la Catedral; su recetario
+      («para que un niño no llore en la barca… La Madre ya no quiere que duerman: quiere que canten»). La bruja y sus dos
+      limos (antes el grupo `c_bruja`).
+    - **La Garita del Diezmo de Cera**, en el camino: la Iglesia cobra cuarenta velas por casa cada luna nueva; quien no
+      llega, paga en cantores. El libro del diezmo y el cartel que busca al Hermano Odo. La guardan los **penitentes de
+      la Llama Velada** (`data.py`: `llama_penitente`, `llama_ballestero`; hábito blanco, capucha roja), la tropa de la
+      Iglesia que saldrá también en la Catedral.
+  - **Tres ecos** (`ecos.py`): «Recuerda» (Mirla y Junco, de niños, atan la cinta por Ébano y Tilo), «Treinta y siete»
+    (a Casta le faltan tres velas y se llevan a su hija Alondra, que canta para que no le hagan daño a su madre) y
+    «Maestro» (el Hermano Teodulfo oye a Tilo cantar dentro de la pared de cera; esa noche se van doce monjes).
+  - **Escritos** (`escritos.py`): el cimiento del Campanario (Mirla lo traduce: «Debajo duerme el agua. Quien levante esta
+    piedra, que sepa nadar») y dos libros para la estantería de la casa: el libro del diezmo y el recetario de la bruja.
+  - **Vida en el camino** (`vecinos.VIAJEROS`): **Casta**, que anda cada día hasta la garita a preguntar por Alondra, y el
+    **Hermano Cirilo, el cerero**, que sube la cera del diezmo a la Catedral, fue amigo de Odo y no baja al sótano. Con
+    sus caras. Sin fauna nueva (la Ciénaga ya tiene sapos, sanguijuelas y mosquitos; nada de relleno).
+  - **Arreglado:** Ébano decía que Junco no salió de la cera, pero Junco es el herbolario de los caminos. Ahora: a Tilo
+    también se lo llevaron las barcas, y no salió.
+  - `mundo.VERSION` 19. **Pruebas:** `t_sitios` (16 sitios), `t_ecos` (9), `t_escritos` (los dos libros nuevos),
+    `t_caminos` (8 viajeros), `t_caras`.
 - **2026-12-10** — **Mundo lineal, paso 5: la casa, a Arena Eterna** (el usuario: «continua»; su decisión: «que siga el
   sistema de construir tu casa en una ciudad intermedia del juego»).
   - **Fuera la casita de Brezal y la casa del Puerto.** Remedios ya no vende: el terreno de la valla era de los Ferrán
@@ -372,7 +401,8 @@ Tanda 3:
     a la Santa» y la metieron en la cera bajo la Catedral; la cera le selló los ojos. Una noche se rajó y echó a andar.
     Mirla la encontró en la linde de la Ciénaga y la esconde desde entonces en Brezal. No ve, pero oye los Resquicios:
     si les canta su trozo de la canción del dios muerto, despiertan (subir de nivel). Viste de luto por los que siguen
-    en la cera. Junco y Tilo no salieron.
+    en la cera. A Tilo también se lo llevaron las barcas, y no salió (Junco sigue vivo: es el herbolario de los
+    caminos de los Descendientes).
   - **Su casa:** la casa de las velas, detrás del huerto de Mirla, junto al camino del norte (`pueblos._brezal`). Ella
     está al fondo, entre velas encendidas que dan luz (`client_ebano.CANDLES`).
   - **Su muñeco y su cara:** vestido de luto con una cinta granate, velo de encaje negro y la máscara de cera sobre los

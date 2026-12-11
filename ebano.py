@@ -56,7 +56,8 @@ VECINO = dict(
         'palafitos': ['Así que ya lo sabes. Los niños de la cera. Yo estuve dentro. Una noche la cera se rajó y eché a '
                       'andar. No he parado desde entonces.',
                       'La cera me selló los ojos. No veo. Pero oigo los Resquicios, las velas... y a ti.',
-                      'Mi nombre está en el Árbol Hueco, con el de Mirla. Éramos cuatro. Junco y Tilo no salieron.'],
+                      'Mi nombre está en el Árbol Hueco, con el de Mirla y el de Junco. Éramos cuatro. A Tilo también se lo llevaron las '
+                      'barcas. Él no salió.'],
         'camino': ['Las barcas blancas... Las oía llegar desde dentro de la cera: el agua contra la madera, y luego '
                    'alguien que lloraba.'],
         'barcas': ['¿Los Sanguijuela? Me acuerdo del garfio. Y de las manos frías del otro. Gracias.'],

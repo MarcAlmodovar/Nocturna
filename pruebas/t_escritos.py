@@ -68,6 +68,7 @@ assert len(said) == n and all(v == 't' for v in cl.es_state().values())
 assert not cl.es_mirla()                      # ya no queda nada: se abre su menú de siempre
 # 3) los libros se guardan al leerlos (en los sitios y en el castillo)
 leer('atalaya_brezo', '1'); leer('cabana_monteros', '1')
+leer('garita_diezmo', '1'); leer('choza_bruja', '1')          # II-c
 cl.es_cg_text('libro'); cl.es_cg_text('cartas'); cl.es_cg_text('carro')
 print('libros', cl.es_books())
 assert sorted(cl.es_books()) == sorted(ES.LIBROS)

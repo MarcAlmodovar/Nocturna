@@ -24,6 +24,12 @@ MURALES = {
         'Mi nombre está, ¿lo viste? Tenía seis años y una letra horrible.',
         'Las arañas llegaron el año que la Guardia vino a por los niños de la aldea. Dicen que fue casualidad. En el '
         'bosque no hay casualidades: hay alguien que no quiere que recordemos.']),
+    # II-c: la piedra de los Primeros del Campanario del Arrabal, puesta de cimiento y del revés
+    'cimiento': ('campanario_arrabal', '3', 'El cimiento del Campanario', [
+        'Dice: «Debajo duerme el agua. Quien levante esta piedra, que sepa nadar». Y los de la Ciudad hundida la pusieron '
+        'de cimiento de un campanario, del revés. Les sobraba piedra y les faltaba leer.',
+        'Los Primeros no ponían piedras de adorno. Si avisaban del agua es que el agua ya les había hecho algo antes. La '
+        'Ciénaga entera es lo que quedó de no hacerles caso.']),
 }
 
 # clave: (sitio o 'cg:<texto de castillo.LOOK>', marca, título); el texto es el de lo que se mira
@@ -32,4 +38,7 @@ LIBROS = {
     'piezas': ('cabana_monteros', '1', 'El libro de piezas de los monteros'),
     'cosecha': ('cg:libro', None, 'El Libro de la Cosecha'),
     'cartas': ('cg:cartas', None, 'Las cartas de la castellana'),
+    # II-c: los de la Ciénaga
+    'diezmo': ('garita_diezmo', '1', 'El libro del diezmo de cera'),
+    'recetario': ('choza_bruja', '1', 'El recetario de la bruja de los juncos'),
 }

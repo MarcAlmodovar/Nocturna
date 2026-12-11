@@ -11,7 +11,7 @@ Leyenda propia de estos planos (además de la de planos.py):
 """
 from data import (T_FLOOR, D_GALLOWS, D_CART, D_BARS, D_RACK, D_TABLE, D_CRATES, D_BARREL, D_HAY, D_SIGN, D_BENCH, D_LAMP,
                   D_ALTAR, D_WELL, D_CROPS, D_FENCE_H, D_FENCE_V, D_LOG, D_GIANTTREE, D_BOAT, D_STAKE, D_JARS, D_REEDS,
-                  T_BRIDGE, T_SHALLOW, T_DEEP)
+                  D_HERBS, D_DEADTREE, D_RUBBLE, T_BRIDGE, T_SHALLOW, T_DEEP, T_WALL, T_ROAD)
 
 PLANS = {}
 LOCAL = {}
@@ -253,3 +253,111 @@ wwwwwwwwwwwwwwwwIwwwwwwwwwwwwwwwwwww
                   'tiza: «Niñas. No dar de comer después de oscurecer».'),
             '3': ('La barca blanca', 'Una barca larga, encalada hasta la quilla para que se vea de noche. En la proa, la '
                   'llama roja de la Iglesia. Bajo la lona huele a cera y a miedo.')})
+
+
+# =========================================================================================== Acto II, II-c: la Ciénaga
+# (2026-12-11, el usuario: «continua con el II-c»: la Ciénaga llena de sitios con historia, ecos y vida, como el Acto I.)
+# Leyenda propia (además de la común): ~ agua baja   w agua honda   = tablas   ^ juncos   Z tinajas   e hierbas colgadas
+# D árbol muerto   R escombro   I estaca   Q barca blanca   (sobre las tablas: k cajas, u barril, l farol, n banco)
+_CIENAGA = {'^': (None, D_REEDS), 'Z': (T_BRIDGE, D_JARS), 'e': (T_BRIDGE, D_HERBS), 'D': (None, D_DEADTREE),
+            'R': (None, D_RUBBLE), 'I': (T_SHALLOW, D_STAKE), 'Q': (T_DEEP, D_BOAT),
+            '1': (T_ROAD, 0), '2': (T_ROAD, 0), '3': (T_ROAD, 0)}      # lo que se mira, siempre en seco
+_SOBRE_TABLAS = {'k': (T_BRIDGE, D_CRATES), 'u': (T_BRIDGE, D_BARREL), 'l': (T_BRIDGE, D_LAMP), 'n': (T_BRIDGE, D_BENCH),
+                 '1': (T_BRIDGE, 0), '2': (T_BRIDGE, 0), '3': (T_BRIDGE, 0)}
+
+site('islote_herejes', 'El Islote de los Herejes', """
+~~~~~^~~~~~~==~~~~~~^~~~~~
+~^~~~~~ ,,,,==,,,,,, ~~~^~
+~~~~ ,,,t,,,,,,,,,t,,, ~~~
+~~~ ,,1,,,,,,F,,,,,,2,, ~~
+~~~~ ,,,k,,,,,,,,,,u,,, ~~
+~~^~~~ ,,,t,,,,,,t,,, ~~^~
+~~~~~~~^ ,,,,,,,,,, ~~~~~~
+~~^~~~~~~~~~~~~~~~~~~~^~~~
+""", 'Monjes y fieles que huyeron de la Catedral de la Llama Velada cuando oyeron cantar a la cera. Viven en los juncos, '
+     'rezan contra la Santa y no se fían de nadie: para ellos, todo el que llega viene de la Iglesia.',
+     at=(1364, 1723), kinds=['hereje', 'hereje', 'hereje'], marks=_CIENAGA, spur=(-1, -4),
+     looks={'1': ('El sermón de la tabla', 'Una tabla clavada en un poste, escrita con carbón y letra de monje: «La Santa no '
+                  'es santa. La Santa es cera. Debajo de la Catedral cantan niños que no se mueven. Yo los oí. Hermano '
+                  'Teodulfo, que fue cantor.»'),
+            '2': ('Los hábitos quemados', 'Un montón de hábitos de la Llama Velada, blancos con la llama roja en el pecho, '
+                  'quemados a medias. Al lado, cabezas de cera de las que se ponen en los altares, aplastadas a pisotones.')})
+
+site('campanario_arrabal', 'El Campanario del Arrabal', """
+~~~~~~~~^~~~~~~~~~~~~~~~
+~~R#~~~~~~~~~~~~~~#R~~~~
+~~~#~~~~~#####~~~~#~~~^~
+~^~~~~~~~#...#~~~~~~~~~~
+~~~~~R~~~#.1.#~~~R~~~~~~
+~~~~~~~~~##.##~~~~~~~~~~
+~~#R~~~~~~,2,~~~~~~#~~~~
+~~~#~~~~~~,,,~~~~~~#R~~~
+~~~~~~~3~,,,,,~~~~~~~^~~
+~~^~~~~~~~,,,~~~~~~~~~~~
+""", 'Lo que queda del arrabal de la Ciudad hundida. El agua llegó hasta aquí en una sola noche; el campanario aguantó. '
+     'Los que vivían alrededor siguen andando por sus calles, debajo del agua.',
+     at=(2230, 940), kinds=['ahogado', 'ahogado', 'ahogado'], marks=_CIENAGA, spur=(0, 5),
+     looks={'1': ('La campana', 'La campana está caída dentro del campanario, partida por la mitad. Tiene grabada una '
+                  'corona sobre las olas y unas letras: «Que el agua obedezca a la Reina».'),
+            '2': ('La puerta del campanario', 'En el quicio de la puerta, rayas hechas con cuchillo, una encima de otra, cada '
+                  'una con una hora: «a la de vísperas», «a medianoche», «al alba». La de arriba no tiene hora.'),
+            '3': ('El cimiento', 'Una piedra de los Primeros puesta de cimiento, del revés, con las letras hacia abajo. El agua '
+                  'las ha lavado tanto que se leen al tacto. Mirla sabría leerlas.')})
+
+site('arbol_zuecos', 'El Árbol de los Zuecos', """
+~~~~~~~~^~~~~~~~~~~~~
+~~^~~~~ ,,,,,,, ~~~~~
+~~~~~ ,,,,,,,,,,, ~~~
+~~~~ ,,,1,,W,,2,,, ~~
+~~~~~ ,,,,,,,,,,, ~~^
+~~^~~~~ ,,,,,,, ~~~~~
+~~~~~~~~~~==~~~~~~~~~
+~~~~~~^~~~==~~~~^~~~~
+""", 'Un árbol muerto en un islote, frente a los Palafitos. Cuando las barcas blancas se llevan a un niño que canta, su '
+     'madre cuelga aquí sus zuecos. Hay más zuecos que hojas tuvo nunca.',
+     at=(1569, 1447), marks=_CIENAGA, spur=(0, 4),
+     looks={'1': ('Los zuecos', 'Zuecos pequeños colgados de las ramas por los cordones, cientos, unos negros de años y '
+                  'otros todavía con barro. En cada uno, un nombre a punta de navaja. «Garza» está y alguien lo ha tachado. '
+                  '«Pardal», también, tachado con prisa.'),
+            '2': ('La cinta', 'Atada a la rama más baja, una cinta de lana que alguien cambia cada año: está nueva. Tiene dos '
+                  'nombres bordados, «Tilo» y «Ébano», y debajo la palabra de los Primeros que hay bajo los nombres del '
+                  'Árbol Hueco: «recuerda».')})
+
+site('choza_bruja', 'La Choza de la Bruja de los Juncos', """
+~~~~~^~~~~~~~~~~^~~~
+~~^~~~~~~~~~~~~~~~~~
+~~~~I####.####I~~~~~
+~~~~~#e.....e#~~~^~~
+~~^~~#Z.1...Z#~~~~~~
+~~~~~#Z...2.u#~~~~~~
+~~~~I###.####I~~~~~~
+~~~~~~~~==~~~~~~~~~~
+~~~^~~~~==~~~~~~^~~~
+""", 'La bruja de los juncos vende remedios a quien pague: a los de los Palafitos, para las fiebres; a los barqueros de la '
+     'Catedral, para que los niños no lloren en la barca. Cría limos en tinajas, para las pociones.',
+     at=(2060, 1063), kinds=['bruja', 'limo', 'limo'], marks=dict(_CIENAGA, **{'.': (T_BRIDGE, 0), '#': (T_WALL, 0)},
+                                                                   **_SOBRE_TABLAS), spur=(0, 6),
+     looks={'1': ('El recetario', 'Un cuaderno grasiento, con recetas y precios. «Para la fiebre del agua: corteza de sauce. '
+                  'Dos coronas.» «Para que un niño no llore en la barca: adormidera y miel, tres gotas. La Catedral paga el '
+                  'frasco a diez.» En la última hoja: «La Madre ya no quiere que duerman. Quiere que canten.»'),
+            '2': ('Las tinajas', 'Tinajas tapadas con tela atada. Dentro, algo gelatinoso y verde que se encoge cuando te '
+                  'acercas. En una tela, con tiza: «No abrir de noche: se salen».')})
+
+site('garita_diezmo', 'La Garita del Diezmo de Cera', """
+,,,,,,,,,,,,,,,,,,,,
+ ,,,,,,,,,,,,,,,,,, 
+    #####.###   s2  
+    #.J1...k#   ,   
+    #.n.....#  ,,,  
+    #u..k...#  l    
+    #########       
+""", 'La Iglesia cobra aquí el diezmo de los Palafitos: ni grano ni monedas, cera. Velas, cuarenta cada luna nueva. Quien '
+     'no llega, paga de otra manera. Desde que huyó el Hermano Odo, los penitentes también miran quién pasa.',
+     at=(2055, 1149), kinds=['llama_penitente', 'llama_penitente', 'llama_ballestero'], spur=(1, -3),
+     marks={'1': (T_FLOOR, 0), '2': (T_ROAD, 0)},
+     looks={'1': ('El libro del diezmo', 'Columnas de nombres de los Palafitos y, al lado, velas. «Fidel: 40. Marisma: 40. '
+                  'Casta: 37; faltan 3, se cobran en cantores.» Más abajo, la misma letra: «Casta: cobrado. La niña, a la '
+                  'barca. Canta regular».'),
+            '2': ('El cartel', 'Un cartel nuevo, con el sello de la Llama Velada: «Se busca al Hermano Odo, maestro del coro, '
+                  'por robo de una cantora. Treinta monedas de plata a quien lo entregue vivo en la Catedral». La cantora '
+                  'robada es Garza.')})

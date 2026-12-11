@@ -35,7 +35,9 @@ def decor_variant(r, d, b):
             # robles, hayas y castaños viejos: cada uno con su verde
             base = r.choice([(40, 96, 42), (50, 108, 44), (34, 84, 46), (62, 110, 40)]) if b != B_PLAINS else \
                 r.choice([(58, 118, 46), (70, 124, 44), (48, 104, 48)])
-        if b == B_CURSED:
+        if d == D_GIANTTREE and b == B_SWAMP:
+            base = None                    # el Árbol de los Zuecos (sitios.py): en la Ciénaga no hay otro árbol gigante
+        elif b == B_CURSED:
             base = (60, 60, 50)
         elif r.random() < 0.15 and b == B_PLAINS:
             base = (150, 120, 40)
@@ -57,7 +59,9 @@ def decor_sprite(key):
         return s
     d, v, base, snow, cursed = key
     r = _key_rand(*key)
-    if d == D_GIANTTREE:
+    if d == D_GIANTTREE and base is None:
+        s = _zuecos(r, v)
+    elif d == D_GIANTTREE:
         s = _giant(r, base, v)
     elif d in (D_TREE, D_BIGTREE):
         s = _tree(r, d == D_BIGTREE, base, v)
@@ -199,6 +203,55 @@ def _pine(r, snow, v):
             pygame.draw.polygon(s, (236, 242, 252), [(ax - w * 0.5, y0 - R * 0.55), (ax + w * 0.3, y0 - R * 0.6), (ax, tip)])
             pygame.draw.line(s, (236, 242, 252), (ax - w, y0), (ax - w * 0.2, y0 - 2), 2)
     return ([(s, True)], ax, ay)
+
+
+def _zuecos(r, v):
+    """El Árbol de los Zuecos (II-c, sitios.py 'arbol_zuecos'): un árbol enorme y muerto en un islote frente a los
+    Palafitos, con cientos de zuecos de niño colgados de las ramas por los cordones, y una cinta de lana nueva."""
+    W_, H_ = 210, 230
+    ax, ay = W_ // 2, H_ - 10
+    trunk, crown = _surf(W_, H_), _surf(W_, H_)
+    bark = (82, 74, 66)
+    for sd in (-1, 1):                              # raíces que se meten en el barro
+        for k in range(2):
+            pygame.draw.polygon(trunk, shade(bark, 0.75 + 0.1 * k),
+                                [(ax + sd * 6, ay - 18 - k * 6), (ax + sd * (26 + k * 10), ay + 2 - k * 3), (ax + sd * 8, ay)])
+    pygame.draw.polygon(trunk, bark, [(ax - 13, ay), (ax + 13, ay), (ax + 8, ay - 96), (ax - 8, ay - 96)])
+    pygame.draw.polygon(trunk, shade(bark, 0.7), [(ax + 2, ay), (ax + 13, ay), (ax + 8, ay - 96), (ax + 2, ay - 96)])
+    pygame.draw.ellipse(trunk, (30, 24, 22), (ax - 6, ay - 60, 9, 14))           # un hueco en el tronco
+    tips = []
+
+    def branch(x, y, a, L, w, depth):
+        ex, ey = x + math.cos(a) * L, y + math.sin(a) * L
+        pygame.draw.line(crown, shade(bark, 0.9 + 0.05 * depth), (x, y), (ex, ey), w)
+        if depth >= 3 or L < 10:
+            tips.append((ex, ey))
+            return
+        for da in (r.uniform(-0.75, -0.25), r.uniform(0.25, 0.75)):
+            branch(ex, ey, a + da, L * r.uniform(0.6, 0.72), max(1, w - 2), depth + 1)
+        if depth == 1:                              # ramas bajas, casi horizontales: de ahí cuelgan los zuecos
+            mid = ((x + ex) / 2, (y + ey) / 2)
+            tips.append(mid)
+    branch(ax, ay - 94, -math.pi / 2 + r.uniform(-0.15, 0.15), 40, 8, 0)
+    branch(ax, ay - 70, -math.pi / 2 - 1.15, 46, 6, 1)
+    branch(ax, ay - 76, -math.pi / 2 + 1.15, 46, 6, 1)
+    branch(ax, ay - 52, math.pi + 0.15, 34, 4, 2)
+    branch(ax, ay - 56, -0.15, 34, 4, 2)
+    # los zuecos: pares colgados de un cordón, oscuros de años o todavía con barro claro
+    for (tx, ty) in tips:
+        for k in range(r.randint(1, 3)):
+            hx = tx + r.uniform(-8, 8)
+            L = r.randint(6, 16)
+            pygame.draw.line(crown, (150, 140, 120), (tx, ty), (hx, ty + L), 1)
+            c = r.choice([(70, 50, 36), (96, 70, 48), (120, 96, 66), (54, 40, 30), (140, 116, 84)])
+            for dx in (-2, 2):
+                pygame.draw.ellipse(crown, c, (hx + dx - 2, ty + L, 4, 6))
+                pygame.draw.ellipse(crown, shade(c, 0.6), (hx + dx - 1, ty + L + 1, 2, 2))
+    # la cinta de lana nueva, en la rama más baja
+    lx, ly = ax - 30, ay - 66
+    pygame.draw.line(crown, (190, 60, 60), (lx, ly), (lx - 3, ly + 16), 2)
+    pygame.draw.line(crown, (190, 60, 60), (lx + 2, ly), (lx + 5, ly + 13), 2)
+    return ([(trunk, False), (crown, True)], ax, ay)
 
 
 def _dead(r, col, v):

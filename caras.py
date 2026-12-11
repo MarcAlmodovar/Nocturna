@@ -143,6 +143,10 @@ DISENO = {
     'brigida': _c('m', 60, face='Redonda', mexp=58, eshape='Caídos', brow='Finas'),
     'ines': _c('a', 14, hair='Melena corta', mexp=46, eshape='Redondos', esize=70, freck=20),
     'junco': _c('h', 28, face='Alargada', hair='Dos trenzas', mexp=56, tat='Líneas en la barbilla', tcol=(40, 80, 60)),
+    # II-c: los del camino de los Palafitos a la Ciudad hundida
+    'casta': _c('m', 38, face='Alargada', hair='Moño alto', eshape='Caídos', mexp=36, bags=85, cheek=30, eyes=(110, 90, 60)),
+    'cirilo': _c('h', 50, face='Redonda', hair='Coronilla calva', mexp=62, eshape='Redondos', cheek=70, hgray=40,
+                 nose='Ancha'),
     'tadeo': _c('h', 62, face='Alargada', beard='Barba corta', eshape='Hundidos', mexp=44, nose='Romana', hgray=70),
     # --- el prólogo
     'bertran': _c('h', 48, face='Cuadrada', must='Herradura', beard='Sombra', mexp=40, scar='Ceja partida',

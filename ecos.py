@@ -109,4 +109,71 @@ ECOS = {
                dict(d=3.2, mv={'hombre': ('A', 0, 0)}, face={'hombre': 'p5'}, say=('Otro de los Primeros', 'Manolo.')),
                dict(d=4.2, say=('El hombre', '...¿Dónde están los que yo era?')),
                dict(d=4.6, say=('Uno de los Primeros', 'Dentro de ti. Para siempre. Perdónanos.'))]),
+
+    # =============================================================================== Acto II, II-c: la Ciénaga
+    # ------------------------------------------------------------------------------- el Árbol de los Zuecos
+    # hace veinte años: Mirla y Junco, de niños, atan la cinta por Ébano y por Tilo (ebano.py)
+    'zuecos': dict(site='arbol_zuecos', name='Recuerda', at=('W', 0, 2),
+        actors={'mirla': dict(look=_look(S2, (120, 96, 60), (80, 66, 50), hair=(40, 30, 24), braids=True, scale=0.68),
+                              at=('W', -1, 3), face=U),
+                'junco': dict(look=_look(S3, (96, 110, 70), (80, 74, 56), hair=(50, 60, 40), scale=0.66), at=('W', 0, 3),
+                              face=U)},
+        beats=[dict(d=4.2, mv={'mirla': ('2', 0, 1), 'junco': ('2', -2, 1)},
+                    say=('Junco, de niño', '¿Y si nos ven los de la barca? Nos llevan a nosotros también.')),
+               dict(d=4.4, face={'mirla': 'junco'},
+                    say=('Mirla, de niña', 'A nosotros no. Cantamos fatal. Tú, sobre todo.')),
+               dict(d=4.6, fx='tiza', face={'mirla': U},
+                    say=('Mirla, de niña', '«Tilo». «Ébano». Y debajo, como en el Árbol Hueco: «recuerda». Esto no lo saben '
+                         'leer en la Catedral.')),
+               dict(d=4.4, face={'junco': 'mirla'},
+                    say=('Junco, de niño', 'Ébano me dijo que volvería. Que la Santa deja volver a los que cantan bien.')),
+               dict(d=3.6, say=('Mirla, de niña', 'Entonces que cante mal. Que cante muy mal.')),
+               dict(d=4.6, mv={'mirla': ('W', -1, 4), 'junco': ('W', 0, 4)},
+                    say=('', 'Veinte años después, Mirla sigue cambiando la cinta cada invierno. Uno de los dos volvió.'))]),
+    # ------------------------------------------------------------------------------- la Garita del Diezmo de Cera
+    # el libro del diezmo dice «Casta: 37; faltan 3, se cobran en cantores» (sitios.py)
+    'garita': dict(site='garita_diezmo', name='Treinta y siete', at=('1', 1, 1),
+        actors={'escriba': dict(look=_look(S1, (226, 218, 198), (200, 194, 176), robe=True, helm='capucha',
+                                           head=(186, 46, 40)), at=('J', -1, 0), face=R),
+                'sargento': dict(look=_look(S3, (214, 206, 186), (190, 184, 166), robe=True, helm='capucha',
+                                            head=(186, 46, 40), cape=(226, 218, 198)), at=('1', 4, 0), face=L),
+                'casta': dict(look=_look(S2, (110, 96, 70), (80, 70, 56), robe=True, hair=(60, 40, 30), carry=True),
+                              at=('1', 2, -1), face=L),
+                'nina': dict(look=_look(S2, (130, 110, 80), (90, 76, 60), hair=(60, 40, 30), scale=0.66),
+                             at=('1', 3, -1), face=L)},
+        beats=[dict(d=3.8, mv={'casta': ('1', 1, 0), 'nina': ('1', 2, 1)},
+                    say=('El escriba', 'Casta, de los Palafitos. Cuarenta velas.')),
+               dict(d=4.8, say=('Casta', 'Treinta y siete, hermano. La crecida se llevó las colmenas. No hay cera en '
+                                         'toda la Ciénaga.')),
+               dict(d=2.8, fx='tiza', say=('El escriba', 'Faltan tres.')),
+               dict(d=4.2, mv={'sargento': ('1', 3, 1)}, face={'sargento': 'nina'},
+                    say=('El sargento', 'La niña canta, ¿no? En el coro de la Catedral siempre hay sitio.')),
+               dict(d=4.0, mv={'casta': ('1', 2, 1)}, face={'casta': 'sargento'},
+                    say=('Casta', '¡No canta! ¡Canta fatal, hermano, como un sapo! ¡Pregunte en los Palafitos!')),
+               dict(d=3.6, face={'nina': 'sargento'},
+                    say=('Alondra', '(Para que no le hagan daño a su madre, canta. Canta bien.)')),
+               dict(d=3.6, fx='tiza', face={'escriba': 'nina'}, say=('El escriba', 'Canta regular. Apúntalo.')),
+               dict(d=4.0, hide=['nina'], say=('', 'La barca blanca vino a por Alondra con la luna nueva.'))]),
+    # ------------------------------------------------------------------------------- el Islote de los Herejes
+    # el Hermano Teodulfo, el del sermón de la tabla, fue cantor de la Catedral y maestro de Tilo (ebano.py)
+    'islote': dict(site='islote_herejes', name='Maestro', at=('F', 0, 2),
+        actors={'teodulfo': dict(look=_look(S3, (220, 214, 196), (200, 194, 176), robe=True, helm='capucha',
+                                            head=(230, 226, 210), sash=(186, 46, 40)), at=('F', -1, -3), face=D),
+                'm1': dict(look=_look(S2, (220, 214, 196), (200, 194, 176), robe=True, hair=(70, 50, 40),
+                                      sash=(186, 46, 40)), at=('F', 2, -1), face=L),
+                'm2': dict(look=_look(S1, (220, 214, 196), (200, 194, 176), robe=True, hair=(120, 110, 100),
+                                      sash=(186, 46, 40)), at=('F', 3, 1), face=L)},
+        beats=[dict(d=4.6, mv={'teodulfo': ('F', -2, 0)}, fx='fuego',
+                    say=('Hermano Teodulfo', 'Bajé al sótano a por cirios. La cera de la pared cantaba. Con voz de niño.')),
+               dict(d=4.2, face={'m1': 'teodulfo'}, fx='fuego',
+                    say=('Un monje', 'Será el viento en los tubos del órgano, hermano. Pasa en invierno.')),
+               dict(d=5.0, fx='fuego', say=('Hermano Teodulfo', 'El órgano está arriba. Y el viento no sabe mi nombre. Me '
+                                                                 'llamó «maestro». Era Tilo. Yo le enseñé a cantar.')),
+               dict(d=3.6, fx='fuego', face={'m2': 'm1'}, say=('Otro monje', 'Tilo se fue a Solmeria con los mejores. Lo '
+                                                                            'dijo el Hermano Bastian.')),
+               dict(d=3.8, fx='fuego', say=('Hermano Teodulfo', 'Tilo no se fue a ninguna parte. Está en la pared.')),
+               dict(d=4.2, fx='humo', mv={'m1': ('F', 1, 0)},
+                    say=('Un monje', '(Se quita el hábito y lo echa al fuego.)')),
+               dict(d=4.6, fx='humo', say=('', 'Esa noche doce monjes dejaron la Catedral de la Llama Velada. Ninguno volvió '
+                                                'a cantar.'))]),
 }

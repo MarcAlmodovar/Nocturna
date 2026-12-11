@@ -76,11 +76,11 @@ GROUPS = [
     ('u_norte_ent', 970, 2430, [('treant', 1), ('enredadera', 1)], False, None),
 
     # =================================================================== Ciénaga Podrida
+    # (II-c, 2026-12-11: los herejes del islote y la bruja de los juncos están ahora en sus
+    # sitios, sitios.py, con su historia; también los penitentes de la garita y los ahogados del campanario)
     # la vida de la ciénaga a la salida del Espinazo
     ('c_sapos', 1290, 1760, [('sapo', 3)], False, None),
     ('c_sanguijuelas', 1385, 1655, [('sanguijuela', 3)], False, None),
-    # los herejes que huyeron de la Catedral se esconden en los juncos; cualquiera que llegue les parece de la Iglesia
-    ('c_herejes', 1340, 1700, [('hereje', 3)], False, _HEREJES),
     # los ahogados de la ciudad hundida: se ahogaron cuando subió el agua y siguen andando por donde estaban sus calles
     ('c_ahogados', 1460, 1560, [('ahogado', 3)], False, None),
     ('c_mosquitos', 1545, 1500, [('mosquitos', 2)], False, None),
@@ -88,8 +88,6 @@ GROUPS = [
     ('c_barqueros', 1800, 1365, [('bandido', 2), ('ballestero', 1)], True, _BARQUEROS),
     ('c_limos', 1750, 1255, [('limo', 3)], False, None),
     ('c_ahogados2', 1990, 1215, [('ahogado', 3)], False, None),
-    # la bruja de los juncos: vende remedios a los barqueros y cría los limos en sus tinajas
-    ('c_bruja', 2080, 1080, [('bruja', 1), ('limo', 2)], False, None),
     # el barro se levanta solo donde se hundieron las casas de la ciudad
     ('c_golem', 2150, 985, [('golem_lodo', 1)], False, None),
     ('c_ahogados3', 2160, 900, [('ahogado', 4)], True, None),

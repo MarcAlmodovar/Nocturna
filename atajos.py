@@ -33,6 +33,44 @@ GATES = {
         look=('Las Puertas de la Necrópolis', 'Una verja de hierro negro, más alta que tres hombres, cerrada con una '
               'cadena gruesa como un brazo. Al otro lado se oye cavar, sin parar. Solo el Sepulturero tiene la llave.'),
         opened='La verja de la Necrópolis se abre con la llave del Sepulturero'),
+    # ---- mapa nuevo (2026-12-11, MAPA_NUEVO.md): las cancelas de la mitad este del anillo. Sus actos aún no están
+    # hechos: se abren con el jefe que cierra cada tramo (need) cuando exista.
+    # Por detrás de la Catedral: la puerta de los peregrinos que bajan al desierto con el oro de la Iglesia.
+    'peregrinos': dict(
+        name='Puerta de los Peregrinos', col=(3960, 795), decor=D_PORTCULLIS, need='jd:ilse',
+        look=('La Puerta de los Peregrinos', 'Un rastrillo con la llama roja de la Iglesia. Por debajo se cuela un aire '
+              'caliente que huele a arena. En el suelo, roderas de carros cargados: el camino baja al este.'),
+        opened='El rastrillo de los Peregrinos sube: el camino baja hacia el desierto'),
+    # Las Lomas de Ceniza: la cadena que cierra el paso de las caravanas del Coliseo a la Fragua.
+    'caravanas': dict(
+        name='Cadena de las Caravanas', row=(1960, 4890), decor=D_BARS, need='jd:ramiro',
+        look=('La cadena de las caravanas', 'Una cadena al rojo vivo cruza el paso de risco a risco, con el sello del '
+              'Coliseo. Solo pasan las caravanas del Campeón.'),
+        opened='La cadena de las caravanas cae: el paso baja hacia la Fragua'),
+    # La subida de los carros de hierro: por aquí suben a las Cumbres las cadenas que forja Bruna.
+    'carros': dict(
+        name='Portón de los Carros', row=(3170, 5145), decor=D_PORTCULLIS, need='jd:bruna',
+        look=('El portón de los carros', 'Un portón de hierro negro con marcas de cadenas arrastradas. Arriba, en la '
+              'nieve, se ve humo de la Ciudadela.'),
+        opened='El portón de los carros se abre: la subida lleva a las Cumbres'),
+    # La falda de las Cumbres: la verja de la Guardia Gris que baja al Bosque Cristalino.
+    'falda': dict(
+        name='Verja de la Falda', col=(5040, 4410), decor=D_BARS, need='jd:halvard',
+        look=('La verja de la falda', 'Una verja de la Guardia Gris con escarcha en los barrotes. Abajo, entre los '
+              'árboles, brilla algo como cristal.'),
+        opened='La verja de la falda se abre: la senda baja al Bosque Cristalino'),
+    # La Senda del Alba, de la Torre de las Mil Lentes a la Puerta de Solmeria: se cierra desde el lado de la Torre.
+    'alba': dict(
+        name='Cancela del Alba', row=(3840, 3390), decor=D_BARS, need='jd:elias',
+        look=('La cancela del Alba', 'Una cancela de bronce, cerrada por el otro lado. En ella hay grabado un ojo con '
+              'muchas pupilas: el sello de la Torre de las Mil Lentes.'),
+        opened='La cancela del Alba se abre: la senda sube hacia la Puerta de Solmeria'),
+    # La Puerta de Solmeria: la ves cerrada desde el Acto I; Elías sabe cómo se abre (Acto V).
+    'puerta_sol': dict(
+        name='Puerta de Solmeria', row=(3440, 3074), decor=D_PORTCULLIS, need='jd:elias',
+        look=('La Puerta de Solmeria', 'Un rastrillo de oro viejo, tan alto que no se le ve el final. Arriba, en la '
+              'meseta, la Ciudad Dorada brilla aunque sea de noche. No hay cerradura por este lado.'),
+        opened='La Puerta de Solmeria se abre. Arriba espera la Ciudad Dorada'),
 }
 
 _cells = {}

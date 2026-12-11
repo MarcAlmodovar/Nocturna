@@ -12,8 +12,12 @@ gfx34.py), el tinte de la luz por zona (client.py) y la generación del mundo (h
 import math
 
 # lo podrido de cada zona (y los pasos, entre las dos que unen)
-ZONE = {'limhaven': 0.5, 'umbrio': 0.62, 'cienaga': 0.86, 'necropolis': 1.0}
-PASS = {'espinazo': 0.75, 'puertas_necropolis': 0.94}
+ZONE = {'limhaven': 0.5, 'umbrio': 0.62, 'cienaga': 0.86, 'necropolis': 1.0,
+        # mapa nuevo (2026-12-11): la mitad este del anillo. El desierto, seco pero vivo en la ciudad; el volcán, quemado;
+        # las Cumbres, heladas y muertas; el Cristal, envenenado por la Torre; Solmeria, lo peor: el Rey
+        'desierto': 0.6, 'volcan': 0.9, 'cumbres': 0.72, 'cristal': 0.82, 'solmeria': 0.96}
+PASS = {'espinazo': 0.75, 'puertas_necropolis': 0.94, 'peregrinos': 0.8, 'caravanas': 0.75, 'carros': 0.82, 'falda': 0.78,
+        'alba': 0.66, 'puerta_sol': 0.8}
 OUTSIDE = 0.7                  # las mesetas de fuera de las zonas (no se pisan, pero se ven desde el borde)
 # sitios con su propia podredumbre: (lugar o sitio, radio en casillas, valor en el centro)
 # Brezal es el refugio; el Castillo Gris y la Catedral, lo peor de cada acto; donde cayó un Resquicio, la tierra enferma.
@@ -23,8 +27,12 @@ SPOTS = [('brezal', 150, 0.12), ('castillo_gris', 170, 0.78), ('espigal', 110, 0
 FLESH = [('espigal', 60), ('perrera', 55), ('catedral', 150), ('castillo_gris', 45)]
 
 # el color de la tierra podrida de cada zona (hacia dónde va el suelo cuando se pudre) y el tinte de su luz
-ROT = {'limhaven': (118, 110, 80), 'umbrio': (58, 60, 50), 'cienaga': (54, 56, 44), 'necropolis': (70, 64, 72)}
-GRADE = {'limhaven': (226, 214, 190), 'umbrio': (170, 184, 186), 'cienaga': (178, 190, 156), 'necropolis': (196, 180, 206)}
+ROT = {'limhaven': (118, 110, 80), 'umbrio': (58, 60, 50), 'cienaga': (54, 56, 44), 'necropolis': (70, 64, 72),
+       'desierto': (150, 128, 92), 'volcan': (58, 48, 44), 'cumbres': (118, 122, 132), 'cristal': (78, 68, 96),
+       'solmeria': (128, 112, 80)}
+GRADE = {'limhaven': (226, 214, 190), 'umbrio': (170, 184, 186), 'cienaga': (178, 190, 156), 'necropolis': (196, 180, 206),
+         'desierto': (236, 210, 170), 'volcan': (226, 168, 148), 'cumbres': (190, 202, 224), 'cristal': (200, 182, 226),
+         'solmeria': (236, 214, 168)}
 
 _spots = None
 _cache = {}

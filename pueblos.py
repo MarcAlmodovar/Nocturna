@@ -370,7 +370,7 @@ def _fragua():
     return C.rows()
 
 
-# ==================================================================================================== Bastión del Norte
+# ==================================================================================================== Bastión de las Cumbres
 def _bastion():
     """El último pueblo antes de la Ciudadela del Invierno: una plaza fuerte que la Guardia Gris levantó para vigilar el
     paso y que ahora es casi un pueblo, con familias de soldados, leñadores y cazadores. Muralla con una puerta al sur,

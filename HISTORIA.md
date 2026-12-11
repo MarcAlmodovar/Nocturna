@@ -195,7 +195,7 @@ La lista completa de jefes obligatorios por acto está en la sección 4.2.
 | Necrópolis Maldita | — | **Catedral de la Llama Velada** | Criptas, eco de un hermano muerto |
 | Desierto de Ceniza Dorada | **Arena Eterna** (ciudad del coliseo) | **Gran Coliseo** (torneo) | Mercado negro, tumbas reales |
 | Fauces del Volcán | Fragua de los Juramentos | Forja de los Juramentos (Bruna) | Minas, dragón dormido |
-| Cumbres Gélidas | **Bastión del Norte** (ciudad fortaleza) | Ciudadela del Invierno (Halvard) | Lago helado, campamento del Alba Rota |
+| Cumbres Gélidas | **Bastión de las Cumbres** (ciudad fortaleza) | Ciudadela del Invierno (Halvard) | Lago helado, campamento del Alba Rota |
 | Bosque Cristalino | — | **Torre de las Mil Lentes** (academia) | Observatorio, espejos |
 | **Solmeria, la Ciudad Dorada** | (abandonada) | **Palacio de la Aurora** (tipo Anor Londo) | — |
 | **Las Raíces del Dios** (subsuelo, opcional) | — | **La Tumba de Manolo** | Historia antigua, Peregrino de Ceniza |
@@ -213,7 +213,7 @@ También habrá **puerto**, **caminos con posadas**, **puentes**, **evergaols** 
 - **Los pueblos (hechos el 2026-12-07, `pueblos.py`):** Brezal (plaza de la horca, alcaldesa Remedios, posada de la
   Oveja Negra, Mirla, la fragua de Anselmo, el molino cerrado, el terreno en venta); Aldea de los Descendientes (corro
   alrededor del Árbol de los Nombres, monolitos y estatuas de los Primeros); Palafitos (casas sobre el agua y pasarelas);
-  Fragua de los Juramentos (fraguas abiertas y canal de lava); Bastión del Norte (muralla, torres y cuartel).
+  Fragua de los Juramentos (fraguas abiertas y canal de lava); Bastión de las Cumbres (muralla, torres y cuartel).
 
 - Habitantes con **rutina de día y noche**: trabajan, comen en la posada, duermen.
 - Tiendas, herrería, posada, tablón de encargos, guardias y niños.

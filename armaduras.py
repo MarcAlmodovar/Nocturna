@@ -78,7 +78,7 @@ SETS = {
         look=dict(helm='cuernos', head=(60, 54, 52), col=(66, 58, 56), col2=(220, 110, 40), legc=(56, 50, 48), bootc=(40, 36, 34),
                   handc=(90, 80, 76), pauldron=True, pauldc=(80, 70, 66))),
     'bastion': dict(
-        name='del Bastión', who='Acero y pieles de los guardianes del Bastión del Norte.',
+        name='del Bastión', who='Acero y pieles de los guardianes del Bastión de las Cumbres.',
         pieces=['Yelmo del Bastión', 'Coraza del Bastión', 'Guanteletes del Bastión', 'Grebas del Bastión'],
         d=0.26, w=24, r=3,
         look=dict(helm='yelmo', head=(170, 180, 196), col=(150, 160, 178), col2=(230, 230, 236), legc=(110, 116, 130), bootc=(80, 70, 60),

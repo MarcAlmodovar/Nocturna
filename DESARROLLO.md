@@ -94,6 +94,17 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
      decoras su cuarto), con ventajas.
   6. Batería completa y prueba, y vuelta al Acto II (II-c).
 
+- **El mundo podrido y el mapa nuevo (pedido por el usuario el 2026-12-11)**, antes de seguir con II-e:
+  1. ✔ (falta que lo pruebe el usuario) **La corrupción**, a peor por zonas (`corrupcion.py`).
+  2. ✔ (falta que lo pruebe el usuario) **El esqueleto del anillo** (`MAPA_NUEVO.md`): la mitad este, en el orden de
+     los actos (Desierto con Arena Eterna al noreste, el Volcán al este, las Cumbres al este-sureste, el Cristal al
+     sureste, y vuelta a la Puerta de Solmeria). Cada tramo tiene su paso y su cancela, cerrada hasta que caiga el jefe
+     de ese acto. Solmeria queda arriba, tras su Puerta. El Bastión del Norte pasa a llamarse **Bastión de las Cumbres**.
+  3. Rehacer **Limhaven y el Umbrío** con la receta de Dark Souls 3 (camino, ramas, atajos, alturas) y recolocar el
+     Acto I.
+  4. Lo mismo con **la Ciénaga y la Necrópolis** (Acto II).
+  5. Vuelta al Acto II (II-e).
+
 - **Acto II, «La Llama Velada» (H6), acordado con el usuario el 2026-12-10** («continua»), en este orden:
   1. ✔ (falta que lo pruebe el usuario) II-a: tras vencer a Lisandro, el **Hermano Odo** llega a Brezal huyendo de la Catedral con **Garza**, una niña de los
      Palafitos que la Iglesia se llevaba («los que cantan bien»). Te pide ayuda: misión en el Diario. Los Palafitos con
@@ -330,6 +341,35 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-11** — **Mapa nuevo, paso 1: el esqueleto del anillo** (el usuario aprobó el anillo «pero que la forma tenga
+  sentido en la historia, la ruta y todo»; `MAPA_NUEVO.md`, con el porqué de cada tramo).
+  - **La mitad oeste ya seguía el anillo** (Limhaven al sur; el Umbrío, la Ciénaga y la Necrópolis subiendo por el oeste
+    hasta el norte), así que se queda donde estaba. **La mitad este se recoloca en el orden de los actos:**
+    - el **Desierto de Ceniza Dorada** con **Arena Eterna** y el Gran Coliseo, al noreste;
+    - las **Fauces del Volcán** con la Fragua y la Forja, al este;
+    - las **Cumbres Gélidas** con el **Bastión de las Cumbres** (antes «del Norte», decisión del usuario) y la
+      Ciudadela, al este-sureste;
+    - el **Bosque Cristalino** con la Torre de las Mil Lentes, al sureste.
+  - Lo que se ha movido con ellos: las regiones, el volcán, las cordilleras (Cumbres, su falda, las Lomas de Ceniza, los
+    Riscos de Cristal) y el oasis.
+  - **Zonas y pasos nuevos** (`zonas.py`), cada paso con su cancela cerrada hasta que caiga el jefe de su tramo
+    (`atajos.py`):
+    - **Camino de los Peregrinos**, por detrás de la Catedral (Ilse);
+    - **Paso de las Caravanas** (Ramiro);
+    - **Subida de los Carros de Hierro** (Bruna);
+    - **La Falda de las Cumbres** (Halvard);
+    - **Senda del Alba**, de la Torre a la Puerta (Elías);
+    - **Puerta de Solmeria**, que se ve cerrada desde el Acto I al final del Camino Real (Elías).
+  - Los caminos del este van **por dentro de sus zonas y pasos** (`ROADS` admite `path`): así suben los riscos por
+    escaleras.
+  - **Fermín**, el pegacarteles, va ahora por la vereda del río, que pasa por el Puesto del Vado.
+  - La corrupción, también en la mitad este: desierto seco, volcán quemado, Cumbres heladas, Cristal envenenado y
+    Solmeria lo peor. Palmeras y cactus enfermos.
+  - Las zonas de los actos III a V **solo tienen la forma**: su contenido va con su acto.
+  - `mundo.VERSION` 26.
+  - **Pruebas:** `t_zonas_fuga` (el anillo entero se alcanza con todo abierto, cada cancela del este corta su tramo, y
+    los actos I y II quedan cerrados con la Cancela del Alba) y `t_atajos` (gracias de los actos I y II).
+  - **Siguiente:** rehacer Limhaven y el Umbrío con la receta de Dark Souls 3.
 - **2026-12-11** — **El mundo podrido, primera pasada: el aspecto** (el usuario: «veo demasiado verde, para ser un mundo
   reventado y corrupto»; decisión en «Decisiones del usuario»).
   - **`corrupcion.py` (nuevo):** lo podrido de cada casilla, de 0 a 1, **a peor por zonas**. Brezal es el refugio (0,12);

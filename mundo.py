@@ -22,7 +22,7 @@ import plantas as _plantas
 HWORLD = WORLD + _plantas.BAND     # debajo del mundo, la franja de las plantas (interiores: plantas.py)
 NGC_H = HWORLD // GCH
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 23
+VERSION = 26
 # Las posiciones del diseño se escribieron para un mundo de 9216 casillas: los lugares y los sitios «sueltos» se escalan
 # (SC); lo que va pegado a otro sitio se escribe relativo a él (at=(ancla, dx, dy)) y no se escala.
 OLD_WORLD = 9216
@@ -73,10 +73,12 @@ REGIONS = [
     ('umbrio', 'Bosque Umbrío', B_FOREST, (52, 126)),
     ('cienaga', 'Ciénaga Podrida', B_SWAMP, (92, 56)),
     ('necropolis', 'Necrópolis Maldita', B_CURSED, (162, 44)),
-    ('cumbres', 'Cumbres Gélidas', B_SNOW, (230, 62)),
-    ('cristal', 'Bosque Cristalino', B_CRYSTAL, (242, 140)),
-    ('volcan', 'Fauces del Volcán', B_VOLCANO, (226, 220)),
-    ('desierto', 'Desierto de Ceniza Dorada', B_DESERT, (150, 242)),
+    # mapa nuevo (2026-12-11, MAPA_NUEVO.md): el anillo alrededor de Solmeria en el orden de los actos; la mitad este va
+    # Necrópolis → Desierto (NE) → Volcán (E) → Cumbres (E-SE) → Cristal (SE) → de vuelta a la Puerta de Solmeria
+    ('cumbres', 'Cumbres Gélidas', B_SNOW, (248, 178)),
+    ('cristal', 'Bosque Cristalino', B_CRYSTAL, (204, 218)),
+    ('volcan', 'Fauces del Volcán', B_VOLCANO, (248, 115)),
+    ('desierto', 'Desierto de Ceniza Dorada', B_DESERT, (218, 52)),
     ('solmeria', 'Solmeria, la Ciudad Dorada', B_PLAINS, (144, 140)),
 ]
 REGION_BY_KEY = {r[0]: i for i, r in enumerate(REGIONS)}
@@ -104,10 +106,10 @@ PLACES = [
     dict(k='ciudad_hundida', name='Ciudad hundida', x=106 * C, y=40 * C, plan='ruina', grace=False),
     dict(k='catedral', name='Catedral de la Llama Velada', x=168 * C, y=36 * C, plan='castillo', grace=True),
     dict(k='arena_eterna', name='Arena Eterna', x=150 * C, y=236 * C, plan='arena', grace=True),
-    dict(k='coliseo', name='Gran Coliseo', x=164 * C, y=250 * C, plan='coliseo', grace=False),
+    dict(k='coliseo', name='Gran Coliseo', x=164 * C, y=250 * C, plan='coliseo', grace=False, road=(0, 16)),
     dict(k='fragua', name='Fragua de los Juramentos', x=218 * C, y=228 * C, plan='fragua', grace=True),
     dict(k='forja', name='Forja de los Juramentos', x=236 * C, y=208 * C, plan='castillo', grace=False),
-    dict(k='bastion_norte', name='Bastión del Norte', x=220 * C, y=74 * C, plan='bastion', grace=True),
+    dict(k='bastion_norte', name='Bastión de las Cumbres', x=220 * C, y=74 * C, plan='bastion', grace=True),
     dict(k='ciudadela', name='Ciudadela del Invierno', x=244 * C, y=48 * C, plan='castillo', grace=False),
     dict(k='torre_lentes', name='Torre de las Mil Lentes', x=248 * C, y=146 * C, plan='ruina', grace=True),
     dict(k='solmeria', name='Solmeria', x=144 * C, y=136 * C, plan='castillo', grace=True),
@@ -123,6 +125,15 @@ import pueblos as _pb                      # noqa: E402
 for _p in PLACES:
     if _p['k'] == 'puerto':                # encaja en la costa (pueblos.PUERTO_ORIGIN): el centro del plano
         _p['x'], _p['y'] = _pb.PUERTO_ORIGIN[0] + 70, _pb.PUERTO_ORIGIN[1] + 55
+# mapa nuevo (2026-12-11, MAPA_NUEVO.md): los lugares de los actos III a V, en su sitio del anillo (casillas del mundo
+# de 6144, sin escalar). El porqué de la ruta: de la Catedral, el Camino de los Peregrinos baja al desierto (el oro);
+# de Arena Eterna, las caravanas van a la Fragua (las cadenas); de la Forja, los carros de hierro suben a las Cumbres
+# (Halvard guarda a los Hijos); al sur de las Cumbres, en su falda, la Torre de las Mil Lentes; y de allí, a la Puerta.
+NEW_POS = {'arena_eterna': (4480, 1270), 'coliseo': (4780, 1560), 'fragua': (4880, 2320), 'forja': (5060, 2720),
+           'bastion_norte': (5120, 3560), 'ciudadela': (5470, 3980), 'torre_lentes': (4380, 4760)}
+for _p in PLACES:
+    if _p['k'] in NEW_POS:
+        _p['x'], _p['y'] = NEW_POS[_p['k']]
 PLACE_BY_KEY = {p['k']: p for p in PLACES}
 
 
@@ -172,19 +183,26 @@ ROADS = [
     # el camino real y los que salen de él (los de 2026-12-07; cada uno con su gracia a media ruta)
     ('brezal', 'castillo_gris'), ('castillo_gris', 'ruinas_primeros', dict(via=['claro_ciervo'])),
     ('ruinas_primeros', 'aldea_desc'), ('aldea_desc', 'palafitos'), ('palafitos', 'ciudad_hundida'),
-    ('ciudad_hundida', 'catedral'), ('catedral', 'bastion_norte'), ('bastion_norte', 'ciudadela'),
-    ('bastion_norte', 'torre_lentes'), ('torre_lentes', 'forja'), ('forja', 'fragua'), ('fragua', 'arena_eterna'),
-    ('arena_eterna', 'coliseo'), ('arena_eterna', 'brezal', dict(via=['puesto'])), ('castillo_gris', 'puerta_sol'),
-    ('puerta_sol', 'solmeria'), ('arena_eterna', 'puerta_sol'), ('brezal', 'puerto'),
+    ('ciudad_hundida', 'catedral'),
+    # mapa nuevo (2026-12-11): la mitad este del anillo, en el orden de los actos (MAPA_NUEVO.md)
+    # (cada uno por dentro de sus zonas y de su paso: zonas.py)
+    ('catedral', 'arena_eterna', dict(path=[(3700, 762), (3880, 780), (4040, 810), (4200, 860), (4360, 880), (4540, 830),
+                                            (4690, 950), (4620, 1120)])),     # el Camino de los Peregrinos
+    ('arena_eterna', 'coliseo', dict(path=[(4640, 1420)])),
+    ('coliseo', 'fragua', dict(path=[(4800, 1660), (4840, 1720), (4880, 1880), (4900, 2040), (4890, 2180)])),  # las caravanas
+    ('fragua', 'forja', dict(path=[(4930, 2500)])),
+    ('forja', 'bastion_norte', dict(path=[(5100, 2900), (5140, 3080), (5150, 3260), (5120, 3420)])),  # los carros de hierro
+    ('bastion_norte', 'ciudadela', dict(path=[(5260, 3760)])),
+    ('ciudadela', 'torre_lentes', dict(path=[(5320, 4170), (5140, 4340), (4940, 4480), (4740, 4580), (4560, 4660)])),
+    ('torre_lentes', 'puerta_sol', dict(path=[(4150, 4560), (3900, 4320), (3680, 4100), (3480, 3920), (3300, 3760),
+                                              (3160, 3640)])),                # la Senda del Alba
+    ('brezal', 'recodo', dict(via=['puesto'])),              # la vereda del río, por el Puesto del Vado
+    ('castillo_gris', 'puerta_sol', dict(path=[(2378, 3867), (2520, 3842), (2699, 3815), (2850, 3700), (2980, 3600)])),
+    ('puerta_sol', 'solmeria', dict(path=[(3080, 3330), (3110, 3200), (3140, 3060)])), ('brezal', 'puerto'),
     # 2026-12-09: caminos que cruzan el mapa para que no sea un anillo (el usuario: «que haya muchas rutas a sitios muy
     # distintos»)
     ('puerto', 'aldea_desc', dict(main=False)),              # la senda de la costa, de los pescadores
     ('palafitos', 'ruinas_primeros', dict(main=False)),      # la pasarela de la Ciénaga al bosque
-    ('brezal', 'recodo', dict(main=False)),                  # la vereda del río
-    ('recodo', 'arena_eterna', dict(main=False)),
-    ('coliseo', 'fragua', dict(main=False)),
-    ('catedral', 'ciudadela', dict(main=False)),             # el camino de los peregrinos de la nieve
-    ('torre_lentes', 'fragua', dict(main=False)),
     ('ciudad_hundida', 'aldea_desc', dict(main=False)),
 ]
 
@@ -196,23 +214,25 @@ FR = 2              # filas de acantilado por cada nivel
 MAXL = 4            # altura máxima
 # cordilleras: (puntos en casillas del mundo nuevo, anchura, altura de la cresta)
 RANGES = [
-    ([(4300, 640), (4800, 860), (5350, 980), (5800, 1380)], 400, 4.3),      # las Cumbres Gélidas
-    ([(5050, 1450), (4800, 1850), (4550, 2200)], 170, 2.7),                  # el espolón entre las Cumbres y el Cristal
+    # mapa nuevo (2026-12-11): las Cumbres al este-sureste, después del volcán; los carros de hierro suben por su lado norte
+    ([(5000, 3250), (5400, 3420), (5760, 3760), (5820, 4320)], 380, 4.3),    # las Cumbres Gélidas
+    ([(5020, 4380), (4760, 4520), (4560, 4560)], 150, 2.4),                  # la falda de las Cumbres, sobre el Cristal
     ([(620, 2060), (1220, 2160), (1840, 2300), (2360, 2140)], 120, 2.5),     # el Espinazo, entre la Ciénaga y el Umbrío
     ([(3950, 280), (4170, 880), (3960, 1500)], 130, 3.1),                   # la sierra de la Necrópolis
-    ([(3880, 4300), (4110, 4980), (3990, 5620)], 130, 2.3),                 # las Lomas de Ceniza (desierto y volcán)
-    ([(5480, 2350), (5650, 2900), (5520, 3500)], 160, 2.8),                 # los Riscos de Cristal, sobre la costa este
+    ([(4560, 1760), (4860, 1900), (5180, 1820)], 130, 2.3),                 # las Lomas de Ceniza (desierto y volcán)
+    ([(4700, 4980), (5080, 5220), (5480, 5120)], 160, 2.8),                 # los Riscos de Cristal, al sur del Cristal
     ([(820, 3700), (1180, 3900), (1350, 4250)], 90, 1.8),                   # los Cerros del Umbrío, al oeste de Brezal
 ]
 # conos: (x, y, radio, altura, radio del cráter): el volcán
-CONES = [(5300, 4960, 400, 4.6, 85)]
+CONES = [(5480, 2480, 380, 4.6, 85)]              # el volcán, al este (mapa nuevo)
 
 # ríos: puntos de paso en celdas (de las montañas al mar)
 RIVERS = [[(60, 160), (70, 178), (64, 196), (48, 214), (30, 232), (14, 246)],
           [(120, 80), (110, 100), (118, 118), (112, 160), (122, 190), (118, 222), (126, 262), (128, 284)],
           [(200, 100), (214, 120), (232, 160), (258, 176), (280, 182)],
           [(180, 196), (196, 230), (206, 262), (210, 286)]]
-LAKES = [((120, 108), 7), ((196, 150), 6), ((62, 88), 5), ((210, 40), 6)]
+# (mapa nuevo, 2026-12-11) el último es el oasis del desierto, al este de Arena Eterna (fuera del camino)
+LAKES = [((120, 108), 7), ((196, 150), 6), ((62, 88), 5), ((233, 62), 4)]
 
 
 # Sitios pequeños. Decisión del usuario (2026-12-07): nada genérico; cada sitio se diseña a mano con su historia y su razón de
@@ -364,6 +384,13 @@ class Plan:
             a, b = rd[0], rd[1]
             opt = rd[2] if len(rd) > 2 else {}
             stops = [a] + list(opt.get('via', [])) + [b]
+            if opt.get('path'):
+                # (mapa nuevo) el camino va por estos puntos (casillas): por dentro de su zona y por su paso, para que
+                # suba los riscos por escaleras talladas
+                pts = [self._road_end(a)] + [tuple(q) for q in opt['path']] + [self._road_end(b)]
+                self.roads.append(_catmull(pts, 10))
+                self.road_info.append((a, b, opt.get('main', True)))
+                continue
             pts = []
             for si in range(len(stops) - 1):
                 ka, kb = stops[si], stops[si + 1]

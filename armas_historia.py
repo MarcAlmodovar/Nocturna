@@ -362,20 +362,20 @@ WEAPONS = {
         look=dict(f='daga', L=15, w=3, blade=(86, 70, 92), edge=(220, 80, 70), guard='ninguna', grip=(120, 40, 36), pommel=(40, 30, 40)),
         drop=('cultista',)),
 
-    # --- las Cumbres Gélidas (Bastión del Norte)
+    # --- las Cumbres Gélidas (Bastión de las Cumbres)
     'h_hacha_bastion': dict(
-        name='Gran hacha del Bastión', base='hacha', fac='Bastión del Norte', r=2, dmg=23, req=dict(fue=16), sc=dict(fue='B'),
+        name='Gran hacha del Bastión', base='hacha', fac='Bastión de las Cumbres', r=2, dmg=23, req=dict(fue=16), sc=dict(fue='B'),
         art=A(t='icefan', lines=3, cnt=5, sp=34, r=30, m=0.9, acd=12, st=20, n='Hachazo de escarcha'),
         desc='Hacha de doble filo. [C] la hunde en la nieve: el hielo revienta en tres filas hacia delante.',
-        story='La guardia del Bastión del Norte lucha en el hielo desde que el señor Halvard cerró las puertas. '
+        story='La guardia del Bastión de las Cumbres lucha en el hielo desde que el señor Halvard cerró las puertas. '
               'Golpean el suelo helado para que se agriete bajo los pies del enemigo.',
         look=dict(f='hacha', head='doble', hcol=(160, 180, 196), shaft=(90, 70, 56), band=(150, 200, 230)),
         drop=('guardia_norte',)),
     'h_rodela_bastion': dict(
-        name='Espada y rodela del Bastión', base='rodela', fac='Bastión del Norte', r=2, dmg=14, req=dict(fue=12, agu=12), sc=dict(fue='C', agu='D'),
+        name='Espada y rodela del Bastión', base='rodela', fac='Bastión de las Cumbres', r=2, dmg=14, req=dict(fue=12, agu=12), sc=dict(fue='C', agu='D'),
         art=A(t='reflect', dur=1.6, acd=8, st=14, n='Muro del Bastión'),
         desc='Espada corta y rodela de hierro. [C] alza la rodela: devuelve los proyectiles.',
-        story='Los defensores del Bastión del Norte aguantan las flechas en la muralla con la rodela alzada. Cuando paran, '
+        story='Los defensores del Bastión de las Cumbres aguantan las flechas en la muralla con la rodela alzada. Cuando paran, '
               'las devuelven. Los vende el armero de la ciudad, que perdió un ojo comprobando que funcionan.',
         look=dict(f='rodela', blade=(196, 200, 210), shield=(110, 120, 130), emblem=(150, 200, 230)),
         shop=('bastion_norte', 1800)),

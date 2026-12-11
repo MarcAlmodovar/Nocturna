@@ -58,6 +58,8 @@ def decor_variant(r, d, b, rot=0):
         base = (150, 146, 138) if b != B_CURSED else (110, 104, 116)
     elif d == D_TENT:
         base = r.choice([(170, 140, 100), (150, 70, 60), (110, 120, 140)])
+    if d in (D_PALM, D_CACTUS) and rot:
+        return (d, v, base, b == B_SNOW, b == B_CURSED, rot)
     if d in (D_TREE, D_BIGTREE, D_GIANTTREE, D_PINE, D_SNOWPINE) and rot and base is not None or \
             (d in (D_PINE, D_SNOWPINE) and rot):
         return (d, v, _sick(base, min(rot, 2)), b == B_SNOW, b == B_CURSED, rot)
@@ -109,6 +111,18 @@ def decor_sprite(key):
     elif d in VILLAGE_DECOR:
         import gfx_pueblo
         s = gfx_pueblo.prop(d, r, v)
+    if rot and d in (D_PALM, D_CACTUS):
+        # (el mundo podrido) palmeras y cactus enfermos: el verde se apaga y se pardea
+        k = {1: 0.45, 2: 0.75, 3: 0.92}[min(rot, 3)]
+        layers = []
+        for (srf, cop) in s[0]:
+            out = srf.copy()
+            g = pygame.transform.grayscale(srf)                     # el mismo dibujo, en grises, tintado de ocre seco
+            g.fill((236, 214, 170, 255), special_flags=pygame.BLEND_RGBA_MULT)
+            g.set_alpha(int(255 * k))
+            out.blit(g, (0, 0))
+            layers.append((out, cop))
+        s = (layers, s[1], s[2])
     _spr[key] = s
     return s
 

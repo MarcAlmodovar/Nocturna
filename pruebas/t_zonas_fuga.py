@@ -22,7 +22,7 @@ def tile(x, y):
     return c[(y - k[1] * N) * N + x - k[0] * N]
 
 
-def fill(x0, y0, limit=4_000_000):
+def fill(x0, y0, limit=12_000_000):
     seen = {(x0, y0)}
     q = deque([(x0, y0)])
     worst = (0, None)
@@ -68,16 +68,34 @@ assert 'espigal' not in zon
 # (paso 2) las cancelas de los pasos cierran de verdad: con la del Espinazo cerrada no se llega a la Ciénaga, y con la de
 # las Puertas cerrada no se llega a la Necrópolis
 import atajos
-SHUT.update(atajos.tiles('espinazo'))
+# (mapa nuevo: es un anillo; la Cancela del Alba, que no se abre hasta el Acto IV, cierra la vuelta por el otro lado)
+ALBA = set(atajos.tiles('alba'))
+SHUT.update(atajos.tiles('espinazo')); SHUT.update(ALBA)
 n_, w_, zon_ = fill(bx, by + 30)
 print('con la cancela del Espinazo cerrada:', n_, sorted(zon_))
 assert 'cienaga' not in zon_ and 'necropolis' not in zon_ and 'umbrio' in zon_, zon_
 SHUT.clear()
-SHUT.update(atajos.tiles('necropolis'))
+SHUT.update(atajos.tiles('necropolis')); SHUT.update(ALBA)
 n_, w_, zon_ = fill(bx, by + 30)
 print('con la de la Necrópolis cerrada:', n_, sorted(zon_))
 assert 'cienaga' in zon_ and 'necropolis' not in zon_, zon_
 SHUT.clear()
+# (mapa nuevo, 2026-12-11) la mitad este del anillo: con la Puerta de los Peregrinos y la Cancela del Alba cerradas no se
+# llega a ninguna zona de los actos III a V, y con la Puerta de Solmeria cerrada no se sube a Solmeria
+ESTE = {'desierto', 'volcan', 'cumbres', 'cristal', 'solmeria'}
+SHUT.update(atajos.tiles('peregrinos')); SHUT.update(atajos.tiles('alba')); SHUT.update(atajos.tiles('puerta_sol'))
+n_, w_, zon_ = fill(bx, by + 30)
+print('con las del este cerradas:', n_, sorted(zon_))
+assert not (ESTE & zon_), zon_
+SHUT.clear()
+# cada cancela del este, sola, corta su tramo
+for g, antes, despues in (('caravanas', 'desierto', 'volcan'), ('carros', 'volcan', 'cumbres'), ('falda', 'cumbres', 'cristal')):
+    SHUT.update(atajos.tiles('peregrinos')); SHUT.update(atajos.tiles('puerta_sol')); SHUT.update(atajos.tiles(g))
+    # entrando por el Alba (desde el sur), lo de antes de la cancela en el orden de los actos queda cortado
+    n_, w_, zon_ = fill(bx, by + 30)
+    print('con', g, 'cerrada (y Peregrinos):', sorted(z for z in zon_ if z in ESTE))
+    assert antes not in zon_ and despues in zon_, (g, zon_)
+    SHUT.clear()
 FILL[1:] = []
 # todo lo que está dentro de las zonas se alcanza andando: gracias, lugares, sitios y arenas de jefe
 import jefes

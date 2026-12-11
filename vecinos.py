@@ -343,7 +343,8 @@ VIAJEROS = [
                 'también. Nunca se llevan nada: buscan a alguien.',
                 'Si ves a un buhonero bajito que se llama Pim, dile que en el Gremio le esperan. Con los brazos abiertos. '
                 'Y con un mazo.']),
-    dict(k='fermin', name='Fermín, el pegacarteles', road=('arena_eterna', 'brezal'), at=0.8, wait=(20, 40), speed=50,
+    # (mapa nuevo, 2026-12-11) por la vereda del río, que pasa por el Puesto del Vado, donde cuelga tu cartel
+    dict(k='fermin', name='Fermín, el pegacarteles', road=('brezal', 'recodo'), at=0.35, wait=(20, 40), speed=50,
          look=_look(S1, (150, 132, 90), (90, 80, 60), hair=(170, 120, 60), helm='capucha', head=(120, 50, 40)),
          amb=['¡Se busca! ¡Cien coronas!', 'Un martillo, cuatro clavos y un cartel. Así se sirve al Rey.'],
          lines=['¡Buenas! Voy pegando estos por los árboles del camino. «Se busca: desertor de la Guardia Gris, por '

@@ -55,7 +55,9 @@ assert not [n for n in P.grace_names if n.startswith('Camino de ')]
 for n, z in (('Hoguera de Aldren', 'limhaven'), ('Farol del Espinazo', 'cienaga'), ('Banco de los Dolientes', 'necropolis')):
     g = P.graces[P.grace_names.index(n)]
     assert zonas.zone_at(g[0] / TILE, g[1] / TILE) == z, n
-inz = [n for g, n in zip(P.graces, P.grace_names) if g[1] < mundo.WORLD * TILE and zonas.zone_at(g[0] / TILE, g[1] / TILE)]
+# (las de los actos I y II; las de la mitad este del anillo, mapa nuevo 2026-12-11, irán con su acto)
+ACT12 = ('limhaven', 'umbrio', 'cienaga', 'necropolis', 'paso:espinazo', 'paso:puertas_necropolis')
+inz = [n for g, n in zip(P.graces, P.grace_names) if g[1] < mundo.WORLD * TILE and zonas.zone_at(g[0] / TILE, g[1] / TILE) in ACT12]
 print('gracias en las zonas:', len(inz), inz)
 assert len(inz) <= 13
 # 2) al empezar, las dos cancelas cerradas (servidor y cliente)

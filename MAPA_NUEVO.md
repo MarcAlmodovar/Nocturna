@@ -89,3 +89,36 @@ El esquema está en `docs/mapa_nuevo_propuesta.png`.
 3. Lo mismo con **la Ciénaga y la Necrópolis** (Acto II), antes de seguir con II-e.
 4. **Arena Eterna** como gran ciudad del Acto III, cuando lleguemos a ese acto (la casa ya está allí).
 5. Las partidas guardadas **empiezan de cero** (como con el mapa lineal).
+
+## Paso 2: Limhaven y el Umbrío (hecho el 2026-12-11)
+
+Las dos zonas ya tenían el tamaño de la receta (unos 5 minutos por el camino principal) y ya estaban en el anillo, así
+que **el Acto I se queda donde estaba** (pueblos, sitios, gracias, jefes y misiones). Lo que les faltaba era forma: eran
+tubos anchos y llanos. Ahora tienen estrechos, subidas, monte cerrado en medio y atajos, cada cosa con su porqué:
+
+- **El Estrecho del Vado** (Limhaven): entre el vado del río y el Puesto, la vereda se estrecha entre riscos. La Guardia
+  Gris puso ahí su puesto porque nadie llega a Brezal sin pasar por delante de su tablón (con tu cara).
+- **Las Lomas del Brezo** (Limhaven): el camino real sube por escaleras a la Atalaya, que mira a Brezal desde arriba, y
+  baja a la Encrucijada del Heraldo. El Castillo Gris se queda en el llano: sus patios y adarves tienen alturas propias.
+- **La Hoz del Carro** (Umbrío): en el Carro Volcado el camino se mete entre la espesura, donde los lobos esperaban a los
+  carros de la Cosecha.
+- **La Espesura del Rey** (Umbrío): monte cerrado entre la Perrera y las Ruinas, que los monteros dejan crecer para que la
+  caza no se escape. Se rodea por los dos lados: por la cabaña de los monteros o por el altar.
+- **El Otero de los Primeros** (Umbrío): las Ruinas están en lo alto de un cerro.
+- **La Hondonada de las Raíces** (Umbrío): el camino de los Descendientes la rodea por el oeste hasta el Árbol Hueco.
+
+**Los atajos** (sendas estrechas entre riscos, con una cancela que solo se abre desde un lado, como las puertas de Dark
+Souls que te devuelven a la hoguera de antes):
+
+- **La Trocha de los Lobos**, del Carro Volcado (Umbrío) a la Granja de los Olmedo (Limhaven), por los cerros: la senda
+  de la manada. Los hermanos Garra la cerraron con **estacas** del lado del bosque para cazar a los lobos en la granja
+  quemada. Se arrancan desde el bosque; desde la granja solo se ven, con pelo de lobo entre las puntas.
+- **La Senda de las Raíces**, del Árbol Hueco a las Ruinas, por el fondo de la Hondonada: los Descendientes bajaban por
+  ella a rezar a sus antepasados y la cerraron con una **valla** de su lado cuando los monteros del Rey empezaron a
+  cazarlos. Se desata desde el Árbol Hueco; desde las Ruinas solo se ven las letras de los Primeros pintadas en ella.
+
+Se quitaron tres sendas del mundo abierto que ahora acababan contra la roca (Puerto–Descendientes, Palafitos–Ruinas y
+Ciudad hundida–Descendientes).
+
+Herramientas nuevas (para las demás zonas): `zonas.HOLES` (islas cerradas dentro de una zona) y `zonas.LINKS` (sendas
+estrechas por encima de todo), y las cancelas de un solo lado (`atajos.GATES[k]['side']`).

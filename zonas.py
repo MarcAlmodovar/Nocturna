@@ -24,11 +24,15 @@ ZONES = [
     ]),
     # Acto I. Las Praderas de Limhaven: el río, Brezal (el santuario) y el camino real hasta el Castillo Gris
     ('limhaven', 'Praderas de Limhaven', [
-        # la vereda del río: del Recodo del Náufrago al Puesto del Vado y a Brezal
-        [(2548, 4622, 46), (2470, 4590, 62), (2340, 4540, 70), (2200, 4540, 76), (2043, 4515, 74), (1877, 4520, 112)],
-        # el camino real, por la horca y la atalaya, hasta la Encrucijada del Heraldo
-        [(1877, 4520, 80), (1960, 4390, 66), (2005, 4318, 64), (2062, 4213, 68), (2120, 4135, 66), (2169, 3996, 58),
-         (2205, 3920, 60)],
+        # la vereda del río: del Recodo del Náufrago, por el vado, al Puesto y a Brezal. Paso 2 del mapa nuevo: entre el vado
+        # y el Puesto se estrecha (el Estrecho del Vado): la Guardia Gris lo eligió porque nadie llega a Brezal sin pasar
+        # por delante de su tablón
+        [(2548, 4622, 46), (2470, 4592, 56), (2390, 4575, 36), (2300, 4568, 17), (2200, 4568, 19), (2110, 4545, 46),
+         (2000, 4525, 84), (1877, 4520, 112)],
+        # el camino real: la Horca al pie, la subida a las Lomas del Brezo con la Atalaya arriba (mira a Brezal) y la bajada
+        # a la Encrucijada del Heraldo
+        [(1877, 4520, 80), (1960, 4400, 58), (2001, 4320, 54), (2070, 4240, 46), (2128, 4150, 58), (2160, 4050, 42),
+         (2195, 3960, 50), (2210, 3905, 62)],
         # el Castillo Gris (su plano entero) y su patio
         [(2219, 3779, 108), (2219, 3870, 70)],
         # (opcional) la granja de los Olmedo, al noroeste de Brezal
@@ -45,16 +49,19 @@ ZONES = [
     ]),
     # Acto I. El Bosque Umbrío: la linde, el claro del Ciervo, la Perrera, las Ruinas y, al norte, los Descendientes
     ('umbrio', 'Bosque Umbrío', [
-        # la linde: del castillo al claro, por el carro volcado
-        [(2205, 3900, 40), (2049, 3812, 44), (1907, 3740, 50), (1800, 3640, 42), (1694, 3530, 42), (1625, 3430, 54)],
+        # la linde: del castillo al claro, por el carro volcado. Paso 2: en el carro el camino se mete entre la espesura (la
+        # Hoz del Carro), donde los lobos esperaban a los carros de la Cosecha
+        [(2205, 3900, 40), (2049, 3812, 44), (1960, 3770, 36), (1907, 3740, 19), (1850, 3690, 20), (1800, 3640, 40),
+         (1694, 3530, 42), (1625, 3430, 54)],
         # el claro del Ciervo de Musgo: la puerta del bosque
         [(1580, 3371, 48)],
         # dentro del bosque: la Perrera, la cabaña de los monteros, las Ruinas y el altar
         [(1560, 3340, 50), (1500, 3265, 92), (1470, 3160, 96), (1330, 3200, 70), (1228, 3236, 50)],
         [(1500, 3200, 60), (1549, 3121, 50)],
-        # hacia el norte: el camino de los Descendientes, el Árbol Hueco y su aldea
-        [(1408, 3115, 72), (1329, 2973, 70), (1217, 2778, 76), (1110, 2620, 72), (1040, 2510, 68), (1113, 2424, 46),
-         (960, 2400, 70), (853, 2304, 104)],
+        # hacia el norte: el camino de los Descendientes rodea la Hondonada de las Raíces por el oeste (paso 2) hasta el
+        # Árbol Hueco y su aldea
+        [(1408, 3115, 64), (1300, 3060, 56), (1170, 2960, 60), (1060, 2820, 62), (1010, 2660, 60), (1040, 2510, 60),
+         (1113, 2424, 46), (960, 2400, 70), (853, 2304, 104)],
     ]),
     # Acto II. La Ciénaga Podrida: el Paso del Espinazo, los Palafitos, el embarcadero y la Ciudad hundida (opcional)
     ('cienaga', 'Ciénaga Podrida', [
@@ -110,22 +117,50 @@ PASSES = [
      [(3072, 3560, 40), (3072, 3480, 16), (3076, 3400, 16), (3080, 3330, 40)]),
 ]
 
+# huecos: islas cerradas dentro de una zona (un peñón, una hondonada, la espesura) para que el camino dé su rodeo y
+# quede un estrecho o un recodo: (zona, nombre, valle). Se restan de la zona (con menos ruido en el borde).
+HOLES = [
+    # El Bosque Umbrío. La Espesura del Rey: el monte cerrado entre la Perrera y las Ruinas, que los monteros dejan crecer
+    # para que la caza no se escape; el camino la rodea por los dos lados (por la cabaña de los monteros o por el altar)
+    ('umbrio', 'La Espesura del Rey', [(1405, 3225, 30), (1440, 3195, 26)]),
+]
+
+# atajos: sendas estrechas que cruzan un hueco o unen dos partes de una zona por el camino corto, con su cancela de un
+# solo lado (atajos.py: side): (clave, zona, valle). Se suman encima de todo, sin ruido.
+LINKS = [
+    # La Trocha de los Lobos: la senda de la manada, del Carro Volcado (Umbrío) a la Granja de los Olmedo (Limhaven), por
+    # los cerros. Los hermanos Garra la cerraron con estacas junto al bosque para cazar a los lobos en la granja; se
+    # abre desde el lado del bosque (atajos.py 'trocha_lobos')
+    ('trocha_lobos', 'limhaven', [(1590, 4285, 9), (1660, 4150, 9), (1730, 4040, 9), (1790, 3930, 9), (1850, 3820, 9),
+                                  (1895, 3765, 9)]),
+    # La Senda de las Raíces: de las Ruinas de los Primeros al Árbol Hueco, por el fondo de la Hondonada, entre raíces.
+    # Los Descendientes bajaban por aquí a rezar a sus antepasados; cuando los monteros del Rey empezaron a cazarlos, la
+    # cerraron con una valla de su lado (atajos.py 'senda_raices')
+    ('senda_raices', 'umbrio', [(1125, 2455, 9), (1190, 2590, 9), (1250, 2740, 9), (1310, 2880, 9), (1375, 3050, 9)]),
+]
+
 WALL = 14          # casillas de borde por dentro de una zona: sin escaleras ni rampas, y sin cimas que igualen el muro
 
 
 def _caps():
-    """Todas las cápsulas: (x1, y1, r1, x2, y2, r2, zona)."""
+    """Todas las cápsulas: (x1, y1, r1, x2, y2, r2, clave, clase). Clase: 'z' zona, 'p' paso, 'h' hueco, 'a' atajo."""
     out = []
+
+    def chain(v, key, kind):
+        if len(v) == 1:
+            x, y, r = v[0]
+            out.append((x, y, r, x, y, r, key, kind))
+        for i in range(len(v) - 1):
+            out.append(v[i] + v[i + 1] + (key, kind))
     for zk, _, vs in ZONES:
         for v in vs:
-            if len(v) == 1:
-                x, y, r = v[0]
-                out.append((x, y, r, x, y, r, zk))
-            for i in range(len(v) - 1):
-                out.append(v[i] + v[i + 1] + (zk,))
+            chain(v, zk, 'z')
     for pk, _, a, b, v in PASSES:
-        for i in range(len(v) - 1):
-            out.append(v[i] + v[i + 1] + ('paso:' + pk,))
+        chain(v, 'paso:' + pk, 'p')
+    for zk, _, v in HOLES:
+        chain(v, zk, 'h')
+    for ak, zk, v in LINKS:
+        chain(v, zk, 'a')
     return out
 
 
@@ -133,7 +168,7 @@ CAPS = _caps()
 NOISE = 34         # amplitud máxima del ruido del borde (casillas)
 _idx = {}
 for _c in CAPS:
-    x1, y1, r1, x2, y2, r2, _ = _c
+    x1, y1, r1, x2, y2, r2 = _c[:6]
     m = max(r1, r2) + NOISE + 16
     for gx in range(int((min(x1, x2) - m) // GCH), int((max(x1, x2) + m) // GCH) + 1):
         for gy in range(int((min(y1, y2) - m) // GCH), int((max(y1, y2) + m) // GCH) + 1):
@@ -142,7 +177,7 @@ for _c in CAPS:
 
 def _cap_d(x, y, c):
     """Distancia con signo al borde de una cápsula (>0 dentro) y su radio en ese punto."""
-    x1, y1, r1, x2, y2, r2, _ = c
+    x1, y1, r1, x2, y2, r2 = c[:6]
     vx, vy = x2 - x1, y2 - y1
     L2 = vx * vx + vy * vy
     t = 0.0 if L2 <= 0 else max(0.0, min(1.0, ((x - x1) * vx + (y - y1) * vy) / L2))
@@ -151,30 +186,50 @@ def _cap_d(x, y, c):
 
 
 def field(x, y, noise=None):
-    """Distancia (casillas) al borde de la zona más cercana: >0 dentro, <0 fuera. noise(x, y) en [0, 1] mueve el borde."""
+    """Distancia (casillas) al borde de la zona más cercana: >0 dentro, <0 fuera. noise(x, y) en [0, 1] mueve el borde.
+    Los huecos (HOLES) se restan de las zonas y los atajos (LINKS) se suman encima de todo."""
     if y >= WORLD:
         return 999.0                   # la franja de las plantas (interiores bajo el mundo) no tiene zonas
     best = -999.0
+    hole = -999.0
+    link = -999.0
     n = None
     for c in _idx.get((int(x) // GCH, int(y) // GCH), ()):
         d, r = _cap_d(x, y, c)
-        if d > -NOISE - 2:
-            if noise is not None:
-                if n is None:
-                    n = noise(x, y) - 0.5
-                d += n * min(NOISE, r * 0.45) * 2
-        if d > best:
+        kind = c[7]
+        if kind == 'a':
+            link = max(link, d)          # el atajo, sin ruido: una senda estrecha y limpia
+            continue
+        if d > -NOISE - 2 and noise is not None:
+            if n is None:
+                n = noise(x, y) - 0.5
+            d += n * min(NOISE, r * 0.45) * 2 * (0.6 if kind == 'h' else 1)
+        if kind == 'h':
+            hole = max(hole, d)
+        elif d > best:
             best = d
-    return best
+    if hole > -999:
+        best = min(best, -hole)
+    return max(best, link)
 
 
 def zone_at(x, y):
-    """Clave de la zona (o 'paso:clave') que cubre la casilla, sin ruido; None si está fuera."""
+    """Clave de la zona (o 'paso:clave') que cubre la casilla, sin ruido; None si está fuera (o en un hueco)."""
     best, bk = 0.0, None
+    hole, link, lk = 0.0, 0.0, None
     for c in _idx.get((int(x) // GCH, int(y) // GCH), ()):
         d, _ = _cap_d(x, y, c)
-        if d > best:
+        if c[7] == 'h':
+            hole = max(hole, d)
+        elif c[7] == 'a':
+            if d > link:
+                link, lk = d, c[6]
+        elif d > best:
             best, bk = d, c[6]
+    if link > 0:
+        return lk
+    if hole > 0:
+        return None
     return bk
 
 

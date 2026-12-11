@@ -22,7 +22,7 @@ import plantas as _plantas
 HWORLD = WORLD + _plantas.BAND     # debajo del mundo, la franja de las plantas (interiores: plantas.py)
 NGC_H = HWORLD // GCH
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 26
+VERSION = 29
 # Las posiciones del diseño se escribieron para un mundo de 9216 casillas: los lugares y los sitios «sueltos» se escalan
 # (SC); lo que va pegado a otro sitio se escribe relativo a él (at=(ancla, dx, dy)) y no se escala.
 OLD_WORLD = 9216
@@ -181,9 +181,15 @@ EXTRA_GRACES = [
 # Los lugares y sitios con spur=(dx, dy) (su puerta, relativa al centro) sacan un sendero hasta el camino más cercano.
 ROADS = [
     # el camino real y los que salen de él (los de 2026-12-07; cada uno con su gracia a media ruta)
-    ('brezal', 'castillo_gris'), ('castillo_gris', 'ruinas_primeros', dict(via=['claro_ciervo'])),
-    ('ruinas_primeros', 'aldea_desc'), ('aldea_desc', 'palafitos'), ('palafitos', 'ciudad_hundida'),
-    ('ciudad_hundida', 'catedral'),
+    # (paso 2 del mapa nuevo: todos con sus puntos fijos, los que tenían antes. Sin puntos, cada camino tira del mismo
+    # azar en cadena y cambiar uno movía los de detrás)
+    ('brezal', 'castillo_gris', dict(path=[(2062.4, 4213.77)])), ('castillo_gris', 'ruinas_primeros', dict(path=[
+        (2120, 3860), (2049, 3812), (1960, 3770), (1907, 3748), (1850, 3695), (1800, 3640), (1694, 3530), (1625, 3430),
+        (1580, 3371), (1545, 3320), (1540, 3245), (1510, 3165), (1450, 3125)])),       # por la linde, el claro y la Perrera
+    ('ruinas_primeros', 'aldea_desc', dict(path=[(1300, 3060), (1170, 2960), (1060, 2820), (1010, 2660), (1040, 2510),
+                                                  (1100, 2440), (960, 2400)])),     # rodeando la Hondonada
+    ('aldea_desc', 'palafitos', dict(path=[(1219.37, 1820.58)])), ('palafitos', 'ciudad_hundida', dict(path=[(2003.7, 1174.82)])),
+    ('ciudad_hundida', 'catedral', dict(path=[(2930.68, 937.79)])),
     # mapa nuevo (2026-12-11): la mitad este del anillo, en el orden de los actos (MAPA_NUEVO.md)
     # (cada uno por dentro de sus zonas y de su paso: zonas.py)
     ('catedral', 'arena_eterna', dict(path=[(3700, 762), (3880, 780), (4040, 810), (4200, 860), (4360, 880), (4540, 830),
@@ -196,14 +202,19 @@ ROADS = [
     ('ciudadela', 'torre_lentes', dict(path=[(5320, 4170), (5140, 4340), (4940, 4480), (4740, 4580), (4560, 4660)])),
     ('torre_lentes', 'puerta_sol', dict(path=[(4150, 4560), (3900, 4320), (3680, 4100), (3480, 3920), (3300, 3760),
                                               (3160, 3640)])),                # la Senda del Alba
-    ('brezal', 'recodo', dict(via=['puesto'])),              # la vereda del río, por el Puesto del Vado
+    ('brezal', 'recodo', dict(path=[(2039.82, 4538.82), (2200, 4572), (2359.82, 4571.74)])),   # la vereda del río, por el Puesto del Vado
+    # paso 2: los atajos (zonas.LINKS), sendas estrechas con su cancela de un lado (atajos.py)
+    ('granja_olmedo', 'carro_volcado', dict(main=False, path=[(1590, 4285), (1660, 4150), (1730, 4040), (1790, 3930),
+                                                               (1850, 3820), (1895, 3765)])),   # la Trocha de los Lobos
+    ('arbol_hueco', 'ruinas_primeros', dict(main=False, path=[(1125, 2455), (1190, 2590), (1250, 2740), (1310, 2880),
+                                                               (1375, 3050)])),                  # la Senda de las Raíces
     ('castillo_gris', 'puerta_sol', dict(path=[(2378, 3867), (2520, 3842), (2699, 3815), (2850, 3700), (2980, 3600)])),
-    ('puerta_sol', 'solmeria', dict(path=[(3080, 3330), (3110, 3200), (3140, 3060)])), ('brezal', 'puerto'),
-    # 2026-12-09: caminos que cruzan el mapa para que no sea un anillo (el usuario: «que haya muchas rutas a sitios muy
-    # distintos»)
-    ('puerto', 'aldea_desc', dict(main=False)),              # la senda de la costa, de los pescadores
-    ('palafitos', 'ruinas_primeros', dict(main=False)),      # la pasarela de la Ciénaga al bosque
-    ('ciudad_hundida', 'aldea_desc', dict(main=False)),
+    ('puerta_sol', 'solmeria', dict(path=[(3080, 3330), (3110, 3200), (3140, 3060)])),
+    # el camino de la costa, por dentro de su zona (antes se salía por el norte y la costa se quedaba sin camino)
+    ('brezal', 'puerto', dict(path=[(1800, 4560), (1640, 4650), (1484, 4727), (1349, 4793), (1217, 4859), (1082, 4918),
+                                    (900, 4968), (720, 4995)])),
+    # (paso 2 del mapa nuevo: fuera las sendas del mundo abierto, Puerto–Descendientes, Palafitos–Ruinas y Ciudad
+    # hundida–Descendientes, que ahora acababan contra la roca; las rutas distintas son los atajos y las ramas)
 ]
 
 # =================================================================== montañas (2026-12-09)
@@ -222,6 +233,11 @@ RANGES = [
     ([(4560, 1760), (4860, 1900), (5180, 1820)], 130, 2.3),                 # las Lomas de Ceniza (desierto y volcán)
     ([(4700, 4980), (5080, 5220), (5480, 5120)], 160, 2.8),                 # los Riscos de Cristal, al sur del Cristal
     ([(820, 3700), (1180, 3900), (1350, 4250)], 90, 1.8),                   # los Cerros del Umbrío, al oeste de Brezal
+    # paso 2 del mapa nuevo (Limhaven y el Umbrío): la subida del camino real a las Lomas del Brezo, donde está la Atalaya
+    # (mira a Brezal desde arriba; el Castillo Gris, con sus alturas propias, se queda en el llano), y el Otero de los
+    # Primeros, el cerro sobre el que están sus Ruinas
+    ([(2060, 4230), (2170, 4080)], 140, 2.6),                               # las Lomas del Brezo
+    ([(1380, 3130), (1430, 3090)], 120, 2.6),                               # el Otero de los Primeros
 ]
 # conos: (x, y, radio, altura, radio del cráter): el volcán
 CONES = [(5480, 2480, 380, 4.6, 85)]              # el volcán, al este (mapa nuevo)

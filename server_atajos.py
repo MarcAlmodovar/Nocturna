@@ -21,8 +21,10 @@ class AtajosMixin:
     def at_snap_me(self, p):
         return {'at': sorted(self.at_open)}
 
-    def at_can(self, k):
-        """¿Ya se puede abrir la cancela k? (need: 'a2>=etapa' o 'jd:jefe')"""
+    def at_can(self, k, p=None):
+        """¿Ya se puede abrir la cancela k? (need: 'a2>=etapa' o 'jd:jefe'; side: solo desde ese lado, los atajos)"""
+        if p is not None and not AT.from_side(k, p.x, p.y):
+            return False
         need = AT.GATES[k].get('need')
         if not need:
             return True
@@ -36,12 +38,12 @@ class AtajosMixin:
         k = AT.near(p.x, p.y)
         if not k or k in self.at_open:
             return False
-        if self.at_can(k):
+        if self.at_can(k, p):
             self.at_open.add(k)
             self.at_apply()
             x, y = AT.center(k)
             self.ev('at', 'open', k, int(x), int(y))
             self.story_save()
         else:
-            p.pev.append(['at', 'txt', k])
+            p.pev.append(['at', 'txt', k] + (['back'] if not AT.from_side(k, p.x, p.y) else []))
         return True

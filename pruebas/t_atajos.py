@@ -60,7 +60,7 @@ ACT12 = ('limhaven', 'umbrio', 'cienaga', 'necropolis', 'paso:espinazo', 'paso:p
 inz = [n for g, n in zip(P.graces, P.grace_names) if g[1] < mundo.WORLD * TILE and zonas.zone_at(g[0] / TILE, g[1] / TILE) in ACT12]
 print('gracias en las zonas:', len(inz), inz)
 assert len(inz) <= 13
-# 2) al empezar, las dos cancelas cerradas (servidor y cliente)
+# 2) al empezar, todas las cancelas cerradas (servidor y cliente)
 assert w.at_open == set()
 for k in AT.GATES:
     assert AT.tiles(k) and all(solid(w.gm, k)), k
@@ -95,6 +95,23 @@ w.j_done.add('osric')
 w.interact(p); run(0.5)
 assert 'necropolis' in w.at_open and solid(w.gm, 'necropolis') == solid(BASE, 'necropolis')
 w.j_done.discard('osric')
+# 7) (paso 2 del mapa nuevo) los atajos de un solo lado (side 'n'): desde fuera solo se miran, atrancados; desde dentro
+# se abren sin pedir nada, y abiertos se pasan por los dos lados
+for k in ('trocha_lobos', 'senda_raices'):
+    g = AT.GATES[k]
+    assert g['side'] == 'n' and not g.get('need') and g.get('back')
+    x, y = AT.center(k)
+    w.tp(p, x, y + 40); run(0.8)
+    assert cl.at_prompt(p.x, p.y) == '[E] Mirar ' + g['what'], cl.at_prompt(p.x, p.y)
+    w.interact(p); run(0.4)
+    assert k not in w.at_open and all(solid(w.gm, k)), k
+    assert cl.vc_dlg and cl.vc_dlg['text'] == g['back'][1], cl.vc_dlg
+    w.tp(p, x, y - 40); run(0.8, f'atajo_{k}.png')
+    assert cl.at_prompt(p.x, p.y) == '[E] Abrir ' + g['what'], cl.at_prompt(p.x, p.y)
+    w.interact(p); run(0.5)
+    assert k in w.at_open and solid(w.gm, k) == solid(BASE, k) and solid(cl.gm, k) == solid(BASE, k), k
+    assert cl.at_prompt(p.x, p.y) is None
+    w.at_open.discard(k); w.at_apply()
 # 6) se guarda: al volver a cargar, la del Espinazo sigue abierta
 w.at_open = {'espinazo'}; w.at_apply()
 w.story_save()

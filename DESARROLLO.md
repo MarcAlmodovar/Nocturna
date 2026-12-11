@@ -100,8 +100,10 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
      los actos (Desierto con Arena Eterna al noreste, el Volcán al este, las Cumbres al este-sureste, el Cristal al
      sureste, y vuelta a la Puerta de Solmeria). Cada tramo tiene su paso y su cancela, cerrada hasta que caiga el jefe
      de ese acto. Solmeria queda arriba, tras su Puerta. El Bastión del Norte pasa a llamarse **Bastión de las Cumbres**.
-  3. Rehacer **Limhaven y el Umbrío** con la receta de Dark Souls 3 (camino, ramas, atajos, alturas) y recolocar el
-     Acto I.
+  3. ✔ (falta que lo pruebe el usuario) Rehacer **Limhaven y el Umbrío** con la receta de Dark Souls 3: estrechos
+     (el Vado, la Hoz del Carro), subidas (las Lomas del Brezo, el Otero de los Primeros), monte cerrado en medio (la
+     Espesura del Rey, la Hondonada de las Raíces) y dos atajos de un solo lado (la Trocha de los Lobos, la Senda de las
+     Raíces). El Acto I se queda en su sitio (`MAPA_NUEVO.md`, «Paso 2»).
   4. Lo mismo con **la Ciénaga y la Necrópolis** (Acto II).
   5. Vuelta al Acto II (II-e).
 
@@ -340,6 +342,31 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-11** — **Mapa nuevo, paso 2: Limhaven y el Umbrío con la receta de Dark Souls 3** (`MAPA_NUEVO.md`, «Paso 2»).
+  - **El Acto I se queda donde estaba:** las dos zonas ya tenían el tamaño (unos 5 minutos) y estaban en el anillo. Les
+    faltaba forma: eran tubos anchos y llanos.
+  - **Estrechos:** el **Estrecho del Vado** (la vereda del río se cierra entre riscos en el Puesto) y la **Hoz del Carro**
+    (en el Carro Volcado, el camino se mete entre la espesura).
+  - **Subidas** (cordilleras pequeñas en `mundo.RANGES`, con escaleras donde cruza el camino): las **Lomas del Brezo**,
+    con la Atalaya arriba mirando a Brezal, y el **Otero de los Primeros**, con las Ruinas en lo alto. El Castillo Gris se
+    queda en el llano porque sus patios ya tienen alturas propias (subirlo las cortaría por arriba).
+  - **Monte cerrado en medio** (`zonas.HOLES`, nuevo): la **Espesura del Rey**, entre la Perrera y las Ruinas, que se
+    rodea por los dos lados; y el camino de los Descendientes rodea la **Hondonada de las Raíces** por el oeste.
+  - **Atajos de un solo lado** (`zonas.LINKS`, sendas estrechas entre riscos, y `atajos.GATES[k]['side']`): la **Trocha
+    de los Lobos** (Carro Volcado → Granja de los Olmedo; las estacas de los Garra se arrancan desde el bosque) y la
+    **Senda de las Raíces** (Árbol Hueco → Ruinas; la valla de los Descendientes se desata desde su lado). Desde fuera
+    solo se miran (texto propio, `back`); el aviso dice «[E] Mirar las estacas» o «[E] Abrir la valla».
+  - Fuera tres sendas del mundo abierto que acababan contra la roca (Puerto–Descendientes, Palafitos–Ruinas, Ciudad
+    hundida–Descendientes). Los caminos del Umbrío van por puntos (`path`) para no meterse en el monte cerrado.
+  - **Los caminos, con puntos fijos:** los que no tenían `path` se trazaban con un mismo azar en cadena, así que cambiar
+    uno movía los de detrás. Ahora todos llevan sus puntos (los mismos de antes; comprobado que salen iguales). El
+    **camino de la costa** al Puerto va por dentro de su zona (antes se salía por el norte y la costa no tenía camino).
+  - **Grupos recolocados** (`grupos.py`) donde el borde nuevo los dejaba fuera: los cazarrecompensas del Vado esperan
+    ahora en el Estrecho; los de la Atalaya, a su sombra; los lobos, los duendes y el oso del camino del norte, en el
+    rodeo de la Hondonada; y las arañas del Árbol Hueco, donde el rodeo vuelve a subir hacia él.
+  - `mundo.VERSION` 29. Prueba: `t_atajos` mira los dos atajos (desde fuera no se abren; desde dentro sí, y abiertos se
+    pasa). Capturas de cada sitio revisadas.
 
 - **2026-12-11** — **Mapa nuevo, paso 1: el esqueleto del anillo** (el usuario aprobó el anillo «pero que la forma tenga
   sentido en la historia, la ruta y todo»; `MAPA_NUEVO.md`, con el porqué de cada tramo).

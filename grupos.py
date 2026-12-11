@@ -23,8 +23,9 @@ GROUPS = [
     # --- la vereda del río, del Recodo a Brezal
     # los jabalíes bajan a hozar en las huertas de la orilla, las de los de Brezal
     ('l_vado_jabalies', 2405, 4560, [('jabali', 2)], False, None),
-    # dos cazarrecompensas que leyeron tu cartel en el tablón del Puesto y te esperan en la vereda
-    ('l_vado_caza', 2290, 4505, [('cazarrecompensas', 1), ('cazarrecompensas_arco', 1)], False, _CAZA),
+    # dos cazarrecompensas que leyeron tu cartel en el tablón del Puesto y te esperan en el Estrecho del Vado, donde la
+    # vereda se cierra entre riscos y no hay por dónde rodearlos
+    ('l_vado_caza', 2262, 4568, [('cazarrecompensas', 1), ('cazarrecompensas_arco', 1)], False, _CAZA),
     # la manada que duerme en la pradera del sur del río
     ('l_vado_lobos', 2090, 4585, [('lobo', 3)], True, None),
     # --- el camino real, de Brezal al Castillo Gris
@@ -33,7 +34,7 @@ GROUPS = [
     # lobos que bajan de los cerros a la horca: los cuerpos se quedan colgados semanas
     ('l_real_lobos', 2035, 4255, [('lobo', 3)], False, None),
     # una partida de cazarrecompensas acampa a la sombra de la atalaya, a la espera de que alguien pague por ti
-    ('l_real_caza', 2070, 4105, [('cazarrecompensas', 2)], False, _CAZA),
+    ('l_real_caza', 2105, 4185, [('cazarrecompensas', 2)], False, _CAZA),
     ('l_real_jabalies', 2150, 4040, [('jabali', 2)], False, None),
     # los que no se atreven a entrar en el castillo esperan en la cuesta a que te cansen los de dentro
     ('l_real_caza2', 2175, 3965, [('cazarrecompensas', 1), ('cazarrecompensas_arco', 2)], True, _CAZA),
@@ -67,10 +68,11 @@ GROUPS = [
     ('u_bosque_ent', 1270, 3170, [('treant', 1), ('hongo', 2)], False, None),
     ('u_bosque_aranas', 1350, 3265, [('arana', 3)], False, None),
     # --- el camino del norte, hacia el Árbol Hueco y los Descendientes
-    ('u_norte_lobos', 1350, 3000, [('lobo', 3)], True, None),
-    ('u_norte_duendes', 1300, 2890, [('duende', 4)], False, None),
-    ('u_norte_aranas', 1230, 2780, [('arana', 3)], False, None),
-    ('u_norte_oso', 1150, 2650, [('oso', 1)], False, None),
+    ('u_norte_lobos', 1290, 3050, [('lobo', 3)], True, None),
+    ('u_norte_duendes', 1170, 2955, [('duende', 4)], False, None),
+    # las arañas del Árbol Hueco bajan por el camino del norte: tejen donde el rodeo de la Hondonada vuelve a subir
+    ('u_norte_aranas', 1015, 2610, [('arana', 3)], False, None),
+    ('u_norte_oso', 1030, 2730, [('oso', 1)], False, None),
     # la segunda partida de caza: los monteros siguen el rastro de los Descendientes hacia su aldea
     ('u_norte_caza', 1080, 2560, [('sabueso_rey', 3), ('gris_ballestero', 1)], True, _MONTEROS),
     ('u_norte_ent', 970, 2430, [('treant', 1), ('enredadera', 1)], False, None),

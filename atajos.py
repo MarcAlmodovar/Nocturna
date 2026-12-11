@@ -10,11 +10,12 @@ los dos lados, todas las que se pisan hasta salir de la zona (dentro del paso pu
 Cerrada, llevan la pieza `decor` (sólida). Se abre con [E] si se cumple `need` (misiones.py: 'a2>=etapa', 'jd:jefe');
 si no, se lee `look`. Abierta queda abierta (se guarda).
 
-Los atajos de un solo lado (puertas que solo se abren desde dentro y te devuelven a la gracia de antes) están, de
-momento, en el Castillo Gris (castillo.py: la poterna desde el Patio de los Carros, la reja de los calabozos); los de la
-Catedral y la Ciudad hundida irán con su parte del Acto II.
+Los atajos de un solo lado (puertas que solo se abren desde dentro y te devuelven a la gracia de antes): los del Castillo
+Gris (castillo.py: la poterna desde el Patio de los Carros, la reja de los calabozos) y, desde el paso 2 del mapa nuevo,
+las cancelas con `side` ('n', 's', 'e', 'o': el lado desde el que se abren) en las sendas de zonas.LINKS; desde el otro
+lado solo se leen (`back`). Los de la Catedral y la Ciudad hundida irán con su parte del Acto II.
 """
-from data import D_BARS, D_PORTCULLIS, SOLID_TILES, TILE
+from data import D_BARS, D_FENCE_H, D_PORTCULLIS, D_STAKE, SOLID_TILES, TILE
 
 GATES = {
     # El Paso del Espinazo, entre el Bosque Umbrío y la Ciénaga. La Iglesia de la Llama Velada lo cerró con una cancela
@@ -33,6 +34,26 @@ GATES = {
         look=('Las Puertas de la Necrópolis', 'Una verja de hierro negro, más alta que tres hombres, cerrada con una '
               'cadena gruesa como un brazo. Al otro lado se oye cavar, sin parar. Solo el Sepulturero tiene la llave.'),
         opened='La verja de la Necrópolis se abre con la llave del Sepulturero'),
+    # ---- paso 2 del mapa nuevo (Limhaven y el Umbrío): los atajos, sendas estrechas (zonas.LINKS) con una cancela que
+    # solo se abre desde un lado (side), como las puertas de Dark Souls que te devuelven a la hoguera de antes.
+    # La Trocha de los Lobos: los hermanos Garra la cerraron con estacas junto al bosque para que la manada no tuviera
+    # por dónde volver al Umbrío y cazarla en la granja quemada. Desde el bosque se arrancan; desde la granja, no.
+    'trocha_lobos': dict(
+        name='Estacas de los Garra', row=(3840, 1839), decor=D_STAKE, side='n', what='las estacas',
+        look=('Las estacas de los Garra', 'Estacas afiladas clavadas en la trocha, atadas con cuerda de cazador y con '
+              'mechones de lobo enganchados. Del lado del bosque se pueden arrancar.'),
+        back=('Las estacas de los Garra', 'La trocha de los lobos sube hacia el bosque, pero alguien la ha cerrado con '
+              'estacas clavadas desde el otro lado. Entre las puntas hay pelo gris y sangre seca.'),
+        opened='Arrancas las estacas: la Trocha de los Lobos baja a la Granja de los Olmedo'),
+    # La Senda de las Raíces: los Descendientes bajaban por la Hondonada a rezar en las Ruinas de los Primeros. Cuando los
+    # monteros del Rey empezaron a cazarlos, la cerraron con una valla de su lado, junto al Árbol Hueco.
+    'senda_raices': dict(
+        name='Valla de los Descendientes', row=(2520, 1159), decor=D_FENCE_H, side='n', what='la valla',
+        look=('La valla de los Descendientes', 'Una valla de ramas trenzadas con letras de los Primeros pintadas en '
+              'blanco. Abajo, la senda se mete en la Hondonada, entre raíces, hacia las Ruinas.'),
+        back=('La valla de los Descendientes', 'La senda sube entre raíces y acaba en una valla de ramas trenzadas, '
+              'atada desde el otro lado. Tiene pintadas letras de los Primeros: Mirla sabría leerlas.'),
+        opened='Desatas la valla: la Senda de las Raíces baja por la Hondonada hasta las Ruinas de los Primeros'),
     # ---- mapa nuevo (2026-12-11, MAPA_NUEVO.md): las cancelas de la mitad este del anillo. Sus actos aún no están
     # hechos: se abren con el jefe que cierra cada tramo (need) cuando exista.
     # Por detrás de la Catedral: la puerta de los peregrinos que bajan al desierto con el oro de la Iglesia.
@@ -118,6 +139,20 @@ def cells(closed):
         for (x, y) in tiles(k):
             out[(x, y)] = (mundo.gen_chunk(x // N, y // N)[0][(y % N) * N + x % N], GATES[k]['decor'])
     return out
+
+
+def from_side(k, x, y):
+    """¿Está (x, y) (píxeles) en el lado desde el que se abre la cancela? Las de un solo lado (side: 'n', 's', 'e', 'o')
+    son los atajos: se abren desde dentro y desde fuera solo se ven atrancadas. Las demás, desde los dos lados."""
+    sd = GATES[k].get('side')
+    if not sd:
+        return True
+    g = GATES[k]
+    if 'row' in g:
+        c = (g['row'][0] + 0.5) * TILE
+        return y < c if sd == 'n' else y > c
+    c = (g['col'][0] + 0.5) * TILE
+    return x < c if sd == 'o' else x > c
 
 
 def center(k):

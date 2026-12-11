@@ -23,11 +23,16 @@ class AtajosUI:
         k = AT.near(x, y)
         if not k or k in self.me['at']:
             return None
-        return '[E] Abrir la cancela' if self.qs_cond(AT.GATES[k]['need']) else '[E] Mirar la cancela'
+        g = AT.GATES[k]
+        if not AT.from_side(k, x, y):
+            return '[E] Mirar ' + g.get('what', 'la cancela')
+        ok = self.qs_cond(g['need']) if g.get('need') else True
+        return ('[E] Abrir ' if ok else '[E] Mirar ') + g.get('what', 'la cancela')
 
     def at_pev(self, pe):
         if pe[1] == 'txt' and pe[2] in AT.GATES:
-            self.ca_say(*AT.GATES[pe[2]]['look'])
+            g = AT.GATES[pe[2]]
+            self.ca_say(*(g['back'] if len(pe) > 3 and pe[3] == 'back' and 'back' in g else g['look']))
 
     def at_ev(self, ev):
         if ev[1] == 'open' and ev[2] in AT.GATES:

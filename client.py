@@ -4,6 +4,7 @@ import math
 import random
 import time
 import pygame
+import corrupcion as CO
 from data import *
 from worldgen import GameMap, move_circle
 import gfx
@@ -2027,8 +2028,10 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         b = self.gm.biome_at(self.px, self.py)
         tint = {B_CURSED: (0.72, 0.7, 0.84), B_VOLCANO: (1.0, 0.86, 0.8), B_CRYSTAL: (0.88, 0.82, 1.0), B_SWAMP: (0.86, 0.92, 0.82),
                 B_FOREST: (0.9, 0.95, 0.9)}.get(b)
-        if tint:
+        if tint and not self.story:
             c = (c[0] * tint[0], c[1] * tint[1], c[2] * tint[2])
+        if self.story and getattr(self.gm, 'big', False):
+            c = CO.grade(c, self.px // TILE, self.py // TILE)      # el mundo podrido: la luz de cada zona (corrupcion.py)
         return c
 
     def update_fx(self, dt):
@@ -2097,6 +2100,13 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         ph = self.storm[9]
         if wt == 'luciernagas' and ph not in ('noche', 'final') and self.storm[2] > 1500:
             wt = 'polen'
+        if self.story and getattr(self.gm, 'big', False) and not self.gm.floor_at(self.camx, self.camy):
+            # el mundo podrido (corrupcion.py): sin polen donde la tierra está enferma, y niebla baja donde está reventada
+            rot = CO.at(self.camx // TILE, self.camy // TILE)
+            if wt == 'polen' and rot > 0.35:
+                wt = None
+            if rot > 0.66 and wt in (None, 'polen', 'esporas', 'luciernagas'):
+                wt = 'niebla'
         self.wtype = wt
         R = self.rng
         rate = {'nieve': 70, 'brasas': 30, 'arena': 40, 'esporas': 14, 'luciernagas': 8, 'polen': 10, 'destellos': 14, 'niebla': 0}.get(wt, 0)

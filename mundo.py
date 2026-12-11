@@ -6,6 +6,7 @@ de diseño (regiones, costa, caminos, ríos, lagos, ciudades y Lugares de Gracia
 se genera al pedirlo, siempre igual, a partir de ese plano y de ruido determinista. El servidor y el cliente
 generan los mismos trozos por su cuenta: por la red solo viajan los cambios (árboles talados, etc.).
 """
+import corrupcion as _CO
 import math
 import random
 from collections import OrderedDict
@@ -21,7 +22,7 @@ import plantas as _plantas
 HWORLD = WORLD + _plantas.BAND     # debajo del mundo, la franja de las plantas (interiores: plantas.py)
 NGC_H = HWORLD // GCH
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 22
+VERSION = 23
 # Las posiciones del diseño se escribieron para un mundo de 9216 casillas: los lugares y los sitios «sueltos» se escalan
 # (SC); lo que va pegado a otro sitio se escribe relativo a él (at=(ancla, dx, dy)) y no se escala.
 OLD_WORLD = 9216
@@ -1148,6 +1149,8 @@ def _gen_iter(gx, gy):
                 dec = [(D_PINE, 0.03), (D_BOULDER, 0.008), (D_ROCK, 0.03), (D_TUFT, 0.09), (D_FLOWERS, 0.03)]
             if not dec:
                 continue
+            # el mundo podrido (corrupcion.py): menos flores, huesos, escombros, troncos caídos y carne
+            dec = _CO.decor_list(dec, _CO.at(tx, ty), _CO.flesh_near(tx, ty))
             rv = _h(tx, ty, 9)
             dens = 0.7 + 0.6 * interp(ridge, i, j)
             if gv > 0.545:
@@ -1433,6 +1436,7 @@ def overview(size=288):
                     lv2 = max(0, min(MAXL, int(P.mountain(x, y - k) * min(1.0, max(0.0, (land - 6) / 24)))))
                     if lv2 != lv:
                         c = (int(c[0] * 0.55), int(c[1] * 0.55), int(c[2] * 0.55))
+                c = _CO.rot_color(c, _CO.at(x, y), _CO.zone_cell(x, y))     # el mundo podrido (corrupcion.py)
             buf[(j * size + i) * 3:(j * size + i) * 3 + 3] = bytes(c)
     # agua y caminos encima
     def dot(x, y, c, r=0):

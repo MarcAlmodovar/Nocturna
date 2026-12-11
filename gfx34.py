@@ -25,8 +25,17 @@ def _key_rand(*k):
 
 
 # =================================================================== decoración alta
-def decor_variant(r, d, b):
-    """Parámetros de una pieza de decoración a partir del azar de su casilla (pocas variantes para poder reutilizarlas)."""
+def _sick(base, rot):
+    """El verde de una copa, enfermo según lo podrido (corrupcion.bucket): amarillea, se pardea y se oscurece."""
+    if not base or rot <= 0:
+        return base
+    tgt, m, dk = ((132, 124, 60), 0.4, 0.95) if rot == 1 else ((104, 84, 52), 0.68, 0.82)
+    return tuple(int((base[i] + (tgt[i] - base[i]) * m) * dk) for i in range(3))
+
+
+def decor_variant(r, d, b, rot=0):
+    """Parámetros de una pieza de decoración a partir del azar de su casilla (pocas variantes para poder reutilizarlas).
+    rot: lo podrido del sitio (0 sano … 3 muerto; corrupcion.bucket), solo para árboles."""
     v = r.randint(0, 5)
     base = None
     if d in (D_TREE, D_BIGTREE, D_GIANTTREE):
@@ -49,6 +58,9 @@ def decor_variant(r, d, b):
         base = (150, 146, 138) if b != B_CURSED else (110, 104, 116)
     elif d == D_TENT:
         base = r.choice([(170, 140, 100), (150, 70, 60), (110, 120, 140)])
+    if d in (D_TREE, D_BIGTREE, D_GIANTTREE, D_PINE, D_SNOWPINE) and rot and base is not None or \
+            (d in (D_PINE, D_SNOWPINE) and rot):
+        return (d, v, _sick(base, min(rot, 2)), b == B_SNOW, b == B_CURSED, rot)
     return (d, v, base, b == B_SNOW, b == B_CURSED)
 
 
@@ -57,16 +69,21 @@ def decor_sprite(key):
     s = _spr.get(key)
     if s is not None:
         return s
-    d, v, base, snow, cursed = key
+    d, v, base, snow, cursed = key[:5]
+    rot = key[5] if len(key) > 5 else 0
     r = _key_rand(*key)
-    if d == D_GIANTTREE and base is None:
+    if rot >= 3 and d in (D_TREE, D_BIGTREE, D_GIANTTREE):
+        s = _bare(r, d, v)                     # muerto: el tronco y las ramas, sin una hoja (corrupcion.py)
+    elif rot >= 3 and d in (D_PINE, D_SNOWPINE):
+        s = _bare_pine(r, v)
+    elif d == D_GIANTTREE and base is None:
         s = _zuecos(r, v)
     elif d == D_GIANTTREE:
         s = _giant(r, base, v)
     elif d in (D_TREE, D_BIGTREE):
-        s = _tree(r, d == D_BIGTREE, base, v)
+        s = _tree(r, d == D_BIGTREE, base, v, rot)
     elif d in (D_PINE, D_SNOWPINE):
-        s = _pine(r, d == D_SNOWPINE or snow, v)
+        s = _pine(r, d == D_SNOWPINE or snow, v, rot)
     elif d == D_DEADTREE:
         s = _dead(r, base, v)
     elif d == D_PALM:
@@ -96,7 +113,7 @@ def decor_sprite(key):
     return s
 
 
-def _tree(r, big, base, v):
+def _tree(r, big, base, v, rot=0):
     R = (r.randint(17, 23) if not big else r.randint(32, 40))
     th = int(R * (1.2 if not big else 1.0)) + 8       # altura del tronco hasta la copa
     W_, H_ = int(R * 2.6) + 8, th + int(R * 2.1) + 10
@@ -112,6 +129,14 @@ def _tree(r, big, base, v):
     pygame.draw.line(trunk, shade(bark, 1.25), (ax - tw * 0.3, ay - th), (ax - tw * 0.3, ay - 2), 1)
     canopy = _surf(W_, H_)
     cy = ay - th - R * 0.55
+    if rot >= 2:
+        # podrido: la copa rala, con las ramas a la vista entre cuatro manchas de hojas pardas
+        for sd in (-1, 0, 1):
+            pygame.draw.line(canopy, shade(bark, 0.85), (ax, ay - th), (ax + sd * R * 0.8, cy - R * 0.3 - (sd == 0) * R * 0.5), max(2, tw // 2))
+        for k in range(4):
+            a = k / 4 * TAU + r.random()
+            pygame.draw.circle(canopy, shade(base, r.uniform(0.7, 1.0)), (ax + math.cos(a) * R * 0.6, cy + math.sin(a) * R * 0.35), R * r.uniform(0.3, 0.42))
+        return ([(trunk, False), (canopy, True)], ax, ay)
     pygame.draw.ellipse(canopy, shade(base, 0.6), (ax - R * 1.15, cy - R * 0.55, R * 2.3, R * 1.5))
     for k in range(7):
         a = k / 7 * TAU + r.random()
@@ -121,7 +146,7 @@ def _tree(r, big, base, v):
         pygame.draw.circle(canopy, shade(base, r.uniform(0.95, 1.1)), (ax + math.cos(a) * R * 0.35 - R * 0.1, cy - R * 0.25 + math.sin(a) * R * 0.2), R * 0.45)
     pygame.draw.circle(canopy, shade(base, 1.22), (ax - R * 0.3, cy - R * 0.45), R * 0.36)
     pygame.draw.circle(canopy, shade(base, 1.4), (ax - R * 0.4, cy - R * 0.55), max(2, R * 0.15))
-    if v == 0 and base[1] > base[0]:
+    if v == 0 and base[1] > base[0] and not rot:
         fc = (200, 50, 60) if base != (60, 60, 50) else (120, 90, 140)
         for _ in range(5):
             pygame.draw.circle(canopy, fc, (ax + r.randint(-R + 4, R - 4), cy + r.randint(-R // 2, R // 2)), 2)
@@ -184,7 +209,7 @@ def _giant(r, base, v):
     return ([(trunk, False), (canopy, True)], ax, ay)
 
 
-def _pine(r, snow, v):
+def _pine(r, snow, v, rot=0):
     R = r.randint(15, 21)
     H_ = int(R * 3.4) + 14
     W_ = R * 2 + 10
@@ -192,6 +217,8 @@ def _pine(r, snow, v):
     s = _surf(W_, H_)
     pygame.draw.rect(s, (80, 56, 36), (ax - 3, ay - 12, 6, 13))
     cols = [(24, 70, 50), (32, 90, 60), (44, 112, 72)]
+    if rot:
+        cols = [_sick(c, min(rot, 2)) for c in cols]
     top = ay - R * 3.2
     for k in range(3):
         y0 = ay - 8 - k * R * 0.85
@@ -252,6 +279,58 @@ def _zuecos(r, v):
     pygame.draw.line(crown, (190, 60, 60), (lx, ly), (lx - 3, ly + 16), 2)
     pygame.draw.line(crown, (190, 60, 60), (lx + 2, ly), (lx + 5, ly + 13), 2)
     return ([(trunk, False), (crown, True)], ax, ay)
+
+
+def _bare(r, d, v):
+    """(Mundo podrido, corrupcion.py) Un árbol muerto del tamaño del que era: tronco gris, ramas retorcidas, ni una hoja;
+    a veces un jirón de musgo seco colgando."""
+    big = {D_TREE: 1.0, D_BIGTREE: 1.5, D_GIANTTREE: 2.4}[d]
+    W_, H_ = int(90 * big), int(110 * big)
+    ax, ay = W_ // 2, H_ - 8
+    trunk, crown = _surf(W_, H_), _surf(W_, H_)
+    bark = r.choice([(78, 72, 66), (70, 62, 56), (88, 80, 70)])
+    tw = 6 * big
+    th = 44 * big
+    for sd in (-1, 1):
+        pygame.draw.polygon(trunk, shade(bark, 0.75), [(ax + sd * tw * 0.3, ay - 8), (ax + sd * (tw + 8 * big), ay + 2), (ax + sd * tw * 0.2, ay + 1)])
+    lean = r.uniform(-0.12, 0.12)
+    top = (ax + lean * th, ay - th)
+    pygame.draw.polygon(trunk, bark, [(ax - tw, ay), (ax + tw, ay), (top[0] + tw * 0.5, top[1]), (top[0] - tw * 0.5, top[1])])
+    pygame.draw.polygon(trunk, shade(bark, 0.7), [(ax + tw * 0.2, ay), (ax + tw, ay), (top[0] + tw * 0.5, top[1]), (top[0] + tw * 0.1, top[1])])
+    if r.random() < 0.5:
+        pygame.draw.ellipse(trunk, (24, 20, 18), (ax - tw * 0.4, ay - th * 0.5, tw * 0.7, tw * 1.1))     # un hueco
+
+    def branch(x, y, a, L, w, depth):
+        ex, ey = x + math.cos(a) * L, y + math.sin(a) * L
+        pygame.draw.line(crown, shade(bark, 0.95 + 0.05 * depth), (x, y), (ex, ey), max(1, int(w)))
+        if depth >= 3 or L < 6:
+            return
+        for da in (r.uniform(-0.8, -0.25), r.uniform(0.25, 0.8)):
+            branch(ex, ey, a + da, L * r.uniform(0.55, 0.72), w * 0.62, depth + 1)
+    branch(top[0], top[1] + 2, -math.pi / 2 + r.uniform(-0.25, 0.25), 22 * big, 4 * big, 0)
+    branch(ax + lean * th * 0.7, ay - th * 0.7, -math.pi / 2 - r.uniform(0.7, 1.1), 18 * big, 3 * big, 1)
+    branch(ax + lean * th * 0.6, ay - th * 0.6, -math.pi / 2 + r.uniform(0.7, 1.1), 18 * big, 3 * big, 1)
+    if v < 2:                                       # musgo seco colgando
+        mx, my = top[0] + r.uniform(-12, 12) * big, top[1] + 6
+        for k in range(3):
+            pygame.draw.line(crown, (96, 94, 70), (mx + k * 2, my), (mx + k * 2 + r.randint(-2, 2), my + r.randint(6, 12) * big), 1)
+    return ([(trunk, False), (crown, True)], ax, ay)
+
+
+def _bare_pine(r, v):
+    """Un pino muerto: el tronco pelado y ramas cortas caídas hacia abajo."""
+    W_, H_ = 50, 96
+    ax, ay = W_ // 2, H_ - 6
+    s = _surf(W_, H_)
+    bark = (84, 74, 64)
+    pygame.draw.polygon(s, bark, [(ax - 3, ay), (ax + 3, ay), (ax + 1, ay - 82), (ax - 1, ay - 82)])
+    for k in range(7):
+        y = ay - 22 - k * 9
+        L = 15 - k * 1.5
+        for sd in (-1, 1):
+            if r.random() < 0.75:
+                pygame.draw.line(s, shade(bark, 0.9), (ax, y), (ax + sd * L, y + L * 0.35), 2 if k < 3 else 1)
+    return ([(s, False)], ax, ay)
 
 
 def _dead(r, col, v):

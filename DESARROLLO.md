@@ -324,6 +324,26 @@ Tanda 3:
 
 ## Registro
 
+- **2026-12-11** — **El mundo podrido, primera pasada: el aspecto** (el usuario: «veo demasiado verde, para ser un mundo
+  reventado y corrupto»; decisión en «Decisiones del usuario»).
+  - **`corrupcion.py` (nuevo):** lo podrido de cada casilla, de 0 a 1, **a peor por zonas**. Brezal es el refugio (0,12);
+    Limhaven está enferma (0,5), el Umbrío podrido (0,63), la Ciénaga (0,86) y la Necrópolis (1) reventadas. Los pasos
+    quedan entre las zonas que unen; el Castillo Gris, Espigal, la Perrera, la Catedral y la Ciudad hundida, peor.
+  - **Suelo:** la tierra se desatura, se oscurece y tira hacia el color podrido de su zona. Hierba seca, tierra pelada
+    con grietas y **agua negra y aceitosa**.
+  - **Árboles** (por tramos): sanos, enfermos (amarillean), podridos (copa rala con las ramas a la vista) y **muertos**
+    (tronco gris, ramas retorcidas, un hueco y musgo seco colgando; también los pinos). Además: arbustos pardos o zarzas
+    secas, flores muertas, helechos y matas secas, y setas pálidas.
+  - **Luz** de cada zona: apagada en el Umbrío, verdosa en la Ciénaga y morada en la Necrópolis. **Ceniza** que cae,
+    **hojas secas**, sin polen en lo enfermo y **niebla baja** en lo reventado.
+  - **Restos:** huesos, escombros y tocones según lo podrido. **Carne** (`D_FLESH`, nueva): bultos y raíces rojas
+    alrededor de la Catedral, Espigal, la Perrera y el Castillo Gris, y alguna suelta en lo más reventado. Lo sólido
+    (árboles, peñas) sigue en las mismas casillas: no se cierra ningún paso.
+  - El minimapa y el mapa general, podridos también. `mundo.VERSION` 23.
+  - **Prueba nueva:** `t_corrupcion` (el orden de las zonas, Brezal el refugio, la luz, la carne en la Catedral y no en
+    Brezal, el mapa general y el dibujo).
+  - **Siguiente:** el plan del **mapa nuevo** (estilo Dark Souls 3, medio explorable, con la gran ciudad del desierto y
+    zonas opcionales), para que el usuario lo apruebe antes de rehacerlo.
 - **2026-12-11** — **Acto II, II-d: las Puertas de la Necrópolis y Osric, el Sepulturero Mayor** (el usuario: «sigue con
   el II-d»).
   - **La Barca Varada** (sitio y gracia nueva antes del jefe): donde se acaba el agua; las barcas blancas dejan aquí a los

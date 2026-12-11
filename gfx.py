@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Gráficos: terreno por bloques, decoración, entidades, proyectiles, brillos."""
+import corrupcion as CO
 import math
 import random
 from collections import OrderedDict
@@ -223,6 +224,8 @@ class Terrain:
                         if gm.tile(tx + ox, ty + oy) not in (T_DEEP,):
                             near += 1
                 k *= 0.82 + near * 0.05
+        if getattr(gm, 'big', False):
+            c = CO.ground(c, t, tx, ty)            # el mundo podrido (corrupcion.py)
         return shade(c, k)
 
     def render_chunk(self, cx, cy):
@@ -297,7 +300,8 @@ class Terrain:
                         if 0 <= i < N and 0 <= j < N:
                             r = self.tile_rand(tx, ty, 7)
                             ddx, ddy = (r.randint(-5, 5), r.randint(-5, 5)) if d not in VILLAGE_DECOR else (0, 0)
-                            talls.append((cx * S + x0 + ddx, cy * S + y0 + ddy, gfx34.decor_variant(r, d, gm.biome[ty * gm.w + tx])))
+                            talls.append((cx * S + x0 + ddx, cy * S + y0 + ddy, gfx34.decor_variant(
+                                r, d, gm.biome[ty * gm.w + tx], CO.bucket(tx, ty) if getattr(gm, 'big', False) else 0)))
                             if d == D_GIANTTREE:
                                 # la sombra de la copa: grande y suave, desplazada como las demás
                                 shadow(surf, x0 + ddx + 10, y0 + ddy + 4, 62, 26, 70)
@@ -506,6 +510,10 @@ class Terrain:
         gm = self.gm
         r = self.tile_rand(tx, ty)
         C = TILE_COLORS[t]
+        rot = 0.0
+        if getattr(gm, 'big', False):
+            C = CO.ground(C, t, tx, ty)
+            rot = CO.at(tx, ty)
         if t in (T_CLIFF, T_STAIRS):
             self.cliff_detail(s, t, tx, ty, x0, y0)
             return
@@ -531,6 +539,17 @@ class Terrain:
                 pygame.draw.line(s, c, (x, y), (x + r.randint(-2, 2), y - r.randint(3, 6)), 1)
             if t == T_SWAMP and r.random() < 0.2:
                 pygame.draw.ellipse(s, shade(C, 0.75), (x0 + r.randint(0, 14), y0 + r.randint(0, 18), r.randint(10, 18), r.randint(6, 10)))
+            if rot > 0.3 and r.random() < rot * 0.8:
+                # hierba seca: matas pajizas, tumbadas
+                x, y = x0 + r.randint(3, 27), y0 + r.randint(8, 28)
+                dry = (140, 124, 84) if rot < 0.7 else (104, 96, 80)
+                for k_ in range(3):
+                    pygame.draw.line(s, shade(dry, r.uniform(0.8, 1.1)), (x + k_ * 2, y), (x + k_ * 2 + r.randint(2, 5), y - r.randint(2, 4)), 1)
+            if rot > 0.6 and r.random() < (rot - 0.6) * 0.5:
+                # tierra pelada, con grietas
+                x, y = x0 + r.randint(4, 26), y0 + r.randint(4, 26)
+                pygame.draw.ellipse(s, shade(C, 0.82), (x - 7, y - 4, 14, 8))
+                pygame.draw.line(s, shade(C, 0.6), (x - 5, y), (x + r.randint(-2, 6), y + r.randint(-3, 3)), 1)
         elif t in (T_SAND, T_DESERT):
             if r.random() < 0.5:
                 y = y0 + r.randint(6, 26)
@@ -650,6 +669,15 @@ class Terrain:
             c = r.choice(cols)
             for k in range(r.randint(3, 6)):
                 blades.append((r.randint(-10, 10), r.randint(0, 10), r.randint(-2, 2), r.randint(5, 10), (70, 120, 55), 1, c))
+        if getattr(self.gm, 'big', False):
+            v = CO.at(tx, ty)
+            if v > 0.1:
+                # el mundo podrido (corrupcion.py): la hierba se seca y las flores se mueren (sin flor, tallos pardos)
+                z = CO.zone_cell(tx, ty)
+                dead_flower = d == D_FLOWERS and r.random() < v * 1.1
+                blades = [(a, b_, c_, e, CO.rot_color(col, min(1.0, v * 1.25), z), wd,
+                           None if dead_flower else (CO.rot_color(tip, v * 0.8, z) if tip and d != D_FLOWERS else tip))
+                          for (a, b_, c_, e, col, wd, tip) in blades]
         live.append((x, y, d, blades))
 
     def stair_decor(self, s, d, tx, ty, x0, y0):
@@ -840,16 +868,27 @@ class Terrain:
                 mx, my = x + r.randint(-8, 8), y + r.randint(-8, 8)
                 R = r.randint(4, 7)
                 c = (200, 50, 50) if d == D_MUSHROOM else (60, 220, 210)
+                if d == D_MUSHROOM and getattr(self.gm, 'big', False):
+                    c = CO.rot_color(c, CO.at(tx, ty) * 0.7, CO.zone_cell(tx, ty))   # setas pálidas en lo podrido
                 shadow(s, mx + 2, my + 3, R, R * 0.7, 60)
                 pygame.draw.circle(s, shade(c, 0.75), (mx, my), R)
                 pygame.draw.circle(s, c, (mx - 1, my - 1), R - 1)
                 pygame.draw.circle(s, (250, 240, 220) if d == D_MUSHROOM else (200, 255, 250), (mx - 2, my - 2), max(1, R // 3))
         elif d == D_BUSH:
             col = (60, 120, 50) if b != B_CURSED else (70, 70, 60)
+            rot = CO.at(tx, ty) if getattr(self.gm, 'big', False) else 0
+            if rot > 0.1:
+                col = CO.rot_color(col, min(1.0, rot * 1.25), CO.zone_cell(tx, ty))
             shadow(s, x + 4, y + 5, 11, 7, 60)
+            if rot > 0.7:
+                # zarza muerta: un ovillo de ramitas secas
+                for k in range(7):
+                    a = r.random() * math.tau
+                    pygame.draw.line(s, shade((96, 82, 66), r.uniform(0.8, 1.1)), (x, y + 3), (x + math.cos(a) * 9, y + math.sin(a) * 6 - 2), 1)
+                return
             for k in range(4):
                 pygame.draw.circle(s, shade(col, r.uniform(0.8, 1.1)), (x + r.randint(-6, 6), y + r.randint(-5, 5)), r.randint(5, 8))
-            if r.random() < 0.4:
+            if r.random() < 0.4 - rot * 0.4:
                 for k in range(3):
                     pygame.draw.circle(s, (220, 60, 80), (x + r.randint(-6, 6), y + r.randint(-5, 5)), 2)
         elif d == D_FLOWERS:
@@ -861,6 +900,8 @@ class Terrain:
                 s.set_at((fx, fy), (255, 255, 200))
         elif d == D_TUFT:
             C = TILE_COLORS.get(self.gm.tiles[ty * self.gm.w + tx], (80, 130, 60))
+            if getattr(self.gm, 'big', False):
+                C = CO.rot_color(C, min(1.0, CO.at(tx, ty) * 1.25), CO.zone_cell(tx, ty))
             for k in range(r.randint(3, 6)):
                 bx = x + r.randint(-8, 8)
                 pygame.draw.line(s, shade(C, r.uniform(0.6, 1.4)), (bx, y + 5), (bx + r.randint(-4, 4), y - r.randint(4, 9)), 1)
@@ -919,6 +960,24 @@ class Terrain:
             pygame.draw.circle(s, shade(col, 1.2), (x - 4, y - 4), 4)
             if r.random() < 0.4:
                 pygame.draw.circle(s, (70, 110, 60), (x + 5, y + 4), 4)
+        elif d == D_FLESH:
+            # (el mundo podrido) un bulto de carne que sale de la tierra, con raíces rojas que se meten en el suelo
+            shadow(s, x + 2, y + 4, 12, 6, 70)
+            meat = r.choice([(120, 52, 56), (138, 64, 62), (104, 44, 52)])
+            for k in range(r.randint(3, 5)):
+                a = r.random() * math.tau
+                L = r.randint(9, 16)
+                pts = [(x, y + 2)]
+                for q in range(1, 4):
+                    pts.append((x + math.cos(a) * L * q / 3 + r.randint(-2, 2), y + 2 + math.sin(a) * L * q / 3 * 0.6 + r.randint(-2, 2)))
+                pygame.draw.lines(s, shade(meat, 0.7), False, pts, 2)
+            for k in range(r.randint(2, 4)):
+                bx, by, R = x + r.randint(-5, 5), y + r.randint(-4, 3), r.randint(4, 7)
+                pygame.draw.circle(s, shade(meat, 0.75), (bx, by + 1), R)
+                pygame.draw.circle(s, meat, (bx, by), R - 1)
+                pygame.draw.circle(s, shade(meat, 1.35), (bx - R // 3, by - R // 3), max(1, R // 3))
+            if r.random() < 0.5:                          # una vena que late (oscura)
+                pygame.draw.line(s, (70, 24, 34), (x - 4, y - 2), (x + 3, y + 1), 1)
         elif d == D_STUMP:
             shadow(s, x + 3, y + 4, 10, 6, 70)
             pygame.draw.circle(s, (80, 56, 36), (x, y), 9)

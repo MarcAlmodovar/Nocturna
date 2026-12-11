@@ -162,6 +162,20 @@ class AmbientFX:
         """Partículas nuevas (en pantalla) según el bioma; se mueven con el bucle de clima."""
         R = self.rng
         night = self.storm[9] in ('noche', 'final')
+        rot = 0.0
+        if self.story and getattr(self.gm, 'big', False):
+            import corrupcion as CO
+            rot = CO.at(self.camx // TILE, self.camy // TILE)
+            if rot > 0.35 and R.random() < dt * (rot - 0.3) * 26:
+                # ceniza que cae, gris y lenta (el mundo podrido)
+                self.weather.append([R.uniform(-60, W_), -10, R.uniform(-8, 14), R.uniform(18, 40), 18, R.uniform(1, 2.2), 'c',
+                                     R.uniform(0, TAU), R.uniform(-2, 2), R.choice(((120, 116, 112), (96, 92, 90), (150, 144, 138)))])
+            if rot > 0.45 and b in (B_FOREST, B_PLAINS):
+                # las hojas que caen, pocas y secas
+                if R.random() < dt * 2.5:
+                    self.weather.append([R.uniform(-60, W_), -10, R.uniform(-10, 20), R.uniform(30, 55), 14, R.uniform(3, 5), 'h',
+                                         R.uniform(0, TAU), R.uniform(-3, 3), R.choice(((120, 96, 60), (96, 80, 56), (140, 116, 70)))])
+                b = None
         if b == B_FOREST and R.random() < dt * 5:
             self.weather.append([R.uniform(-60, W_), -10, R.uniform(-10, 20), R.uniform(30, 55), 14, R.uniform(3, 5), 'h',
                                  R.uniform(0, TAU), R.uniform(-3, 3), R.choice(((70, 120, 40), (150, 130, 40), (170, 90, 30), (110, 140, 50)))])
@@ -338,8 +352,9 @@ class AmbientFX:
                     x1, y1 = x0 + tdx + sw * h * 0.8, y0 - h * (1 - 0.15 * abs(sw))
                     if d == D_FLOWERS:
                         pygame.draw.line(s, c, (x0, y0 + 2), (x1, y1), 1)
-                        pygame.draw.circle(s, tip, (x1, y1), 2)
-                        s.set_at((int(x1), int(y1)), (255, 255, 200))
+                        if tip:                  # (en el mundo podrido, las flores muertas no tienen flor)
+                            pygame.draw.circle(s, tip, (x1, y1), 2)
+                            s.set_at((int(x1), int(y1)), (255, 255, 200))
                     else:
                         pygame.draw.line(s, c, (x0, y0), (x1, y1), wdt)
                         if tip:

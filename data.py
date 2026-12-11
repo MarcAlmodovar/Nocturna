@@ -53,6 +53,8 @@ VILLAGE_DECOR |= {D_PERCH}
 # Acto II, el Embarcadero de los Sanguijuela (sitios.py): la barca blanca de la Catedral y las estacas de la Ciénaga
 D_BOAT, D_STAKE = 64, 65
 VILLAGE_DECOR |= {D_BOAT, D_STAKE}
+# el mundo podrido (corrupcion.py, 2026-12-11): bultos y raíces de carne donde la tierra está reventada o cayó un Resquicio
+D_FLESH = 66
 # vida de los elementos destructibles y en qué se convierten al romperse
 DECOR_HP = {D_TREE: 60, D_BIGTREE: 170, D_GIANTTREE: 400, D_LOG: 90, D_PINE: 55, D_SNOWPINE: 55, D_DEADTREE: 25, D_PALM: 45, D_CACTUS: 30, D_BOULDER: 110,
             D_CRYSTAL: 80, D_TOMB: 60, D_ICESPIKE: 45, D_OBSIDIAN: 130, D_TENT: 35, D_PILLAR: 200, D_STATUE: 200, D_BUSH: 4,

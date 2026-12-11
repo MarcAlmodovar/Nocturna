@@ -4,6 +4,7 @@ avisos de región y precarga de trozos al moverse."""
 import math
 import os
 import pygame
+import corrupcion as CO
 from data import *
 import mundo
 import jefes as J
@@ -120,7 +121,11 @@ class StoryUI:
         t, s = c[0], c[3]
         buf = bytes(a + 32 if (b and a not in SOLID_TILES) else a for a, b in zip(t, s))
         im = pygame.image.frombytes(buf, (mundo.GCH, mundo.GCH), 'P')
-        im.set_palette(self.st_pal)
+        # el mundo podrido (corrupcion.py): la paleta del trozo, podrida como su centro
+        mx, my = gx * mundo.GCH + mundo.GCH // 2, gy * mundo.GCH + mundo.GCH // 2
+        v = CO.at(mx, my)
+        im.set_palette([CO.ground(c, i % 32, mx, my) if i % 32 in TILE_COLORS and v > 0.02 else c
+                        for i, c in enumerate(self.st_pal)])
         im = im.convert()
         self.st_mini[k] = im
         if len(self.st_mini) > 120:

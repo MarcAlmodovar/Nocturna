@@ -5,7 +5,7 @@ enteros, que sean gigantes»). Está en la rama opcional del noroeste del camino
 
 - Los datos están en `hundida.py`, el servidor en `server_hundida.py` y el cliente en `client_hundida.py`.
 - La prueba es `pruebas/t_hundida.py`.
-- La Reina Ahogada (jefe 8) es la segunda parte, II-g2.
+- La Reina Ahogada (jefe 8) es la segunda parte, II-g2: `server_reina.py`, `client_reina.py` y `pruebas/t_reina.py`.
 
 ![plano](docs/hundida_plano.png)
 
@@ -95,3 +95,32 @@ Va en cuatro fases (`hundida.TIDE_T`):
   descansar.
 - **Pieza nueva**: el tejado que asoma del agua (`D_ROOF`).
 - **Se guarda** qué atajos están abiertos y si ya has entrado (el Diario lo apunta).
+
+## La Reina Ahogada (II-g2)
+
+Pelea en el Salón del Trono (`jefes.ARENAS['trono']`). La caja deja fuera el trono y la escalera de la Antesala, y deja
+dentro las seis columnas. Al entrar, una cortina de agua tapa la escalera. No tiene cinemática: sus frases de entrada
+creen que todavía es la noche de la Cosecha («¿Ya están en la Calzada?»).
+
+- **Cómo es**: enorme, gris azulada y blanda de tanto tiempo en el agua. Lleva el vestido verde de reina con algas, el
+  pelo negro suelto que flota en las puntas y la corona de olas de la estatua. En la mano, el cántaro de bronce de la
+  fuente («el lago le da de beber a la ciudad»). Con rabia le sale agua negra de la boca.
+- **Lo que hace**:
+
+| Ataque | Qué pasa |
+|---|---|
+| Cántaro | Un golpe a un lado y, a veces, de vuelta |
+| Ola | Vuelca el cántaro y sale una ola en fila que empuja (con rabia, tres en abanico). Pega una vez a cada uno |
+| Remolino | Se abre debajo de ti, tira hacia el centro y al final revienta |
+| Agarre | Te abraza y te mete la cabeza en el agua: casi no te mueves y te ahogas un poco cada medio segundo; luego te suelta de un empujón |
+| Hundirse | Se mete en el agua (no se le puede dar), las ondas van hacia ti y sale debajo de tus pies |
+| Llamada | Le canta a su gente y se levantan ahogados del agua (como mucho cuatro; vuelven al agua al acabar) |
+| Barrido | Si te pones detrás, gira y barre con el pelo y la cola del vestido |
+| Marea (rabia) | Respira hondo y sube el agua de todo el salón. Solo se salva quien se arrima a una columna (un corro marcado alrededor de cada una) |
+
+- **Al caer** se sienta en el agua, y debajo de lo gris queda la muchacha de la estatua. Respira una vez y la marea
+  de la ciudad baja para siempre. Da su alma, la **Lágrima del lago**: con ella se puede tener el **Cántaro de
+  Aguaclara** (arma de fuerza, escarcha, cada golpe se repite) o el **Aliento de la Reina** (hechicería: el agua sale de
+  ti en corro, empuja y hiela). Es mortal, no una de los Hijos: no da un Don.
+- **Después**: el Diario cierra «La Reina de Aguaclara» y Marisma ve las estacas de su abuelo, que llevaban cincuenta años
+  bajo el agua.

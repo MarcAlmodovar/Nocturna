@@ -65,6 +65,13 @@ ARENAS = {
                         rect=(-12, -13, 12, 13), gates=[(g, 14) for g in range(-3, 6)] + [(13, g) for g in range(-1, 6)],
                         story='Detrás de la reja, el presbiterio: el altar de la Santa entre cientos de velas, y alrededor, '
                               'en dos filas, los niños de cera que cantan sin abrir la boca.'),
+    # II-g2: el Salón del Trono de Aguaclara (hundida.TRONO), hundido y con el suelo de agua. Se baja por la escalera de la
+    # Antesala; la caja deja fuera el trono (al norte) y la escalera (al sur). Las seis columnas quedan dentro: cuando la
+    # reina respira hondo y sube el agua (su 'marea'), solo se salva quien se arrima a una.
+    'trono': dict(name='El Salón del Trono de Aguaclara', boss='reina', at=('ciudad_hundida', -54, -46), r=560, close='agua',
+                  rect=(-16, -14, 16, 15), gates=[(g, 16) for g in range(-2, 3)],
+                  story='El salón donde la reina de Aguaclara recibía a los pescadores. Está hundido, con el agua por los '
+                        'tobillos, y al fondo, en el trono, el agua no se mueve. Algo respira debajo.'),
     'molino': dict(name='Prado del Molino', boss='bestia', at=('arena_molino', 0, 0), r=470, need='prado', close='niebla',
                    story='El prado al norte del molino de Brezal, donde las ovejas ya no pastan. Ahí duerme lo que fue Ruperto.'),
 }
@@ -285,6 +292,29 @@ DEFS['ilse'] = dict(
          'kill': ['Ya está. Ya no tienes frío.', 'Uno más en el coro.'],
          'die': ['¿Ya... ya es de día...?', 'Cuidad de los pequeños... que nadie... los despierte...']})
 
+# II-g2 (opcional): la Reina Ahogada, Nerea de Aguaclara (HUNDIDA.md). Era mortal, no una de los Hijos: se tragó el
+# Resquicio del lago para que el Rey no se lo sacara a su gente y le mandó al agua que subiera. El agua no paró, y ella
+# respira debajo: es la marea de la ciudad. Lleva el cántaro de la estatua de la Plaza («el lago le da de beber a la
+# ciudad»), la corona de olas y el pelo suelto, que flota. Habla: todavía cree que es la noche de la Cosecha y que la
+# columna de la Guardia está en la Calzada (server_reina.py).
+DEFS['reina'] = dict(
+    n='La Reina Ahogada', t='Nerea, reina de Aguaclara', hp=4200, dmg=50, spd=96, r=28, scale=2.1,
+    runes=7800, p2=0.5, retreat=False,
+    col=(96, 140, 150), col2=(200, 236, 240),
+    say={'start': ['¿Ya están en la Calzada? ...No. Tú vienes sin nadie, criatura, y sin antorcha.',
+                   'No te lo vas a llevar. No se lo di al Rey, y no te lo voy a dar a ti.'],
+         'p2': ['(Respira hondo. Muy hondo. En todo el salón, el agua empieza a subir.) Sube. Sube, te digo.',
+                '(Se le abre la boca más de lo que debería, y sale agua negra.) ¡Le dije que subiera! ¡Le dije que parara!'],
+         'heal': ['Bebe. Aquí el agua no se acaba nunca.', '¿Tienes sed? Yo tengo todo el lago.'],
+         'ola': ['El lago le da de beber a la ciudad.', 'Toma. Toma agua.'],
+         'remolino': ['Abajo. Abajo se está en calma.', 'Ven a ver el fondo.'],
+         'agarre': ['Shhh. Aguanta la respiración.', 'Sé nadar. ¿Y tú?'],
+         'llamada': ['Gente de Aguaclara, cantad. Cantadle al lago.', 'Arriba, los míos. Está aquí la Guardia.',
+                     'No os vayáis de la ciudad. Nunca os vayáis.'],
+         'marea': ['Sube.', 'Sube... sube...'],
+         'kill': ['Uno más para la ciudad. Aquí nadie se va.', 'Ya está. Ya no tienes que respirar.'],
+         'die': ['El agua... ya no me hace caso...', 'Decidle a la gente... que ya pueden... salir...']})
+
 # los jefes que pelean en pareja: el primero manda (su arena, su alma y su cartel); el segundo aparece con él
 PAIRS = {'abdon': 'senen'}
 PAIR_OF = {v: k for k, v in PAIRS.items()}
@@ -293,7 +323,7 @@ PAIR_OF = {v: k for k, v in PAIRS.items()}
 # enlazan (server_jefes.j_recover) y, con rabia, un ataque propio de cada jefe que solo sale en la fase 2:
 P2_MOVES = {'ulric': 'gransiega', 'gaspar': 'juicio', 'bestia': 'hambre', 'corvina': 'tormenta', 'ciervo': 'estampida',
             'lisandro': 'caceria', 'abdon': 'ahogadilla', 'senen': 'plaga',
-            'osric': 'ataud', 'bastian': 'autodefe', 'ilse': 'nana'}
+            'osric': 'ataud', 'bastian': 'autodefe', 'ilse': 'nana', 'reina': 'marea'}
 
 DEATH_T = 3.2      # lo que dura la caída del jefe antes de darte su alma
 
@@ -383,6 +413,20 @@ LORE = {
                 'manos llenas de quemaduras viejas de cambiar velas. Te mira como se mira a un niño que vuelve tarde a '
                 'casa. Algo sale de su pecho, una luz caliente, y busca tu mano. En el coro, los niños de cera dejan de '
                 'cantar, y a alguno se le agrieta la cera, como un cascarón.'),
+    'reina': dict(
+        intro=[(None, '(En el trono, el agua no se mueve. Luego se mueve. Se levanta del asiento una mujer enorme, gris y '
+                      'blanda como lo que lleva mucho tiempo en el agua, con una corona de olas de plata negra y el pelo '
+                      'suelto, que flota a su alrededor como si siguiera debajo del lago. En la mano lleva un cántaro.)'),
+               (None, '¿Han llegado ya a la Puerta? Les he oído cantar en la Calzada. Traen un tronco.'),
+               (None, 'Me piden lo que cayó en el lago. Dicen que es del Rey. El lago no es del Rey: es de los que le cantan.'),
+               (None, 'Me lo he tragado, ¿sabes? Está aquí, caliente. Ahora tendrán que sacármelo a mí. Y el agua... el agua '
+                      'me obedece. Mira.')],
+        lore='Nerea, reina de Aguaclara, la ciudad del lago. Se tragó el Resquicio que cayó en su lago para que el Rey no se '
+             'lo sacara a su gente, y le mandó al agua que subiera. El agua obedeció y no paró.',
+        epitaph='La Reina Ahogada se sienta en el agua, despacio, como quien se sienta en un banco. Debajo de lo gris queda '
+                'una mujer joven, la de la estatua de la Plaza, con el pelo mojado pegado a la cara. Respira una vez, larga, '
+                'y el agua del salón respira con ella y baja. Por toda la ciudad baja la marea, y esta vez no vuelve a subir. '
+                'Del pecho le sale algo que late, caliente, y busca tu mano.'),
     'corvina': dict(
         intro=[(None, 'Así que tú eres el desertor. Mis cuervos te han seguido desde Espigal. Te imaginaba más alto.'),
                (None, 'Esos dos niños iban a la Perrera Real. El perro del Rey tiene hambre, y el Rey no deja que pase hambre.'),

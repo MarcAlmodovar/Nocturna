@@ -197,6 +197,11 @@ DISENO = {
     # como a Ébano (la Iglesia se los selló para que no viera llorar a los niños), y la toca blanca le enmarca la cara
     'ilse': _c('m', 40, face='Ovalada', hair='Calvo', mexp=62, eshape='Caídos', cheek=70, fwid=62, nose='Fina',
                brow='Redondeadas', lipc=(176, 130, 112), blush=0, bags=20),
+    # la Reina Ahogada, Nerea de Aguaclara: era joven (la de la estatua de la Plaza); la cara redonda e hinchada de tanto
+    # tiempo en el agua, gris azulada, los ojos blancos y el pelo negro, suelto y mojado pegado a la cara
+    'reina': _c('m', 30, face='Redonda', hair='Muy largo', mexp=40, eshape='Redondos', esize=60, cheek=74, fwid=66,
+                nose='Fina', brow='Finas', eyes=(214, 234, 238), skin=(168, 186, 186), hcol=(26, 30, 38),
+                lipc=(110, 120, 140), blush=0, bags=60),
     # --- los jefes con cara de persona
     'ulric': _c('h', 54, face='Alargada', beard='Barba corta', eshape='Hundidos', mexp=34, scar='Mejilla',
                 bags=85, nose='Romana', hcol=(48, 34, 26), bcol=(104, 100, 98)),   # el segador de Espigal
@@ -211,7 +216,7 @@ ALIAS = {'liebre_celda': 'liebre', 'nico_celda': 'nico',
          # II-f: Odo y Garza en otros sitios (el Atrio, los Descendientes, los Palafitos)
          'odo_atrio': 'odo', 'odo_martir': 'odo', 'odo_desc': 'odo', 'garza_casa': 'garza'}
 # quién lleva qué en la cabeza (y su ropa) cuando no viene de vecinos.py
-_JEFES_ROPA = {'ulric', 'gaspar', 'corvina', 'abdon', 'senen', 'osric', 'bastian', 'ilse'}
+_JEFES_ROPA = {'ulric', 'gaspar', 'corvina', 'abdon', 'senen', 'osric', 'bastian', 'ilse', 'reina'}
 BESTIAS = ('bestia', 'lisandro', 'ciervo')
 
 

@@ -248,6 +248,7 @@ class StoryMixin:
         out.update(self.mol_snap_me(p))
         out.update(self.bs_snap_me(p))
         out.update(self.il_snap_me(p))
+        out.update(self.rn_snap_me(p))
         out.update(self.a2_snap_me(p))
         if hasattr(self, 'cg'):
             out.update(self.cg_snap_me(p))

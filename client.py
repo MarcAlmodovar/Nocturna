@@ -42,6 +42,7 @@ from client_llama import LlamaUI  # noqa: E402
 from client_sanguijuela import SanguijuelaUI  # noqa: E402
 from client_osric import OsricUI  # noqa: E402
 from client_bastian import BastianUI  # noqa: E402
+from client_reina import ReinaUI  # noqa: E402
 from client_ilse import IlseUI  # noqa: E402
 from client_catedral import CatedralUI  # noqa: E402
 from client_hundida import HundidaUI  # noqa: E402
@@ -280,7 +281,7 @@ class View:
 class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI,
                  VecinosUI, HogarUI, MuerteUI, MolinoUI, CastilloUI, AtajosUI, EbanoUI, MisionesUI,
                  PerreraUI, DonesUI, SitiosUI, EcosUI, EscritosUI, CarasUI, LlamaUI,
-                 SanguijuelaUI, OsricUI, BastianUI, IlseUI, CatedralUI, HundidaUI):
+                 SanguijuelaUI, OsricUI, BastianUI, IlseUI, ReinaUI, CatedralUI, HundidaUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -1455,8 +1456,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if k in D_EVENTS:
             self.on_d_ev(ev)
             return
-        if k[:1] == 'j' and self.jf_event(ev):
-            return
+        if (k[:1] == 'j' or k in ('ilseal', 'ilnana', 'rnond', 'rnahoga', 'rnmarea')) and self.jf_event(ev):
+            return                  # (los de la Madre Ilse y la Reina Ahogada no empiezan por 'j': antes no llegaban)
         if k == 'casa':
             self.ca_ev(ev)
             return
@@ -2202,6 +2203,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if self.story:
             self.os_draw_ground(self.alpha, ox, oy)      # las fosas de Osric, en el suelo (client_osric.py)
             self.hu_draw_tide(self.alpha, ox, oy)        # la marea de Aguaclara, subiendo o bajando (client_hundida.py)
+            self.rn_draw_ground(self.alpha, ox, oy)      # las ondas y la marea del Salón del Trono (client_reina.py)
         self.draw_hazards(self.alpha, ox, oy, glows, lights)
         if self.timestops:
             self.draw_timestops(self.alpha, ox, oy)
@@ -2540,6 +2542,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                     col = (200, 120, 50) if not team else (120, 180, 80)
                 elif typ in (8, 9):
                     col = (255, 170, 70) if typ == 8 else (240, 214, 150)      # las velas y la cera de la Madre Ilse
+                elif typ == 10:
+                    col = (70, 170, 220)                                       # el agua de la Reina Ahogada
                 pygame.draw.circle(A, (*col, 46), (sx, sy), r)
                 pygame.draw.circle(A, (*col, 90), (sx, sy), max(1, r * prog))
                 pygame.draw.circle(A, (*col, 190), (sx, sy), r, 2)
@@ -2547,6 +2551,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                     self.il_draw_candle(A, x, y, sx, sy, r, prog, glows, lights)          # client_ilse.py
                 elif typ == 9:
                     self.il_draw_drip(A, x, y, sx, sy, r, prog, glows)
+                elif typ == 10:
+                    self.rn_draw_water(A, x, y, sx, sy, r, prog, glows)              # client_reina.py
                 elif typ == 1:
                     fall = (1 - prog) * 520
                     glows.append((x + fall * 0.4, y - fall, 30 + r * 0.15, mix(col, (255, 200, 120), 0.5)))

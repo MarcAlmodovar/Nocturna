@@ -70,7 +70,7 @@ class OsricMixin:
         yield 0.2
         yield from self.j_recover(b, 0.95)
 
-    def jm_barrido(self, b):
+    def jm_osric_barrido(self, b):
         """Tajo de pala de lado (el filo, no la cara) y, a veces, de vuelta."""
         n = 2 if self.rnd.random() < 0.5 or b.p2 else 1
         for i in range(n):

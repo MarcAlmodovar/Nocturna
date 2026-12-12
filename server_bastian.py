@@ -116,7 +116,7 @@ class BastianMixin:
             yield 0.16
         yield from self.j_recover(b, 0.7)
 
-    def jm_remolino(self, b):
+    def jm_bastian_remolino(self, b):
         """Hace girar el mangual a su alrededor: dos vueltas (tres con rabia)."""
         yield self.j_pose_set(b, 'spin_w', self.j_delay(b, 0.6), 1.6)
         b.track = 0

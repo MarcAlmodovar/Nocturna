@@ -229,7 +229,7 @@ class IlseMixin:
             self.il_wax(b, b.x, b.y, 62, 6.0)
         yield from self.j_recover(b, 1.2)
 
-    def jm_barrido(self, b):
+    def jm_ilse_barrido(self, b):
         """Gira sobre sí misma con la falda de cera: dos vueltas (tres con rabia)."""
         yield self.j_pose_set(b, 'spin_w', self.j_delay(b, 0.6), 1.4)
         b.track = 0

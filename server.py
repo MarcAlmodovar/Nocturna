@@ -28,6 +28,7 @@ from server_sanguijuela import SanguijuelaMixin
 from server_osric import OsricMixin
 from server_bastian import BastianMixin
 from server_ilse import IlseMixin
+from server_reina import ReinaMixin
 from server_catedral import CatedralMixin
 from server_hundida import HundidaMixin
 from server_caminos import CaminosMixin
@@ -248,7 +249,7 @@ class Ent:
 # =================================================================== mundo
 class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin, MagiaMixin, ArmasMixin, PrologoMixin, CasasMixin, MolinoMixin, CastilloMixin,
             PerreraMixin, DonesMixin, PlantasMixin, FaunaMixin, CaminosMixin, PuestosMixin, LlamaMixin,
-            SanguijuelaMixin, OsricMixin, BastianMixin, IlseMixin, CatedralMixin, HundidaMixin, AtajosMixin):
+            SanguijuelaMixin, OsricMixin, BastianMixin, IlseMixin, ReinaMixin, CatedralMixin, HundidaMixin, AtajosMixin):
     def __init__(self, gm, mode, speed, players, hub=False):
         self.gm = gm
         self.mode = mode
@@ -4669,7 +4670,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
             k = h['k']
             if k == 'circle':
                 hz.append(['c', int(h['x']), int(h['y']), int(h['r']), round(1 - h['t'] / h['tt'], 2), h['elem'], h['team'] == 'p',
-                           8 if h.get('vela') else 9 if h.get('wax') else 7 if h.get('root') or h.get('grave') else 1 if h.get('meteor') else 2 if h.get('pillar') else 3 if h.get('spike') else 4 if h.get('sky') else 5 if h.get('sword') else 6 if h.get('bolt') else 0])
+                           8 if h.get('vela') else 9 if h.get('wax') else 10 if h.get('agua') else 7 if h.get('root') or h.get('grave') else 1 if h.get('meteor') else 2 if h.get('pillar') else 3 if h.get('spike') else 4 if h.get('sky') else 5 if h.get('sword') else 6 if h.get('bolt') else 0])
             elif k == 'ring':
                 hz.append(['r', int(h['x']), int(h['y']), int(h['r']), int(h['w']), h['elem'], h['team'] == 'p'])
             elif k == 'beam':

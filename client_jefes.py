@@ -170,6 +170,17 @@ KF['ilse'].update({
     'taunt': ((0.9, 12, 4, 0.2, 0.9), (-0.2, 16, 14, -0.1, 0.3), (-2, 0, 0, 0)),         # te llama con la mano
     'rise': ((0.9, 12, 4, 0.2, 0.9), (-0.9, 10, 2, -0.3, 0.0), (0, 5, 0, 0)),
 })
+# II-g2, la Reina Ahogada: el cántaro en la derecha, cogido por el cuello; la izquierda abierta, como quien llama
+_I['reina'] = ((0.8, 12, 2, 0.4, 0.2), (-0.9, 11, 4, -0.4, 0.2))
+KF['reina'] = dict(KF['ilse'])
+KF['reina'].update({k_: KF['corvina'][k_] for k_ in ('vanish', 'appear')})
+KF['reina'].update({
+    'thr_w': ((1.4, 10, 18, 1.2, 0.8), (-0.6, 10, 6, -0.3, 0.2), (-4, 0, 0, 0)),       # levanta el cántaro
+    'thr_s': ((0.3, 20, 10, 0.2, -0.6), (-0.6, 12, 4, -0.3, 0.1), (6, 2, 0, 0)),        # ...y lo vuelca delante
+    'summon': ((0.8, 12, 2, 0.4, 0.2), (-0.1, 20, -4, -0.1, -0.4), (2, 3, 0, 0)),       # señala el agua
+    'gold_w': ((0.5, 8, 30, 0.3, 1.0), (-0.5, 8, 30, -0.3, 1.0), (-5, 0, 0, 0)),        # los brazos en alto: canta
+    'rise': ((0.8, 12, 2, 0.4, 0.2), (-0.9, 11, 4, -0.4, 0.2), (0, 4, 0, 0)),
+})
 BODY0 = (0, 0, 0, 0)
 
 # estilo del muñeco de cada jefe
@@ -212,6 +223,11 @@ STYLE['bastian'] = dict(helm='capucha', head=(150, 34, 28), skin=(220, 204, 190)
 STYLE['ilse'] = dict(helm='calvo', head=(236, 222, 186), skin=(236, 222, 186), eyes=(196, 176, 134), bw=1.7, shw=1.35,
                      armw=1.7, armc=(232, 220, 190), handc=(236, 222, 186), legc=(218, 202, 162), bootc=(204, 186, 146),
                      cape=(240, 232, 210), sash=(180, 44, 34), robe=True)
+# La Reina Ahogada: gris azulada y blanda de tanto tiempo en el agua; vestido de reina verde mar con algas, manto verde
+# oscuro y cinturón de oro sin brillo. El pelo que flota y la corona de olas van en client_reina.rn_extra
+STYLE['reina'] = dict(helm='calvo', head=(168, 186, 186), skin=(168, 186, 186), eyes=(226, 246, 250), bw=1.45, shw=1.2,
+                      armw=1.3, armc=(62, 104, 104), handc=(168, 186, 186), legc=(52, 90, 92), bootc=(40, 66, 70),
+                      cape=(34, 62, 66), sash=(170, 150, 96), robe=True)
 GOLDL = (255, 222, 120)
 
 
@@ -308,6 +324,10 @@ class JefesUI:
             self.jf_crow_swirl(s, sx, sy, k, pose, pp)
             if pose == 'gone':
                 return                              # deshecha en cuervos: solo se ve la bandada
+        if kind == 'reina' and pose in ('gone', 'vanish', 'appear'):
+            self.rn_sink(s, sx, sy, k, pose, pp, v.x, v.y)
+            if pose == 'gone':
+                return                              # metida en el agua: solo se ven las ondas (client_reina.py)
         sty = dict(STYLE.get(kind, {}))
         if kind == 'corvina' and 'hair_fn' not in sty:
             from client_prologo import _hair
@@ -321,6 +341,9 @@ class JefesUI:
             beast_extra = lambda s_, x_, y_, hy, shy, dx, dy, kk, C: self.jf_beast_extra(s_, x_, hy, shy, dx, dy, kk, C, p2, v, glows)
         elif kind == 'ilse':                       # la toca, la corona de velas y la cera (client_ilse.py)
             beast_extra = lambda s_, x_, y_, hy, shy, dx, dy, kk, C: self.il_extra(s_, x_, y_, hy, shy, dx, dy, kk, C, p2,
+                                                                                   glows, lights, v.x, v.y)
+        elif kind == 'reina':                      # el pelo que flota, la corona de olas y las algas (client_reina.py)
+            beast_extra = lambda s_, x_, y_, hy, shy, dx, dy, kk, C: self.rn_extra(s_, x_, y_, hy, shy, dx, dy, kk, C, p2,
                                                                                    glows, lights, v.x, v.y)
         else:
             beast_extra = None
@@ -651,6 +674,8 @@ class JefesUI:
                     self.shake = max(self.shake, 6)
             elif d['kind'] == 'ilse':
                 self.il_dead_fx(d, t, k)                    # la Madre se derrite (client_ilse.py)
+            elif d['kind'] == 'reina':
+                self.rn_dead_fx(d, t, k)                    # se le escurre el agua (client_reina.py)
             elif t > 1.4 and self.rng.random() < 0.95:
                 # cenizas que suben del cuerpo
                 for _ in range(3):
@@ -716,6 +741,8 @@ class JefesUI:
             return self.bs_weapon(s, side, hand, a, k, C, pose, p2)              # client_bastian.py
         if kind == 'ilse':
             return self.il_weapon(s, side, hand, a, k, C, pose, p2)              # client_ilse.py
+        if kind == 'reina':
+            return self.rn_weapon(s, side, hand, a, k, C, pose, p2)              # client_reina.py
         if kind == 'corvina':
             if side != 'r':
                 return
@@ -937,6 +964,8 @@ class JefesUI:
             self.bs_barrier(s, sx, sy, i, h)              # leña ardiendo en las puertas de la nave (client_bastian.py)
         elif kind == 'cera':
             self.il_barrier(s, sx, sy, i, h)              # la cera tapa la escalera y el rastrillo (client_ilse.py)
+        elif kind == 'agua':
+            self.rn_barrier(s, sx, sy, i, h)              # una cortina de agua sobre la escalera (client_reina.py)
         elif kind == 'reja':
             # la reja del foso, que cae de golpe
             import gfx_pueblo
@@ -1014,6 +1043,8 @@ class JefesUI:
             return self.bs_ev(ev)                       # Bastian te marca como hereje (client_bastian.py)
         if k in ('ilseal', 'ilnana'):
             return self.il_ev(ev)                       # la cera de la Madre Ilse (client_ilse.py)
+        if k in ('rnond', 'rnahoga', 'rnmarea'):
+            return self.rn_ev(ev)                       # el agua de la Reina Ahogada (client_reina.py)
         if k == 'jroots':
             # raíces que salen del suelo (el Ciervo de Musgo y lo que deja: el asta y el hechizo)
             x, y, r = ev[1:4]
@@ -1243,6 +1274,7 @@ class JefesUI:
         self.sg_draw_grabs(s, ox, oy)                     # la cuerda del garfio de Abdón
         self.bs_draw_mark(s, ox, oy)                      # la marca del hereje de Bastian (client_bastian.py)
         self.il_draw_seal(s, ox, oy)                      # sellado en la cera de la Madre Ilse (client_ilse.py)
+        self.rn_draw_hold(s, ox, oy)                      # con la cabeza en el agua de la Reina (client_reina.py)
         for kind, x, y, ang, rng, half, tt, dur, col in self.jf_fx:
             p = tt / dur
             sx, sy = x - ox, y - oy - gfx34.LIFT

@@ -155,6 +155,8 @@ La lista completa de jefes obligatorios por acto está en la sección 4.2.
      y le mandó al agua que subiera para ahogar a la columna en la Calzada. El agua le obedeció y ya no paró: se tragó a
      la Guardia, a la ciudad y a ella. **La marea es su respiración**; con la Larga Noche respira peor y el agua llega
      cada luna más arriba en los Palafitos. Es mortal (no es una de los Hijos): al caer da su alma, no un Don.
+     Pelea en el Salón del Trono (II-g2) creyendo que todavía es la noche de la Cosecha; al caer, la marea de la ciudad
+     baja para siempre y deja ver la escalera de los Primeros.
      Las piedras de los Primeros que avisaban del agua («Debajo duerme el agua») están en la ciudad, y en el fondo del
      puerto hay una escalera de los Primeros que baja hacia las Raíces del Dios.
    - **Madre Ilse, la Santa de Cera**, en la Catedral de la Llama Velada.

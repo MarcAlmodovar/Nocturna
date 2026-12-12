@@ -75,6 +75,7 @@ class JefesMixin:
             self.os_clear(b.arena)
             self.bs_clear(b.arena)
             self.il_clear(b.arena)
+            self.rn_clear(b.arena)
         b.x, b.y = getattr(b, 'home', (a['x'], a['y'] - 60))
         b.hp = b.mhp
         b.p2 = False
@@ -256,6 +257,7 @@ class JefesMixin:
         self.os_clear(k)                # los muertos que levantó Osric vuelven a la tierra (server_osric.py)
         self.bs_clear(k)                # se borra la marca del hereje de Bastian (server_bastian.py)
         self.il_clear(k)                # se recoge la cera de la Madre Ilse (server_ilse.py)
+        self.rn_clear(k)                # los ahogados vuelven al agua y la Reina te suelta (server_reina.py)
         self.j_dag = [d for d in self.j_dag if d.get('arena') != k]
         self.ev('jfight', k, b.id if b else 0, 0)
         if not won and J.ARENAS[k].get('pair'):
@@ -314,6 +316,8 @@ class JefesMixin:
         self.j_first(b)
         if b.kind == 'ilse':
             self.il_tick(b, dt)         # la cera que pega los pies (server_ilse.py)
+        elif b.kind == 'reina':
+            self.rn_tick(b, dt)         # el remolino que tira y el agarre que ahoga (server_reina.py)
         tgt = self.j_target(b, F)
         if tgt is None:
             return
@@ -372,6 +376,8 @@ class JefesMixin:
             spd *= self.bs_speed(b)
         elif b.kind == 'ilse':
             spd *= self.il_speed(b)
+        elif b.kind == 'reina':
+            spd *= self.rn_speed(b)
         ux, uy = dx / dist, dy / dist
         if dist > 150:
             self.j_move(b, ux * spd * dt, uy * spd * dt)
@@ -389,7 +395,7 @@ class JefesMixin:
             mv = self.j_choose(b, tgt, dist)
             b.last_mv = mv
             b.combo = 0
-            b.gen = getattr(self, 'jm_' + mv)(b)
+            b.gen = self.j_move_fn(b, mv)(b)
             b.wait = 0.0
 
     def j_target(self, b, F):
@@ -421,6 +427,11 @@ class JefesMixin:
             self.move_ent(b, -my * sd, mx * sd)
         return hit
 
+    def j_move_fn(self, b, mv):
+        """El ataque mv de este jefe: primero el suyo (jm_<jefe>_<ataque>), luego el común (jm_<ataque>). Los mixins de
+        cada jefe comparten nombres de ataque ('barrido', 'remolino'): sin el nombre del jefe se pisaban unos a otros."""
+        return getattr(self, 'jm_%s_%s' % (b.kind, mv), None) or getattr(self, 'jm_' + mv)
+
     def j_choose(self, b, tgt, dist):
         """Qué ataque toca: lee al jugador."""
         D = J.DEFS[b.kind]
@@ -431,6 +442,8 @@ class JefesMixin:
             return self.j_choose_bastian(b, tgt, dist, behind)       # la curación la mira él (server_bastian.py)
         if b.kind == 'ilse':
             return self.j_choose_ilse(b, tgt, dist, behind)          # (server_ilse.py)
+        if b.kind == 'reina':
+            return self.j_choose_reina(b, tgt, dist, behind)         # (server_reina.py)
         healing = getattr(tgt, 'flask_cd', 0) > 0.5
         if healing and dist < 560 and self.rnd.random() < 0.85:
             self.j_say(b, 'heal', 0.5)
@@ -498,7 +511,7 @@ class JefesMixin:
                     b.combo += 1
                     b.last_mv = mv
                     yield self.j_pose_set(b, 'walk', 0.06 if b.p2 else 0.12)
-                    yield from getattr(self, 'jm_' + mv)(b)
+                    yield from self.j_move_fn(b, mv)(b)
                     return
         yield self.j_pose_set(b, 'over_r', dur * (0.6 if b.p2 else 0.78))
 
@@ -798,7 +811,7 @@ class JefesMixin:
         self.j_arc(b, 70, 0.6, 0.8, kb=300)
         yield from self.j_recover(b, 0.6)
 
-    def jm_leap(self, b):
+    def jm_lisandro_leap(self, b):
         """Salta sobre ti y cae con las garras (dos veces seguidas con rabia)."""
         for i in range(2 if b.p2 else 1):
             tgt = self.players.get(b.target)

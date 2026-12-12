@@ -381,6 +381,17 @@ STORY_UNIQUE = {
                              A(t='spin', r=124, m=1.15, cd=0.9, n='Molinete')],
                       heavy=A(t='slam', off=120, aoe=100, m=2.0, cd=1.15, st=26, n='Castigo'),
                       art=A(t='whirl', dur=1.4, r=136, tick=0.22, m=0.6, acd=10, st=22, n='Auto de fe')),
+    # II-g2: el cántaro de bronce de la Reina Ahogada, el de la estatua de la Plaza de Aguaclara. Pesa como un yunque, y lo
+    # que golpea lo vuelve a golpear el agua que lleva dentro
+    'u_cantaro': dict(name='Cántaro de Aguaclara', kind='melee', dmg=27, cd=0.7, st=17, kb=320, unique=True, story=True,
+                      look='martillo', ucol=(170, 120, 64), elem='hielo', upass='eco',
+                      udesc='El cántaro de bronce con el que la reina de Aguaclara le daba de beber a su ciudad. Por dentro '
+                            'nunca se seca: siempre lleva el agua fría del lago, y se oye moverse.',
+                      combo=[A(t='arc', rng=118, arc=150, cd=0.7, n='Cantarazo'),
+                             A(t='arc', rng=118, arc=150, dir=-1, cd=0.7, n='Revés del cántaro'),
+                             A(t='slam', off=94, aoe=88, m=1.25, cd=0.85, n='Salpicón')],
+                      heavy=A(t='slam', off=110, aoe=108, m=1.9, cd=1.15, st=25, n='Volcar el cántaro'),
+                      art=A(t='whirl', dur=1.3, r=134, tick=0.24, m=0.55, acd=10, st=21, n='Remolino')),
     # II-e3: el cirial de la Madre Ilse, el candelero alto con el que alumbraba el coro. Largo y pesado; quema, y lo que
     # tumba estalla como sus velas.
     'u_cirial': dict(name='Cirial de la Santa', kind='melee', dmg=26, cd=0.62, st=15, kb=240, unique=True, story=True,
@@ -913,6 +924,11 @@ BOSSES['bastian'] = dict(n='Hermano Bastian, el Inquisidor', t='Guarda la nave d
 BOSSES['ilse'] = dict(n='Madre Ilse, la Santa de Cera', t='La Santa de la Catedral', hp=4700, dmg=27, spd=80, r=34,
                       shape='jefe_h', col=(226, 208, 164), col2=(250, 196, 110), elem='fuego', atks=[], runes=9000,
                       story=True)
+# II-g2: la Reina Ahogada, Nerea de Aguaclara, en el Salón del Trono de la Ciudad hundida (jefes.ARENAS['trono'],
+# server_reina.py)
+BOSSES['reina'] = dict(n='La Reina Ahogada', t='Nerea, reina de Aguaclara', hp=4200, dmg=25, spd=96, r=28,
+                       shape='jefe_h', col=(96, 140, 150), col2=(200, 236, 240), elem='hielo', atks=[], runes=7800,
+                       story=True)
 BOSSES['corvina'] = dict(n='Lady Corvina, la Castellana Cuervo', t='Señora del Castillo Gris', hp=1750, dmg=19, spd=150, r=18, shape='jefe_h',
                          col=(40, 36, 48), col2=(150, 30, 60), elem='', atks=[], runes=2800, story=True)
 

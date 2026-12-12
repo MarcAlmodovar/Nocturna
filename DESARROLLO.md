@@ -140,7 +140,8 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
      - ✔ (falta que lo pruebe el usuario) II-g1: **la Ciudad hundida, Aguaclara, como escenario entero**
        (`HUNDIDA.md`): la Calzada, el Barrio de los Tejados, la Casa de las Mareas, la Plaza, el Puerto y el Palacio;
        la marea que sube y baja; dos atajos; tres gracias; la misión de Marisma.
-     - II-g2: **la Reina Ahogada** (jefe 8) en el Salón del Trono; al caer, el agua baja.
+     - ✔ (falta que lo pruebe el usuario) II-g2: **la Reina Ahogada** (jefe 8) en el Salón del Trono; al caer, el
+       agua baja.
   8. Agrandar **el Castillo Gris** a escenario entero (decisión del usuario del 2026-12-11).
 
 ## Decisiones del usuario
@@ -372,6 +373,26 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-12** — **Acto II, II-g2: la Reina Ahogada** (jefe 8, opcional; el usuario: «continua»). Con esto queda
+  hecho todo el Acto II. Lo que hace, en `HUNDIDA.md`.
+  - **La arena** `trono`: el Salón del Trono de Aguaclara, con el agua por los tobillos y las seis columnas dentro. Al
+    entrar, una cortina de agua tapa la escalera. No lleva cinemática: habla al entrar, creyendo que todavía es la
+    noche de la Cosecha.
+  - **Sus ataques** (`server_reina.py`): cántaro, ola, remolino que tira, agarre que ahoga, hundirse y salir debajo de
+    ti, llamada a los ahogados y barrido. Con rabia, **la marea del salón**: solo se salva quien se arrima a una
+    columna. Las olas y la marea pegan una vez a cada uno, aunque sean muchos círculos.
+  - **Cómo se ve** (`client_reina.py`): gris azulada, con el pelo suelto que flota en las puntas, la corona de olas y el
+    cántaro de la estatua, que gotea y vierte agua. También se ven las ondas en el agua, el agua que te cubre en el
+    agarre, la cortina de la escalera y los corros a salvo de la marea. Tiene cara para los diálogos.
+  - **Su alma**, la Lágrima del lago: el **Cántaro de Aguaclara** (arma única) o el **Aliento de la Reina** (hechizo).
+  - **Al caer**, la marea de la ciudad se queda baja, se cierra la misión de Marisma y Marisma lo comenta.
+  - **Arreglos de cosas que ya fallaban**:
+    - Los ataques de los jefes que se llaman igual se pisaban entre sí, porque todos los jefes comparten la misma clase.
+      Osric y la Madre Ilse hacían el barrido de los Sanguijuela, y Lisandro saltaba con el salto de martillo de Gaspar.
+      Ahora cada jefe busca primero su ataque propio (`jm_<jefe>_<ataque>`, `server_jefes.j_move_fn`).
+    - Los avisos de la Madre Ilse (el sello de cera y la nana) no llegaban al cliente porque no empiezan por «j».
+  - Prueba nueva: `t_reina`.
 
 - **2026-12-12** — **Acto II, II-g1: la Ciudad hundida, Aguaclara, escenario entero** (el usuario: «continua»; el
   recorrido y su porqué, en `HUNDIDA.md`).

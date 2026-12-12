@@ -149,6 +149,12 @@ SPELLS = {
                  boss='ilse',
                  desc='Cae cera caliente donde apuntas. Quema, y lo que pisa el charco se queda pegado al suelo.',
                  story='La Madre Ilse tapaba así a los niños que tenían frío. Nunca entendió por qué lloraban.'),
+    'marea_reina': dict(n='Aliento de la Reina', school='h', fp=22, req={'int': 15}, sl=1, dmg=15, fam='onda', elem='hielo',
+                        col=(110, 190, 220), mv=A(t='mnova', r=170, kb=620, cd=1.0), boss='reina',
+                        desc='Respiras hondo y el agua del lago sale de ti en corro: empuja todo lo que tienes cerca y lo '
+                             'deja helado.',
+                        story='Nerea de Aguaclara le mandaba al agua que subiera, y el agua subía. Contigo solo sale un '
+                              'momento, y vuelve.'),
 }
 SCHOOL_NAME = {'h': 'Hechicería', 'm': 'Milagro'}
 SCHOOL_ATTR = {'h': 'int', 'm': 'fe'}
@@ -186,6 +192,10 @@ SOULS = {
                  story='Un cabo de vela de la corona de la Madre Ilse. Ya no arde, pero sigue caliente, y huele a pan y a '
                        'ropa limpia, como una casa con niños.',
                  opts=[('w', 'u_cirial'), ('s', 'cera')]),
+    'reina': dict(n='Lágrima del lago', runes=4400, col=(110, 190, 220),
+                  story='Una gota de agua del lago, grande como un huevo, que no se derrama. Por dentro sube y baja, '
+                        'despacio, como una marea. Está fría, y huele a la ciudad cuando todavía tenía gente.',
+                  opts=[('w', 'u_cantaro'), ('s', 'marea_reina')]),
     'corvina': dict(n='Pluma de la Castellana', runes=3000, col=(150, 30, 60),
                     story='Una pluma negra, más larga que una mano, que sigue caliente. Si la miras mucho rato, la pluma te mira a ti.',
                     opts=[('w', 'u_estoque'), ('s', 'bandada')]),

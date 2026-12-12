@@ -114,7 +114,12 @@ for i in range(30 * 70):
     g.frame(1 / 30, [])
     p.hp = p.mhp
     if i % 160 == 0:                  # a ratos se aleja: así planta velas y resbala hacia ti
-        w.tp(p, *J.clamp_in(a, b.x - 380, b.y, 40))
+        bx0, by0, bx1, by1 = a['box']             # (a la esquina más lejana de ella)
+        far = max(((x_, y_) for x_ in (bx0, bx1) for y_ in (by0, by1)), key=lambda q_: (q_[0] - b.x) ** 2 + (q_[1] - b.y) ** 2)
+        if (i // 160) % 2:
+            w.tp(p, *J.clamp_in(a, far[0], far[1], 50))
+        else:
+            w.tp(p, *J.clamp_in(a, b.x - 380, b.y, 40))
     if i % 200 == 100:
         p.flask_cd = 1.0
     if b.last_mv != last:

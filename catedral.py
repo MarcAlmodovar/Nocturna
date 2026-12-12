@@ -620,9 +620,13 @@ def door_tiles(k):
 
 
 def cells(opened):
-    """La capa 'catedral' de BigMap.over: las puertas abiertas quedan como suelo limpio."""
-    from data import T_FLOOR
-    return {t: (T_FLOOR, 0) for d in opened if d in DOORS or d in FLOOR_DOORS for t in door_tiles(d)}
+    """La capa 'catedral' de BigMap.over: las puertas abiertas quedan como suelo limpio. Con 'tilo' (II-f2: le has
+    cantado la canción del Árbol Hueco), su santo de cera queda rajado y vacío, como el molde de Ébano."""
+    from data import T_FLOOR, D_MOLD
+    out = {t: (T_FLOOR, 0) for d in opened if d in DOORS or d in FLOOR_DOORS for t in door_tiles(d)}
+    if 'tilo' in opened:
+        out.update({t: (T_FLOOR, D_MOLD) for t in tiles('r', ('ct_coro',))})
+    return out
 
 
 def garrison():

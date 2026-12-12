@@ -47,6 +47,8 @@ class CatedralMixin:
         if 'ilse' in self.j_done:
             op.add('atras')                     # al caer Ilse sube el rastrillo de atrás
             op.add('presbiterio')               # y la reja del presbiterio se abre: atajo a la nave
+        if getattr(self, 'a2_tilo', 0) >= 2:
+            op.add('tilo')                      # II-f2: la cera de Tilo, rajada (catedral.cells)
         return op
 
     def ct_apply(self):

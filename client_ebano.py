@@ -56,7 +56,15 @@ class EbanoUI:
         return None
 
     def eb_vc_option(self, n):
-        return ('ebano',) if n.get('k') == 'ebano' else None
+        if n.get('k') != 'ebano':
+            return None
+        import llama as LL
+        t = self.me.get('a2t', 0)
+        if t == 0 and 'ilse' in (self.me.get('jd') or []):      # II-f2: lo de Tilo, y [2] para que cante
+            return ('a2', 'tilo', LL.OPC_TILO, 'ebano', LL.OPC_CANTA)
+        if t == 2:
+            return ('a2', 'tilo_cinta', LL.OPC_CINTA, 'ebano', LL.OPC_CANTA)
+        return ('ebano',)
 
     def eb_open(self):
         """[1] con Ébano: canta, y se abre el panel de subir de nivel."""

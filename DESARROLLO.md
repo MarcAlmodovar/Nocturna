@@ -132,7 +132,8 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
      - ✔ (falta que lo pruebe el usuario) II-f1: **la decisión de Odo** tras vencer a Ilse: leerlo todo en el Atrio de
        la Catedral (emboscada de la Inquisición y muere mártir; la gente se levanta) o huir con los Descendientes (vive;
        la Iglesia sigue).
-     - II-f2: **contarle a Ébano lo de Tilo**.
+     - ✔ (falta que lo pruebe el usuario) II-f2: **contarle a Ébano lo de Tilo**, cantarle a Tilo la canción del
+       Árbol Hueco y llevarle su cinta.
      - II-f3: **Aldren te cuenta tu origen** junto a su hoguera del Recodo.
   7. II-g (opcional): la Ciudad hundida y **la Reina Ahogada** (jefe 8).
   8. Agrandar **el Castillo Gris** a escenario entero (decisión del usuario del 2026-12-11).
@@ -366,6 +367,19 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-12** — **Acto II, II-f2: Ébano y Tilo**.
+  - Tras caer la Madre, Ébano tiene frases nuevas («las velas ya no se inclinan hacia el norte») y **dos opciones**:
+    [1] «He visto a Tilo, en el Coro de Cera» y [2] que cante (subir de nivel, como siempre).
+  - **Te enseña la canción del Árbol Hueco**, la que cantaban los cuatro niños debajo de las raíces, con la tercera nota
+    desafinada a propósito (Tilo lo hacía para hacerla reír). Ella no puede bajar: no sabe si volvería a salir.
+  - **En el Coro de Cera**, junto a Tilo: [E] «Cantarle a Tilo la canción del Árbol Hueco». El tarareo se para, luego
+    canta contigo desafinando la tercera, y la cera se raja como una vaina. Dentro no hay nadie, solo polvo que huele a
+    la resina del Árbol. Su santo queda **rajado y vacío** (`catedral.cells` con 'tilo'), como el molde de Ébano, y al
+    mirarlo hay texto nuevo.
+  - **Le llevas su cinta**: Ébano se la ata a la muñeca junto a la suya. «Éramos cuatro debajo del Árbol. Ahora hay uno
+    menos esperando.» Después habla y tararea distinto.
+  - Se guarda en la partida como 'tilo' (0–3). `t_odo` lo comprueba.
 
 - **2026-12-12** — **Acto II, II-f1: la decisión de Odo** (el usuario: «Continúa»; diseño en `HISTORIA.md`, 2.6).
   - **Al caer Ilse**, Odo duda en la Oveja Negra. Tras oírlo todo hay **dos opciones** en el mismo diálogo: [1] y [2]

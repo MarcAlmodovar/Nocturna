@@ -6,8 +6,9 @@ from data import TILE, ENEMIES
 
 
 class LlamaMixin:
-    def a2_init(self, st=None):
+    def a2_init(self, st=None, tilo=0):
         self.a2 = st if st in LL.IDX else 'nada'
+        self.a2_tilo = tilo if isinstance(tilo, int) and 0 <= tilo <= 3 else 0     # II-f2 (llama.py)
         self.a2_wave = None                  # II-f: los Hermanos de la emboscada del Atrio (ids) mientras dura
 
     def a2_stage(self):
@@ -21,10 +22,10 @@ class LlamaMixin:
         return st
 
     def a2_save(self):
-        return {'acto2': self.a2_stage()}
+        return {'acto2': self.a2_stage(), 'tilo': getattr(self, 'a2_tilo', 0)}
 
     def a2_snap_me(self, p):
-        d = {'a2': self.a2_stage()}
+        d = {'a2': self.a2_stage(), 'a2t': getattr(self, 'a2_tilo', 0)}
         if getattr(self, 'a2_wave', None):
             d['a2w'] = 1
         return d
@@ -49,7 +50,24 @@ class LlamaMixin:
             self.a2_set('huida')              # II-f: Odo huye con los Descendientes
         elif a[1:] == ['iglesia'] and st == 'atrio' and not self.a2_wave and self.a2_at_atrio(p):
             self.a2_ambush()
+        elif a[1:] == ['tilo'] and self.a2_tilo == 0 and 'ilse' in self.j_done and self.a2_near(p, 'brezal'):
+            self.a2_tilo_set(1)               # II-f2: se lo cuentas a Ébano y te enseña la canción
+        elif a[1:] == ['tilo_canta'] and self.a2_tilo == 1 and self.a2_near_tilo(p):
+            self.a2_tilo_set(2)               # se la cantas a Tilo: la cera se raja y te quedas su cinta
+        elif a[1:] == ['tilo_cinta'] and self.a2_tilo == 2 and self.a2_near(p, 'brezal'):
+            self.a2_tilo_set(3)               # le das la cinta a Ébano
         return True
+
+    def a2_tilo_set(self, n):
+        self.a2_tilo = n
+        for q in self.plist():
+            q.pev.append(['a2', 'tilo', n])
+        self.story_save()
+
+    def a2_near_tilo(self, p, r=90):
+        import catedral as CT
+        (x, y), = CT.px('r', ('ct_coro',))[:1]
+        return (p.x - x) ** 2 + (p.y - y) ** 2 < r * r
 
     # ------------------------------------------------------------ II-f: la emboscada del Atrio
     def a2_atrio_px(self, x, y):

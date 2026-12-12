@@ -190,4 +190,47 @@ print('Dorotea:', d['text'][:70])
 cl.vc_dlg = None
 w.story_save()
 assert hg.load().get('acto2') == 'martir'
+# ---------------------------------------------------------------- II-f2: Ébano y Tilo
+import catedral as CT
+d = hablar('ebano', 1)
+assert d['opt'] and d['opt'][1] == 'tilo' and d['opt'][3] == 'ebano', d['opt']
+d['t'] = 3.0
+run(0.05, 'O_ebano.png')
+key(pygame.K_2)                                  # [2]: que cante (subir de nivel), como siempre
+assert cl.grace_menu and cl.st_g['who'] == 'ebano'
+cl.grace_menu = False; cl.st_g = None
+d = hablar('ebano', 1)
+key(pygame.K_1)
+run(0.5)
+assert w.a2_tilo == 1, w.a2_tilo
+said = oir()
+print('Ébano:', len(said), 'frases;', said[-1][:60])
+tx, ty = CT.px('r', ('ct_coro',))[0]
+ir(tx + 40, ty + 20)
+assert cl.a2_tilo_prompt(cl.px, cl.py) == LL.PROMPT_TILO
+run(0.05, 'O_tilo_antes.png')
+assert cl.a2_key_e()
+cl.vc_dlg['t'] = 3.0
+said = [cl.vc_dlg['text']] + oir()
+run(0.5, 'O_tilo.png')
+assert w.a2_tilo == 2, w.a2_tilo
+assert not cl.a2_tilo_prompt(cl.px, cl.py)
+from data import D_MOLD
+ttx, tty = int(tx // TILE), int(ty // TILE)
+for gm_ in (w.gm, cl.gm):
+    assert gm_.chunk(ttx >> 6, tty >> 6)[1][((tty & 63) << 6) | (ttx & 63)] == D_MOLD, 'Tilo no se ha rajado'
+cl.ct_pev(['ct', 'txt', 'tilo'])
+assert cl.vc_dlg['n']['name'] == LL.TILO_VACIO[0]
+cl.vc_dlg = None
+d = hablar('ebano', 1)
+assert d['opt'] and d['opt'][1] == 'tilo_cinta', d['opt']
+cl.ca_choose(d['opt'])
+run(0.5)
+assert w.a2_tilo == 3
+oir()
+d = hablar('ebano', 1)
+print('Ébano, con la cinta:', d['text'][:70])
+assert d['text'] == __import__('ebano').VECINO['by_tilo'][0] and d['opt'] == ('ebano',)
+w.story_save()
+assert hg.load().get('tilo') == 3
 print('t_odo OK')

@@ -4550,6 +4550,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                         break
             if not prompt and self.story:
                 prompt = self.ec_prompt(x, y) or self.pr_prompt(x, y) or self.jf_prompt(x, y) or self.mg_prompt(x, y) or self.ar_prompt(x, y) or \
+                    self.a2_tilo_prompt(x, y) or \
                     self.ca_prompt(x, y) or self.mol_prompt(x, y) or self.cg_prompt(x, y) or self.pe_prompt(x, y) or self.ct_prompt(x, y) or self.at_prompt(x, y) or \
                     self.vc_prompt(x, y) or self.a2_prompt(x, y) or self.si_prompt(x, y)
             if not prompt:

@@ -60,6 +60,12 @@ class MolinoUI:
 
     def mol_lines(self, n):
         """Las frases de un vecino según el momento de la historia (si tiene frases para él)."""
+        if n.get('by_tilo') and self.me.get('a2t', 0) >= 3:      # Ébano, con la cinta de Tilo (II-f2)
+            if n.get('_by') != 'tilo':
+                n['_by'] = 'tilo'
+                n['talks'] = 0
+                n['amb'] = n['amb_tilo']
+            return n['by_tilo']
         by = n.get('by') or {}
         st = self.vc_beat()
         key = st if st in by else next((f for f in self.BEAT_FALL.get(st, ()) if f in by), None)

@@ -126,3 +126,43 @@ ATRIO_R = 30                    # casillas: lo bastante cerca del Atrio para emp
 EMBOSCADA = [('inquisidor', 30, 124), ('llama_hermano', 29, 122), ('llama_hermano', 31, 123),
              ('llama_ballestero', 28, 126), ('llama_ballestero', 32, 126),
              ('templario', 30, 57), ('llama_hermano', 29, 58), ('llama_ballestero', 31, 56)]
+
+# ---------------------------------------------------------------------------------------------- II-f2: Ébano y Tilo
+# Tilo era el cuarto niño del Árbol Hueco (ebano.py); sigue en el Coro de Cera, tarareando (catedral.LOOK['tilo']). Al
+# caer la Madre, la cera ya no le sujeta la voz, solo la guarda. Se guarda en la partida como 'tilo':
+#   0 nada · 1 se lo has contado a Ébano y te ha enseñado la canción del Árbol Hueco · 2 se la has cantado a Tilo y
+#   tienes su cinta · 3 le has dado la cinta a Ébano.
+OPC_TILO = '«He visto a Tilo, en el Coro de Cera»'
+OPC_CINTA = '«Tilo ya no tararea. Te traigo su cinta»'
+OPC_CANTA = '«Canta para mí»   (subir de nivel)'
+TILO_EBANO = [
+    ('Ébano, la Dama de Cera', '...¿Tilo? (Todas las velas de la casa se inclinan a la vez hacia ella.)'),
+    ('Ébano, la Dama de Cera', '¿Sigue tarareando? Siempre tarareaba. En los ensayos desafinaba la tercera nota a '
+                               'propósito, para hacerme reír.'),
+    ('Ébano, la Dama de Cera', 'Si la Madre ha caído, la cera ya no le sujeta la voz: solo se la guarda. Y una voz '
+                               'guardada no descansa.'),
+    ('Ébano, la Dama de Cera', 'Yo no puedo bajar. No sé si volvería a salir. Pero tú puedes cantarle por mí. Es la '
+                               'canción del Árbol Hueco, la que cantábamos los cuatro debajo de las raíces.'),
+    ('Ébano, la Dama de Cera', '(Te la canta al oído, tres veces, muy bajo. No tiene letra. La tercera nota está '
+                               'desafinada.)'),
+    ('Ébano, la Dama de Cera', 'Desafina la tercera. Si no la desafinas, no sabrá que vienes de mi parte.'),
+]
+PROMPT_TILO = '[E] Cantarle a Tilo la canción del Árbol Hueco'
+TILO_CANTA = [
+    ('El Coro de Cera', '(Te acercas al santo de cera y le cantas la canción del Árbol Hueco. Desafinas la tercera '
+                        'nota.)'),
+    ('El Coro de Cera', '(Por dentro, el tarareo se para. Luego vuelve y canta contigo, desafinando la tercera.)'),
+    ('El Coro de Cera', '(La cera se raja de arriba abajo, despacio, como se abre una vaina. Dentro no hay nadie: un '
+                        'hueco con forma de niño y un polvo fino que huele a la resina del Árbol.)'),
+    ('El Coro de Cera', '(La cinta de la muñeca se te queda en la mano. Ya no tararea nadie.)'),
+]
+TILO_VACIO = ('Un santo de cera rajado', 'Abierto de arriba abajo, como una vaina. Dentro, un hueco con forma de niño y '
+              'un poco de polvo que huele a resina. En el pie, casi borrado: «Tilo, de los Descendientes». Ya no tararea '
+              'nadie.')
+TILO_VUELTA = [
+    ('Ébano, la Dama de Cera', 'Lo he oído. Desde aquí. La tercera nota.'),
+    ('Ébano, la Dama de Cera', '(Le das la cinta. La palpa con los dedos, despacio, y se la ata a la muñeca, junto a la '
+                               'suya.)'),
+    ('Ébano, la Dama de Cera', 'Éramos cuatro debajo del Árbol. Ahora hay uno menos esperando.'),
+    ('Ébano, la Dama de Cera', 'Gracias. ...Ven cuando quieras que cante. Ahora canto mejor: somos dos.'),
+]

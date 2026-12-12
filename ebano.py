@@ -64,7 +64,17 @@ VECINO = dict(
         'libro': ['Bastian. Dilo otra vez... Bastian. Él me puso la vela en las manos. Tenía la voz dulce y las manos '
                   'frías.',
                   'Si vas a la Catedral, no dejes que te canten. Canta tú más alto.'],
-    })
+        # II-e3/II-f: ha caído la Madre Ilse
+        'santa': ['La Madre se ha callado. Lo he notado esta mañana: las velas ya no se inclinan hacia el norte.',
+                  'Ella también estuvo en la cera, ¿sabes? La primera. Nadie la sacó.',
+                  'Tráeme las runas que les arrancas a los muertos y cantaré.'],
+    },
+    # II-f2: después de darle la cinta de Tilo (client_molino.mol_lines)
+    by_tilo=['(Lleva dos cintas atadas a la muñeca, una vieja y una más vieja. Las toca cuando habla.)',
+             'Tilo desafinaba la tercera a propósito. Yo me reía y la Hermana nos castigaba a los dos sin cena. Valía la '
+             'pena.',
+             'Ahora canto mejor. Tráeme runas y lo oirás.'],
+    amb_tilo=['(Tararea la canción del Árbol Hueco. Desafina la tercera nota.)', '(Se toca las cintas de la muñeca.)'])
 
 # lo que dice mientras canta (el panel de subir de nivel)
 SING = ['Escucha... ahí está. Un trozo de canción que no es tuya.',

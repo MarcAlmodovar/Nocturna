@@ -78,7 +78,10 @@ class CatedralUI:
         return '[E] Mirar la reja'
 
     def ct_pev(self, pe):
-        if pe[1] == 'txt' and pe[2] in CT.LOOK:
+        if pe[1] == 'txt' and pe[2] == 'tilo' and self.me.get('a2t', 0) >= 2:
+            import llama as LL
+            self.ca_say(*LL.TILO_VACIO)                  # II-f2: ya no tararea nadie
+        elif pe[1] == 'txt' and pe[2] in CT.LOOK:
             self.ca_say(*CT.LOOK[pe[2]])
 
     def ct_ev(self, ev):

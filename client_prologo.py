@@ -410,7 +410,15 @@ class PrologoUI:
             for (cx, cy) in PR.all_at('puesto', '!'):
                 if vis(cx, cy):
                     add(cy, (lambda s, ox_, oy_, li, gl, cx=cx, cy=cy: self.pr_draw_poster(s, cx - ox_, cy - oy_)))
-        # el caballero sin blasón en su campamento y su caballo
+        # el caballero sin blasón en su campamento y su caballo (tras el prólogo, Aldren es un vecino del Recodo, II-f3;
+        # Ceniza sigue aquí)
+        if st == 'hecho' and self.story:
+            ax, ay = PR.P('camp')
+            hx, hy = ax + 90, ay - 40
+            if vis(hx, hy):
+                add(hy, lambda s, ox_, oy_, li, gl: (li.append((ax, ay - 20, 140, (255, 170, 90))),
+                                                     gfx34.draw_horse(s, hx - ox_, hy - oy_, math.pi, self.t, False,
+                                                                      coat='ceniza')))
         if st in ('salto', 'aldren', 'mision'):
             ax, ay = PR.P('camp')
             if vis(ax, ay):

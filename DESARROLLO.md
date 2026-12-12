@@ -134,7 +134,8 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
        la Iglesia sigue).
      - ✔ (falta que lo pruebe el usuario) II-f2: **contarle a Ébano lo de Tilo**, cantarle a Tilo la canción del
        Árbol Hueco y llevarle su cinta.
-     - II-f3: **Aldren te cuenta tu origen** junto a su hoguera del Recodo.
+     - ✔ (falta que lo pruebe el usuario) II-f3: **Aldren te cuenta tu origen** junto a su hoguera del Recodo.
+       Con esto se acaba el Acto II obligatorio.
   7. II-g (opcional): la Ciudad hundida y **la Reina Ahogada** (jefe 8).
   8. Agrandar **el Castillo Gris** a escenario entero (decisión del usuario del 2026-12-11).
 
@@ -367,6 +368,34 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-12** — **Acto II, II-f3: Aldren te cuenta tu origen** (el porqué, en `HISTORIA.md`, 2.3).
+  - **Aldren se queda en su hoguera del Recodo** con Ceniza desde el final del prólogo, como decía el plan. Antes
+    desaparecía. Habla poco y según el momento: tras Lisandro sabe su nombre («le gustaban las manzanas»), y tras la
+    Santa te pide que vuelvas.
+  - **Cuando Odo ya ha decidido** (muerto o escondido), el Diario abre «El caballero sin blasón» y el rombo lleva a su
+    hoguera. Con [1] «Me siento junto al fuego» empieza **la escena**: bandas negras, el mundo más oscuro, su tema y el
+    crepitar del fuego.
+  - **Lo que cuenta**, en 18 frases:
+    - fue caballero de David y le mandaron matar a la criatura más pequeña de Manolo; «me agarró el dedo y no me soltó»;
+    - los Descendientes te sellaron la memoria y la luz, y dormiste mil años debajo del Árbol Hueco, con Ébano y los
+      otros niños aprendiendo las letras encima de ti;
+    - el sello se rajó y te dejó a la puerta del orfanato de la Guardia Gris;
+    - se baja la capucha: media cara de ceniza, por el Resquicio que se tragó para tener tiempo de guardarte;
+    - eres sangre de Manolo, de los Hijos de Dios: **Lisandro e Ilse eran tus hermanos**;
+    - Ramiro sigue encadenado en el Gran Coliseo: «empieza por tus hermanos».
+  - **Su cara cambia en mitad de la escena**: retrato nuevo `aldren_ceniza`, con media cara gris agrietada y el pelo y
+    la barba grises (`retrato.headgear`, 'ash'). Desde entonces va sin capucha también en el juego.
+  - El texto no da por hecho si eres hombre o mujer: «criatura», «su novena criatura», «de los Hijos de Dios».
+  - **Caras para los peregrinos del Atrio** (Dorotea, Baldomero, Rosalía y Celso) y alias para Odo y Garza en sus otros
+    sitios. `t_caras` admite alias como la misma persona.
+  - **Otras piezas**:
+    - los vecinos pueden vivir en sitios, no solo en pueblos (`client_vecinos.build`);
+    - el Diario admite `me:clave`;
+    - `ca_say` acepta (nombre, cara);
+    - la partida guarda 'origen'.
+  - `t_odo` lo comprueba todo: el rombo, la escena, la cara, lo que dice después, el guardado y que en el prólogo no se
+    vea a Aldren dos veces.
 
 - **2026-12-12** — **Acto II, II-f2: Ébano y Tilo**.
   - Tras caer la Madre, Ébano tiene frases nuevas («las velas ya no se inclinan hacia el norte») y **dos opciones**:

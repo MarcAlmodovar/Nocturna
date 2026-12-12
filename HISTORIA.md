@@ -83,6 +83,13 @@ David cazó a los nueve hijos para que nadie pudiera heredar el alma de su padre
   hacerse con su poder. Jefe opcional final, estilo Gael.
 - **El noveno eres tú.** Eras un bebé la Noche Roja. **Sir Aldren** (caballero de David) recibió la orden de matarte
   y no pudo. Te escondió en un orfanato de la **Guardia Gris**, la orden de caballeros del Rey, con tu memoria sellada.
+  - Cómo se explican los mil años (II-f3, 2026-12-12, `llama.ORIGEN`): los Descendientes te sellaron la memoria y la luz
+    con letras de los Primeros, y sin luz no crecías. Dormiste mil años en una cuna de piedra **debajo del Árbol
+    Hueco**, donde los niños (Ébano, Mirla, Junco y Tilo, entre otros) aprendían las letras encima de ti. Hace
+    veintitantos años la Larga Noche pesó demasiado, el sello se rajó y empezaste a crecer. Aldren te dejó en la puerta
+    del orfanato de la Guardia Gris: el último sitio donde el Rey buscaría al hijo de Manolo.
+  - Aldren sigue vivo porque **la Noche Roja se tragó un Resquicio** para tener tiempo de guardarte. Lo pudre despacio
+    desde dentro: tiene media cara gris y rajada como la ceniza, y la esconde con la capucha.
 
 ### 2.4 El protagonista
 

@@ -16,6 +16,7 @@ Condiciones (cadenas), que evalúa el cliente:
   'casa:arena' tienes el solar de Arena Eterna (casas.py)
   'a2>=etapa'   etapa del Acto II, la historia de Odo y Garza (llama.STAGES)
   'a2==a|b'     la etapa es justo una de esas (para las ramas: 'martir' o 'huida')
+  'me:clave'    una marca de la partida que manda el servidor ('me:a2o': Aldren te ha contado tu origen)
 Varias separadas por ' & ' tienen que cumplirse todas.
 """
 
@@ -133,6 +134,18 @@ QUESTS = [
                             'nombres; en la Ciénaga han hundido las barcas blancas.'),
              ('a2==huida', 'Odo ha dejado a Garza con Marisma y se esconde con los Descendientes. Vive. La Iglesia sigue '
                            'como siempre, y ha pegado carteles: «Odo, ladrón de niños».'),
+         ]),
+    # II-f3 (2026-12-12): Aldren te cuenta tu origen (llama.ORIGEN)
+    dict(k='origen', name='El caballero sin blasón', kind='main', where='El Recodo del Náufrago', who='Sir Aldren',
+         start='a2>=martir', done='me:a2o', goal='a2',
+         entries=[
+             ('a2>=martir', 'El caballero del Recodo me dijo que volviera cuando acabara lo del monje. Que tenía que '
+                            'contarme algo y no sabía por dónde empezar.'),
+             ('me:a2o', 'Se llama Sir Aldren. Hace mil años era caballero de David, y la Noche Roja le mandaron matar a la '
+                        'criatura más pequeña de los nueve hijos de Manolo: a mí. Me escondió de mí, me durmieron mil años '
+                        'debajo del Árbol Hueco y luego me dejó en la puerta del orfanato de la Guardia Gris. Por eso los '
+                        'Resquicios no me pudren. Lisandro e Ilse eran mis hermanos. Ramiro sigue encadenado en el Gran '
+                        'Coliseo, en el desierto.'),
          ]),
     # II-d (2026-12-11): las barcas no llegan a la Catedral; los niños siguen a pie por las Puertas de la Necrópolis
     dict(k='sepulturero', name='Las Puertas de la Necrópolis', kind='main', where='Las Puertas de la Necrópolis',

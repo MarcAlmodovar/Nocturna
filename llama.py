@@ -166,3 +166,45 @@ TILO_VUELTA = [
     ('Ébano, la Dama de Cera', 'Éramos cuatro debajo del Árbol. Ahora hay uno menos esperando.'),
     ('Ébano, la Dama de Cera', 'Gracias. ...Ven cuando quieras que cante. Ahora canto mejor: somos dos.'),
 ]
+
+# ---------------------------------------------------------------------------------------------- II-f3: tu origen
+# Al final del Acto II (Odo ha muerto o ha huido), Sir Aldren te cuenta junto a su hoguera del Recodo quién eres
+# (HISTORIA.md, 2.3: «El noveno eres tú»). Se guarda en la partida como 'origen' (True/False). Mientras lo cuenta, la
+# escena se enmarca con bandas negras y suena su tema (client_llama, client_story.story_audio). El texto no dice nunca si
+# eres hombre o mujer: «criatura», «hijo de Dios» en plural, «sangre de Manolo».
+GOAL_ORIGEN = 'Vuelve a la Hoguera de Aldren, en el Recodo'
+_ALDREN_CENIZA = ('Sir Aldren', 'aldren_ceniza')         # (nombre, cara): sin la capucha
+OPC_ORIGEN = '«Me siento junto al fuego»'
+ORIGEN = [
+    ('Sir Aldren', 'Siéntate. Esta vez no te voy a mandar a ningún sitio.'),
+    ('Sir Aldren', 'Hace mil años yo era caballero de David. De su guardia, cuando aún era el capitán Pons y no rey de '
+                   'nada.'),
+    ('Sir Aldren', 'La Noche Roja no vi la espada. Vi apagarse la luz. Todo el cielo se puso rojo, como una herida.'),
+    ('Sir Aldren', 'Después nos mandaron a cazar a sus hijos, los nueve. A mí me tocó la criatura más pequeña: tenía '
+                   'meses y dormía en una cuna de piedra.'),
+    ('Sir Aldren', 'Tenía la espada en la mano. La criatura me agarró el dedo y no me soltó. Hay órdenes que no se '
+                   'pueden cumplir con un dedo cogido.'),
+    ('Sir Aldren', 'No podía esconderte de David: los Resquicios te habrían encontrado. Eres de su sangre. Así que te '
+                   'escondí de ti.'),
+    ('Sir Aldren', 'Los Descendientes te sellaron la memoria y la luz con letras de los Primeros, y te dormiste. Sin luz '
+                   'no crecías. Mil años de cuna, debajo del Árbol Hueco.'),
+    ('Sir Aldren', 'Generación tras generación, te guardaron sin saber qué guardaban. Los niños aprendían las letras '
+                   'encima de ti. Ébano también.'),
+    ('Sir Aldren', 'Hace veintitantos años la Larga Noche empezó a pesar demasiado y el sello se rajó. Empezaste a '
+                   'crecer.'),
+    ('Sir Aldren', 'Te llevé al último sitio donde el Rey buscaría al hijo de Manolo: a su propia casa. A la puerta del '
+                   'orfanato de la Guardia Gris.'),
+    (_ALDREN_CENIZA, '¿Que cómo sigo vivo? (Se baja la capucha. Media cara es gris y está rajada, como la ceniza de un '
+                   'fuego viejo.)'),
+    (_ALDREN_CENIZA, 'La Noche Roja me tragué un Resquicio para tener tiempo de guardarte. Me pudre por dentro, despacio. '
+                   'Mil años despacio.'),
+    (_ALDREN_CENIZA, 'Te he seguido siempre. La noche de Espigal también: cuando saltaste al torrente, yo ya tenía el fuego '
+                   'encendido.'),
+    (_ALDREN_CENIZA, 'Por eso los Resquicios no te pudren: te reconocen. Eres sangre de Manolo, su novena criatura. Eres de '
+                   'los Hijos de Dios.'),
+    (_ALDREN_CENIZA, 'A cuatro de tus hermanos los encadenó David. Lisandro era uno. Ilse, otra. ...Sí. Ya lo sé.'),
+    (_ALDREN_CENIZA, 'No te lo dije antes porque necesitaba que fueras alguien antes de ser eso. Ya lo eres.'),
+    (_ALDREN_CENIZA, 'Ramiro, el orgulloso, sigue encadenado a la arena del Gran Coliseo, en el desierto. Si quieres saber '
+                   'quién eres, empieza por tus hermanos.'),
+    (_ALDREN_CENIZA, 'Ahora vete. Y si algún día te ofrezco mi espada, no la cojas. Pesa mil años.'),
+]

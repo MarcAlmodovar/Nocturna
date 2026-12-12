@@ -42,6 +42,9 @@ def build():
         if pl is None and place in plantas.FLOORS:          # una planta bajo el mundo (los calabozos del castillo...)
             x_, y_ = mundo.anchor(place)
             pl = dict(plan=plantas.FLOORS[place]['plan'], x=x_, y=y_)
+        if pl is None and place in mundo.SITE_BY_KEY and place in planos.PLANOS:   # un sitio (el Recodo de Aldren)
+            x_, y_ = mundo.anchor(place)
+            pl = dict(plan=place, x=x_, y=y_)
         if pl is None:
             continue
         for d in lst:

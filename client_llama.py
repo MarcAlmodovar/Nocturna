@@ -26,6 +26,8 @@ class LlamaUI:
             return ('a2', 'atrio', LL.OPC_ATRIO, 'huida', LL.OPC_HUIDA)
         if n.get('k') == 'odo_atrio' and st == 'atrio' and not self.me.get('a2w'):
             return ('a2', 'leer', LL.OPC_LEER)
+        if n.get('k') == 'aldren' and st in LL.FINAL and not self.me.get('a2o'):      # II-f3
+            return ('a2', 'origen', LL.OPC_ORIGEN)
         return None
 
     def a2_choose(self, opt, second=False):
@@ -35,6 +37,10 @@ class LlamaUI:
             return
         if k == 'leer':                                  # II-f: Odo lee en el Atrio; al final, la emboscada
             q = list(LL.LECTURA) + [('!', ['a2', 'iglesia'])]
+        elif k == 'origen':                              # II-f3: Aldren te cuenta quién eres (con bandas y su tema)
+            self.pending_ev.append(['a2', 'origen'])
+            q = list(LL.ORIGEN)
+            self.a2_relato = 0.0
         else:
             self.pending_ev.append(['a2', k])
             q = list({'odo': LL.ACEPTA_ODO, 'marisma': LL.ACEPTA_MARISMA, 'atrio': LL.ACEPTA_ATRIO,
@@ -107,7 +113,7 @@ class LlamaUI:
 
     def a2_goal(self):
         st = self.a2_stage()
-        if st not in LL.GOALS:
+        if st not in LL.GOALS and not (st in LL.FINAL and not self.me.get('a2o')):
             return None
         if st == 'odo':
             return LL.GOALS[st], mundo.place_pt('brezal', '7')
@@ -117,6 +123,8 @@ class LlamaUI:
             return LL.GOALS[st], mundo.anchor_pt('embarcadero', 0, -12)      # la pasarela del embarcadero
         if st == 'barcas':
             return LL.GOALS[st], self.a2_boat()
+        if st in LL.FINAL and not self.me.get('a2o'):
+            return LL.GOAL_ORIGEN, self.a2_aldren_pt()
         if st == 'santa':
             return LL.GOALS[st], mundo.place_pt('brezal', '7')
         if st == 'atrio':
@@ -129,3 +137,27 @@ class LlamaUI:
         ox, oy = CT.origin(CT.SURFACE)
         x, y = LL.ATRIO_ODO
         return (ox + x) * TILE + TILE // 2, (oy + y) * TILE + TILE // 2
+
+    # ---------------------------------------------------------------- II-f3: la hoguera de Aldren
+    def a2_aldren_pt(self):
+        import prologo as PR
+        return PR.P('camp')
+
+    def a2_draw_relato(self, s):
+        """Mientras Aldren cuenta, bandas negras arriba y abajo y el mundo más oscuro, como en una escena."""
+        t = getattr(self, 'a2_relato', None)
+        if t is None:
+            return
+        if not self.vc_dlg and not getattr(self, 'es_queue', None):
+            self.a2_relato = None
+            return
+        self.a2_relato = t = t + 1 / 30
+        a = min(1.0, t * 1.5)
+        import pygame
+        W_, H_ = s.get_size()
+        dim = pygame.Surface((W_, H_), pygame.SRCALPHA)
+        dim.fill((8, 4, 0, int(90 * a)))
+        s.blit(dim, (0, 0))
+        bh = int(64 * a)
+        pygame.draw.rect(s, (0, 0, 0), (0, 0, W_, bh))
+        pygame.draw.rect(s, (0, 0, 0), (0, H_ - bh, W_, bh))

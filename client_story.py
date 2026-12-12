@@ -537,8 +537,8 @@ class StoryUI:
         amb = None
         if st in PR.NIGHT:
             mus, amb = 'espigal', ('hoguera', 0.5)
-        elif st == 'aldren':
-            mus, amb = 'aldren', ('hoguera', 0.8)
+        elif st == 'aldren' or getattr(self, 'a2_relato', None) is not None:
+            mus, amb = 'aldren', ('hoguera', 0.8)          # (y cuando te cuenta tu origen, II-f3)
         elif st in PR.CUARTEL:
             mus = 'cuartel'
         elif getattr(self, 'jf_intro', None) and self.jf_intro['kind'] in J.CINE_MUS:

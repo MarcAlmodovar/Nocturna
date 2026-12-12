@@ -727,3 +727,28 @@ for _v in VECINOS['palafitos']:
         _v['by']['huida'] = ['Me la trajo el monje de la mano. Lloraba él más que ella.',
                              'La Iglesia dice que la Santa murió de pena y que la mató un desertor. A los de aquí nos da '
                              'igual lo que diga la Iglesia. A los de fuera, no.']
+
+# ---------------------------------------------------------------- Sir Aldren, en su hoguera del Recodo (II-f3)
+# Tras el prólogo se queda aquí con Ceniza toda la historia (mundo.py, la gracia «Hoguera de Aldren»). 'after_pro': no
+# sale hasta que acaba el prólogo (el prólogo lo dibuja a su manera). Al final del Acto II te cuenta tu origen
+# (llama.ORIGEN); después se baja la capucha ('look_origen') y dice 'by_origen' (client_molino.mol_lines).
+_ALDREN = dict(helm='capucha', head=(52, 54, 62), skin=(200, 160, 130), bw=1.1, shw=1.1, armc=(60, 62, 70),
+               handc=(50, 50, 56), legc=(50, 52, 58), bootc=(36, 34, 36), cape=(46, 48, 56), robe=True, scale=1.05)
+VECINOS['recodo'] = [
+    dict(k='aldren', name='Sir Aldren', route=[('D', 0, 0)], wait=(0, 1), after_pro=True, look=dict(_ALDREN),
+         look_origen=dict(_ALDREN, helm=None, skin=(168, 150, 136), hair=(150, 150, 146)),
+         lines=['Siéntate si quieres. El fuego es de todos.',
+                '¿Te curó Mirla la herida? Bien. Es buena. Mejor de lo que ella cree.',
+                'Ceniza te echa de menos. Es mentira: Ceniza no echa de menos a nadie. Pero te mira cuando pasas.',
+                'No me preguntes quién soy. Todavía no.'],
+         amb=['(Atiza el fuego con un palo.)', '(Ceniza resopla. Aldren le da una manzana arrugada.)'],
+         by={'lisandro': ['Te has tragado un Resquicio y sigues entero. ...No, no me sorprende. Siéntate.',
+                          'El perro del Rey tenía nombre, ¿sabes? Lisandro. Le gustaban las manzanas.',
+                          'No me preguntes cómo lo sé. Todavía no. Cuando acabes lo de la Catedral, vuelve.'],
+             'santa': ['Así que la Santa se ha derretido. Cuidaba de los huérfanos, antes. Mucho antes.',
+                       'Cuando acabes con lo del monje, vuelve. Tengo que contarte algo y no sé por dónde empezar.']},
+         by_origen=['Ya lo sabes todo. Bueno: todo lo que sé yo, que es menos de lo que parece.',
+                    'Ramiro, en el Gran Coliseo del desierto. Empieza por él. Y no le dejes ganar: lleva mil años sin '
+                    'poder perder.',
+                    'Ceniza y yo nos quedamos aquí. Alguien tiene que tener el fuego encendido para cuando vuelvas.']),
+]

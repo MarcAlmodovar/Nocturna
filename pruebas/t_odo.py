@@ -1,4 +1,4 @@
-"""Acto II, II-f (2026-12-12): la decisión de Odo. Tras caer la Madre Ilse, Odo duda en la Oveja Negra (dos opciones,
+"""Acto II, II-f (2026-12-12): la decisión de Odo, Ébano y Tilo, y el origen que te cuenta Aldren. Tras caer la Madre Ilse, Odo duda en la Oveja Negra (dos opciones,
 [1] y [2]). Si huye: con los Descendientes, y Garza con su abuela. Si lo lee en el Atrio: los peregrinos, la lectura, la
 emboscada de los Hermanos de la Inquisición (se deshace si te vas o caes), y su muerte. El Diario. Guarda O_*.png."""
 import os, sys, math
@@ -233,4 +233,44 @@ print('Ébano, con la cinta:', d['text'][:70])
 assert d['text'] == __import__('ebano').VECINO['by_tilo'][0] and d['opt'] == ('ebano',)
 w.story_save()
 assert hg.load().get('tilo') == 3
+# ---------------------------------------------------------------- II-f3: Aldren te cuenta tu origen
+import prologo as PR
+qo = MS.QUEST_BY_KEY['origen']
+assert cl.qs_status(qo) == 'active', cl.qs_status(qo)
+goal, pt = cl.a2_goal()
+assert goal == LL.GOAL_ORIGEN and pt == PR.P('camp'), (goal, pt)
+assert shown('aldren')
+n = vecino('aldren')
+assert math.hypot(n['x'] - pt[0], n['y'] - pt[1]) < 20
+d = hablar('aldren', 1, 1)
+assert d['opt'] and d['opt'][1] == 'origen', d['opt']
+d['t'] = 3.0
+run(0.05, 'O_aldren.png')
+cl.ca_choose(d['opt'])
+run(0.5)
+assert w.a2_origen and cl.me.get('a2o')
+assert cl.a2_relato is not None
+said = [cl.vc_dlg['text']]
+for _ in range(10):
+    cl.es_key_e(); said.append(cl.vc_dlg['text'])
+cl.vc_dlg['t'] = 3.0
+run(0.05, 'O_origen.png')
+said += oir()
+run(0.2)
+assert cl.a2_relato is None
+print('Aldren cuenta', len(said), 'frases')
+assert len(said) == len(LL.ORIGEN) + 1
+run(0.3)
+assert cl.qs_status(qo) == 'done' and len(cl.qs_entries(qo)) == 2
+assert cl.a2_goal() is None
+d = hablar('aldren', 1, 1)
+print('Aldren, después:', d['text'][:70])
+assert d['opt'] is None and vecino('aldren')['style'].get('helm') is None
+d['t'] = 3.0
+run(0.05, 'O_aldren_despues.png')
+w.story_save()
+assert hg.load().get('origen') is True
+# en el prólogo, Aldren no sale como vecino (lo dibuja el prólogo)
+cl.pr_stage = lambda: 'mision'
+assert not shown('aldren')
 print('t_odo OK')

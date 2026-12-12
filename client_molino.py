@@ -53,6 +53,8 @@ class MolinoUI:
     BEAT_FALL['huida'] = ['santa'] + BEAT_FALL['santa']
 
     def vc_shown(self, n):
+        if n.get('after_pro') and self.pr_stage() != 'hecho':
+            return False                # Aldren: en el prólogo lo dibuja client_prologo
         b = self.vc_beat()
         if n.get('only') is not None and b not in n['only']:
             return False
@@ -60,6 +62,16 @@ class MolinoUI:
 
     def mol_lines(self, n):
         """Las frases de un vecino según el momento de la historia (si tiene frases para él)."""
+        if n.get('by_origen') and self.me.get('a2o'):               # Aldren, después de contarte quién eres (II-f3)
+            if n.get('_by') != 'origen':
+                n['_by'] = 'origen'
+                n['talks'] = 0
+                st = dict(n['look_origen'])
+                from client_vecinos import _hair
+                st['hair_fn'] = _hair(st.pop('hair'))
+                n['style'] = st                                          # sin la capucha
+                n['face'] = 'aldren_ceniza'
+            return n['by_origen']
         if n.get('by_tilo') and self.me.get('a2t', 0) >= 3:      # Ébano, con la cinta de Tilo (II-f2)
             if n.get('_by') != 'tilo':
                 n['_by'] = 'tilo'

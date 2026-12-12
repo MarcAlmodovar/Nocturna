@@ -3875,6 +3875,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.draw_prompt(s, me)
         if self.story and not self.cine:
             self.ec_draw_ui(s)
+            self.a2_draw_relato(s)
             self.vc_draw_dlg(s)
             if self.ca_menu:
                 self.ca_draw_menu(s)

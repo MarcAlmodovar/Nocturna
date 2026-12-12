@@ -133,9 +133,13 @@ class HogarUI:
         return True
 
     def ca_say(self, who, text):
-        """Un texto en el cuadro de diálogo de los vecinos (sin vecino: no se para nadie)."""
+        """Un texto en el cuadro de diálogo de los vecinos (sin vecino: no se para nadie). who puede ser (nombre, cara):
+        la cara de caras.py que se pone (II-f3: Aldren, sin la capucha, a mitad de lo que cuenta)."""
         from client_vecinos import line_time
-        self.vc_dlg = {'n': {'name': who, 'x': self.px, 'y': self.py}, 'text': text, 't': 0.0, 'dur': line_time(text) + 2.0}
+        n = {'name': who, 'x': self.px, 'y': self.py}
+        if isinstance(who, tuple):
+            n['name'], n['face'] = who
+        self.vc_dlg = {'n': n, 'text': text, 't': 0.0, 'dur': line_time(text) + 2.0}
 
     def ca_pev(self, pe):
         k = pe[1]

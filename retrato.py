@@ -780,6 +780,28 @@ class _R:
             lay.blit(self.soft(lt, 1.4), (0, 0))
             _mul(lay, self.fmask)
             self.s.blit(lay, (0, 0))
+        if st.get('ash'):
+            # Sir Aldren (II-f3): la mitad izquierda de la cara, gris como la ceniza de un fuego viejo, con grietas
+            ac = st['ash']
+            ey = self.ey
+            lay = self.layer()
+            half = [(x, y) for x, y in self.contour if x <= 2] + [(2, hy0)]
+            edge = [(2, hy0), (-1, ey - 6), (3, ey + 4), (-2, ey + 14), (2, ey + 24), (-1, 60)]
+            pygame.draw.polygon(lay, ac + (178,), self.PP([(x, y) for x, y in half] + edge[::-1]))
+            cr = self.layer()
+            import random as _r
+            rr = _r.Random(9)
+            for _ in range(9):                    # las grietas
+                x, y = -rr.uniform(2, Wf * 0.85), rr.uniform(hy0 + 4, 50)
+                pts = [(x, y)]
+                for _ in range(3):
+                    x, y = x + rr.uniform(-5, 4), y + rr.uniform(3, 7)
+                    pts.append((x, y))
+                pygame.draw.lines(cr, (40, 34, 32, 190), False, self.PP(pts), self.lw(0.7))
+            lay.blit(cr, (0, 0))
+            pygame.draw.lines(lay, (70, 60, 56, 150), False, self.PP(edge), self.lw(0.9))
+            _mul(lay, self.fmask)
+            self.s.blit(lay, (0, 0))
         if st.get('hood') or st.get('veil'):
             col = st.get('hood') or st.get('veil')
             # la cara asoma por un hueco con la forma de la cara, cortado en la frente

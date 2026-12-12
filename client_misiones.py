@@ -54,6 +54,9 @@ class MisionesUI:
                 v = self.qs_val(src)
                 if v not in order or order.index(v) < order.index(st):
                     return False
+            elif part.startswith('me:'):                     # una marca de la partida ('me:a2o': sabes tu origen)
+                if not self.me.get(part[3:]):
+                    return False
             elif part.startswith('jd:'):
                 if part[3:] not in (self.me.get('jd') or []):
                     return False

@@ -4837,7 +4837,7 @@ class Server:
         self.world.ar_init()
         self.world.ca_init(sv.get('casas'))
         self.world.mol_init(sv.get('molino'))
-        self.world.a2_init(sv.get('acto2'), sv.get('tilo', 0))
+        self.world.a2_init(sv.get('acto2'), sv.get('tilo', 0), sv.get('origen', False))
         self.world.cg_init(sv.get('castillo'))
         self.world.pe_init(sv.get('perrera'))
         self.world.ct_init(sv.get('catedral'))  # las rejas de la Catedral (catedral.py)

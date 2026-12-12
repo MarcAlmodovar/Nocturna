@@ -159,6 +159,10 @@ DISENO = {
     'soldado': _c('h', 26, face='Ovalada', beard='Sombra', mexp=46),
     'aldren': _c('h', 44, face='Alargada', beard='Barba corta', eshape='Hundidos', mexp=42, scar='Sobre el ojo',
                  brow='Rectas', hcol=(48, 34, 26)),        # el caballero sin blasón, bajo su capucha
+    # II-f3: después de contarte tu origen se baja la capucha: pelo gris, y media cara gris y rajada por el Resquicio
+    # que se tragó la Noche Roja (retrato.headgear, 'ash')
+    'aldren_ceniza': _c('h', 56, face='Alargada', hair='Media melena', beard='Barba corta', eshape='Hundidos', mexp=40,
+                        scar='Sobre el ojo', brow='Rectas', hcol=(150, 148, 142), bcol=(150, 148, 142)),
     'mirla': _c('m', 36, face='Diamante', hair='Trenza', eyes=(70, 110, 60), mexp=56, eshape='Almendrados',
                 tat='Espiral en la sien', tcol=(40, 80, 60), hcol=(74, 50, 34), freck=25),
     'anselmo': _c('h', 60, face='Cuadrada', hair='Rapado', beard='Barba completa', must='Poblado', mexp=48, neck=90,
@@ -170,6 +174,12 @@ DISENO = {
     'odo': _c('h', 42, face='Alargada', hair='Coronilla calva', beard='Sombra', eshape='Hundidos', mexp=40, bags=90,
               cheek=36, fwid=40, nose='Fina', brow='Finas', browa=36),      # el maestro del coro: sin dormir, sin comer
     'garza': _c('a', 9, hair='Trenza', eyes=(100, 100, 108), mexp=44, eshape='Caídos', freck=20),
+    # II-f1: los peregrinos del Atrio de la Catedral
+    'dorotea': _c('m', 48, face='Redonda', hair='Moño alto', eshape='Caídos', mexp=38, bags=70, eyes=(96, 80, 60)),
+    'baldomero': _c('h', 74, face='Alargada', hair='Calvo', beard='Barba larga', eshape='Hundidos', mexp=50, bags=80),
+    'rosalia': _c('m', 34, face='Ovalada', hair='Dos trenzas', eshape='Almendrados', mexp=58, freck=35,
+                  eyes=(70, 90, 60)),
+    'celso': _c('h', 17, face='Ovalada', hair='Coronilla calva', eshape='Redondos', mexp=50, freck=15),
     'pardal': _c('n', 10, hair='Despeinado', eyes=(110, 104, 90), mexp=40, eshape='Caídos', freck=30, nose='Respingona',
                cheek=40),                                   # el hijo de Fidel, el anguilero: no ha cantado
     # los Hermanos Sanguijuela, gemelos: la misma cara (nariz chata, ojos pequeños y juntos), uno gordo y otro chupado
@@ -197,7 +207,9 @@ DISENO = {
 }
 
 # los que salen en la historia con otra clave o con otro nombre
-ALIAS = {'liebre_celda': 'liebre', 'nico_celda': 'nico'}
+ALIAS = {'liebre_celda': 'liebre', 'nico_celda': 'nico',
+         # II-f: Odo y Garza en otros sitios (el Atrio, los Descendientes, los Palafitos)
+         'odo_atrio': 'odo', 'odo_martir': 'odo', 'odo_desc': 'odo', 'garza_casa': 'garza'}
 # quién lleva qué en la cabeza (y su ropa) cuando no viene de vecinos.py
 _JEFES_ROPA = {'ulric', 'gaspar', 'corvina', 'abdon', 'senen', 'osric', 'bastian', 'ilse'}
 BESTIAS = ('bestia', 'lisandro', 'ciervo')
@@ -284,6 +296,9 @@ def cara(k):
             st['veil'] = st.pop('hood', (40, 36, 40))            # la toca de la Llama Velada
         if k == 'bertran':
             st['crest'] = (150, 40, 40)                          # la cresta de capitán
+        if k == 'aldren_ceniza':
+            st.pop('hood', None)
+            st['ash'] = (132, 128, 122)                          # media cara de ceniza
         if k == 'corvina':
             st['scarf'] = (24, 20, 30)                           # el cuello de plumas
         out = (look, st, cols)
@@ -296,7 +311,7 @@ def _raw(k):
     return _MANUAL.get(k, ())
 
 
-_MANUAL = {'ebano': {'hcol'}, 'bertran': {'hcol'}, 'aldren': {'hcol'}, 'mirla': {'hcol', 'eyes'}, 'anselmo': {'hcol', 'bcol'},
+_MANUAL = {'ebano': {'hcol'}, 'bertran': {'hcol'}, 'aldren': {'hcol'}, 'aldren_ceniza': {'hcol', 'bcol'}, 'mirla': {'hcol', 'eyes'}, 'anselmo': {'hcol', 'bcol'},
            'ulric': {'hcol', 'bcol'}, 'gaspar': {'hcol', 'bcol'}, 'corvina': {'hcol', 'eyes'}, 'nico': {'eyes'},
            'liebre': {'eyes'}, 'pita': {'eyes'}, 'pez': {'eyes'}, 'vendedora': {'eyes'}, 'nino_zoco1': {'eyes'},
            'nino_zoco2': {'eyes'}, 'marisma': {'eyes'}, 'cazadora': {'eyes'}}

@@ -47,7 +47,7 @@ for k in set(quien):
     c = caras.cara(k)
     if c:
         vistas.setdefault(repr(sorted(c[0].items())) + repr(sorted(c[1].items())) + repr(c[2]), []).append(k)
-rep = [v for v in vistas.values() if len(v) > 1 and set(v) - {'liebre', 'liebre_celda', 'nico', 'nico_celda'}]
+rep = [v for v in vistas.values() if len({caras.ALIAS.get(k, k) for k in v}) > 1]     # (un alias es la misma persona)
 print('caras repetidas', rep)
 assert not rep
 # 2) por el nombre que sale en el cuadro

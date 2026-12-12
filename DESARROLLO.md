@@ -142,7 +142,11 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
        la marea que sube y baja; dos atajos; tres gracias; la misión de Marisma.
      - ✔ (falta que lo pruebe el usuario) II-g2: **la Reina Ahogada** (jefe 8) en el Salón del Trono; al caer, el
        agua baja.
-  8. Agrandar **el Castillo Gris** a escenario entero (decisión del usuario del 2026-12-11).
+  8. ✔ (falta que lo pruebe el usuario) Agrandar **el Castillo Gris** a escenario entero (decisión del usuario del
+     2026-12-11; `CASTILLO.md`): 220×200 sobre su cerro, el rastrillo trabado tras Gaspar, el real de los carreteros, la
+     obra y la rampa, la Cuervera, el Patio de los Carros, las bodegas, el Patio de Armas, los calabozos y, tras la
+     vuelta, el Patio Alto con el Gran Salón; tres atajos y tres élites nuevos o de antes (Tobías, Ivo, Bodo).
+  9. Siguiente: lo que diga el usuario (Acto III, o Solmeria y los demás castillos cuando toque).
 
 ## Decisiones del usuario
 
@@ -373,6 +377,41 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-12** — **El Castillo Gris, escenario entero** (decisión del usuario del 2026-12-11; el usuario: «continua»).
+  El recorrido y su porqué, en `CASTILLO.md`, con el plano en `docs/castillo_plano.png`.
+  - **El plano** (`castillo.py`) mide 220×200 (antes, 150×126) y crece hacia el norte sobre un cerro de roca
+    (`planos.ZTIGHT`). La Puerta Mayor, el Patio del Heraldo y la Encrucijada se quedan en su sitio: el lugar se mueve a
+    (2219, 3742) y se ajustan la gracia, la arena de Gaspar, el camino y la zona. `mundo.VERSION` pasa a 34.
+  - **Cuando cae Gaspar, el rastrillo sigue trabado** y se rodea la muralla:
+    - la Cuesta lleva al **real de los carreteros**, con sus tiendas, sus jaulas, sus sabuesos y el tablón con tu cara;
+    - después viene **la obra de la Cuervera**, con la rampa de los canteros hasta el adarve del oeste;
+    - el adarve lleva a **la Cuervera** (planta nueva), donde está Tobías, el cuervero, élite, con su cuaderno.
+  - **Dentro, patio a patio**:
+    - **el Patio de los Carros**, con Ivo, el sargento de la Cosecha, élite, y su tablilla. **La poterna** se abre desde
+      aquí: es el atajo al real;
+    - la escalinata está cerrada con **una barricada**, así que se pasa por **las bodegas** (planta nueva), donde está el
+      libro del granero;
+    - se sale a la cantina del **Patio de Armas**, donde están la capilla con su gracia, la horca de Aldric y los
+      faroles. **La barricada se echa abajo desde arriba**: es el atajo al Patio de los Carros;
+    - **los calabozos** ahora tienen las celdas de castigo, con lo que rayó Aldric la última noche.
+  - **Al volver a Brezal con los niños**, la castellana abre el rastrillo, **la reja del cuervo** del Patio Alto y la
+    torre. En el Patio Alto están el Gran Salón con el muro de los escudos, el jardín de los cuervos y los Caballeros de
+    la Castellana.
+  - **Lo nuevo**:
+    - **Enemigos**: el carretero de la Cosecha, Ivo, Tobías, que invoca cuervos, y el Caballero de la Castellana.
+    - **Guarnición**: 90 enemigos (14 son bandadas de cuervos).
+    - **Cosas que mirar**: cinco nuevas. Dos son libros que se guardan: el cuaderno del cuervero y el libro del granero.
+    - **Diario**: frases nuevas para la poterna y la barricada, y la de Gaspar cambiada.
+    - **Rombo**: lleva a la rampa, o a la poterna si ya está abierta.
+  - La palanca de los calabozos pasa a la marca `!`, porque `Canvas` convierte `%` en vacío. La mesa del cantero va en
+    `d`, porque `M` pone un mercader en los planos de los lugares.
+  - Prueba `t_castillo` rehecha:
+    - por dónde se anda con las puertas cerradas y abiertas;
+    - las escaleras de todas las plantas;
+    - los atajos y la guarnición;
+    - la historia entera;
+    - lo que se lee.
 
 - **2026-12-12** — **Acto II, II-g2: la Reina Ahogada** (jefe 8, opcional; el usuario: «continua»). Con esto queda
   hecho todo el Acto II. Lo que hace, en `HUNDIDA.md`.

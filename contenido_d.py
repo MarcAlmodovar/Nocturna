@@ -449,6 +449,11 @@ ENEMY_LORE.update({
     'sabueso_rey': 'Perros de caza de la Perrera Real, con collar de oro. Comen lo que sobra en el foso. Siempre sobra algo.',
     'gris_montero': 'Ilario lleva la Perrera desde hace treinta Cosechas. Apunta en un libro lo que come el perro del Rey. Tiene buena letra.',
     'gris_carcelero': 'Bodo guarda las llaves de los calabozos desde hace veinte Cosechas. Le gusta oír llorar a los niños: dice que así sabe que siguen vivos.',
+    # 2026-12-12, el Castillo Gris entero (castillo.py, CASTILLO.md)
+    'gris_carretero': 'Llevan los carros de la Cosecha a Solmeria. Cobran cuatro reales por cada niño que llega vivo; por eso les dan de comer.',
+    'gris_sargento': 'Ivo cuenta a los niños de la Cosecha con tiza en una tablilla. Lo que no cabe en la tablilla no existe.',
+    'gris_cuervero': 'Tobías cuida los cuervos de la castellana desde que era un niño de la Cosecha. Es lo único que ella le ha dejado querer.',
+    'gris_caballero': 'La guardia de la castellana: capa de plumas negras y un cuervo de hierro en el yelmo. No suben al patio de abajo.',
 })
 ENEMY_TIPS.update({k: TRAIT_NAMES[v['trait']] for k, v in ENEMIES_D.items() if v.get('trait')})
 

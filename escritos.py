@@ -38,6 +38,9 @@ LIBROS = {
     'piezas': ('cabana_monteros', '1', 'El libro de piezas de los monteros'),
     'cosecha': ('cg:libro', None, 'El Libro de la Cosecha'),
     'cartas': ('cg:cartas', None, 'Las cartas de la castellana'),
+    # el Castillo Gris entero (2026-12-12)
+    'cuervero': ('cg:cuaderno', None, 'El cuaderno del cuervero'),
+    'granero': ('cg:granero', None, 'El libro del granero'),
     # II-c: los de la Ciénaga
     'diezmo': ('garita_diezmo', '1', 'El libro del diezmo de cera'),
     'recetario': ('choza_bruja', '1', 'El recetario de la bruja de los juncos'),

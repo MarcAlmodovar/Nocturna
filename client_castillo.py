@@ -43,7 +43,7 @@ class CastilloUI:
     # ------------------------------------------------------------ [E]
     def cg_pts(self):
         if getattr(self, '_cg_pts', None) is None:
-            self._cg_pts = {ch: CG.px(ch) for ch in 'RKWD@Q'}
+            self._cg_pts = {ch: CG.px(ch) for ch in CG.ACT_MARKS}
             self._cg_looks = CG.look_pts()
         return self._cg_pts
 
@@ -55,7 +55,7 @@ class CastilloUI:
             if d2 < bd:
                 best, bd = 'look:' + key, d2
         for ch, pts in self.cg_pts().items():
-            r2 = 46 ** 2 if ch == '@' else 60 ** 2
+            r2 = 46 ** 2 if ch == '!' else 60 ** 2
             for (qx, qy) in pts:
                 d2 = (qx - x) ** 2 + (qy - y) ** 2
                 if d2 < min(bd, r2):
@@ -71,7 +71,9 @@ class CastilloUI:
         op = self.cg_opened()
         if ch.startswith('look:'):
             return {'carro': '[E] Mirar el carro', 'libro': '[E] Leer el Libro de la Cosecha',
-                    'cartas': '[E] Leer las cartas'}.get(ch[5:], '[E] Mirar')
+                    'cartas': '[E] Leer las cartas', 'tablon': '[E] Leer el tablón', 'obra': '[E] Mirar la traza',
+                    'cuaderno': '[E] Leer el cuaderno', 'granero': '[E] Leer el libro del granero',
+                    'escudos': '[E] Mirar los escudos', 'aldric': '[E] Mirar la pared'}.get(ch[5:], '[E] Mirar')
         if ch == 'Q':
             if 'poterna' in op:
                 return None
@@ -80,9 +82,15 @@ class CastilloUI:
             return None if 'rastrillo' in op else '[E] Mirar el rastrillo'
         if ch == 'K':
             return None if 'torre' in op else '[E] Mirar la torre'
+        if ch == 'U':
+            return None if 'alto' in op else '[E] Mirar la reja'
+        if ch == 'Z':
+            if 'barricada' in op:
+                return None
+            return '[E] Echar abajo la barricada' if y < self.cg_pts()['Z'][0][1] - 8 else '[E] Mirar la barricada'
         if ch == 'W':
             return None if 'reja' in op else '[E] Mirar la reja'
-        if ch == '@':
+        if ch == '!':
             if y > self.cg_pts()['W'][0][1] - 16:
                 return None
             return '[E] Mirar la palanca' if 'reja' in op else '[E] Tirar de la palanca'
@@ -110,6 +118,12 @@ class CastilloUI:
             self.shake = max(self.shake, 6)
             self.parts.burst(ev[2], ev[3] + 40, 18, (150, 140, 130), spd=110, life=0.8, size=3)
             self.notify('La reja sube con un chirrido: el patio de armas queda a un paso', (220, 210, 190))
+        elif k == 'barricada':
+            self.sfx.play('crush', 0.8)
+            self.shake = max(self.shake, 10)
+            for i in range(4):
+                self.parts.burst(ev[2] + (i - 2) * 60, ev[3] + 50, 14, (120, 96, 70), spd=150, life=0.9, size=4)
+            self.notify('Los carros bajan rodando por la escalinata: el Patio de Armas ya da al de los Carros', (220, 210, 190))
         elif k == 'poterna':
             self.sfx.play('crush', 0.4)
             self.parts.burst(ev[2], ev[3], 12, (150, 120, 90), spd=90, life=0.6, size=3)
@@ -136,13 +150,20 @@ class CastilloUI:
         return 'Sube a la torre del Castillo Gris: Lady Corvina te espera', (a['x'], a['y'] + a['r'] + 40)
 
     def cg_goal(self):
-        """(texto, punto del rombo o None) del objetivo del castillo, o None."""
+        """(texto, punto del rombo o None) del objetivo del castillo, o None. Mientras Gaspar guarde el patio, el rombo
+        está delante del rastrillo; luego, si estás fuera de las murallas, en la rampa de la obra (o en la poterna, si ya
+        la has abierto); dentro, en la celda."""
         st = self.cg_stage()
         if st not in CG.GOALS:
             return None
         if st in ('diezmo', 'libres'):
             return CG.GOALS[st], mundo.place_pt('brezal', 0, 0)
-        if 'rastrillo' not in self.cg_opened():
+        if 'rastrillo' not in self.cg_opened() and 'gaspar' not in (self.me.get('jd') or []):
             a = jefes.ARENAS['puerta_gris']
             return CG.GOALS[st], (a['x'], a['y'] + a['r'] + 20)
+        if not CG.inside(self.px, self.py):
+            if 'poterna' in self.cg_opened():
+                return CG.GOAL_POTERNA, CG.px('Q')[0]
+            x0, y0, x1, y1 = CG.RAMPA
+            return CG.GOAL_RODEO, CG.plan_pt(x0, (y0 + y1) // 2)
         return CG.GOALS[st], CG.px('D')[0]

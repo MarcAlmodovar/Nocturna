@@ -146,6 +146,17 @@ La lista completa de jefes obligatorios por acto está en la sección 4.2.
 2. **Acto I — El Caballero Olvidado** (Limhaven y Bosque Umbrío).
    - La aldea de **Brezal** te acoge: primeros NPCs amigos y la casa.
    - Sir Gaspar en el **Castillo Gris**.
+   - El Castillo Gris, escenario entero (2026-12-12, `CASTILLO.md`). Es la fortaleza donde se juntan los carros de la
+     Cosecha de todo Limhaven. Cuando cae Gaspar, la guarnición traba el rastrillo, y se entra rodeando la muralla:
+     - por **el real de los carreteros**, que cobran cuatro reales por cada niño que llega vivo a Solmeria;
+     - por **la obra de la Cuervera**: la castellana quiere una torre para doscientos cuervos que se vean desde el camino
+       de Brezal;
+     - y por **la Cuervera**. Allí vive **Tobías**, su cuervero, que fue un niño de la Cosecha. Su cuaderno dice qué
+       cuervo llevó tu cara a qué puesto; la castellana pregunta cada noche por uno que no ha vuelto.
+
+     Dentro están **Ivo**, el sargento que cuenta a los niños con tiza, y la celda donde **Aldric** pasó su última noche:
+     rayó «No me lo llevo» en la pared. El muro de los escudos del Gran Salón lleva cinta negra en los pueblos que ya no
+     tienen niños que dar, y la de Espigal es reciente.
    - **Lisandro, el Lobo de la Corona**: primer Resquicio y tu primer Don.
 3. **Acto II — La Llama Velada** (Ciénaga Podrida y Necrópolis).
    - Catedrales, laboratorios de santos, la decisión de Odo; la **Reina Ahogada** de la ciudad hundida (opcional).

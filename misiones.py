@@ -61,7 +61,12 @@ QUESTS = [
                               'esconder una bestia del Rey. Los tienen en el Castillo Gris. El que manda dejó dicho: '
                               '«Que venga el desertor a por ellos».'),
              ('jd:gaspar', 'Sir Gaspar, el Heraldo Cojo, guardaba el patio. Ha caído, pero no ha muerto: se ha ido '
-                           'envuelto en una luz que no era suya. La guarnición ha subido el rastrillo.'),
+                           'envuelto en una luz que no era suya. Arriba han trabado el rastrillo con una cuña; a la '
+                           'izquierda, al pie de la muralla, sube el humo del real de los carreteros.'),
+             ('cg>=castillo & open:poterna', 'He quitado la tranca de la poterna, en el Patio de los Carros: da al real '
+                                             'de los carreteros, a un paso de la Encrucijada.'),
+             ('cg>=castillo & open:barricada', 'He echado escalinata abajo los carros de la barricada: el Patio de Armas '
+                                               'ya da al de los Carros.'),
              ('cg>=castillo & open:reja', 'En los calabozos, una palanca sube la reja que da al patio de armas.'),
              ('cg>=libres', 'Nico y Liebre estaban en la celda de en medio. Bodo, el carcelero, tenía las llaves. '
                             'La castellana de los cuervos los iba a mandar a la Perrera Real, «a ver al perro del Rey».'),

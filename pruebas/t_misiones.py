@@ -103,7 +103,7 @@ lst = [q['k'] for _, q in g.qs_list()]
 assert lst[0] == 'diezmo', lst
 shot('Q_diezmo')
 # seguir otra misión: con la casa no se puede (es un rumor); el objetivo sigue siendo el del diezmo
-assert g.qs_tracked_goal()[0] == 'Rescata a Nico y a Liebre del Castillo Gris'
+assert g.qs_tracked_goal()[0] == CG.GOAL_RODEO   # (fuera, tras Gaspar: rodear la muralla)
 # el ratón: clic en la segunda fila
 r = g.qs_hits[1][1]
 g.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=r.center)); run(2)

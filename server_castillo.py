@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Modo historia, H4c: el Castillo Gris y el diezmo de Brezal en el servidor (mixin de World). Datos en castillo.py."""
+"""Modo historia, H4c: el Castillo Gris y el diezmo de Brezal en el servidor (mixin de World). Datos en castillo.py.
+
+Desde el 2026-12-12 el castillo es un escenario entero (CASTILLO.md): al caer Sir Gaspar el rastrillo sigue trabado (se
+rodea la muralla por el real de los carreteros); la poterna y la barricada de la escalinata se abren desde dentro (atajos);
+la reja del cuervo del Patio Alto, la torre y el rastrillo se abren al volver a Brezal con los niños (la nota de la
+castellana)."""
 import castillo as CG
 import mundo
 from data import TILE, ENEMIES
@@ -14,7 +19,7 @@ class CastilloMixin:
         self.cg_dead = set()         # los muertos (vuelven al descansar en una gracia, como en los Souls)
         self.cg_applied = None
         self.cg_t = 0.0
-        self.cg_pts = {ch: CG.px(ch) for ch in 'RKWD@Q'}
+        self.cg_pts = {ch: CG.px(ch) for ch in CG.ACT_MARKS}
         self.cg_looks = CG.look_pts()
         self.cg_gar = CG.garrison()
         self.cg_jailer = next(i for i, (k, _, _) in enumerate(self.cg_gar) if k == 'gris_carcelero')
@@ -23,10 +28,8 @@ class CastilloMixin:
     # ------------------------------------------------------------ estado
     def cg_opened(self):
         s = set(self.cg_open)
-        if 'gaspar' in getattr(self, 'j_done', ()):
-            s.add('rastrillo')            # cuando cae Sir Gaspar, la guarnición sube el rastrillo
         if CG.IDX[self.cg] >= CG.IDX['vuelta']:
-            s.add('torre')                # Lady Corvina te invita a subir (la nota del cuervo)
+            s |= {'rastrillo', 'alto', 'torre'}     # Lady Corvina te invita a subir (la nota del cuervo)
         return s
 
     def cg_apply(self):
@@ -90,7 +93,7 @@ class CastilloMixin:
             if not any((p.x - x) ** 2 + (p.y - y) ** 2 < 1300 ** 2 for p in pl):
                 continue
             ex, ey = self.free_spot_near(x, y, ENEMIES[k]['r'], 40)
-            e = self.spawn_enemy(k, ex, ey, 3 if k == 'gris_carcelero' else 2)
+            e = self.spawn_enemy(k, ex, ey, CG.GLEVEL + (1 if ENEMIES[k].get('elite') else 0))
             e.st = True
             e.cg = idx
             self.cg_live[idx] = e.id
@@ -103,7 +106,7 @@ class CastilloMixin:
             if d2 < bd:
                 best, bd = ('look:' + key, qx, qy), d2
         for ch, pts in self.cg_pts.items():
-            r2 = 46 ** 2 if ch == '@' else 60 ** 2
+            r2 = 46 ** 2 if ch == '!' else 60 ** 2
             for (qx, qy) in pts:
                 d2 = (qx - x) ** 2 + (qy - y) ** 2
                 if d2 < min(bd, r2):
@@ -132,7 +135,21 @@ class CastilloMixin:
         elif ch == 'R':
             if 'rastrillo' in op:
                 return False
-            say('rastrillo')
+            say('trabado' if 'gaspar' in getattr(self, 'j_done', ()) else 'rastrillo')
+        elif ch == 'U':
+            if 'alto' in op:
+                return False
+            say('alto')
+        elif ch == 'Z':
+            if 'barricada' in op:
+                return False
+            if p.y > qy - 8:
+                say('barricada')                # desde abajo no se mueve: se echa desde el Patio de Armas
+            else:
+                self.cg_open.add('barricada')
+                self.cg_apply()
+                self.ev('cg', 'barricada', int(qx), int(qy))
+                self.story_save()
         elif ch == 'K':
             if 'torre' in op:
                 return False
@@ -141,7 +158,7 @@ class CastilloMixin:
             if 'reja' in op:
                 return False
             say('reja')
-        elif ch == '@':
+        elif ch == '!':
             if p.y > self.cg_pts['W'][0][1] - 16:
                 return False            # desde el patio no llegas a la palanca a través de la reja
             if 'reja' in op:

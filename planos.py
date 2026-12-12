@@ -464,7 +464,14 @@ LOCAL = {'castillo_gris': {
     'N': (T_FLOOR, 0), '1': (T_FLOOR, 0), '2': (T_FLOOR, 0), '3': (T_FLOOR, 0), '4': (T_FLOOR, 0),
     'k': (T_FLOOR, D_CRATES), 'u': (T_FLOOR, D_BARREL), 'h': (T_FLOOR, D_HAY), 'c': (T_FLOOR, D_CART), 'l': (T_FLOOR, D_LAMP),
     ';': (T_FLOOR, D_JARS), '&': (T_FLOOR, D_RACK), '$': (T_FLOOR, D_DUMMY), 'n': (T_FLOOR, D_BENCH), 'o': (T_FLOOR, D_WELL),
-    'F': (T_FLOOR, D_CAMPFIRE), 'b': (T_FLOOR, D_BONES),
+    'F': (T_FLOOR, D_CAMPFIRE), 'b': (T_FLOOR, D_BONES), '!': (T_FLOOR, D_LEVER),
+    # 2026-12-12, el castillo como escenario entero: la roca del cerro, las tiendas y el tablón de los carreteros, la
+    # barricada de la escalinata (Z), la reja del cuervo del Patio Alto (U), los sillares y cascotes de la obra, la traza
+    # del cantero y el cuaderno del cuervero (mesas), el muro de los escudos, lo que rayó Aldric (e) y la guarnición
+    '@': (T_ROCK, 0), 'A': (T_FLOOR, D_TENT), 's': (T_FLOOR, D_SIGN), 'Z': (T_FLOOR, D_CART), 'U': (T_FLOOR, D_PORTCULLIS),
+    'O': (T_FLOOR, D_BOULDER), 'r': (T_FLOOR, D_RUBBLE), 'd': (T_FLOOR, D_TABLE), 'I': (T_FLOOR, D_TABLE),
+    'X': (T_FLOOR, D_RACK), 'e': (T_FLOOR, 0), '8': (T_FLOOR, 0), '9': (T_FLOOR, 0), 'g': (T_FLOOR, 0),
+    'm': (T_FLOOR, 0), 'y': (T_FLOOR, 0), 'z': (T_FLOOR, 0),
 }, 'perrera': {
     'R': (T_FLOOR, D_PORTCULLIS),                                         # el rastrillo del foso
     'V': (T_FLOOR, D_BARS), 'Z': (T_FLOOR, D_BARS),                       # las rejas de las jaulas (Z: la del zapato)
@@ -490,6 +497,9 @@ for _ch in list(LOCAL['castillo_gris']):
         LOCAL['castillo_gris'][_ch] = (None, _d)
 for _ch in 'SPxTqa|o':
     LOCAL['castillo_gris'][_ch] = (None, CH_DECOR[_ch])
+LOCAL['castillo_gris']['T'] = (None, D_DEADTREE)          # el castillo, en el mundo podrido: árboles secos
+HEIGHTS['castillo_gris'] = _cg.HEIGHT
+ZTIGHT.add('castillo_gris')             # 2026-12-12: su roca es su borde (mundo.zcover): se entra por la Puerta Mayor
 _cg.register()
 
 # los sitios pequeños del Acto I (paso 5c, sitios.py): su plano, sus marcas y el suelo de debajo de cada marca (el de

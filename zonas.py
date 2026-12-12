@@ -33,8 +33,8 @@ ZONES = [
         # a la Encrucijada del Heraldo
         [(1877, 4520, 80), (1960, 4400, 58), (2001, 4320, 54), (2070, 4240, 46), (2128, 4150, 58), (2160, 4050, 42),
          (2195, 3960, 50), (2210, 3905, 62)],
-        # el Castillo Gris (su plano entero) y su patio
-        [(2219, 3779, 108), (2219, 3870, 70)],
+        # el Castillo Gris (su plano entero, con su roca: castillo.py, planos.ZTIGHT) y el Patio del Heraldo, delante
+        [(2219, 3742, 100), (2219, 3870, 70)],
         # (opcional) la granja de los Olmedo, al noroeste de Brezal
         [(1820, 4480, 46), (1690, 4400, 44), (1560, 4300, 52)],
         # (opcional) el camino de la costa, hasta el Puerto de Limhaven

@@ -1225,6 +1225,12 @@ HUMAN_STYLES = {
     'buzo': dict(helm='capucha', cape=None, scarf=(196, 160, 60)),
     'buzo_ballestero': dict(helm='capucha', quiver=True, cape=(60, 72, 80), scarf=(196, 160, 60)),
     'capitan_ahogado': dict(helm='sombrero', pauldron=True, cape=(36, 56, 76), sash=(150, 120, 60)),
+    # el Castillo Gris entero (2026-12-12): los carreteros (sombrero y pañuelo), Ivo (yelmo, capa gris y faja blanca, como
+    # la tiza), Tobías (capucha y capa de plumas) y los Caballeros de la Castellana (yelmo y capa negra de plumas)
+    'carretero': dict(helm='sombrero', scarf=(150, 122, 80)),
+    'sargento': dict(helm='yelmo', pauldron=True, cape=(96, 98, 108), sash=(232, 232, 236)),
+    'cuervero': dict(helm='capucha', robe=True, cape=(26, 24, 30), scarf=(120, 110, 96)),
+    'caballero_cuervo': dict(helm='yelmo', pauldron=True, shield=True, cape=(24, 24, 30), sash=(70, 70, 80)),
 }
 
 

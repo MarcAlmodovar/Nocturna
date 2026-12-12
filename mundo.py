@@ -22,7 +22,7 @@ import plantas as _plantas
 HWORLD = WORLD + _plantas.BAND     # debajo del mundo, la franja de las plantas (interiores: plantas.py)
 NGC_H = HWORLD // GCH
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 33
+VERSION = 34
 # Las posiciones del diseño se escribieron para un mundo de 9216 casillas: los lugares y los sitios «sueltos» se escalan
 # (SC); lo que va pegado a otro sitio se escribe relativo a él (at=(ancla, dx, dy)) y no se escala.
 OLD_WORLD = 9216
@@ -99,7 +99,7 @@ SOL_R0, SOL_R1 = 23 * C * SC, 26 * C * SC     # anillo de montañas que la rodea
 PLACES = [
     dict(k='brezal', name='Brezal', x=88 * C, y=212 * C, plan='brezal', grace=True),
     # H4c (castillo.py): la puerta da al sur, al Patio del Heraldo; los caminos llegan a la encrucijada de delante
-    dict(k='castillo_gris', name='Castillo Gris', x=104 * C, y=5669, plan='castillo_gris', grace=True, road=(0, 110)),
+    dict(k='castillo_gris', name='Castillo Gris', x=104 * C, y=5669, plan='castillo_gris', grace=True, road=(0, 147)),
     dict(k='aldea_desc', name='Aldea de los Descendientes', x=40 * C, y=108 * C, plan='descendientes', grace=True),
     dict(k='ruinas_primeros', name='Ruinas de los Primeros', x=66 * C, y=146 * C, plan='ruina', grace=False),
     dict(k='palafitos', name='Aldea de los Palafitos', x=78 * C, y=66 * C, plan='palafitos', grace=True),
@@ -135,6 +135,11 @@ NEW_POS = {'arena_eterna': (4480, 1270), 'coliseo': (4780, 1560), 'fragua': (488
 for _p in PLACES:
     if _p['k'] in NEW_POS:
         _p['x'], _p['y'] = NEW_POS[_p['k']]
+# el Castillo Gris grande (2026-12-12, castillo.py): crece hacia el norte, sobre su cerro; la Puerta Mayor se queda donde
+# estaba (el centro de su plano de 220×200 está 100 casillas por encima de su borde de abajo)
+for _p in PLACES:
+    if _p['k'] == 'castillo_gris':
+        _p['x'], _p['y'] = 2219, 3742
 PLACE_BY_KEY = {p['k']: p for p in PLACES}
 
 
@@ -155,7 +160,7 @@ def place_pt(k, dx, dy=None):
 EXTRA_GRACES = [
     # H4c: la encrucijada ante el Patio del Heraldo, donde se juntan los caminos de Brezal, las Ruinas y Solmeria. Desde
     # aquí se ve el rastrillo del Castillo Gris y, delante, al hombre que lo guarda.
-    ('castillo_gris', 0, 112, 'Encrucijada del Heraldo'),
+    ('castillo_gris', 0, 149, 'Encrucijada del Heraldo'),
     # H4e: donde el camino del Castillo Gris entra en el Bosque Umbrío, a la vista del claro del Ciervo de Musgo. Los
     # carreteros de la Cosecha paraban aquí a dar de beber a los caballos antes de meterse en el bosque.
     ('claro_ciervo', 33, 42, 'Linde del Bosque Umbrío'),
@@ -278,7 +283,7 @@ DESIGNED_SITES = [
     # H3: arenas de los primeros jefes (jefes.ARENAS tiene su centro; aquí se estampa el plano)
     dict(k='arena_cosecha', at=('espigal', 0, 36), name='Plaza de la Cosecha',
          story='Donde la Guardia Gris reúne cada año a los elegidos para la Cosecha. Ulric, el verdugo, los espera.'),
-    dict(k='arena_heraldo', at=('castillo_gris', 0, 83), name='Patio del Heraldo',
+    dict(k='arena_heraldo', at=('castillo_gris', 0, 120), name='Patio del Heraldo',
          story='Explanada ante la Puerta del Castillo Gris. Sir Gaspar la guarda desde que el Rey le encargó encontrarte.'),
     # H4b: Brezal y la Bestia del Molino (molino.py)
     dict(k='arena_molino', at=('brezal', 42, -40), name='Prado del Molino',

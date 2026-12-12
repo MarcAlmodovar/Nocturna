@@ -1012,3 +1012,16 @@ ENEMIES['oveja'] = dict(_FAUNA, n='Oveja de Brezal', hp=22, spd=130, r=13, style
                         fear=130, meat=1)
 ENEMIES['gris_carcelero'] = _gris('capitan', n='Bodo, el carcelero', col=(86, 82, 78), col2=(54, 50, 48), hp=300, dmg=24,
                                   runes=160, elite=True)
+# 2026-12-12, el Castillo Gris como escenario entero (castillo.py, CASTILLO.md): los carreteros de la Cosecha, que esperan
+# la luna nueva en su real, al pie de la muralla (con los sabuesos que les presta la Perrera); Ivo, el sargento de la
+# Cosecha, que cuenta a los niños con tiza y manda los carros; Tobías, el cuervero de la castellana, que suelta a sus
+# cuervos y tira el cuchillo de despiezar la carroña; y los Caballeros de la Castellana, que guardan el Patio Alto
+ENEMIES['gris_carretero'] = _gris('bandido', n='Carretero de la Cosecha', col=(96, 78, 58), col2=(150, 122, 80),
+                                  style='carretero', hp=100, dmg=14, spd=140, wpn='martillo', runes=36)
+ENEMIES['gris_sargento'] = _gris('comandante', n='Ivo, el sargento de la Cosecha', col=(112, 114, 124), col2=(228, 228, 232),
+                                 style='sargento', hp=760, dmg=27, spd=120, r=18, runes=700, elite=True)
+ENEMIES['gris_cuervero'] = _gris('nigromante', n='Tobías, el cuervero', col=(44, 42, 50), col2=(120, 110, 96),
+                                 style='cuervero', hp=520, dmg=18, spd=150, r=15, proj='cuchillo', summon='cuervo', scd=6,
+                                 undead=False, runes=640, elite=True)
+ENEMIES['gris_caballero'] = _gris('guardia_norte', n='Caballero de la Castellana', col=(60, 60, 70), col2=(30, 30, 36),
+                                  style='caballero_cuervo', hp=250, dmg=23, spd=128, r=16, runes=90)

@@ -329,8 +329,12 @@ class CasasUI:
             except Exception:
                 sites = []
             self._cs_big = []       # piezas grandes: [tipo, x, y, lugar, n.º]
+            import plantas
             for st in sites:
+                stairs = plantas.local_marks(st['plan'])      # (en la Catedral, 'v' es una escalera, no un barco)
                 for ch, kind in (('X', 'molino'), ('j', 'faro'), ('v', 'barco'), ('d', 'grada')):
+                    if ch in stairs:
+                        continue
                     for n, (mx, my) in enumerate(planos.find(st['plan'], ch)):
                         self._cs_big.append([kind, (st['sx'] + mx) * TILE + TILE // 2, (st['sy'] + my) * TILE + TILE // 2, st['k'], n])
                 style = planos.ROOFS.get(st.get('plan'))

@@ -4,7 +4,7 @@
 `render(clave)` devuelve un array('h') mono a `sintesis.RATE`. Lo llama `sfx.py` en un proceso
 aparte la primera vez y lo guarda en caché; así el juego no se frena componiendo.
 
-Temas: menu, bastion, dia, noche, jefe, final; de la historia: cuartel, espigal, aldren, pueblo, heraldo.
+Temas: menu, bastion, dia, noche, jefe, final; de la historia: cuartel, espigal, aldren, pueblo, heraldo, santa.
 Ambientes: viento, bosque, cienaga, desierto, nieve, volcan, cristal, necro, mar, lluvia, tormenta,
 hoguera, cripta.
 """
@@ -225,6 +225,41 @@ def mus_heraldo(seed=91):
         for b in (0, 6, 7):
             S.mix_into(buf, tim, secs(t0 + b * beat + r.uniform(-0.01, 0.01)), 0.3 if b == 0 else 0.18)
     return _finish(buf, L, ((0.37, 0.3), (0.61, 0.2)))
+
+
+def _organ(freqs, dur, seed=0):
+    """El órgano de la Catedral: tubos (cuadrada suave con su octava) que entran despacio, sin vibrato."""
+    fs = list(freqs) + [f * 2 for f in freqs[:2]]
+    x = S.pad(fs, dur, S.SQUARE, 0.5, 1.4, 0.0015, seed)
+    return S.lowpass(S.lowpass(x, 0.16), 0.22)
+
+
+def mus_santa(seed=113):
+    """La cinemática de la Madre Ilse: el órgano de la Catedral, muy bajo y lento, y encima la nana que les canta a los
+    niños para que se duerman, cantada por niños, en tres por cuatro; una campanilla de altar y un bordón. Suena dulce y
+    está mal: la última frase no vuelve a casa (se queda en el acorde de La, sin resolver)."""
+    bpm = 66
+    beat = 60 / bpm
+    prog = ((50, 'm'), (46, 'M'), (43, 'm'), (45, 'M'), (50, 'm'), (46, 'M'), (45, 'sus'), (45, 'M'))
+    clen = beat * 6                     # dos compases de tres por acorde
+    L = secs(clen * len(prog))
+    buf = [0.0] * (L + secs(5))
+    # la nana (en re menor): (pulso dentro del acorde, nota, pulsos)
+    nana = [[(0, 69, 2), (2, 70, 1), (3, 69, 2), (5, 65, 1)], [(0, 65, 3), (3, 62, 3)],
+            [(0, 67, 1), (1, 69, 1), (2, 70, 1), (3, 69, 2), (5, 67, 1)], [(0, 64, 3), (3, 61, 3)],
+            [(0, 69, 2), (2, 70, 1), (3, 69, 2), (5, 65, 1)], [(0, 65, 1), (1, 67, 1), (2, 65, 1), (3, 62, 3)],
+            [(0, 64, 2), (2, 62, 1), (3, 64, 3)], [(0, 61, 6)]]
+    tink = S.bell(midi(86), 2.2, 0.5, 4)
+    for ci, (root, kind) in enumerate(prog):
+        t0 = ci * clen
+        S.mix_into(buf, _organ([midi(root - 12)] + [midi(root + i) for i in CH[kind]], clen + 1.2, ci), secs(t0), 0.42)
+        S.mix_into(buf, S.lowpass(S.bass(midi(38), clen + 0.4, S.WARM, 0.4), 0.1), secs(t0), 0.26)      # el bordón
+        for (tt, n, d) in nana[ci]:
+            S.mix_into(buf, S.choir([midi(n + 12)], d * beat + 0.35, 0.12, 0.45, ci * 7 + int(tt)), secs(t0 + tt * beat),
+                       0.3)
+        if ci % 2 == 1:
+            S.mix_into(buf, tink, secs(t0 + 3 * beat), 0.16)
+    return _finish(buf, L, ((0.43, 0.34), (0.71, 0.24)))
 
 
 def mus_cuartel(seed=61):
@@ -479,7 +514,7 @@ def amb_cripta(n, seed):
 
 MUSIC = {'menu': mus_menu, 'bastion': mus_bastion, 'dia': mus_dia, 'noche': mus_noche, 'jefe': mus_jefe, 'final': mus_final,
          'cuartel': mus_cuartel, 'espigal': mus_espigal, 'aldren': mus_aldren, 'pueblo': mus_pueblo,
-         'heraldo': mus_heraldo}
+         'heraldo': mus_heraldo, 'santa': mus_santa}
 AMBIENT = {'viento': amb_viento, 'bosque': amb_bosque, 'cienaga': amb_cienaga, 'desierto': amb_desierto, 'nieve': amb_nieve,
            'volcan': amb_volcan, 'cristal': amb_cristal, 'necro': amb_necro, 'mar': amb_mar, 'lluvia': amb_lluvia,
            'tormenta': amb_tormenta, 'hoguera': amb_hoguera, 'cripta': amb_cripta}
@@ -489,7 +524,7 @@ def keys():
     """Orden de generación: primero lo que suena antes (menú, Bastión) y lo más corto."""
     return (['mus_menu', 'mus_bastion', 'amb_hoguera', 'amb_viento', 'mus_dia'] +
             ['amb_' + k for k in AMBIENT if k not in ('hoguera', 'viento')] + ['mus_noche', 'mus_jefe', 'mus_final'] +
-            ['mus_cuartel', 'mus_espigal', 'mus_aldren', 'mus_pueblo', 'mus_heraldo'])
+            ['mus_cuartel', 'mus_espigal', 'mus_aldren', 'mus_pueblo', 'mus_heraldo', 'mus_santa'])
 
 
 def render(key):

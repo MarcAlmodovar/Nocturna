@@ -144,6 +144,11 @@ SPELLS = {
                     desc='Una columna de fuego cae donde apuntas y deja el suelo ardiendo un rato.',
                     story='El Hermano Bastian la llamaba «la luz que limpia». La usaba con los que preguntaban demasiado '
                           'por los niños que subían a cantar.'),
+    'cera': dict(n='Cera de la Santa', school='m', fp=22, req={'fe': 18}, sl=1, dmg=18, fam='fuego', elem='fuego',
+                 col=(250, 214, 140), mv=A(t='meteors', np=1, r=96, delay=0.5, spread=0, cd=1.1, wax=1),
+                 boss='ilse',
+                 desc='Cae cera caliente donde apuntas. Quema, y lo que pisa el charco se queda pegado al suelo.',
+                 story='La Madre Ilse tapaba así a los niños que tenían frío. Nunca entendió por qué lloraban.'),
 }
 SCHOOL_NAME = {'h': 'Hechicería', 'm': 'Milagro'}
 SCHOOL_ATTR = {'h': 'int', 'm': 'fe'}
@@ -177,6 +182,10 @@ SOULS = {
                     story='La antorcha con la que el Hermano Bastian encendía las hogueras. Se apaga cuando la sueltas y '
                           'vuelve a prender cuando la coges, como si no supiera hacer otra cosa.',
                     opts=[('w', 'u_mangual'), ('s', 'hoguera')]),
+    'ilse': dict(n='Vela de la Madre', runes=4800, col=(250, 210, 130),
+                 story='Un cabo de vela de la corona de la Madre Ilse. Ya no arde, pero sigue caliente, y huele a pan y a '
+                       'ropa limpia, como una casa con niños.',
+                 opts=[('w', 'u_cirial'), ('s', 'cera')]),
     'corvina': dict(n='Pluma de la Castellana', runes=3000, col=(150, 30, 60),
                     story='Una pluma negra, más larga que una mano, que sigue caliente. Si la miras mucho rato, la pluma te mira a ti.',
                     opts=[('w', 'u_estoque'), ('s', 'bandada')]),

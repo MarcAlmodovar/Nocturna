@@ -65,7 +65,7 @@ Se baja por la escalera de la sacristía, que se abre con la llave de Bastian. S
    - una sala redonda con dos filas de santos de cera alrededor de un altar de cera. Cantan sin mover la boca;
    - entre ellos, **Tilo**, el amigo de Ébano, que aún tararea dentro, y **el molde roto** del que salió ella;
    - al este, **la escalera de la Santa**, con su gracia («Bajo el Altar de la Santa»). Sube al presbiterio, por debajo
-     del altar, donde estará Ilse (II-e3);
+     del altar, donde espera Ilse (II-e3);
    - al sur, **el Pasadizo de los Viejos**: los carros con los santos que «ya no cantan», camino del Osario de Lázaro.
      Su reja se abre desde el laboratorio y la escalera sale **al Osario, en la Necrópolis**: el atajo de vuelta.
 
@@ -77,8 +77,13 @@ Diario: «Bajo la Catedral» (de Bastian a Ilse). Pendiente para II-f: contarle 
   laboratorio de santos (II-e2, lo siguiente).
 - **El pasillo del coro** va hacia el sur y acaba en la puerta del coro, que da al **Camino del Coro**. Ese camino lleva
   a la Reja del Coro (atajos 'coro'), que se abre desde este lado y es el atajo a la Cripta de los Cantores.
-- **El presbiterio**, al este, está tras su reja: el altar de la Santa y los santos de cera. Es para II-e3, Madre Ilse,
-  y se llegará por debajo.
+- **El presbiterio**, al este, está tras su reja: el altar de la Santa y los santos de cera. Se llega por debajo, por la
+  escalera de la Santa, y en el centro pelea **la Madre Ilse** (II-e3, `jefes.ARENAS['presbiterio']`, `server_ilse.py`):
+  - el suelo de en medio está libre (x 116..140, y 75..101 del plano). El altar queda en el ábside del norte y las
+    velas, por fuera;
+  - al entrar, la cera baja y tapa la escalera y el rastrillo;
+  - el altar se mira con [E]: lo que ella raspó con la uña cuando la cera aún era blanda;
+  - al caer Ilse se abre la reja del presbiterio (el atajo de vuelta a la nave).
 - Detrás está el **rastrillo de la puerta de atrás**, que sube al caer Ilse, y **el Patio de los Peregrinos**. Allí
   están los carros del oro de la Iglesia y sale el camino al desierto, el Camino de los Peregrinos, con su Puerta, que
   también pide a Ilse.

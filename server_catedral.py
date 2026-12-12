@@ -5,8 +5,8 @@
   Mayor): cada uno aparece cuando alguien se le acerca; los muertos vuelven al descansar en una gracia.
 - La Puerta Grande se abre con [E] desde dentro (el Nártex): el atajo del Atrio a la nave. Desde fuera está atrancada.
 - La reja de la sacristía se abre con [E] cuando ha caído el Hermano Bastian (lleva la llave). Se guarda.
-- La reja del presbiterio no se abre desde la nave (II-e3: se llega por debajo).
-- El rastrillo de la puerta de atrás sube solo cuando cae la Madre Ilse.
+- La reja del presbiterio no se abre desde la nave (II-e3: se llega por debajo, por la escalera de la Santa).
+- Al caer la Madre Ilse sube el rastrillo de la puerta de atrás y se abre la reja del presbiterio (atajo a la nave).
 - [E] en lo que se mira (catedral.LOOKS): texto en el cliente.
 """
 import catedral as CT
@@ -45,7 +45,8 @@ class CatedralMixin:
     def ct_opened(self):
         op = set(self.ct_open)
         if 'ilse' in self.j_done:
-            op.add('atras')
+            op.add('atras')                     # al caer Ilse sube el rastrillo de atrás
+            op.add('presbiterio')               # y la reja del presbiterio se abre: atajo a la nave
         return op
 
     def ct_apply(self):
@@ -134,6 +135,8 @@ class CatedralMixin:
             self.ev('ct', 'sacristia', int(qx), int(qy))
             self.story_save()
         elif ch == 'V':
+            if 'presbiterio' in op:
+                return False
             say('presbiterio')
         elif ch == 'Q':
             if 'atras' in op:

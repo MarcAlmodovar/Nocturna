@@ -113,6 +113,9 @@ class MisionesUI:
             import catedral as CT
             if 'sacristia' not in self.ct_opened():
                 return 'Abre la reja de la sacristía con la llave de Bastian', CT.px('D', (CT.SURFACE,))[2]
+            a = jefes.ARENAS['presbiterio']
+            if abs(self.px - a['x']) < 1200 and abs(self.py - a['y']) < 1200:
+                return 'La Madre Ilse, en el presbiterio', (a['x'], a['y'])
             return 'Baja por la escalera de la sacristía y busca a la Madre', CT.px('^', ('ct_coro',))[0]
         if g == 'pro':
             p = self.pr()

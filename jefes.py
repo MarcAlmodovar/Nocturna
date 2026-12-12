@@ -24,6 +24,7 @@ POSE_ID = {n: i for i, n in enumerate(POSES)}
 #   reja: una reja cae en la entrada del foso   niebla: niebla de harina en los huecos del matorral (con [E])
 #   estacas: estacas con redes de pescar y garfios clavadas en la pasarela del embarcadero
 #   hoguera: los monjes echan leña en las puertas de la nave y Bastian la prende con la antorcha
+#   cera: la cera caliente baja del techo y tapa la escalera del laboratorio y el rastrillo
 ARENAS = {
     'cosecha': dict(name='Plaza de la Cosecha', boss='ulric', at=('arena_cosecha', 0, 0), r=440, close='carros',
                     story='La plaza donde la Guardia Gris reúne cada año a los elegidos para la Cosecha. Ulric los espera con sus hoces.'),
@@ -58,6 +59,12 @@ ARENAS = {
                  rect=(-28, -14, 28, 14), gates=[(-29, g) for g in range(-4, 5)] + [(g, 15) for g in range(20, 25)],
                  story='La nave de la Catedral: columnas, bancos vacíos y braseros. Al fondo, tras la reja, el altar de '
                        'la Santa entre cientos de velas. Huele a cera caliente.'),
+    # II-e3: el presbiterio de la Catedral (catedral.PRESB): se llega por debajo, por la escalera de la Santa, desde el
+    # Coro de Cera. La caja deja fuera el ábside del altar (al norte), la escalera (al sur) y el pasillo del rastrillo.
+    'presbiterio': dict(name='El Presbiterio de la Santa', boss='ilse', at=('catedral', 8, -2), r=520, close='cera',
+                        rect=(-12, -13, 12, 13), gates=[(g, 14) for g in range(-3, 6)] + [(13, g) for g in range(-1, 6)],
+                        story='Detrás de la reja, el presbiterio: el altar de la Santa entre cientos de velas, y alrededor, '
+                              'en dos filas, los niños de cera que cantan sin abrir la boca.'),
     'molino': dict(name='Prado del Molino', boss='bestia', at=('arena_molino', 0, 0), r=470, need='prado', close='niebla',
                    story='El prado al norte del molino de Brezal, donde las ovejas ya no pastan. Ahí duerme lo que fue Ruperto.'),
 }
@@ -259,6 +266,25 @@ DEFS['bastian'] = dict(
          'kill': ['Al osario. Sin vela.', 'Ni para santo sirves.'],
          'die': ['Madre... los de abajo... ¿quién les cambiará las velas...?', 'La llave... no bajes... no la despiertes...']})
 
+# II-e3: Madre Ilse, la Santa de Cera (HISTORIA.md 2.3): una de los Hijos Encadenados. Cuidaba de los huérfanos; la
+# Iglesia de la Llama Velada la hizo «santa viviente» de cera con un gran Resquicio dentro, y lo calma con las voces de
+# los niños que sella en cera (la carta de Lucan, en el laboratorio). Enorme y lenta; la cera te pega los pies; las
+# velas que planta estallan (server_ilse.py). No sabe que hace daño: cree que los protege.
+DEFS['ilse'] = dict(
+    n='Madre Ilse, la Santa de Cera', t='La Santa de la Catedral', hp=4700, dmg=54, spd=80, r=34, scale=2.45,
+    runes=9000, p2=0.5, retreat=False,
+    col=(226, 208, 164), col2=(250, 196, 110),
+    say={'start': ['Shhh. Que se despiertan.', 'Ven con la Madre, que tienes frío.'],
+         'p2': ['(La cera de la cara se le agrieta. Por las grietas sale luz, como de un horno.) ¡¿Por qué no te quedas '
+                'quieto?! ¡Todos se quedan quietos!',
+                '(Se arranca las velas de la corona y las tira al suelo, encendidas.) Quieto. Quieto, como los demás.'],
+         'heal': ['¿Te duele? Ven, que la Madre te tapa.', 'Eso no cura, mi niño. La cera sí.'],
+         'abrazo': ['Ven aquí.', 'Te tengo. Ya está, ya está.', 'Quietecito.'],
+         'velas': ['Una vela para cada uno.', 'Que no se apaguen. Aquí nunca se apagan.'],
+         'nana': ['(Canta una nana muy bajito. Los niños de cera cantan con ella.)', 'Duérmete, niño, duérmete ya...'],
+         'kill': ['Ya está. Ya no tienes frío.', 'Uno más en el coro.'],
+         'die': ['¿Ya... ya es de día...?', 'Cuidad de los pequeños... que nadie... los despierte...']})
+
 # los jefes que pelean en pareja: el primero manda (su arena, su alma y su cartel); el segundo aparece con él
 PAIRS = {'abdon': 'senen'}
 PAIR_OF = {v: k for k, v in PAIRS.items()}
@@ -267,7 +293,7 @@ PAIR_OF = {v: k for k, v in PAIRS.items()}
 # enlazan (server_jefes.j_recover) y, con rabia, un ataque propio de cada jefe que solo sale en la fase 2:
 P2_MOVES = {'ulric': 'gransiega', 'gaspar': 'juicio', 'bestia': 'hambre', 'corvina': 'tormenta', 'ciervo': 'estampida',
             'lisandro': 'caceria', 'abdon': 'ahogadilla', 'senen': 'plaga',
-            'osric': 'ataud', 'bastian': 'autodefe'}
+            'osric': 'ataud', 'bastian': 'autodefe', 'ilse': 'nana'}
 
 DEATH_T = 3.2      # lo que dura la caída del jefe antes de darte su alma
 
@@ -342,6 +368,21 @@ LORE = {
         epitaph='El Hermano Bastian cae de rodillas ante la reja del presbiterio, de cara a la Santa, como rezaba. Del cinto '
                 'le cuelga la llave de la sacristía. En la mano aprieta una cinta de niño, azul y gastada de tanto tocarla: '
                 'la de su hermano pequeño, que subió a cantar hace treinta años.'),
+    'ilse': dict(
+        intro=[(None, '(De rodillas ante el altar, de espaldas, reza una mujer enorme. Es de cera, amarilla y lisa como un '
+                      'cirio, y lleva en la cabeza una corona de velas encendidas. Alrededor, los niños de cera cantan sin '
+                      'abrir la boca.)'),
+               (None, 'Shhh. Despacio, que se despiertan. Me ha costado tanto que se duerman...'),
+               (None, 'Aquí nadie tiene frío. Nadie tiene hambre. Nadie se va nunca, ni se lo llevan los soldados por la '
+                      'noche.'),
+               (None, '...Tú hueles a humo. A aquella noche, la roja. Ven con la Madre, mi niño: hay sitio en el coro para '
+                      'uno más.')],
+        lore='La Santa de la Catedral de la Llama Velada. Cuidaba de los huérfanos hasta que la Iglesia la hizo de cera y '
+             'de velas que nunca se apagan. Ahora «protege» a los niños sellándolos en cera.',
+        epitaph='La cera se derrite a chorros y se lleva la corona de velas. Debajo queda una mujer pequeña y flaca, con las '
+                'manos llenas de quemaduras viejas de cambiar velas. Te mira como se mira a un niño que vuelve tarde a '
+                'casa. Algo sale de su pecho, una luz caliente, y busca tu mano. En el coro, los niños de cera dejan de '
+                'cantar, y a alguno se le agrieta la cera, como un cascarón.'),
     'corvina': dict(
         intro=[(None, 'Así que tú eres el desertor. Mis cuervos te han seguido desde Espigal. Te imaginaba más alto.'),
                (None, 'Esos dos niños iban a la Perrera Real. El perro del Rey tiene hambre, y el Rey no deja que pase hambre.'),
@@ -361,8 +402,8 @@ def line_time(text):
 # entran sin escena: la primera vez dicen sus frases de presentación mientras pelean (first_lines), y el Ciervo, nada.
 CINE = ('ulric', 'gaspar', 'ilse', 'ramiro', 'sibila', 'remedios', 'david')
 # lo propio de cada cinemática: su música (musica.py) y el color del cartel con su nombre (tinte, anillo)
-CINE_MUS = {'gaspar': 'heraldo'}
-CINE_CARD = {'gaspar': ((40, 28, 0), (255, 236, 170))}
+CINE_MUS = {'gaspar': 'heraldo', 'ilse': 'santa'}
+CINE_CARD = {'gaspar': ((40, 28, 0), (255, 236, 170)), 'ilse': ((44, 26, 6), (255, 214, 150))}
 
 # Escenas de presentación (2026-12-09, usuario: «si los jefes hablan, que sea animación larga, no pantalla de cine y
 # punto»): la primera vez, el jefe hace cosas mientras habla y la cámara se mueve; se salta con [E]. Cada plano:
@@ -394,6 +435,25 @@ SCENES = {
         dict(say=2, cam=('mid', 1.2, 1.3), face='player', pose='over_h'),
         dict(t=2.8, cam=('boss', 1.45, 1.8), pose='gold_w', fx=['luz', 'destello', 'campana'], rep=[('chispas', 0.15)],
              grade=(70, 50, 0, 40)),
+    ],
+    # Madre Ilse (II-e3): reza de espaldas, de rodillas ante el altar, entre las velas y el coro de cera que canta solo;
+    # se levanta (se le caen escamas de cera), te habla y viene despacio, goteando; un plano de ti, con el rojo de la
+    # Noche Roja (te huele a aquella noche); abre los brazos y todas las velas del presbiterio se avivan a la vez.
+    # Música propia (musica.mus_santa: el órgano de la Catedral y una nana de niños).
+    'ilse': [
+        dict(t=4.0, cam=('arena', 0.95, 1.12), off=(0, -300), off2=(0, -200), at=(0, -330), you=(0, 210), face=-1.57,
+             pose='kneel', fx=['canto'], rep=[('velas', 0.22)], grade=(60, 36, 6, 70)),
+        dict(say=0, cam=('boss', 1.2, 1.32), face=-1.57, pose='kneel', rep=[('velas', 0.3), ('goteo', 0.5)],
+             grade=(60, 36, 6, 60)),
+        dict(t=1.8, cam=('boss', 1.32, 1.4), face='player', pose='rise', fx=['escamas'], rep=[('goteo', 0.25)]),
+        dict(say=1, cam=('boss', 1.45, 1.6), face='player', pose='idle', rep=[('goteo', 0.4)]),
+        dict(say=2, cam=('mid', 1.05, 1.15), walk=(0, -150), face='player', pose='walk',
+             rep=[('pasos', 0.85), ('goteo', 0.35)], grade=(40, 26, 6, 40)),
+        dict(t=1.9, cam=('player', 1.6, 1.72), face='player', pose='idle', fx=['latido'], rep=[('humo', 0.2)],
+             grade=(110, 20, 10, 60)),
+        dict(say=3, cam=('boss', 1.35, 1.5), face='player', pose='summon', rep=[('goteo', 0.3)]),
+        dict(t=2.8, cam=('boss', 1.5, 1.85), pose='gold_w', fx=['llamarada', 'destello', 'canto'],
+             rep=[('chispas_cera', 0.12)], grade=(120, 70, 10, 50)),
     ],
 }
 

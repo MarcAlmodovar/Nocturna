@@ -378,6 +378,17 @@ STORY_UNIQUE = {
                              A(t='spin', r=124, m=1.15, cd=0.9, n='Molinete')],
                       heavy=A(t='slam', off=120, aoe=100, m=2.0, cd=1.15, st=26, n='Castigo'),
                       art=A(t='whirl', dur=1.4, r=136, tick=0.22, m=0.6, acd=10, st=22, n='Auto de fe')),
+    # II-e3: el cirial de la Madre Ilse, el candelero alto con el que alumbraba el coro. Largo y pesado; quema, y lo que
+    # tumba estalla como sus velas.
+    'u_cirial': dict(name='Cirial de la Santa', kind='melee', dmg=26, cd=0.62, st=15, kb=240, unique=True, story=True,
+                     look='lanza', ucol=(255, 214, 140), elem='fuego', upass='explosivo',
+                     udesc='El candelero alto con el que la Madre Ilse alumbraba el coro de cera. La vela de arriba no se '
+                           'apaga, ni con agua ni con viento, y gotea sobre la mano que lo lleva sin quemarla.',
+                     combo=[A(t='thrust', rng=132, w=26, lunge=30, cd=0.55, n='Alumbrar'),
+                            A(t='arc', rng=122, arc=160, dir=-1, cd=0.6, n='Barrido del cirial'),
+                            A(t='slam', off=100, aoe=88, m=1.3, cd=0.8, n='Gota de cera')],
+                     heavy=A(t='slam', off=110, aoe=104, m=1.9, cd=1.1, st=24, n='La vela que estalla'),
+                     art=A(t='whirl', dur=1.2, r=132, tick=0.24, m=0.55, acd=10, st=20, n='Corona de velas')),
 }
 WEAPON_CATS.update(STORY_UNIQUE)
 import magia as _magia     # catalizadores de la historia (bastones y sellos con potencia y requisitos)
@@ -895,6 +906,10 @@ BOSSES['osric'] = dict(n='Osric, el Sepulturero Mayor', t='Guarda las Puertas de
 BOSSES['bastian'] = dict(n='Hermano Bastian, el Inquisidor', t='Guarda la nave de la Catedral', hp=3800, dmg=25, spd=110,
                          r=24, shape='jefe_h', col=(44, 38, 42), col2=(170, 40, 30), elem='fuego', atks=[], runes=7200,
                          story=True)
+# II-e3: Madre Ilse, la Santa de Cera, en el presbiterio de la Catedral (jefes.ARENAS['presbiterio'], server_ilse.py)
+BOSSES['ilse'] = dict(n='Madre Ilse, la Santa de Cera', t='La Santa de la Catedral', hp=4700, dmg=27, spd=80, r=34,
+                      shape='jefe_h', col=(226, 208, 164), col2=(250, 196, 110), elem='fuego', atks=[], runes=9000,
+                      story=True)
 BOSSES['corvina'] = dict(n='Lady Corvina, la Castellana Cuervo', t='Señora del Castillo Gris', hp=1750, dmg=19, spd=150, r=18, shape='jefe_h',
                          col=(40, 36, 48), col2=(150, 30, 60), elem='', atks=[], runes=2800, story=True)
 

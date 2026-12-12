@@ -149,6 +149,10 @@ class Pad:
         evs = []
         if down:
             self.held.add(n)
+            if mode == 'game' and n == 'rb' and 'lt' in self.held:
+                evs.append(_key(pygame.KEYDOWN, pygame.K_y))     # LT mantenido + RB: el segundo Don
+                self._down[n] = (pygame.K_y, 1e18)
+                return evs
             if mode == 'game' and n in ('rb', 'rt'):
                 if n == 'rb':
                     self.lmb = True

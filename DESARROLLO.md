@@ -125,7 +125,9 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
      - ✔ (falta que lo pruebe el usuario) II-e2: el **laboratorio de santos** debajo (Baños de Cera y Coro de Cera),
        bajando por la escalera de la sacristía, con la Hermana Clemencia, Tilo, el molde de Ébano y el pasadizo al
        Osario de Lázaro.
-     - II-e3: **Madre Ilse, la Santa de Cera** (jefe 11) en el presbiterio, con su escena y lo que deja al caer.
+     - ✔ (falta que lo pruebe el usuario) II-e3: **Madre Ilse, la Santa de Cera** (jefe 11) en el presbiterio, con su
+       escena (y su música), la cera que pega los pies, las velas que estallan, su alma y el Don **Nana de la Madre**.
+       Al caer se abren el rastrillo de atrás y la reja del presbiterio.
   6. II-f: **la decisión de Odo** tras vencer a Ilse (leer las pruebas en la plaza o huir) y **Aldren te cuenta tu
      origen** junto a su hoguera.
   7. II-g (opcional): la Ciudad hundida y **la Reina Ahogada** (jefe 8).
@@ -360,6 +362,49 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-12** — **Acto II, II-e3: Madre Ilse, la Santa de Cera** (jefe 11; el usuario: «continua»).
+  - **La arena** (`jefes.ARENAS['presbiterio']`): el centro del presbiterio, llano y sin nada macizo. El altar pasa al
+    ábside del norte y las velas, por fuera. Se llega por la escalera de la Santa desde el Coro de Cera; se entra
+    andando, y **la cera baja y tapa** la escalera y el rastrillo (cierre `cera`).
+  - **Su escena** (está entre las siete con cinemática), con **música propia** (`musica.mus_santa`: el órgano de la
+    Catedral y una nana cantada por niños en tres por cuatro, que no resuelve). En ocho planos:
+    - reza de rodillas y de espaldas ante el altar, con el coro de cera cantando;
+    - se levanta, y se le caen escamas de cera;
+    - te habla y viene despacio, goteando;
+    - un plano tuyo con humo rojo: «Tú hueles a humo. A aquella noche, la roja»;
+    - abre los brazos y todas las velas se avivan.
+  - **Cómo es**: enorme, de cera amarilla, con la toca blanca, los ojos cerrados y una **corona de velas**. En la mano
+    derecha lleva **el cirial**, un candelero alto que gotea.
+  - **Cómo pelea** (`server_ilse.py`, `client_ilse.py`): lenta y enorme.
+    - **Abrazo**: abre los brazos y los cierra; si te coge, **te sella en cera**.
+    - Manotazo, pisotón (salpica cera) y barrido si te pones detrás.
+    - **Goteo**: llueve cera caliente que deja **charcos que frenan**. Si te quedas quieto en ellos sin rodar, la cera
+      **te pega los pies**.
+    - **Velas** que planta a tu alrededor y **estallan** cuando se acaba la mecha.
+    - **Arrastre**: resbala sobre su cera hacia ti y deja un reguero.
+    - Con rabia, se agrieta (le sale luz de dentro y abre los ojos) y canta **la nana**: la cera cubre el suelo, prende
+      un anillo de velas y al final estalla la corona.
+  - **Al caer se derrite.** Epitafio: debajo queda una mujer pequeña con las manos quemadas de cambiar velas, y a
+    algunos niños del coro se les agrieta la cera.
+  - **Lo que deja**:
+    - **Su alma**, la Vela de la Madre: el **Cirial de la Santa** (arma de fuego que estalla) o el milagro **Cera de la
+      Santa** (un charco que pega al suelo a los enemigos).
+    - **El segundo Don, «Nana de la Madre»**, en **[Y]** (con mando, LT + RB): duerme lo que tienes cerca y cura un
+      poco. Los Dones tienen ya dos huecos, cada uno con su espera.
+  - **Lo que cambia en la Catedral**:
+    - suben el rastrillo de atrás (al Patio de los Peregrinos) y la reja del presbiterio (atajo a la nave);
+    - el altar se mira con [E]: «Ilse. Cuidar de los pequeños. Que no se los lleven».
+  - **Diario**: se cierra «Bajo la Catedral».
+  - **Su cara** para los diálogos: la toca y la cera sobre los ojos, como Ébano.
+  - **Arreglos**:
+    - en la escalera de la Santa se dibujaba **un barco entero**: el cliente toma la «v» de los planos por un barco
+      amarrado;
+    - el aviso de la marca de Bastian no llegaba nunca: el evento llevaba el id del jugador donde el servidor espera la
+      posición.
+  - Prueba nueva `t_ilse` (en la batería).
+  - Visto de paso: `t_sanguijuela` falla a veces («se mueve enganchado», el garfio de Abdón). Ya pasaba antes de este
+    paso (1 de cada 4 veces con el código anterior); queda pendiente.
 
 - **2026-12-11** — **Acto II, II-e2: el laboratorio de santos, bajo la Catedral** (el usuario: «Continúa»; el detalle, en
   `CATEDRAL.md`).

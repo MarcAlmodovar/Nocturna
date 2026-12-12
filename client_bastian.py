@@ -89,7 +89,7 @@ class BastianUI:
 
     # ---------------------------------------------------------------- la marca del hereje
     def bs_ev(self, ev):
-        pid, x, y = ev[1:4]
+        x, y, pid = ev[1:4]
         self.parts.burst(x, y - 60, 12, (220, 60, 30), spd=90, life=0.7, size=3)
         if pid == self.myid:
             self.sfx.play('fire', 0.7)

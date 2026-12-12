@@ -74,6 +74,7 @@ class JefesMixin:
         if hasattr(self, 'os_clear'):
             self.os_clear(b.arena)
             self.bs_clear(b.arena)
+            self.il_clear(b.arena)
         b.x, b.y = getattr(b, 'home', (a['x'], a['y'] - 60))
         b.hp = b.mhp
         b.p2 = False
@@ -254,6 +255,7 @@ class JefesMixin:
         self.j_fight.pop(k, None)
         self.os_clear(k)                # los muertos que levantó Osric vuelven a la tierra (server_osric.py)
         self.bs_clear(k)                # se borra la marca del hereje de Bastian (server_bastian.py)
+        self.il_clear(k)                # se recoge la cera de la Madre Ilse (server_ilse.py)
         self.j_dag = [d for d in self.j_dag if d.get('arena') != k]
         self.ev('jfight', k, b.id if b else 0, 0)
         if not won and J.ARENAS[k].get('pair'):
@@ -310,6 +312,8 @@ class JefesMixin:
             b.pose = J.POSE_ID['idle']
             return
         self.j_first(b)
+        if b.kind == 'ilse':
+            self.il_tick(b, dt)         # la cera que pega los pies (server_ilse.py)
         tgt = self.j_target(b, F)
         if tgt is None:
             return
@@ -366,6 +370,8 @@ class JefesMixin:
             spd *= self.os_speed(b)
         elif b.kind == 'bastian':
             spd *= self.bs_speed(b)
+        elif b.kind == 'ilse':
+            spd *= self.il_speed(b)
         ux, uy = dx / dist, dy / dist
         if dist > 150:
             self.j_move(b, ux * spd * dt, uy * spd * dt)
@@ -423,6 +429,8 @@ class JefesMixin:
             return self.j_choose_sg(b, tgt, dist, behind)
         if b.kind == 'bastian':
             return self.j_choose_bastian(b, tgt, dist, behind)       # la curación la mira él (server_bastian.py)
+        if b.kind == 'ilse':
+            return self.j_choose_ilse(b, tgt, dist, behind)          # (server_ilse.py)
         healing = getattr(tgt, 'flask_cd', 0) > 0.5
         if healing and dist < 560 and self.rnd.random() < 0.85:
             self.j_say(b, 'heal', 0.5)
@@ -468,7 +476,7 @@ class JefesMixin:
         return self.rnd.choice(opts)
 
     # ================================================================ ayudas de los ataques
-    NOFOLLOW = {'taunt', 'weep', 'beg', 'howl', 'roar', 'thicket', 'stomp', 'roots', 'murder', 'daggers', 'marca'} | set(J.P2_MOVES.values())
+    NOFOLLOW = {'taunt', 'weep', 'beg', 'howl', 'roar', 'thicket', 'stomp', 'roots', 'murder', 'daggers', 'marca', 'velas'} | set(J.P2_MOVES.values())
 
     def j_recover(self, b, dur):
         """Final de un ataque: a veces no se recupera y enlaza otro (eligiéndolo según dónde estés: si ruedas a su espalda,

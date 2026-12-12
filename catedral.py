@@ -75,6 +75,7 @@ LINKS = [((SURFACE, '^'), ('ct_cuerdas', '>')), (('ct_cuerdas', '<'), ('ct_campa
 # lo que se mira con [E]: (parte, marca) → clave de LOOK
 LOOKS = {(SURFACE, 'J'): 'libro', (SURFACE, 'Z'): 'santo', (SURFACE, 'S'): 'santos', (SURFACE, 'Y'): 'camas', (SURFACE, 'N'): 'celda',
          (SURFACE, 'M'): 'pedidos', (SURFACE, 'L'): 'herejes', (SURFACE, 'z'): 'moldes', (SURFACE, 'O'): 'organo',
+         (SURFACE, 'A'): 'altar',
          ('ct_campanas', 'C'): 'campanas',
          ('ct_banos', 'y'): 'nombres', ('ct_banos', 'q'): 'tinas', ('ct_banos', 'j'): 'sangre', ('ct_banos', 'p'): 'lucan',
          ('ct_coro', 'r'): 'tilo', ('ct_coro', 'e'): 'hueco', ('ct_coro', 'i'): 'viejos', ('ct_coro', 'A'): 'coro'}
@@ -199,10 +200,13 @@ def _plan():
     c.house(x0, y0, x1, y1)
     for y in range(76, 105):
         c.put(x0, y, 'V')
-    c.put(130, 90, 'A')
+    # (II-e3) el suelo de en medio, libre: ahí pelea la Madre Ilse (jefes.ARENAS['presbiterio'], x 116..140, y 75..101).
+    # El altar va en el ábside del norte; las velas, por fuera de la pelea.
+    c.put(128, 72, 'A')
     c.put(130, 104, 'v')                                        # la escalera de debajo del altar, del laboratorio
     c.put(131, 104, 'v')
-    for (x, y) in ((126, 85), (126, 95), (134, 84), (134, 96), (136, 90), (122, 90)):
+    for (x, y) in ((125, 73), (131, 73), (122, 72), (134, 72), (115, 80), (115, 88), (115, 96), (141, 82), (141, 98),
+                   (126, 106), (135, 106)):
         c.put(x, y, 'l')
     for x in range(117, 141, 3):
         c.put(x, y0 + 1, 'Z')
@@ -646,6 +650,9 @@ LOOK = {
     'presbiterio': ('La reja del presbiterio', 'Al otro lado, el altar de la Santa entre cientos de velas encendidas. '
                     'Alrededor, de pie contra las paredes, hay santos de cera del tamaño de un niño. Algunos tienen la '
                     'boca abierta, como si cantaran. Esta reja no tiene cerradura por este lado.'),
+    'altar': ('El altar de la Santa', 'Una losa de cera tan gruesa que ya no se ve la piedra. Encima, un cojín hundido con '
+              'la forma de unas rodillas muy grandes, y alrededor cientos de cabos de vela. En el frente, raspado con una '
+              'uña cuando la cera aún era blanda, se lee: «Ilse. Cuidar de los pequeños. Que no se los lleven».'),
     'atras': ('El rastrillo de la puerta de atrás', 'Un rastrillo bajado, con la llama roja de la Iglesia. Por aquí '
               'salen los peregrinos hacia el desierto con el oro de la Catedral. No hay palanca por este lado.'),
     'libro': ('El libro de la sacristía', 'Cuentas de cera, con la letra cuidadosa del Hermano Bastian. «Luna nueva: tres '

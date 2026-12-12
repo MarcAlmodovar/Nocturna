@@ -14,6 +14,7 @@ class DonesMixin:
                 eq.append(k)
         p.don_eq = eq
         p.don_cd = float(getattr(p, 'don_cd', 0.0) or 0.0)
+        p.don_cd2 = float(getattr(p, 'don_cd2', 0.0) or 0.0)      # el del segundo hueco
 
     def dn_give(self, p, key):
         self.dn_player(p)
@@ -33,22 +34,42 @@ class DonesMixin:
         for p in self.plist():
             if getattr(p, 'don_cd', 0) > 0:
                 p.don_cd = max(0.0, p.don_cd - dt)
+            if getattr(p, 'don_cd2', 0) > 0:
+                p.don_cd2 = max(0.0, p.don_cd2 - dt)
 
     def dn_snap_me(self, p):
         if not hasattr(p, 'dones'):
             self.dn_player(p)
-        return {'dn': p.dones, 'dq': p.don_eq, 'dcd': round(p.don_cd, 1)}
+        return {'dn': p.dones, 'dq': p.don_eq, 'dcd': round(p.don_cd, 1), 'dcd2': round(p.don_cd2, 1)}
 
     def dn_use(self, p, slot=0):
         if not hasattr(p, 'dones'):
             self.dn_player(p)
-        if not p.alive or p.dead or slot >= len(p.don_eq) or p.don_cd > 0:
+        cd = 'don_cd2' if slot == 1 else 'don_cd'
+        if not p.alive or p.dead or slot >= len(p.don_eq) or getattr(p, cd) > 0:
             return
         key = p.don_eq[slot]
         D = DN.DONES[key]
-        p.don_cd = D['cd']
+        setattr(p, cd, D['cd'])
         if key == 'paso_alba':
             self.dn_alba(p, D)
+        elif key == 'nana':
+            self.dn_nana(p, D)
+
+    def dn_nana(self, p, D):
+        """Nana de la Madre: lo que está cerca se duerme (los jefes solo se tambalean) y los tuyos se curan un poco."""
+        n = 0
+        for e in self.hostiles_of_player(p, p.x, p.y, D['r']):
+            if getattr(e, 'boss', False):
+                e.status['stun'] = [1.0, 0]
+            else:
+                e.status['stun'] = [D['sleep'], 0]
+                e.status['frost'] = [D['sleep'], 0]
+            n += 1
+        for q in self.plist():
+            if q.alive and not q.dead and (q is p or self.coop()) and (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < D['r'] ** 2:
+                self.heal(q, q.mhp * D['heal'], src=p)
+        self.ev('jdon', 'nana', int(p.x), int(p.y), int(D['r']), n, p.id)
 
     def dn_alba(self, p, D):
         """Paso del Alba: cruzas lo que tengas delante hecho luz; lo que atraviesas arde y se tambalea."""

@@ -30,7 +30,7 @@ class BastianMixin:
     def bs_mark(self, b, p):
         p.bs_mark = self.time + MARK_T
         b.bs_mark_t = self.time
-        self.ev('jmark', p.id, int(p.x), int(p.y))
+        self.ev('jmark', int(p.x), int(p.y), p.id)      # (x, y primero: el servidor reparte los eventos por distancia)
 
     def bs_clear(self, k):
         if J.ARENAS.get(k, {}).get('boss') != 'bastian':

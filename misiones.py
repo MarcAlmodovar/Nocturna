@@ -152,6 +152,11 @@ QUESTS = [
              ('ct:osario', 'Bajo la Catedral están los Baños de Cera y el Coro de Cera, donde los santos cantan sin mover '
                            'la boca. Entre ellos estaba Tilo, el amigo de Ébano, y el molde roto del que salió ella. Un '
                            'pasadizo lleva los santos viejos al Osario de Lázaro, y una escalera sube hasta la Madre.'),
+             ('jd:ilse', 'En el presbiterio me esperaba la Madre Ilse, la Santa de Cera. Creía que protegía a los niños '
+                         'tapándolos con cera. Al caer se derritió, y debajo había una mujer pequeña con las manos '
+                         'quemadas de cambiar velas. De su pecho salió una luz que no me pudrió: otro Don, como el de '
+                         'Lisandro. A algunos niños del coro se les agrietó la cera. El rastrillo de atrás ha subido, y '
+                         'la reja del presbiterio da a la nave. Odo tiene que saber esto.'),
          ]),
     # 2026-12-10: la casa va en Arena Eterna (Acto III; casas.py). El rumor saldrá cuando se llegue a la ciudad.
     dict(k='raices', name='Echar raíces', kind='side', where='Arena Eterna', who='Casiano, mayordomo del Patrono',

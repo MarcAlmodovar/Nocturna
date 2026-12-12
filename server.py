@@ -27,6 +27,7 @@ from server_llama import LlamaMixin
 from server_sanguijuela import SanguijuelaMixin
 from server_osric import OsricMixin
 from server_bastian import BastianMixin
+from server_ilse import IlseMixin
 from server_catedral import CatedralMixin
 from server_caminos import CaminosMixin
 from server_atajos import AtajosMixin
@@ -246,7 +247,7 @@ class Ent:
 # =================================================================== mundo
 class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin, MagiaMixin, ArmasMixin, PrologoMixin, CasasMixin, MolinoMixin, CastilloMixin,
             PerreraMixin, DonesMixin, PlantasMixin, FaunaMixin, CaminosMixin, PuestosMixin, LlamaMixin,
-            SanguijuelaMixin, OsricMixin, BastianMixin, CatedralMixin, AtajosMixin):
+            SanguijuelaMixin, OsricMixin, BastianMixin, IlseMixin, CatedralMixin, AtajosMixin):
     def __init__(self, gm, mode, speed, players, hub=False):
         self.gm = gm
         self.mode = mode
@@ -1240,6 +1241,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
             self.use_ult(p)
         elif a == 'don' and self.story:
             self.dn_use(p, 0)
+        elif a == 'don2' and self.story:
+            self.dn_use(p, 1)                   # el segundo Don equipado [Y]
         elif a == 'cuse':
             self.d_cons_use(p)
         elif a == 'cnext':
@@ -2104,8 +2107,13 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
                 tt = mv['delay'] + i * mv.get('iv', 0)
                 h = {'k': 'circle', 'x': x_, 'y': y_, 'r': mv['r'], 't': tt, 'tt': tt, 'dmg': base * D, 'team': 'p', 'elem': elem or 'fuego',
                      'owner': p.id}
-                h['pillar' if mv.get('pillar') else 'meteor'] = 1      # columna de fuego (la Hoguera del Inquisidor) o meteoro
-                if mv['np'] == 1:
+                if mv.get('wax'):
+                    h['wax'] = 1                # una gota de cera caliente (la Cera de la Santa): deja un charco que pega
+                    h['after'] = {'k': 'field', 'kind': 'cera', 'x': x_, 'y': y_, 'r': mv['r'] * 0.9, 'dur': 5.0,
+                                  'dps': base * 0.2 * D, 'team': 'p', 'elem': '', 'owner': p.id, 'tick': 0, 'frost': 0.3}
+                else:
+                    h['pillar' if mv.get('pillar') else 'meteor'] = 1      # columna de fuego (la Hoguera del Inquisidor) o meteoro
+                if mv['np'] == 1 and not mv.get('wax'):
                     h['after'] = {'k': 'field', 'kind': 'fuego', 'x': x_, 'y': y_, 'r': mv['r'] * 0.8, 'dur': 3.0, 'dps': base * 0.4 * D,
                                   'team': 'p', 'elem': 'fuego', 'owner': p.id, 'tick': 0}
                 self.hazards.append(h)
@@ -4546,6 +4554,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
                             if h['dps'] > 0:
                                 for e in self.hostiles_of_player(owner, h['x'], h['y'], h['r']):
                                     self.player_hit(owner, e, h['dps'] * 0.25 / owner.stats['dmg'], h['elem'], 0, 0, no_chain=True)
+                                    if h.get('frost') and isinstance(e, Ent) and e.alive:
+                                        e.status['frost'] = [0.5, h['frost']]       # la cera de la Santa: pegado al suelo
                                     if h.get('pct') and isinstance(e, Ent) and e.alive and e.d.get('ai') != 'dummy':
                                         e.hp -= e.mhp * h['pct'] * (0.15 if e.boss else 1)
                                         if e.hp <= 0:
@@ -4653,7 +4663,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
             k = h['k']
             if k == 'circle':
                 hz.append(['c', int(h['x']), int(h['y']), int(h['r']), round(1 - h['t'] / h['tt'], 2), h['elem'], h['team'] == 'p',
-                           7 if h.get('root') or h.get('grave') else 1 if h.get('meteor') else 2 if h.get('pillar') else 3 if h.get('spike') else 4 if h.get('sky') else 5 if h.get('sword') else 6 if h.get('bolt') else 0])
+                           8 if h.get('vela') else 9 if h.get('wax') else 7 if h.get('root') or h.get('grave') else 1 if h.get('meteor') else 2 if h.get('pillar') else 3 if h.get('spike') else 4 if h.get('sky') else 5 if h.get('sword') else 6 if h.get('bolt') else 0])
             elif k == 'ring':
                 hz.append(['r', int(h['x']), int(h['y']), int(h['r']), int(h['w']), h['elem'], h['team'] == 'p'])
             elif k == 'beam':

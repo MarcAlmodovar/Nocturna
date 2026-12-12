@@ -13,7 +13,8 @@ LOOK_PROMPT = {'libro': '[E] Leer el libro', 'pedidos': '[E] Leer el libro', 'he
                'celda': '[E] Mirar la mesa', 'moldes': '[E] Mirar el molde', 'organo': '[E] Mirar el órgano',
                'campanas': '[E] Mirar las campanas', 'nombres': '[E] Mirar la pared', 'tinas': '[E] Mirar la tina',
                'sangre': '[E] Mirar los barriles', 'lucan': '[E] Leer la carta', 'tilo': '[E] Mirar el santo',
-               'hueco': '[E] Mirar el molde', 'viejos': '[E] Mirar el carro', 'coro': '[E] Mirar el altar'}
+               'hueco': '[E] Mirar el molde', 'viejos': '[E] Mirar el carro', 'coro': '[E] Mirar el altar',
+               'altar': '[E] Mirar el altar'}
 DOOR_PROMPT = {'servicio': ('[E] Descorrer el cerrojo', '[E] Mirar la portezuela'),
                'osario': ('[E] Descorrer el pasador', '[E] Mirar la reja')}
 
@@ -67,6 +68,8 @@ class CatedralUI:
             return '[E] Abrir la sacristía con la llave de Bastian' if 'bastian' in jd else '[E] Mirar la reja'
         if best == 'Q':
             return None if 'atras' in op else '[E] Mirar el rastrillo'
+        if best == 'V' and 'presbiterio' in op:
+            return None
         if best in FLOOR_MARKS:
             k, side = FLOOR_MARKS[best]
             if k in op:

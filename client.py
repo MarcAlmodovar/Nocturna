@@ -42,6 +42,7 @@ from client_llama import LlamaUI  # noqa: E402
 from client_sanguijuela import SanguijuelaUI  # noqa: E402
 from client_osric import OsricUI  # noqa: E402
 from client_bastian import BastianUI  # noqa: E402
+from client_ilse import IlseUI  # noqa: E402
 from client_catedral import CatedralUI  # noqa: E402
 from client_misiones import MisionesUI  # noqa: E402
 from client_perrera import PerreraUI  # noqa: E402
@@ -278,7 +279,7 @@ class View:
 class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI,
                  VecinosUI, HogarUI, MuerteUI, MolinoUI, CastilloUI, AtajosUI, EbanoUI, MisionesUI,
                  PerreraUI, DonesUI, SitiosUI, EcosUI, EscritosUI, CarasUI, LlamaUI,
-                 SanguijuelaUI, OsricUI, BastianUI, CatedralUI):
+                 SanguijuelaUI, OsricUI, BastianUI, IlseUI, CatedralUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -654,6 +655,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 self.pending_ev.append('cnext')
             elif k == pygame.K_g and self.story:
                 self.pending_ev.append('don')            # el Don divino (dones.py)
+            elif k == pygame.K_y and self.story:
+                self.pending_ev.append('don2')           # el segundo Don
             elif k in (pygame.K_g, pygame.K_t, pygame.K_z):
                 self.d_ping_key(k)
             elif k == pygame.K_m and not self.story:      # en la historia no hay mapa grande: solo el minimapa
@@ -2524,10 +2527,16 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                     col = (255, 80, 50) if not team else col
                 elif typ == 7:
                     col = (200, 120, 50) if not team else (120, 180, 80)
+                elif typ in (8, 9):
+                    col = (255, 170, 70) if typ == 8 else (240, 214, 150)      # las velas y la cera de la Madre Ilse
                 pygame.draw.circle(A, (*col, 46), (sx, sy), r)
                 pygame.draw.circle(A, (*col, 90), (sx, sy), max(1, r * prog))
                 pygame.draw.circle(A, (*col, 190), (sx, sy), r, 2)
-                if typ == 1:
+                if typ == 8:
+                    self.il_draw_candle(A, x, y, sx, sy, r, prog, glows, lights)          # client_ilse.py
+                elif typ == 9:
+                    self.il_draw_drip(A, x, y, sx, sy, r, prog, glows)
+                elif typ == 1:
                     fall = (1 - prog) * 520
                     glows.append((x + fall * 0.4, y - fall, 30 + r * 0.15, mix(col, (255, 200, 120), 0.5)))
                     lights.append((x, y, r * 1.5, col))
@@ -2607,6 +2616,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 fade = min(1.0, dur / 0.6)
                 if kind in ('tornado', 'remolino'):
                     self.draw_ext_field(A, kind, x, y, sx, sy, r, fade, lights)
+                elif kind == 'cera':
+                    self.il_draw_wax(A, x, y, sx, sy, r, fade, lights)                    # client_ilse.py
                 elif kind == 'fuego':
                     pygame.draw.circle(A, (255, 110, 30, int(60 * fade)), (sx, sy), r)
                     for _ in range(3):

@@ -150,6 +150,26 @@ KF['bastian'].update({
     'gold_w': ((0.9, 11, -2, 0.7, -0.35), (-0.2, 6, 30, 0.0, 1.0), (-4, 0, 0, 0)),
     'gold_s': ((0.9, 11, -2, 0.7, -0.35), (-0.05, 24, 8, 0.0, 0.0), (8, 4, 0, 0)),
 })
+# II-e3, Madre Ilse: el cirial derecho en la derecha, como un báculo; la izquierda abierta, para bendecir y para coger
+_I['ilse'] = ((0.9, 12, 4, 0.2, 0.9), (-0.9, 10, 2, -0.3, 0.0))
+KF['ilse'] = dict(KF['gaspar'])
+KF['ilse'].update({
+    'cross_w': ((1.9, 17, 14, 2.0, 0.6), (-1.9, 17, 14, -2.0, 0.5), (-3, 0, 0, 0)),     # abre los brazos
+    'cross_s': ((0.35, 18, 6, 0.6, 0.4), (-0.35, 18, 6, -0.6, 0.0), (8, 4, 0, 0)),       # ...y los cierra: el abrazo
+    'side_w': ((2.3, 14, 8, 2.6, 0.3), (-0.6, 10, 2, -0.3, 0.0), (-2, 0, 0, -0.4)),
+    'side_s': ((-1.4, 20, 4, -1.6, 0.0), (-1.9, 9, 0, -2.2, 0.0), (6, 2, 0, 0.5)),
+    'jump_w': ((0.9, 12, 8, 0.2, 0.9), (-1.2, 12, 10, -0.6, 0.3), (-4, -2, 7, 0)),       # levanta el pie
+    'jump_s': ((0.6, 14, -2, 0.2, 0.7), (-1.0, 12, -4, -0.5, -0.3), (4, 7, 0, 0)),
+    'summon': ((0.4, 10, 30, 0.6, 0.3), (-0.8, 10, 8, -0.4, 0.2), (-4, 0, 0, 0)),        # inclina el cirial: gotea
+    'kneel': ((0.7, 13, -4, 0.3, 0.8), (-0.7, 12, -4, -0.3, 0.0), (3, 14, 0, 0)),        # de rodillas, reza
+    'stab_w': ((0.9, 10, 6, 0.3, 0.9), (-0.9, 10, 4, -0.3, 0.1), (-5, 0, 0, 0)),
+    'stab_s': ((0.5, 18, 2, 0.2, 0.4), (-0.5, 18, 2, -0.2, 0.0), (12, 6, 0, 0)),         # se echa hacia delante y resbala
+    'spin_w': ((1.6, 16, 6, 1.6, 0.0), (-1.6, 16, 6, -1.6, 0.0), (0, 4, 0, 0)),
+    'spin_s': ((1.6, 17, 6, 1.6, 0.0), (-1.6, 17, 6, -1.6, 0.0), (0, 3, 0, 0)),
+    'gold_w': ((0.4, 8, 30, 0.2, 1.0), (-0.4, 8, 30, -0.2, 1.0), (-4, 0, 0, 0)),         # los brazos en alto
+    'taunt': ((0.9, 12, 4, 0.2, 0.9), (-0.2, 16, 14, -0.1, 0.3), (-2, 0, 0, 0)),         # te llama con la mano
+    'rise': ((0.9, 12, 4, 0.2, 0.9), (-0.9, 10, 2, -0.3, 0.0), (0, 5, 0, 0)),
+})
 BODY0 = (0, 0, 0, 0)
 
 # estilo del muñeco de cada jefe
@@ -187,6 +207,11 @@ STYLE['osric'] = dict(helm='capucha', head=(74, 62, 50), skin=(206, 194, 180), e
 STYLE['bastian'] = dict(helm='capucha', head=(150, 34, 28), skin=(220, 204, 190), eyes=(40, 44, 56), bw=1.5, shw=1.35,
                         armw=1.6, armc=(44, 38, 42), handc=(70, 52, 42), legc=(40, 34, 38), bootc=(30, 26, 28),
                         cape=(120, 28, 24), sash=(200, 170, 90), robe=True)
+# Madre Ilse: enorme, de cera amarilla; el hábito y el manto blancos de la Iglesia, ya fundidos con la cera, y el cordón
+# rojo de la Llama. Lleva la toca y la corona de velas (client_ilse.il_extra)
+STYLE['ilse'] = dict(helm='calvo', head=(236, 222, 186), skin=(236, 222, 186), eyes=(196, 176, 134), bw=1.7, shw=1.35,
+                     armw=1.7, armc=(232, 220, 190), handc=(236, 222, 186), legc=(218, 202, 162), bootc=(204, 186, 146),
+                     cape=(240, 232, 210), sash=(180, 44, 34), robe=True)
 GOLDL = (255, 222, 120)
 
 
@@ -294,6 +319,9 @@ class JefesUI:
         if kind == 'bestia':
             sty['extra'] = None
             beast_extra = lambda s_, x_, y_, hy, shy, dx, dy, kk, C: self.jf_beast_extra(s_, x_, hy, shy, dx, dy, kk, C, p2, v, glows)
+        elif kind == 'ilse':                       # la toca, la corona de velas y la cera (client_ilse.py)
+            beast_extra = lambda s_, x_, y_, hy, shy, dx, dy, kk, C: self.il_extra(s_, x_, y_, hy, shy, dx, dy, kk, C, p2,
+                                                                                   glows, lights, v.x, v.y)
         else:
             beast_extra = None
         if kind == 'ulric' and p2:
@@ -320,8 +348,10 @@ class JefesUI:
         sty['hands'] = hand_pos
         sty['wdraw'] = lambda s_, side, hand, a, kk, C: self.jf_weapon(s_, kind, side, hand, a, kk, C, pose, p2, glows)
         if p2:
-            glows.append((v.x, v.y - 20, 70 * k / 1.6, (200, 160, 60) if kind == 'gaspar' else (170, 30, 30)))
-        lights.append((v.x, v.y, 220, (255, 220, 160) if kind == 'gaspar' else (200, 120, 110)))
+            glows.append((v.x, v.y - 20, 70 * k / 1.6, (200, 160, 60) if kind == 'gaspar' else (230, 130, 40) if kind == 'ilse'
+                          else (170, 30, 30)))
+        lights.append((v.x, v.y, 300 if kind == 'ilse' else 220,
+                       (255, 220, 160) if kind == 'gaspar' else (255, 206, 140) if kind == 'ilse' else (200, 120, 110)))
         Cw = (lambda c: (255, 255, 255)) if flash else (lambda c: c)
         coffin_back = kind == 'osric' and pose not in ('flurry_w', 'flurry_s') and math.sin(face) >= 0
         if coffin_back:                         # el ataúd de Osric, detrás de él cuando te mira (client_osric.py)
@@ -619,6 +649,8 @@ class JefesUI:
                     self.jf_fx.append(['pillar', x, y, 0.0, 0, 0, 0.0, 1.6, GOLDL])
                     P.burst(x, y - 40 * k, 50, (255, 230, 150), spd=220, life=1.0, size=4)
                     self.shake = max(self.shake, 6)
+            elif d['kind'] == 'ilse':
+                self.il_dead_fx(d, t, k)                    # la Madre se derrite (client_ilse.py)
             elif t > 1.4 and self.rng.random() < 0.95:
                 # cenizas que suben del cuerpo
                 for _ in range(3):
@@ -682,6 +714,8 @@ class JefesUI:
             return self.os_weapon(s, side, hand, a, k, C, pose, p2)              # client_osric.py
         if kind == 'bastian':
             return self.bs_weapon(s, side, hand, a, k, C, pose, p2)              # client_bastian.py
+        if kind == 'ilse':
+            return self.il_weapon(s, side, hand, a, k, C, pose, p2)              # client_ilse.py
         if kind == 'corvina':
             if side != 'r':
                 return
@@ -901,6 +935,8 @@ class JefesUI:
             self.sg_barrier(s, sx, sy, i, h)              # estacas con redes en la pasarela del embarcadero
         elif kind == 'hoguera':
             self.bs_barrier(s, sx, sy, i, h)              # leña ardiendo en las puertas de la nave (client_bastian.py)
+        elif kind == 'cera':
+            self.il_barrier(s, sx, sy, i, h)              # la cera tapa la escalera y el rastrillo (client_ilse.py)
         elif kind == 'reja':
             # la reja del foso, que cae de golpe
             import gfx_pueblo
@@ -976,6 +1012,8 @@ class JefesUI:
             return self.os_ev(ev)                       # Osric: una fosa que se abre (client_osric.py)
         if k == 'jmark':
             return self.bs_ev(ev)                       # Bastian te marca como hereje (client_bastian.py)
+        if k in ('ilseal', 'ilnana'):
+            return self.il_ev(ev)                       # la cera de la Madre Ilse (client_ilse.py)
         if k == 'jroots':
             # raíces que salen del suelo (el Ciervo de Musgo y lo que deja: el asta y el hechizo)
             x, y, r = ev[1:4]
@@ -1034,7 +1072,7 @@ class JefesUI:
             # la arena se cierra (jefes.ARENAS close): el ruido de lo que se levanta
             kind = J.ARENAS[ev[1]].get('close')
             self.__dict__.setdefault('jf_closed', {})[ev[1]] = self.t
-            self.sfx.play({'carros': 'crush', 'lanzas': 'magic', 'cuervos': 'swing', 'raices': 'crush', 'reja': 'crush', 'estacas': 'crush', 'hoguera': 'fire'}.get(kind, 'bell'),
+            self.sfx.play({'carros': 'crush', 'lanzas': 'magic', 'cuervos': 'swing', 'raices': 'crush', 'reja': 'crush', 'estacas': 'crush', 'hoguera': 'fire', 'cera': 'splash'}.get(kind, 'bell'),
                           0.7)
             self.shake = max(self.shake, 5)
             return True
@@ -1146,6 +1184,8 @@ class JefesUI:
             elif n == 'chispas':                                # la luz del Rey le corre por la armadura
                 P.burst(x + self.rng.uniform(-18, 18), y - 30 + self.rng.uniform(-30, 20), 2, (255, 236, 170), spd=70,
                         life=0.6, size=2)
+            else:
+                self.il_scene_fx(n, x, y)                       # los de la Madre Ilse (client_ilse.py)
 
     def jf_update(self, dt):
         self.jf_dt = dt
@@ -1202,6 +1242,7 @@ class JefesUI:
     def jf_draw_fx(self, s, ox, oy):
         self.sg_draw_grabs(s, ox, oy)                     # la cuerda del garfio de Abdón
         self.bs_draw_mark(s, ox, oy)                      # la marca del hereje de Bastian (client_bastian.py)
+        self.il_draw_seal(s, ox, oy)                      # sellado en la cera de la Madre Ilse (client_ilse.py)
         for kind, x, y, ang, rng, half, tt, dur, col in self.jf_fx:
             p = tt / dur
             sx, sy = x - ox, y - oy - gfx34.LIFT

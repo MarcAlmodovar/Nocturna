@@ -44,7 +44,11 @@ class MisionesUI:
         if not cond or not self.story:
             return False
         for part in cond.split(' & '):
-            if '>=' in part:
+            if '==' in part:                                 # 'a2==martir|huida': la etapa es una de esas
+                src, sts = part.split('==')
+                if self.qs_val(src) not in sts.split('|'):
+                    return False
+            elif '>=' in part:
                 src, st = part.split('>=')
                 order = {'pro': PR.STAGES, 'mol': MO.STAGES, 'cg': CG.STAGES, 'a2': LL.STAGES}[src]
                 v = self.qs_val(src)

@@ -15,6 +15,7 @@ Condiciones (cadenas), que evalúa el cliente:
   'pe:puerta'   puerta de la Perrera Real abierta (perrera.DOORS)
   'casa:arena' tienes el solar de Arena Eterna (casas.py)
   'a2>=etapa'   etapa del Acto II, la historia de Odo y Garza (llama.STAGES)
+  'a2==a|b'     la etapa es justo una de esas (para las ramas: 'martir' o 'huida')
 Varias separadas por ' & ' tienen que cumplirse todas.
 """
 
@@ -118,6 +119,20 @@ QUESTS = [
              ('a2>=libro', 'Bajo la lona estaba Pardal, el hijo de Fidel el anguilero, que ya ha vuelto a casa. Y un libro '
                            'de cargas: cada luna nueva, tres niños que cantan y doce cubos de «sangre de santo» al Muelle '
                            'de la Catedral, para el Hermano Bastian. En el margen: «La Madre pide más».'),
+         ]),
+    # II-f (2026-12-12): la decisión de Odo (llama.py)
+    dict(k='odo', name='La voz de Odo', kind='main', where='Brezal y el Atrio de la Catedral', who='El Hermano Odo',
+         start='a2>=santa', done='a2>=martir', goal='a2',
+         entries=[
+             ('a2>=santa', 'La Madre Ilse ha caído. El Hermano Odo no sabe si leer las pruebas en el Atrio de la '
+                           'Catedral, delante de los peregrinos, o irse lejos con Garza y callar.'),
+             ('a2==atrio|martir', 'Odo lo leerá todo en el Atrio, delante de la Puerta Grande: las cargas, la carta del '
+                                  'Pontífice y los nombres. Fermín ha llevado a Garza con su abuela.'),
+             ('a2==martir', 'Leyó los nombres. Los Hermanos de la Casa de la Inquisición salieron a por él y una saeta le '
+                            'dio en el costado. Murió en el escalón de la Puerta Grande. Los peregrinos repiten los '
+                            'nombres; en la Ciénaga han hundido las barcas blancas.'),
+             ('a2==huida', 'Odo ha dejado a Garza con Marisma y se esconde con los Descendientes. Vive. La Iglesia sigue '
+                           'como siempre, y ha pegado carteles: «Odo, ladrón de niños».'),
          ]),
     # II-d (2026-12-11): las barcas no llegan a la Catedral; los niños siguen a pie por las Puertas de la Necrópolis
     dict(k='sepulturero', name='Las Puertas de la Necrópolis', kind='main', where='Las Puertas de la Necrópolis',

@@ -54,20 +54,31 @@ class EscritosUI:
         self.ca_say(who, text)
         self.vc_dlg['n']['es'] = True             # [E] pasa a la frase siguiente (es_key_e)
 
+    def es_next(self):
+        """Dice la siguiente frase de la cola. Una entrada ('!', ev) no se dice: manda ev al servidor (II-f: la
+        emboscada del Atrio sale justo después de la última frase de Odo). False si no quedaba nada que decir."""
+        q = getattr(self, 'es_queue', None)
+        while q:
+            it = q.pop(0)
+            if it[0] == '!':
+                self.pending_ev.append(it[1])
+                continue
+            self.es_say(*it)
+            return True
+        return False
+
     def es_key_e(self):
         d = self.vc_dlg
         if not (self.story and d and d['n'].get('es')):
             return False
-        if getattr(self, 'es_queue', None):
-            self.es_say(*self.es_queue.pop(0))
-        else:
+        if not self.es_next():
             self.vc_dlg = None
         return True
 
     def es_update(self, dt):
         """Las traducciones de Mirla, una detrás de otra."""
         if getattr(self, 'es_queue', None) and not self.vc_dlg:
-            self.es_say(*self.es_queue.pop(0))
+            self.es_next()
 
     def es_book_text(self, k):
         st, mk, name = ES.LIBROS[k]

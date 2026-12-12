@@ -532,6 +532,17 @@ VECINOS['brezal'] += [
                        'suficiente para la Santa.',
                        'Si sigues el camino de las barcas, llegarás al Muelle de la Catedral. No vayas sin estar '
                        'preparado. Bastian no es un barquero.'],
+             # II-f: ha caído la Madre Ilse; al final, dos opciones (client_llama.a2_vc_option)
+             'santa': ['¿La Madre... ha caído? (Se sienta. Le tiemblan las manos quemadas.) Entonces se ha callado. Por '
+                       'primera vez en veinte años no canta nadie ahí abajo.',
+                       'Tengo el libro de cargas. Tú has visto la carta del Pontífice y los nombres de la pared. Con eso '
+                       'basta. Con eso sobra.',
+                       'Los peregrinos siguen subiendo a la Catedral a rezarle a la Santa. No saben que ya no está. No '
+                       'saben lo que era.',
+                       'Podría leérselo todo en el Atrio, delante de la Puerta Grande: las cargas, la carta, los nombres. '
+                       'Que lo oigan de la boca de un monje de la Llama.',
+                       'La Iglesia vendrá a por mí; a Ezequiel lo tapiaron por preguntar. O podría irme lejos con Garza y '
+                       'no volver a abrir la boca. ¿Tú qué harías?'],
              'camino': ['¿Marisma vive? Gracias a la Llama. ...Perdón. Ya no sé a quién dar las gracias.',
                         '¿Los Hermanos Sanguijuela? Los vi en el muelle de la Catedral. Descargaban niños y cubos de '
                         'sangre. El Pontífice los saludaba por su nombre.',
@@ -542,6 +553,8 @@ VECINOS['brezal'] += [
                 '(Se esconde detrás de Odo. Tiene cera seca en el pelo y en las uñas.)'],
          by={'camino': ['(Cuando le dices que su abuela la espera, Garza deja de tararear y te mira por primera vez.)',
                         '...¿La abuela ha hecho sopa de anguila? Odio la sopa de anguila. ...¿Ha hecho?'],
+             'santa': ['(Garza mira a Odo, que no ha dicho nada desde que se lo has contado. Le coge la manga.)',
+                       'La Santa me daba miedo. Pero cantaba bonito. ...¿Eso está mal?'],
              'libro': ['¿Pardal? ¿Pardal ha vuelto? (Se le escapa una sonrisa.) Pardal canta fatal. Le dije que no '
                        'cantara nunca, nunca, nunca.',
                        '(Ha vuelto a tararear, pero ya no es la canción de la Santa. Es otra, más vieja, de la Ciénaga.)']}),
@@ -605,3 +618,112 @@ VECINOS['cg_calabozos'] = [          # los calabozos del castillo (una planta, p
          lines=['No lloro. Es que hay mucho polvo.'],
          amb=['No lloro. Es el polvo.', '¿Eres tú? ¿El de la espada?', 'Tengo hambre...']),
 ]
+
+# ---------------------------------------------------------------- II-f (2026-12-12, llama.py): la decisión de Odo
+# en el Atrio de la Catedral (casillas del plano de catedral.py): Odo, delante de la Puerta Grande, y los peregrinos
+_ATRIO = set(['atrio'])
+_DESDE_ATRIO = set(['atrio', 'martir'])
+VECINOS['catedral'] = [
+    dict(k='odo_atrio', face='odo', name='Hermano Odo', route=[_LL.ATRIO_ODO], only=_ATRIO, wait=(0, 1),
+         look=_look(S2, (196, 186, 164), (120, 110, 96), hair=(70, 56, 44), robe=True, sash=(200, 120, 50),
+                    handc=(230, 220, 205)),
+         lines=['Ya están subiendo. Mira cuántos: vienen a oír cantar a la Santa. Les voy a dar otra cosa que oír.',
+                'Tengo el libro en una mano y la carta en la otra. Me tiemblan las dos. Cuando estés listo, empiezo.'],
+         amb=['(Repite los nombres en voz baja, para no equivocarse.)', 'Tomé. Brizna. Lucía...']),
+    # 'martir': sentado en el escalón de la Puerta Grande, donde le dio la saeta; los peregrinos no lo dejan solo
+    dict(k='odo_martir', face='odo', name='Hermano Odo', route=[(_LL.ATRIO_ODO[0], _LL.ATRIO_ODO[1] + 1)],
+         only=set(['martir']), wait=(0, 1),
+         look=_look(S2, (196, 186, 164), (120, 110, 96), hair=(70, 56, 44), robe=True, sash=(200, 120, 50),
+                    handc=(230, 220, 205), crouch=9),
+         lines=['(Está sentado en el escalón, con la cabeza apoyada en la Puerta Grande. Tiene los ojos cerrados y la boca '
+                'un poco abierta, como si fuera a dar la nota.)',
+                '(Alguien le ha puesto el libro de cargas sobre las rodillas, y un cirio encendido a cada lado.)'],
+         amb=['(Los peregrinos repiten los nombres a su alrededor, muy bajo.)']),
+    # Dorotea, lavandera del Puerto de Limhaven: hace seis años se llevaron a su Mateo «para cantarle a la Santa». Sube
+    # cada primavera a oír al coro desde el Atrio; cree que una de las voces es la de él (y lo era)
+    dict(k='dorotea', name='Dorotea, la lavandera', route=[(30, 87)], only=_DESDE_ATRIO, wait=(0, 1),
+         look=_look(S1, (150, 120, 120), (90, 80, 80), hair=(110, 80, 60), kerchief=(200, 190, 170), robe=True),
+         lines=['Subo cada primavera desde el Puerto. Mi Mateo canta en el coro de la Santa, ¿sabe? Desde los siete años.',
+                'No me dejan verlo: los del coro no salen. Pero desde aquí se le oye. Yo sé cuál es su voz.'],
+         by={'martir': ['Lo oía. Todos estos años lo he oído cantar ahí abajo, y me parecía bonito.',
+                        'Voy a bajar. Voy a bajar a la sala esa de la cera y lo voy a encontrar, aunque sea de cera. Me '
+                        'lo llevo a casa.',
+                        'El monje dijo su nombre delante de todos. Nadie había dicho su nombre en seis años.']}),
+    # Baldomero, peregrino viejo: ha subido cuarenta veces la Escalinata, de rodillas las diez últimas
+    dict(k='baldomero', name='Baldomero, el peregrino', route=[(27, 93)], only=_DESDE_ATRIO, wait=(0, 1),
+         look=_look(S3, (120, 110, 90), (90, 84, 70), hair=(200, 200, 196), robe=True, helm='capucha',
+                    head=(120, 110, 90)),
+         lines=['Cuarenta veces he subido esta escalera. Las diez últimas, de rodillas. La Santa cura lo que tocas con su '
+                'cera.',
+                '¿Quién es ese monje? ¿Qué hace con un libro delante de la Puerta Grande?'],
+         by={'martir': ['(Se ha quitado la concha de peregrino del cuello y la deja en el escalón, junto a la sangre.)',
+                        'Cuarenta veces. Y en la cera que me llevaba a casa iban ellos.',
+                        'Bajaré la escalera de pie. Por primera vez en diez años, de pie.']}),
+    # Rosalía vende cirios al pie de la Escalinata; la cera se la daban los de la Cerería, «de la buena»
+    dict(k='rosalia', name='Rosalía, la de los cirios', route=[(33, 95)], only=_DESDE_ATRIO, wait=(0, 1),
+         look=_look(S2, (170, 140, 90), (110, 90, 60), hair=(60, 40, 30), kerchief=(150, 60, 50)),
+         lines=['¡Cirios bendecidos! ¡Cera de la Catedral, de la buena! Ya se lo he dicho: de la buena.',
+                'Me la dan los Hermanos de la Cerería. Huele distinto a la de abejas. Más dulce.'],
+         by={'martir': ['He tirado los cirios por la Escalinata. Todos. Rodaban como...',
+                        'Más dulce. Yo decía «más dulce». Que la Llama me perdone. Que no me perdone.']}),
+    # el Hermano Celso, novicio de la Catedral: se escondió en el Atrio cuando cayó Bastian; Odo le enseñó a leer
+    dict(k='celso', name='Hermano Celso, el novicio', route=[(36, 84)], only=_DESDE_ATRIO, wait=(0, 1),
+         look=_look(S1, (150, 130, 104), (110, 96, 80), hair=(150, 100, 60), robe=True, sash=(200, 120, 50)),
+         lines=['Hermano Odo... ¡está vivo! Dijeron que lo habían quemado en el Quemadero. Él me enseñó a leer, ¿sabes?',
+                'Yo no bajaba nunca. Los novicios no bajamos. Me lo creo todo. Ojalá no me lo creyera.'],
+         by={'martir': ['(Se ha quitado el hábito. Lo ha doblado con cuidado, como le enseñaron, y lo ha dejado junto '
+                        'a Odo.)',
+                        'Él me enseñó las letras. Yo se las enseñaré a otros. Con este libro, para empezar.',
+                        'Los Hermanos de la Casa de la Inquisición se han encerrado. Nadie sube a sacarlos. Nadie sube a '
+                        'obedecerlos, tampoco.']}),
+]
+# Garza vuelve con su abuela (en los dos finales)
+VECINOS['palafitos'].append(
+    dict(k='garza_casa', face='garza', name='Garza', route=[('4', -2, 1), ('4', 1, 2)], wait=(3, 7),
+         only=set(_LL.FINAL) | {'atrio'},
+         look=_look(S3, (80, 96, 84), (66, 72, 62), hair=(30, 26, 24), scale=0.7, braids=True),
+         lines=['La abuela me hace sopa de anguila todos los días. Ya no la odio tanto.',
+                '(Garza tararea mientras desenreda una red. Es una canción de la Ciénaga, de las de remar.)'],
+         by={'martir': ['Fermín me dijo que Odo se había ido lejos. Fermín miente fatal.',
+                        '(Garza canta. Bajito, mal a propósito, como Pardal. Luego se ríe y canta bien.)'],
+             'huida': ['Odo se ha ido con los de los gigantes de piedra. Dice que allí le dejan enseñar letras a los '
+                       'niños, pero sin cantar.',
+                       'Vino un hombre de la Iglesia a preguntar por él. La abuela le tiró la sopa.']}))
+# si huye: con los Descendientes, junto a Oren, el escriba
+VECINOS['aldea_desc'].append(
+    dict(k='odo_desc', face='odo', name='Hermano Odo', route=[('6', -2, 2)], only=set(['huida']), wait=(0, 1),
+         look=_look(S2, (150, 140, 120), (110, 100, 86), hair=(70, 56, 44), robe=True, handc=(230, 220, 205)),
+         lines=['Aquí no hay velas. Encienden el fuego con boñiga y huele fatal. Duermo como no dormía desde niño.',
+                'Le enseño las letras a los niños de la aldea. Me han hecho prometer que nunca les enseñaré a cantar.',
+                'Tengo el libro de cargas guardado bajo una piedra. Cada noche pienso en él. Cada noche lo dejo donde '
+                'está.',
+                'La Iglesia ha pegado carteles: «Odo, el ladrón de niños». ...No les falta razón. Me llevé a una.']))
+_BY_F = {
+    'fermina': {'santa': ['Dicen que la Santa de la Catedral se ha derretido. El monje de arriba no ha bajado a cenar. '
+                          'La niña, sí.'],
+                'atrio': ['Mi Fermín se ha llevado a la niña a los Palafitos, con su abuela. El monje se ha ido antes de '
+                          'que amaneciera. Ha dejado la cama hecha.'],
+                'martir': ['Lo han matado. En el Atrio, delante de todos. A un monje que no comía.',
+                           'Ha llegado un peregrino con una copia del libro. La gente la copia otra vez y se la pasa. En '
+                           'la Oveja Negra la leemos en voz alta, por las noches.'],
+                'huida': ['El monje se fue al norte de noche, con la niña de la mano. Ha dejado pagada la cuenta. Con '
+                          'cera, pero pagada.',
+                          'Ha venido la Iglesia a pegar carteles: «Odo, ladrón de niños». Fermín los ha pegado del revés.']},
+    'remedios': {'martir': ['Han matado al monje en su propia Catedral. Y ahora los de la Ciénaga no dejan pasar las '
+                            'barcas de la Iglesia. Nadie les paga el diezmo.',
+                            'Yo dije que se fuera. ...Ojalá le hubiera dicho otra cosa.'],
+                 'huida': ['El monje se ha ido, por fin. La Iglesia sigue como siempre: el mismo sermón, el mismo '
+                           'diezmo. A lo mejor eso es lo que queríamos.']},
+}
+for _v in VECINOS['brezal']:
+    for _beat, _lines in _BY_F.get(_v['k'], {}).items():
+        _v.setdefault('by', {})[_beat] = _lines
+for _v in VECINOS['palafitos']:
+    if _v['k'] == 'marisma':
+        _v['by']['martir'] = ['Me la trajo un tal Fermín, con los zapatos llenos de barro. A mi Garza. Ahora come.',
+                              'El monje que la salvó ha muerto en la Catedral, dicen. Esta noche la Ciénaga apaga las '
+                              'velas de la Iglesia y enciende las suyas.',
+                              'Ya no pasan barcas blancas. Las hemos hundido. Todas.']
+        _v['by']['huida'] = ['Me la trajo el monje de la mano. Lloraba él más que ella.',
+                             'La Iglesia dice que la Santa murió de pena y que la mató un desertor. A los de aquí nos da '
+                             'igual lo que diga la Iglesia. A los de fuera, no.']

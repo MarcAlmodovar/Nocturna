@@ -128,8 +128,12 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
      - ✔ (falta que lo pruebe el usuario) II-e3: **Madre Ilse, la Santa de Cera** (jefe 11) en el presbiterio, con su
        escena (y su música), la cera que pega los pies, las velas que estallan, su alma y el Don **Nana de la Madre**.
        Al caer se abren el rastrillo de atrás y la reja del presbiterio.
-  6. II-f: **la decisión de Odo** tras vencer a Ilse (leer las pruebas en la plaza o huir) y **Aldren te cuenta tu
-     origen** junto a su hoguera.
+  6. II-f, en tres partes:
+     - ✔ (falta que lo pruebe el usuario) II-f1: **la decisión de Odo** tras vencer a Ilse: leerlo todo en el Atrio de
+       la Catedral (emboscada de la Inquisición y muere mártir; la gente se levanta) o huir con los Descendientes (vive;
+       la Iglesia sigue).
+     - II-f2: **contarle a Ébano lo de Tilo**.
+     - II-f3: **Aldren te cuenta tu origen** junto a su hoguera del Recodo.
   7. II-g (opcional): la Ciudad hundida y **la Reina Ahogada** (jefe 8).
   8. Agrandar **el Castillo Gris** a escenario entero (decisión del usuario del 2026-12-11).
 
@@ -362,6 +366,31 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-12** — **Acto II, II-f1: la decisión de Odo** (el usuario: «Continúa»; diseño en `HISTORIA.md`, 2.6).
+  - **Al caer Ilse**, Odo duda en la Oveja Negra. Tras oírlo todo hay **dos opciones** en el mismo diálogo: [1] y [2]
+    (con mando, [Y] y [LS]). Es la primera vez que un diálogo tiene dos.
+  - **«Léelo en el Atrio»**: Fermín lleva a Garza con su abuela y Odo te espera delante de la Puerta Grande con los
+    peregrinos.
+    - Los peregrinos, cada uno con su historia: **Dorotea**, la lavandera del Puerto, que sube cada primavera a oír a
+      su Mateo en el coro; **Baldomero**, que ha subido la Escalinata cuarenta veces; **Rosalía**, que vende cirios de la
+      Cerería, «de la buena»; y el novicio **Celso**, al que Odo enseñó a leer.
+    - Odo lee las cargas, la carta de Lucan y los nombres de la pared. Al oír «Mateo», Dorotea grita, y entonces salen
+      de la Casa de la Inquisición (y del Cementerio) **ocho Hermanos de la Llama** a por él.
+    - Si caes o te vas, la emboscada se deshace y Odo vuelve a esperar.
+    - Al vencerlos, Odo está sentado en el escalón con una saeta en el costado. Muere tarareando una canción que no es
+      la de la Santa, y los peregrinos repiten los nombres. Se queda allí sentado, con el libro en las rodillas y un
+      cirio a cada lado.
+    - **La gente se levanta**: en la Ciénaga hunden las barcas blancas, en la Oveja Negra se lee el libro en voz alta
+      por las noches y los Hermanos se encierran en su Casa.
+  - **«Vete lejos con Garza»**: Odo deja a Garza con Marisma y se esconde con los Descendientes, en la casa de Oren el
+    escriba, donde enseña letras a los niños, «sin cantar». Vive, y la Iglesia sigue: carteles de «Odo, ladrón de
+    niños» y el mismo diezmo.
+  - En los dos finales, **Garza vuelve con su abuela** a los Palafitos y dice cosas distintas en cada uno.
+  - **Diario**: misión «La voz de Odo». Las condiciones admiten etapas exactas (`a2==martir|huida`).
+  - `llama.STAGES` gana 'santa', 'atrio', 'martir' y 'huida' (las dos últimas son finales, para los finales del juego).
+  - Prueba nueva `t_odo`: las dos ramas, la emboscada (los Hermanos llegan hasta ti, y se deshace si te vas), la
+    muerte de Odo, el Diario y el guardado.
 
 - **2026-12-12** — **Acto II, II-e3: Madre Ilse, la Santa de Cera** (jefe 11; el usuario: «continua»).
   - **La arena** (`jefes.ARENAS['presbiterio']`): el centro del presbiterio, llano y sin nada macizo. El altar pasa al

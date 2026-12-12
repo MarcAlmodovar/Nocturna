@@ -6,6 +6,7 @@ Datos en llama.py; servidor en server_llama.py.
 - Lo que dicen después de elegirla, frase a frase con [E] (como las traducciones de Mirla, client_escritos).
 - El objetivo del Diario y su rombo.
 - II-b: tras vencer a los Hermanos Sanguijuela, [E] en la barca blanca del embarcadero (Pardal y el libro de cargas).
+- II-f: la decisión de Odo (dos opciones, [1] y [2]), la lectura en el Atrio y su muerte.
 """
 import llama as LL
 import mundo
@@ -21,18 +22,35 @@ class LlamaUI:
             return ('a2', 'odo', '«Iré a los Palafitos»')
         if n.get('k') == 'marisma' and st == 'palafitos':
             return ('a2', 'marisma', '«Garza está viva. Está en Brezal, con el Hermano Odo»')
+        if n.get('k') == 'odo' and st == 'santa' and n.get('talks', 0) >= len(self.mol_lines(n)):     # II-f: decide
+            return ('a2', 'atrio', LL.OPC_ATRIO, 'huida', LL.OPC_HUIDA)
+        if n.get('k') == 'odo_atrio' and st == 'atrio' and not self.me.get('a2w'):
+            return ('a2', 'leer', LL.OPC_LEER)
         return None
 
-    def a2_choose(self, opt):
-        self.pending_ev.append(['a2', opt[1]])
-        q = list(LL.ACEPTA_ODO if opt[1] == 'odo' else LL.ACEPTA_MARISMA)
+    def a2_choose(self, opt, second=False):
+        k = opt[3] if second and len(opt) > 4 else opt[1]
+        if k == 'leer':                                  # II-f: Odo lee en el Atrio; al final, la emboscada
+            q = list(LL.LECTURA) + [('!', ['a2', 'iglesia'])]
+        else:
+            self.pending_ev.append(['a2', k])
+            q = list({'odo': LL.ACEPTA_ODO, 'marisma': LL.ACEPTA_MARISMA, 'atrio': LL.ACEPTA_ATRIO,
+                      'huida': LL.ACEPTA_HUIDA}[k])
         self.vc_dlg = None
         self.es_queue = q[1:]
         self.es_say(*q[0])
 
     def a2_pev(self, pe):
-        if pe[1] in ('camino', 'barcas'):
+        if pe[1] in ('camino', 'barcas', 'santa'):
             self.sfx.play('bell', 0.4)
+        elif pe[1] == 'iglesia':
+            self.sfx.play('bell', 0.8)
+            self.notify('¡La Iglesia viene a por Odo!', (255, 150, 120))
+        elif pe[1] == 'martir':                          # II-f: Odo muere en el Atrio
+            q = list(LL.MARTIR)
+            self.vc_dlg = None
+            self.es_queue = q[1:]
+            self.es_say(*q[0])
 
     # ---------------------------------------------------------------- II-b: la barca blanca
     def a2_boat(self):
@@ -71,4 +89,15 @@ class LlamaUI:
             return LL.GOALS[st], mundo.anchor_pt('embarcadero', 0, -12)      # la pasarela del embarcadero
         if st == 'barcas':
             return LL.GOALS[st], self.a2_boat()
+        if st == 'santa':
+            return LL.GOALS[st], mundo.place_pt('brezal', '7')
+        if st == 'atrio':
+            return LL.GOALS[st], self.a2_atrio_pt()
         return LL.GOALS[st], None
+
+    def a2_atrio_pt(self):
+        import catedral as CT
+        from data import TILE
+        ox, oy = CT.origin(CT.SURFACE)
+        x, y = LL.ATRIO_ODO
+        return (ox + x) * TILE + TILE // 2, (oy + y) * TILE + TILE // 2

@@ -639,6 +639,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             elif k in (pygame.K_1, pygame.K_c) and self.story and self.vc_dlg and self.vc_dlg.get('opt') and \
                     (k == pygame.K_1 or PAD.used):
                 self.ca_choose(self.vc_dlg['opt'])
+            elif k in (pygame.K_2, pygame.K_v) and self.story and self.vc_dlg and len(self.vc_dlg.get('opt') or ()) > 4 and \
+                    (k == pygame.K_2 or PAD.used):
+                self.a2_choose(self.vc_dlg['opt'], second=True)      # la segunda opción (II-f: Odo huye)
             elif k in (pygame.K_1, pygame.K_2, pygame.K_3) and not self.story:
                 self.pending_ev.append('w' + str(k - pygame.K_0))
             elif k == pygame.K_c:

@@ -14,12 +14,20 @@ Etapas (se guardan en la partida como 'acto2'):
 - 'camino': Marisma te ha hablado de las barcas blancas y de los Hermanos Sanguijuela (II-b).
 - 'barcas': han caído los Hermanos Sanguijuela en su embarcadero (jefes.py, arena 'embarcadero').
 - 'libro': has mirado en la barca blanca: sacas a Pardal de la jaula y te llevas el libro de cargas.
+II-f (2026-12-12), la decisión de Odo (HISTORIA.md, 2.6):
+- 'santa': ha caído la Madre Ilse. Odo, en la Oveja Negra, duda entre leerlo todo en el Atrio de la Catedral o huir.
+- 'atrio': le has dicho que lo lea. Te espera en el Atrio con los peregrinos; Fermín ha llevado a Garza con su abuela.
+  Al leer los nombres salen los Hermanos de la Llama de la Casa de la Inquisición: la emboscada (server_llama).
+- 'martir': Odo muere en el Atrio con una saeta en el costado, y los peregrinos repiten los nombres: la gente se levanta.
+- 'huida': le has dicho que huya. Deja a Garza con Marisma y se esconde con los Descendientes. Vive; la Iglesia sigue.
+'martir' y 'huida' son finales (los dos cuentan como «a2>=martir»).
 """
-STAGES = ['nada', 'odo', 'palafitos', 'camino', 'barcas', 'libro']
+STAGES = ['nada', 'odo', 'palafitos', 'camino', 'barcas', 'libro', 'santa', 'atrio', 'martir', 'huida']
 IDX = {s: i for i, s in enumerate(STAGES)}
 
 # los momentos en que Odo y Garza están en Brezal (client_vecinos: 'only')
-EN_BREZAL = ['odo', 'palafitos', 'camino', 'barcas', 'libro']
+EN_BREZAL = ['odo', 'palafitos', 'camino', 'barcas', 'libro', 'santa']
+FINAL = ('martir', 'huida')
 # desde que vuelve Pardal (II-b) hasta el final (las etapas que se añadan después también cuentan)
 DESDE_LIBRO = STAGES[STAGES.index('libro'):]
 
@@ -28,6 +36,8 @@ GOALS = {
     'palafitos': 'Ve a los Palafitos, en la Ciénaga, y busca a Marisma',
     'camino': 'Busca las barcas blancas en el Camino de la Ciénaga',
     'barcas': 'Mira en la barca blanca del embarcadero',
+    'santa': 'Cuéntale al Hermano Odo, en Brezal, que la Santa ha caído',
+    'atrio': 'Ve al Atrio de la Catedral: Odo va a leer las pruebas',
 }
 
 # II-b: lo que hay en la barca blanca (marca 3 del plano del embarcadero, sitios.py). Pardal es el hijo de Fidel, el
@@ -63,3 +73,56 @@ ACEPTA_MARISMA = [
                          'ellos: uno te sujeta y el otro te chupa.'),
     ('La vieja Marisma', 'Si vas a la Catedral, tendrás que pasar por su camino. Mátalos. Y que la marea se lleve sus barcas.'),
 ]
+
+# ---------------------------------------------------------------------------------------------- II-f: la decisión de Odo
+# en la Oveja Negra, tras oír todo lo que dice en 'santa' (vecinos.py), dos opciones: [1] y [2]
+OPC_ATRIO = '«Léelo en el Atrio. Yo te guardo la espalda»'
+OPC_HUIDA = '«Vete lejos con Garza. Que no te encuentren»'
+ACEPTA_ATRIO = [
+    ('Hermano Odo', 'Sí. Ya he callado bastante. Toda la vida enseñando a cantar a los niños, y yo sin voz.'),
+    ('Hermano Odo', 'Fermín llevará a Garza con su abuela, a los Palafitos. Que no me vea subir.'),
+    ('Hermano Odo', 'Te espero en el Atrio, a la hora en que suben los peregrinos. Si viene la Iglesia, que me encuentre '
+                    'hablando.'),
+]
+ACEPTA_HUIDA = [
+    ('Hermano Odo', '...Sí. Un muerto no le enseña a nadie a leer. Y Garza ya ha perdido bastante.'),
+    ('Hermano Odo', 'La dejaré con Marisma, en los Palafitos, y seguiré hacia la aldea de los Descendientes. Mirla dice '
+                    'que allí no entra la Iglesia: no tienen nada que le interese.'),
+    ('Hermano Odo', 'Guárdame el libro de cargas. Algún día alguien tendrá que leerlo en voz alta. Ojalá no sea yo.'),
+]
+
+# en el Atrio ('atrio'): hablando con Odo, [1] para que empiece. Lo lee delante de la Puerta Grande; con la última frase
+# salen los Hermanos de la Casa de la Inquisición (el cliente manda ['a2', 'iglesia'] y el servidor los suelta)
+OPC_LEER = '«Empieza. Estoy aquí»'
+LECTURA = [
+    ('El Atrio', '(Hay una veintena de peregrinos en el Atrio, con sus cirios. Han subido a rezarle a la Santa y se han '
+           'encontrado la Puerta Grande abierta y el presbiterio vacío.)'),
+    ('Hermano Odo', '¡Hermanos! Me llamo Odo. Fui maestro del coro de esta Catedral. Escuchadme, y luego rezad lo que '
+                    'queráis.'),
+    ('Hermano Odo', '«Al Muelle de la Catedral, para el Hermano Bastian: tres niños que cantan; doce cubos de sangre de '
+                    'santo. Pagado en cera bendita.» Cada luna nueva, lo mismo. Este es el libro.'),
+    ('Hermano Odo', '«Que sean niños, que canten afinado y que no hayan conocido otra madre. La cera guarda la voz cuando el '
+                    'cuerpo ya no puede.» Lo firma Lucan, el Pontífice.'),
+    ('Hermano Odo', 'Y estos son los nombres de la pared de la Espera, debajo de la Catedral: Tomé. Brizna. Lucía, la de los '
+                    'Palafitos. Ébano. Tilo. Mateo...'),
+    ('Dorotea', '¡Mateo! ¡Mi Mateo cantaba aquí! ¡Subo cada año a oírlo!'),
+    ('Hermano Odo', 'No se los llevó la Santa. Se los llevó la Iglesia, para que el Rey...'),
+    ('Una voz', '¡HEREJE!'),
+    ('El Atrio', '(Por la verja de la Casa de la Inquisición salen Hermanos de la Llama con antorchas y ballestas. Los peregrinos '
+           'se apartan. Odo no.)'),
+]
+# al caer la emboscada ('martir')
+MARTIR = [
+    ('El Atrio', '(Odo está sentado en el escalón de la Puerta Grande, con una saeta de ballesta en el costado. Los peregrinos '
+           'lo rodean con sus cirios.)'),
+    ('Hermano Odo', 'Han venido. Claro que han venido. Pero lo han oído, ¿verdad? Los nombres. Lo han oído todos.'),
+    ('Hermano Odo', 'A Garza... no le digas nada. Que cante lo que quiera. Lo que ella quiera.'),
+    ('El Atrio', '(Cierra los ojos y tararea algo muy bajo. No es la canción de la Santa.)'),
+    ('El Atrio', '(Los peregrinos no se van. Dorotea empieza a repetir los nombres en voz alta. Luego otro. Luego todos.)'),
+]
+# dónde está Odo en el Atrio y por dónde salen los Hermanos (casillas del plano de la Catedral, catedral.py)
+ATRIO_ODO = (40, 90)
+ATRIO_R = 30                    # casillas: lo bastante cerca del Atrio para empezar
+EMBOSCADA = [('inquisidor', 30, 124), ('llama_hermano', 29, 122), ('llama_hermano', 31, 123),
+             ('llama_ballestero', 28, 126), ('llama_ballestero', 32, 126),
+             ('templario', 30, 57), ('llama_hermano', 29, 58), ('llama_ballestero', 31, 56)]

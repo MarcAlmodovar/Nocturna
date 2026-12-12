@@ -317,7 +317,8 @@ class VecinosUI:
                 cur = t
         rows.append(cur)
         opt = d.get('opt')
-        bw, bh = 880, 44 + 24 * max(2, len(rows)) + (30 if opt else 0)
+        two = opt is not None and opt[0] == 'a2' and len(opt) > 4
+        bw, bh = 880, 44 + 24 * max(2, len(rows)) + (30 if opt else 0) + (26 if two else 0)
         if face:
             bh = max(bh, 158)
         bx, by = W / 2 - bw / 2, H - 236 - bh
@@ -344,6 +345,8 @@ class VecinosUI:
             from mando import PAD
             if PAD.used:
                 txt = txt.replace('[1]', '[Y]')
-            self.F.blit(box, 'ui', txt, tx, bh - 34, (255, 214, 120))
+            self.F.blit(box, 'ui', txt, tx, bh - 34 - (26 if two else 0), (255, 214, 120))
+            if two:
+                self.F.blit(box, 'ui', ('[LS] ' if PAD.used else '[2] ') + opt[4], tx, bh - 34, (255, 214, 120))
         box.set_alpha(int(255 * max(0.0, a)))
         s.blit(box, (bx, by))

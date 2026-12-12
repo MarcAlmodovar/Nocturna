@@ -954,6 +954,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
                 self.pe_tick(dt)
             if hasattr(self, 'ct_open'):
                 self.ct_tick(dt)
+            if getattr(self, 'a2_wave', None):
+                self.a2_tick(dt)
             self.dn_tick(dt)
             self.mg_tick(dt)
             self.ar_tick(dt)

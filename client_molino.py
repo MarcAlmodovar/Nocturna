@@ -47,6 +47,10 @@ class MolinoUI:
                  'camino': ['palafitos', 'odo', 'lisandro', 'corvina', 'vuelta', 'hecho', 'prado'],
                  'barcas': ['camino', 'palafitos', 'odo', 'lisandro', 'corvina', 'vuelta', 'hecho', 'prado'],
                  'libro': ['barcas', 'camino', 'palafitos', 'odo', 'lisandro', 'corvina', 'vuelta', 'hecho', 'prado']}
+    BEAT_FALL['santa'] = ['libro'] + BEAT_FALL['libro']
+    BEAT_FALL['atrio'] = ['santa'] + BEAT_FALL['santa']
+    BEAT_FALL['martir'] = ['atrio'] + BEAT_FALL['atrio']
+    BEAT_FALL['huida'] = ['santa'] + BEAT_FALL['santa']
 
     def vc_shown(self, n):
         b = self.vc_beat()

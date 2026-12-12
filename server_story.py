@@ -257,6 +257,8 @@ class StoryMixin:
             out.update(self.at_snap_me(p))
         if hasattr(self, 'ct_open'):
             out.update(self.ct_snap_me(p))
+        if hasattr(self, 'hu_open'):
+            out.update(self.hu_snap_me(p))
         out.update(self.dn_snap_me(p))
         # arenas de jefe cercanas: [clave, estado (0 niebla, 1 pelea, 2 vencido), ¿estoy dentro?]
         out['ja'] = [[k, self.j_arena_state(k), 1 if p.id in self.j_fight.get(k, {}).get('ps', ()) else 0]
@@ -364,6 +366,8 @@ class StoryMixin:
             self.pe_enemy_died(e)
         if hasattr(self, 'ct_dead'):
             self.ct_enemy_died(e)
+        if hasattr(self, 'hu_dead'):
+            self.hu_enemy_died(e)
         sid = getattr(e, 'st_site', None)
         if sid is not None and sid in self.st_site_live:
             live = self.st_site_live[sid]

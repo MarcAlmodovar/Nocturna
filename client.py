@@ -44,6 +44,7 @@ from client_osric import OsricUI  # noqa: E402
 from client_bastian import BastianUI  # noqa: E402
 from client_ilse import IlseUI  # noqa: E402
 from client_catedral import CatedralUI  # noqa: E402
+from client_hundida import HundidaUI  # noqa: E402
 from client_misiones import MisionesUI  # noqa: E402
 from client_perrera import PerreraUI  # noqa: E402
 from client_dones import DonesUI  # noqa: E402
@@ -279,7 +280,7 @@ class View:
 class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI,
                  VecinosUI, HogarUI, MuerteUI, MolinoUI, CastilloUI, AtajosUI, EbanoUI, MisionesUI,
                  PerreraUI, DonesUI, SitiosUI, EcosUI, EscritosUI, CarasUI, LlamaUI,
-                 SanguijuelaUI, OsricUI, BastianUI, IlseUI, CatedralUI):
+                 SanguijuelaUI, OsricUI, BastianUI, IlseUI, CatedralUI, HundidaUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -1081,6 +1082,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         self.cg_sync()
         self.pe_sync()
         self.ct_sync()
+        self.hu_sync()
         self.at_sync()
         self.qs_update(dt)
         self.md_update(dt)
@@ -1307,6 +1309,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.pe_pev(pe)
         elif k == 'ct':
             self.ct_pev(pe)
+        elif k == 'hu':
+            self.hu_pev(pe)
         elif k == 'don':
             self.dn_pev(pe)
         elif k == 'grace':
@@ -1470,6 +1474,9 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             return
         if k == 'ct':
             self.ct_ev(ev)
+            return
+        if k == 'hu':
+            self.hu_ev(ev)
             return
         if k == 'mgfx':
             self.mg_event(ev)
@@ -2194,6 +2201,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                 self.draw_arena(self.alpha, ox, oy)
         if self.story:
             self.os_draw_ground(self.alpha, ox, oy)      # las fosas de Osric, en el suelo (client_osric.py)
+            self.hu_draw_tide(self.alpha, ox, oy)        # la marea de Aguaclara, subiendo o bajando (client_hundida.py)
         self.draw_hazards(self.alpha, ox, oy, glows, lights)
         if self.timestops:
             self.draw_timestops(self.alpha, ox, oy)
@@ -4552,7 +4560,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             if not prompt and self.story:
                 prompt = self.ec_prompt(x, y) or self.pr_prompt(x, y) or self.jf_prompt(x, y) or self.mg_prompt(x, y) or self.ar_prompt(x, y) or \
                     self.a2_tilo_prompt(x, y) or \
-                    self.ca_prompt(x, y) or self.mol_prompt(x, y) or self.cg_prompt(x, y) or self.pe_prompt(x, y) or self.ct_prompt(x, y) or self.at_prompt(x, y) or \
+                    self.ca_prompt(x, y) or self.mol_prompt(x, y) or self.cg_prompt(x, y) or self.pe_prompt(x, y) or self.ct_prompt(x, y) or self.hu_prompt(x, y) or \
+                    self.at_prompt(x, y) or \
                     self.vc_prompt(x, y) or self.a2_prompt(x, y) or self.si_prompt(x, y)
             if not prompt:
                 prompt = self.d_smith_prompt(x, y)

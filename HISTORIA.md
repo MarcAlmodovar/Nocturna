@@ -149,6 +149,14 @@ La lista completa de jefes obligatorios por acto está en la sección 4.2.
    - **Lisandro, el Lobo de la Corona**: primer Resquicio y tu primer Don.
 3. **Acto II — La Llama Velada** (Ciénaga Podrida y Necrópolis).
    - Catedrales, laboratorios de santos, la decisión de Odo; la **Reina Ahogada** de la ciudad hundida (opcional).
+   - La Ciudad hundida (II-g, 2026-12-12, `HUNDIDA.md`) se llamaba **Aguaclara**: la ciudad del lago, antes de que
+     hubiera Ciénaga. La Noche Roja cayó un Resquicio en su lago. Doscientos años después el Rey mandó a la Guardia Gris
+     a hacer la Cosecha de Aguaclara, y su reina, **Nerea**, se tragó el Resquicio para que no se lo sacaran a su gente
+     y le mandó al agua que subiera para ahogar a la columna en la Calzada. El agua le obedeció y ya no paró: se tragó a
+     la Guardia, a la ciudad y a ella. **La marea es su respiración**; con la Larga Noche respira peor y el agua llega
+     cada luna más arriba en los Palafitos. Es mortal (no es una de los Hijos): al caer da su alma, no un Don.
+     Las piedras de los Primeros que avisaban del agua («Debajo duerme el agua») están en la ciudad, y en el fondo del
+     puerto hay una escalera de los Primeros que baja hacia las Raíces del Dios.
    - **Madre Ilse, la Santa de Cera**, en la Catedral de la Llama Velada.
    - **Aldren revela tu origen.**
 4. **Acto III — El precio del oro** (Desierto de Ceniza Dorada y Fauces del Volcán).

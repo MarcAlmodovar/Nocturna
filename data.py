@@ -65,6 +65,9 @@ VILLAGE_DECOR |= {D_ORGAN, D_BELL}
 # el laboratorio de santos (II-e2): la tina de cera caliente, con su polea, y el molde roto (el de Ébano: se rajó)
 D_VAT, D_MOLD = 71, 72
 VILLAGE_DECOR |= {D_VAT, D_MOLD}
+# la Ciudad hundida (II-g, hundida.py): el tejado de una casa de Aguaclara que asoma del agua
+D_ROOF = 73
+VILLAGE_DECOR |= {D_ROOF}
 # vida de los elementos destructibles y en qué se convierten al romperse
 DECOR_HP = {D_TREE: 60, D_BIGTREE: 170, D_GIANTTREE: 400, D_LOG: 90, D_PINE: 55, D_SNOWPINE: 55, D_DEADTREE: 25, D_PALM: 45, D_CACTUS: 30, D_BOULDER: 110,
             D_CRYSTAL: 80, D_TOMB: 60, D_ICESPIKE: 45, D_OBSIDIAN: 130, D_TENT: 35, D_PILLAR: 200, D_STATUE: 200, D_BUSH: 4,
@@ -79,7 +82,7 @@ SOLID_DECOR = {D_TREE, D_PINE, D_DEADTREE, D_PALM, D_CACTUS, D_BOULDER, D_CRYSTA
                D_OBSIDIAN, D_TENT, D_PILLAR, D_STATUE, D_BIGTREE, D_SNOWPINE, D_GIANTTREE, D_LOG,
                D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_SIGN, D_ANVIL, D_MILLBASE, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS,
                D_BED, D_TABLE, D_HEARTH, D_SHELF, D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH,
-               D_BOAT, D_STAKE, D_WAX, D_CANDLES, D_ORGAN, D_BELL, D_VAT, D_MOLD}
+               D_BOAT, D_STAKE, D_WAX, D_CANDLES, D_ORGAN, D_BELL, D_VAT, D_MOLD, D_ROOF}
 
 # ---------------------------------------------------------------- biomas
 (B_OCEAN, B_BEACH, B_PLAINS, B_FOREST, B_SWAMP, B_DESERT, B_SNOW, B_VOLCANO, B_CRYSTAL, B_CURSED,
@@ -966,6 +969,18 @@ ENEMIES['banera'] = _gris('inquisidor', n='Hermana Clemencia, la de los Baños',
                           style='banera', hp=820, dmg=26, spd=120, r=17, runes=950, elite=True, undead=False)
 ENEMIES['cerero_mayor'] = _gris('templario', n='Hermano Fabián, el Cerero Mayor', col=(150, 120, 86), col2=(232, 220, 190),
                                 style='cerero', hp=900, dmg=30, spd=110, r=19, runes=900, elite=True, undead=False)
+# II-g, la Ciudad hundida (hundida.py): la columna de la Guardia Gris que vino a la Cosecha de Aguaclara, ahogada en la
+# Calzada con la armadura puesta; los buzos del Gremio de la Bolsa, que bajan a buscar el Resquicio de la reina para
+# subastarlo; y Ambrosio, el capitán del puerto, que se ató a su ancla para no dejar su barco (lleva el ancla a cuestas).
+ENEMIES['ahogado_gris'] = _gris('gris_soldado', n='Guardia Gris ahogado', col=(78, 100, 96), col2=(120, 140, 128),
+                                style='ahogado_gris', hp=150, dmg=17, spd=92, runes=58, undead=True)
+ENEMIES['buzo'] = _gris('bandido', n='Buzo del Gremio', col=(66, 84, 96), col2=(196, 160, 60), style='buzo', hp=92,
+                        dmg=14, wpn='daga', runes=42)
+ENEMIES['buzo_ballestero'] = _gris('ballestero', n='Ballestero del Gremio', col=(76, 88, 96), col2=(196, 160, 60),
+                                   style='buzo_ballestero', runes=46)
+ENEMIES['capitan_ahogado'] = _gris('capitan', n='Ambrosio, el capitán del puerto', col=(56, 80, 90), col2=(150, 120, 60),
+                                   style='capitan_ahogado', hp=900, dmg=31, spd=96, r=19, wpn='martillo', runes=940,
+                                   elite=True, undead=True)
 # 2026-12-09, paso 5: la fauna que huye (server_fauna.py). ai 'flee': no atacan; fear = a qué distancia se asustan;
 # meat = carne que dejan al cazarlos. Dibujo: gfx34.draw_critter (style). La cierva no lleva cuerna: col2 = col.
 _FAUNA = dict(dmg=0, ai='flee', shape='quad', rng=0, cd=99.0, wu=0.0)

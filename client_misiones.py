@@ -124,6 +124,13 @@ class MisionesUI:
             if abs(self.px - a['x']) < 1200 and abs(self.py - a['y']) < 1200:
                 return 'La Madre Ilse, en el presbiterio', (a['x'], a['y'])
             return 'Baja por la escalera de la sacristía y busca a la Madre', CT.px('^', ('ct_coro',))[0]
+        if g == 'reina':
+            import hundida as HU
+            if not self.hu_in_city(self.px, self.py):
+                return 'Ve a la Ciudad hundida, al noroeste del camino de las barcas', HU.px('G')[0]
+            a = jefes.ARENAS.get('trono')
+            return 'La Reina Ahogada respira en el Salón del Trono del Palacio', \
+                ((a['x'], a['y']) if a else HU.px('A')[0])
         if g == 'pro':
             p = self.pr()
             t = PR.GOALS.get(p['s']) if p else None

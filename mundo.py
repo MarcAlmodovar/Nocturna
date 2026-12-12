@@ -22,7 +22,7 @@ import plantas as _plantas
 HWORLD = WORLD + _plantas.BAND     # debajo del mundo, la franja de las plantas (interiores: plantas.py)
 NGC_H = HWORLD // GCH
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 32
+VERSION = 33
 # Las posiciones del diseño se escribieron para un mundo de 9216 casillas: los lugares y los sitios «sueltos» se escalan
 # (SC); lo que va pegado a otro sitio se escribe relativo a él (at=(ancla, dx, dy)) y no se escala.
 OLD_WORLD = 9216
@@ -103,7 +103,8 @@ PLACES = [
     dict(k='aldea_desc', name='Aldea de los Descendientes', x=40 * C, y=108 * C, plan='descendientes', grace=True),
     dict(k='ruinas_primeros', name='Ruinas de los Primeros', x=66 * C, y=146 * C, plan='ruina', grace=False),
     dict(k='palafitos', name='Aldea de los Palafitos', x=78 * C, y=66 * C, plan='palafitos', grace=True),
-    dict(k='ciudad_hundida', name='Ciudad hundida', x=96 * C, y=34.5 * C, plan='ruina', grace=False),   # (paso 3: rama opcional)
+    # (paso 3: rama opcional) II-g: Aguaclara, escenario entero (hundida.py); el camino llega a la Calzada, al sureste
+    dict(k='ciudad_hundida', name='Ciudad hundida', x=96 * C, y=34.5 * C, plan='hundida', grace=True, road=(62, 84)),
     dict(k='catedral', name='Catedral de la Llama Velada', x=168 * C, y=36 * C, plan='catedral', grace=True),
     dict(k='arena_eterna', name='Arena Eterna', x=150 * C, y=236 * C, plan='arena', grace=True),
     dict(k='coliseo', name='Gran Coliseo', x=164 * C, y=250 * C, plan='coliseo', grace=False, road=(0, 16)),
@@ -164,6 +165,10 @@ EXTRA_GRACES = [
     # cara antes de ensayar, y el Nártex, al pie de la escalera del Coro Alto, donde esperan los que van a cantar
     ('catedral', -45, -52, 'Claustro de los Cantores'),
     ('catedral', -70, 2, 'Nártex de la Catedral'),
+    # II-g, Aguaclara (hundida.py): la fuente de la Plaza, junto a la estatua de la reina joven, y la Antesala del Palacio,
+    # delante de la bajada al Salón del Trono (la de la Puerta del Lago es la del lugar)
+    ('ciudad_hundida', -7, -4, 'La Fuente de Aguaclara'),
+    ('ciudad_hundida', -54, -22, 'La Antesala de la Reina'),
     # Mundo lineal, paso 2 (2026-12-10): menos gracias y cada una con su razón (las de «Camino de A a B» se quitan).
     # La hoguera de Sir Aldren en el Recodo, donde despiertas tras el Salto. Él se queda aquí con Ceniza toda la historia
     # (en el Acto II te cuenta tu origen junto a este fuego).
@@ -202,7 +207,7 @@ ROADS = [
     ('cripta_cantores', 'catedral', dict(main=False, path=[(3300, 935), (3370, 930), (3450, 935), (3530, 905),
                                                             (3562, 878), (3571, 860), (3571, 800)])),   # el Camino del Coro (atajo):
     # llega a la puerta del coro, en el crucero de la Catedral (catedral.py)
-    ('ciudad_hundida', 'barca_varada', dict(main=False, path=[(2090, 800), (2148, 872), (2210, 940), (2270, 895)])),
+    ('ciudad_hundida', 'barca_varada', dict(main=False, path=[(2112, 832), (2148, 872), (2210, 940), (2270, 895)])),
     # mapa nuevo (2026-12-11): la mitad este del anillo, en el orden de los actos (MAPA_NUEVO.md)
     # (cada uno por dentro de sus zonas y de su paso: zonas.py)
     ('catedral', 'arena_eterna', dict(path=[(3706, 768), (3760, 768), (3880, 780), (4040, 810), (4200, 860), (4360, 880), (4540, 830),

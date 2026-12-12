@@ -92,7 +92,6 @@ GROUPS = [
     ('c_ahogados2', 1990, 1215, [('ahogado', 3)], False, None),
     # el barro se levanta solo donde se hundieron las casas de la ciudad
     ('c_golem', 2150, 985, [('golem_lodo', 1)], False, None),
-    ('c_ahogados3', 2090, 800, [('ahogado', 4)], True, None),
     ('c_herejes2', 1608, 1572, [('hereje', 2), ('bruja', 1)], False, _HEREJES),
 
     # =================================================================== Necrópolis Maldita

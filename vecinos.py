@@ -724,6 +724,17 @@ for _v in VECINOS['palafitos']:
                               'El monje que la salvó ha muerto en la Catedral, dicen. Esta noche la Ciénaga apaga las '
                               'velas de la Iglesia y enciende las suyas.',
                               'Ya no pasan barcas blancas. Las hemos hundido. Todas.']
+        # II-g: la Reina de Aguaclara (misiones 'reina'). Desde que vuelve Pardal te cuenta lo de la marea; al caer la
+        # reina, el agua baja
+        _v['by']['libro'] = _v['by']['libro'] + [
+            'La marea sube cada luna un poco más. Los palafitos de abajo ya tienen el agua en la puerta, y las estacas de '
+            'mi abuelo no se ven desde que yo era moza.',
+            'Al noroeste del camino de las barcas está la Ciudad hundida. Aguaclara, la llamaban. Su reina se ahogó con '
+            'ella, y desde entonces el agua sube y baja con su respiración. Si alguien la hiciera descansar...']
+        _v['by_jd'] = {'reina': ['Esta mañana se veían las estacas de mi abuelo. Las de abajo. Todas. Llevaba cincuenta '
+                                 'años sin verlas.',
+                                 'Dicen los pescadores que en Aguaclara el agua ya no sube. Que se ve el fondo del puerto. '
+                                 'La reina era de las nuestras, ¿sabes? Del lago. Que descanse.']}
         _v['by']['huida'] = ['Me la trajo el monje de la mano. Lloraba él más que ella.',
                              'La Iglesia dice que la Santa murió de pena y que la mató un desertor. A los de aquí nos da '
                              'igual lo que diga la Iglesia. A los de fuera, no.']

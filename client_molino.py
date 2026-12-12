@@ -78,6 +78,13 @@ class MolinoUI:
                 n['talks'] = 0
                 n['amb'] = n['amb_tilo']
             return n['by_tilo']
+        jd = self.me.get('jd') or []
+        for boss, lines in (n.get('by_jd') or {}).items():          # después de caer un jefe (Marisma: la reina, II-g)
+            if boss in jd:
+                if n.get('_by') != 'jd:' + boss:
+                    n['_by'] = 'jd:' + boss
+                    n['talks'] = 0
+                return lines
         by = n.get('by') or {}
         st = self.vc_beat()
         key = st if st in by else next((f for f in self.BEAT_FALL.get(st, ()) if f in by), None)

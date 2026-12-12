@@ -539,6 +539,26 @@ for _k in _ca.FLOOR_PLANS:
     LOCAL[_k] = {**LOCAL['catedral'], **{_ch: (T_FLOOR, _d) for _ch, (_t, _d) in LOCAL['catedral'].items() if _t is None}}
 _ca.register()
 
+# la Ciudad hundida, Aguaclara (II-g, escenario entero; hundida.py): el agua (w: lago; h: el puerto, que se vacía al caer la
+# reina; t: las calles, que cubre la marea; ~: el Salón del Trono), las azoteas, los tablones, las escaleras, los tejados que
+# asoman, la reja de la Calle Mayor (D) y la Puerta del Paseo (Q), lo que se mira y dónde está la guarnición (números)
+import hundida as _hu
+PLANOS['hundida'] = _hu.PLAN
+LOCAL['hundida'] = {
+    '@': (T_ROCK, 0), 'w': (T_DEEP, 0), 'h': (T_DEEP, 0), 't': (T_SHALLOW, 0), '~': (T_SHALLOW, 0), '/': (T_STAIRS, 0),
+    '=': (T_BRIDGE, 0), 'R': (None, D_ROOF), 'r': (None, D_RUBBLE), 'D': (T_FLOOR, D_BARS), 'Q': (T_FLOOR, D_PORTCULLIS),
+    'G': (None, 0), '+': (None, 0), '!': (None, 0),
+    'C': (None, D_BONES), 'g': (None, D_LOG), 'p': (None, 0), 'f': (None, D_RUBBLE), 'm': (None, D_TABLE),
+    'M': (None, D_SIGN), 'Z': (None, D_STATUE), 'L': (None, D_TABLE), 'K': (None, D_BELL), 'J': (None, D_TABLE),
+    'o': (None, D_TABLE), 'd': (None, D_TABLE), 'i': (None, D_TOMB), 'A': (None, D_PEDESTAL), 'X': (None, 0),
+    'k': (None, D_CRATES), 'u': (None, D_BARREL), 'b': (None, D_BONES), 'c': (None, D_CART), 'l': (None, D_LAMP),
+    'T': (None, D_DEADTREE), 'S': (None, D_STATUE), 'P': (None, D_PILLAR), 'q': (None, D_FOUNTAIN), 'n': (None, D_BENCH),
+    'B': (None, D_SHELF), 'E': (None, D_BED), 'Y': (None, D_TABLE), ';': (None, D_JARS),
+    '1': (None, 0), '2': (None, 0), '3': (None, 0), '4': (None, 0), '6': (None, 0), '7': (None, 0), '9': (None, 0)}
+HEIGHTS['hundida'] = _hu.HEIGHT
+ZTIGHT.add('hundida')                   # su roca es su borde: se entra por la Calzada
+GROUND['hundida'] = _hu.GROUND
+
 
 def find(key, ch):
     """Posiciones (x, y) del carácter ch dentro del plano."""

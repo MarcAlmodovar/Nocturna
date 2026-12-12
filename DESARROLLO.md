@@ -136,7 +136,11 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
        Árbol Hueco y llevarle su cinta.
      - ✔ (falta que lo pruebe el usuario) II-f3: **Aldren te cuenta tu origen** junto a su hoguera del Recodo.
        Con esto se acaba el Acto II obligatorio.
-  7. II-g (opcional): la Ciudad hundida y **la Reina Ahogada** (jefe 8).
+  7. II-g (opcional), en dos partes:
+     - ✔ (falta que lo pruebe el usuario) II-g1: **la Ciudad hundida, Aguaclara, como escenario entero**
+       (`HUNDIDA.md`): la Calzada, el Barrio de los Tejados, la Casa de las Mareas, la Plaza, el Puerto y el Palacio;
+       la marea que sube y baja; dos atajos; tres gracias; la misión de Marisma.
+     - II-g2: **la Reina Ahogada** (jefe 8) en el Salón del Trono; al caer, el agua baja.
   8. Agrandar **el Castillo Gris** a escenario entero (decisión del usuario del 2026-12-11).
 
 ## Decisiones del usuario
@@ -368,6 +372,34 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-12** — **Acto II, II-g1: la Ciudad hundida, Aguaclara, escenario entero** (el usuario: «continua»; el
+  recorrido y su porqué, en `HUNDIDA.md`).
+  - **La historia** (nueva, en `HISTORIA.md`, Acto II): Aguaclara era la ciudad del lago antes de la Ciénaga. En su lago
+    cayó un Resquicio; cuando el Rey mandó a la Guardia Gris a hacer la Cosecha de Aguaclara, la reina Nerea se lo tragó
+    y le mandó al agua que subiera. El agua no paró. La marea es su respiración, y cada luna sube un poco más en los
+    Palafitos.
+  - **El plano** (`hundida.py`, 200×150 dentro de su roca): la Calzada con la columna de la Guardia ahogada, la Puerta
+    del Lago, el Patio, el Barrio de los Tejados (manzanas con azotea, calles inundadas y los tablones de los pescadores),
+    la Casa de las Mareas, la Plaza de la Fuente, el Puerto con la Lonja del Gremio y los embarcaderos, y el Palacio
+    (Corte, Aposentos, Antesala y el Salón del Trono hundido).
+  - **La marea** (`server_hundida.py`): baja 34 s, sube 6, alta 26 y baja 6. Con la alta las calles son agua honda y
+    se va por las azoteas. A quien pilla en la calle lo arrastra a la escalera más cercana (con un golpe); los ahogados
+    se hunden y vuelven al bajar. El cliente oscurece el agua mientras sube (`client_hundida.py`).
+  - **Atajos**: la reja de la Calle Mayor (desde la Plaza) y la Puerta del Paseo (desde la Antesala; el Paseo se cubre
+    con la marea). **Gracias**: la Puerta del Lago, la Fuente de Aguaclara y la Antesala de la Reina.
+  - **Enemigos nuevos con su porqué**: la Guardia Gris ahogada, los buzos y ballesteros del Gremio de la Bolsa (buscan
+    el Resquicio de la reina para subastarlo) y Ambrosio, el capitán del puerto (élite, con su ancla al lado). 59 en
+    total, nivel 4. Pieza nueva: el tejado que asoma del agua (`D_ROOF`).
+  - **Quince cosas que mirar**: la columna, la puerta reventada, los tablones con nombres de barcas, la mesa puesta, el
+    libro y la regla de las mareas, la estatua de la reina joven, la carta del Gremio («Pim dice que es un Resquicio»),
+    la campana de buzo, el banquete, la orden de la Cosecha con el «No» de la reina, su diario, la piedra de los
+    Primeros («Sé nadar»), el trono y, cuando baje el agua, la Escalera de los Primeros.
+  - **Misión** «La Reina de Aguaclara» (Diario, secundaria): Marisma te lo cuenta cuando vuelve Pardal; el rombo lleva a
+    la Calzada y, dentro, al Trono. Marisma tiene frases para después (`by_jd`, nuevo: frases tras caer un jefe).
+  - Cambios en el mapa: la ciudad sustituye a la ruina pequeña, el camino y la zona acaban en la Calzada, fuera el grupo
+    de ahogados de antes, el Ancla del capitán está en su muelle. `mundo.VERSION` 33. `t_atajos` admite tres gracias
+    más. Prueba nueva: `t_hundida`.
 
 - **2026-12-12** — **Acto II, II-f3: Aldren te cuenta tu origen** (el porqué, en `HISTORIA.md`, 2.3).
   - **Aldren se queda en su hoguera del Recodo** con Ceniza desde el final del prólogo, como decía el plan. Antes

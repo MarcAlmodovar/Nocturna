@@ -263,7 +263,8 @@ WEAPONS = {
         story='El capitán del puerto de la ciudad hundida se ató a su ancla cuando el agua subió, para no abandonar su barco. '
               'El barco no está. Él sí.',
         look=dict(f='mangual', ball='ancla', hcol=(90, 100, 96), chain=(110, 116, 110), shaft=(70, 64, 56)),
-        at=('ciudad_hundida', -5, 6, 'Encallada entre dos tejados de la ciudad hundida. La cadena baja hasta el agua.')),
+        at=('ciudad_hundida', -41, 63, 'Al final del muelle largo del puerto de Aguaclara, enganchada en los tablones. La '
+                                        'cadena baja hasta el agua, donde estaba el barco.')),
 
     # --- la Iglesia de la Llama Velada (Necrópolis)
     'h_maza_templaria': dict(

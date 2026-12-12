@@ -5,7 +5,7 @@ import pygame
 from data import (D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_BENCH, D_SIGN,
                   D_ANVIL, D_HERBS, D_CROPS, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS, D_BED, D_TABLE, D_HEARTH, D_SHELF,
                   D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH, D_BOAT, D_STAKE, D_WAX, D_CANDLES, D_ORGAN, D_BELL,
-                  D_VAT, D_MOLD)
+                  D_VAT, D_MOLD, D_ROOF)
 import math
 import random
 from gfx import shade
@@ -32,7 +32,7 @@ def prop(d, r, v):
          D_CROPS: _crops, D_FOUNTAIN: _fountain, D_DUMMY: _dummy, D_RACK: _rack, D_JARS: _jars,
          D_BED: _bed, D_TABLE: _table, D_HEARTH: _hearth, D_SHELF: _shelf, D_PEDESTAL: _pedestal, D_ALTAR: _altar,
          D_PORTCULLIS: _portcullis, D_GALLOWS: _gallows, D_LEVER: _lever, D_BARS: _bars, D_PERCH: _perch,
-         D_BOAT: _boat, D_STAKE: _stake, D_WAX: _wax, D_CANDLES: _candles, D_ORGAN: _organ, D_BELL: _bell, D_VAT: _vat, D_MOLD: _mold}[d]
+         D_BOAT: _boat, D_STAKE: _stake, D_WAX: _wax, D_CANDLES: _candles, D_ORGAN: _organ, D_BELL: _bell, D_VAT: _vat, D_MOLD: _mold, D_ROOF: _roof}[d]
     return f(r, v)
 
 
@@ -867,4 +867,39 @@ def _mold(r, v):
     pygame.draw.ellipse(s, shade(dark, 1.4), (ax - 1, ay - 33, 4, 4))                  # y de las manos
     for (x0, y0, x1, y1) in ((ax - 2, ay - 58, ax - 6, ay - 63), (ax + 3, ay - 57, ax + 6, ay - 61)):
         pygame.draw.line(s, shade(WAX, 0.7), (x0, y0), (x1, y1), 2)                    # las grietas de arriba
+    return ([(s, False)], ax, ay)
+
+
+def _roof(r, v):
+    """El tejado de una casa de Aguaclara que asoma del agua (la Ciudad hundida, II-g): tejas rojas desteñidas y llenas
+    de verdín, una chimenea, y el agua que lame el alero. Unos más hundidos que otros (v)."""
+    W_, H_ = 76, 58
+    ax, ay = 38, 46
+    s = _surf(W_, H_)
+    rr = random.Random(v * 29 + 7)
+    sink = rr.randint(0, 8)
+    pygame.draw.ellipse(s, (16, 34, 40, 110), (ax - 36, ay - 8, 72, 18))               # la sombra en el agua
+    tile, tile_d, moss = (150, 82, 62), (104, 56, 46), (84, 110, 70)
+    top = ay - 34 + sink
+    left = [(ax - 32, ay - 4), (ax - 4, top), (ax - 4, ay - 4)]
+    right = [(ax - 4, top), (ax + 30, top + 6), (ax + 32, ay - 2), (ax - 4, ay - 4)]
+    pygame.draw.polygon(s, tile_d, left)
+    pygame.draw.polygon(s, tile, right)
+    for k in range(1, 5):                                                              # las hileras de tejas
+        y = top + (ay - 4 - top) * k / 5
+        pygame.draw.line(s, shade(tile, 0.78), (ax - 4, y), (ax + 31, y + 4 - k * 0.6), 1)
+        pygame.draw.line(s, shade(tile_d, 0.8), (ax - 4 - (y - top) * 0.95, y), (ax - 4, y), 1)
+    pygame.draw.line(s, shade(tile, 1.25), (ax - 4, top), (ax + 30, top + 6), 2)          # la cumbrera
+    for i in range(7):                                                                 # verdín y tejas que faltan
+        x, y = ax - 20 + rr.randint(0, 46), top + 6 + rr.randint(0, 22)
+        if rr.random() < 0.5:
+            pygame.draw.circle(s, moss, (x, y), rr.randint(2, 4))
+        else:
+            pygame.draw.rect(s, (40, 34, 30), (x, y, 5, 3))
+    if rr.random() < 0.7:                                                              # la chimenea
+        cx = ax + 8 + rr.randint(0, 10)
+        pygame.draw.rect(s, (120, 112, 100), (cx, top - 10, 8, 14))
+        pygame.draw.rect(s, (90, 84, 76), (cx, top - 10, 8, 3))
+    for k in range(3):                                                                 # el agua en el alero
+        pygame.draw.arc(s, (150, 190, 200, 160), (ax - 34 + k * 22, ay - 9, 24, 9), 3.4, 6.0, 1)
     return ([(s, False)], ax, ay)

@@ -74,7 +74,9 @@ ZONES = [
          (2270, 893, 56), (2325, 868, 52)],
         [(2112, 1062, 40), (2062, 1060, 30)],          # el rincón de la Choza de la Bruja, entre los juncos
         # (opcional) la Ciudad hundida, al noroeste, fuera del camino de las barcas: primero su arrabal, con el campanario
-        [(2210, 940, 44), (2148, 872, 40), (2090, 800, 52), (2040, 735, 96)],
+        # (II-g: la ciudad es un escenario con su roca, hundida.py; el camino acaba en su Calzada)
+        [(2210, 940, 44), (2148, 872, 40), (2120, 836, 22), (2110, 816, 13)],
+        [(2048, 736, 30), (2048, 740, 30)],
     ]),
     # Acto II. La Necrópolis Maldita: de las puertas (Osric) a la Catedral de la Llama Velada
     ('necropolis', 'Necrópolis Maldita', [

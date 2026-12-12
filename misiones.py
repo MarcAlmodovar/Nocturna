@@ -186,6 +186,21 @@ QUESTS = [
                          'Lisandro. A algunos niños del coro se les agrietó la cera. El rastrillo de atrás ha subido, y '
                          'la reja del presbiterio da a la nave. Odo tiene que saber esto.'),
          ]),
+    # II-g (2026-12-12, opcional): la Ciudad hundida, Aguaclara, y la Reina Ahogada (hundida.py). Marisma, la que lee las
+    # mareas, te lo cuenta cuando vuelve Pardal
+    dict(k='reina', name='La Reina de Aguaclara', kind='side', where='La Ciudad hundida', who='La vieja Marisma',
+         start='a2>=libro', done='jd:reina', goal='reina',
+         entries=[
+             ('a2>=libro', 'Marisma dice que la marea sube cada luna un poco más y que los palafitos de abajo ya tienen '
+                           'el agua en la puerta. Al noroeste del camino de las barcas está la Ciudad hundida, '
+                           'Aguaclara: allí respira la reina que se ahogó con su ciudad, y el agua sube y baja con ella.'),
+             ('me:huv', 'En Aguaclara las calles se cubren con la marea alta. Hay que ir por las azoteas y por los tablones '
+                       'que echaron los pescadores de los Palafitos. El Gremio de la Bolsa tiene buzos buscando lo que '
+                       'se tragó la reina, para subastarlo.'),
+             ('jd:reina', 'La reina de Aguaclara se llamaba Nerea. Se tragó el Resquicio del lago para que el Rey no se lo '
+                          'sacara a su gente, y le mandó al agua que subiera. El agua le obedeció y ya no paró. Ahora ha '
+                          'parado: la marea se ha quedado baja y el puerto se ha vaciado.'),
+         ]),
     # 2026-12-10: la casa va en Arena Eterna (Acto III; casas.py). El rumor saldrá cuando se llegue a la ciudad.
     dict(k='raices', name='Echar raíces', kind='side', where='Arena Eterna', who='Casiano, mayordomo del Patrono',
          rumor='casa:arena', start='casa:arena', done='casa:arena',

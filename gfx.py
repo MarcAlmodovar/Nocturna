@@ -1219,6 +1219,12 @@ HUMAN_STYLES = {
     'hermano_llama': dict(helm='calvo', robe=True, sash=(186, 46, 40)),
     'cerero': dict(helm='calvo', robe=True, shield=False, cape=None, sash=(232, 220, 190)),
     'banera': dict(helm='capucha', robe=True, cape=(232, 220, 190), sash=(150, 96, 56)),
+    # la Ciudad hundida (II-g): la Guardia Gris ahogada (armadura con verdín), los buzos del Gremio (faja de oro de la Bolsa)
+    # y el capitán del puerto (sombrero de capitán y casaca)
+    'ahogado_gris': dict(helm='yelmo', pauldron=True, shield=True, cape=(64, 82, 76)),
+    'buzo': dict(helm='capucha', cape=None, scarf=(196, 160, 60)),
+    'buzo_ballestero': dict(helm='capucha', quiver=True, cape=(60, 72, 80), scarf=(196, 160, 60)),
+    'capitan_ahogado': dict(helm='sombrero', pauldron=True, cape=(36, 56, 76), sash=(150, 120, 60)),
 }
 
 

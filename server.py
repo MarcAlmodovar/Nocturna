@@ -29,6 +29,7 @@ from server_osric import OsricMixin
 from server_bastian import BastianMixin
 from server_ilse import IlseMixin
 from server_catedral import CatedralMixin
+from server_hundida import HundidaMixin
 from server_caminos import CaminosMixin
 from server_atajos import AtajosMixin
 import jefes as _J
@@ -247,7 +248,7 @@ class Ent:
 # =================================================================== mundo
 class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin, MagiaMixin, ArmasMixin, PrologoMixin, CasasMixin, MolinoMixin, CastilloMixin,
             PerreraMixin, DonesMixin, PlantasMixin, FaunaMixin, CaminosMixin, PuestosMixin, LlamaMixin,
-            SanguijuelaMixin, OsricMixin, BastianMixin, IlseMixin, CatedralMixin, AtajosMixin):
+            SanguijuelaMixin, OsricMixin, BastianMixin, IlseMixin, CatedralMixin, HundidaMixin, AtajosMixin):
     def __init__(self, gm, mode, speed, players, hub=False):
         self.gm = gm
         self.mode = mode
@@ -954,6 +955,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
                 self.pe_tick(dt)
             if hasattr(self, 'ct_open'):
                 self.ct_tick(dt)
+            if hasattr(self, 'hu_open'):
+                self.hu_tick(dt)
             if getattr(self, 'a2_wave', None):
                 self.a2_tick(dt)
             self.dn_tick(dt)
@@ -1444,7 +1447,8 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
         if self.story and (self.pr_interact(p) or self.j_interact(p) or self.mg_interact(p) or self.ar_interact(p) or
                            self.ca_interact(p) or self.mol_interact(p) or self.cg_interact(p) or
                            (hasattr(self, 'pe_open') and self.pe_interact(p)) or
-                           (hasattr(self, 'ct_open') and self.ct_interact(p)) or self.at_interact(p)):
+                           (hasattr(self, 'ct_open') and self.ct_interact(p)) or
+                           (hasattr(self, 'hu_open') and self.hu_interact(p)) or self.at_interact(p)):
             return
         if self.hub:
             for poi in self.gm.pois:
@@ -4841,6 +4845,7 @@ class Server:
         self.world.cg_init(sv.get('castillo'))
         self.world.pe_init(sv.get('perrera'))
         self.world.ct_init(sv.get('catedral'))  # las rejas de la Catedral (catedral.py)
+        self.world.hu_init(sv.get('hundida'))   # la marea y los atajos de la Ciudad hundida (hundida.py)
         self.world.at_init(sv.get('atajos'))     # las cancelas de los pasos (atajos.py)
         self.world.pu_load(sv)                  # los muertos siguen muertos (server_puestos)
         import os

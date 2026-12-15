@@ -146,7 +146,20 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
      2026-12-11; `CASTILLO.md`): 220×200 sobre su cerro, el rastrillo trabado tras Gaspar, el real de los carreteros, la
      obra y la rampa, la Cuervera, el Patio de los Carros, las bodegas, el Patio de Armas, los calabozos y, tras la
      vuelta, el Patio Alto con el Gran Salón; tres atajos y tres élites nuevos o de antes (Tobías, Ivo, Bodo).
-  9. Siguiente: lo que diga el usuario (Acto III, o Solmeria y los demás castillos cuando toque).
+  9. **Acto III, «El precio del oro»** (2026-12-15, el usuario: «continua»), por pasos:
+     - ✔ (falta que lo pruebe el usuario) III-a: **el Camino de los Peregrinos y las dunas**: la forma del desierto, seis
+       sitios con su historia, once grupos, tres ecos, Alondra y la misión «El precio del oro».
+     - III-b: **Zahir, el Jinete del Simún** (jefe 12), en la Garganta: él va a caballo y tú a pie. Cierra el paso a la
+       ciudad. Después, hablar con su hijo Hamid.
+       **A medias** (2026-12-15, parado por el usuario): `server_zahir.py` y `client_zahir.py` están escritos, pero el
+       juego no los usa todavía y no se han probado. Lo que falta, en `docs/pendiente/cablear_zahir.py`. Hasta entonces
+       la Garganta está abierta y vacía, y «El precio del oro» se queda en el objetivo de cruzar las dunas.
+     - III-c: **Arena Eterna, la gran ciudad**: barrios, el Zoco Bajo (mercado negro), Sabina, Pim, el Patrono y tu casa.
+     - III-d: **el Gran Coliseo**, escenario entero, con el torneo: los Gemelos de Bronce (13) y Kesh (14).
+     - III-e: **Ramiro, el Campeón Eterno** (15), con cinemática y Don.
+     - III-f (opcional): **las Tumbas de los Reyes del Sol**, detrás de la Puerta de los Reyes.
+     - III-g: **el volcán**: el Paso de las Caravanas, la Fragua y las Minas con Gorm (16).
+     - III-h: **la Forja de los Juramentos**, castillo de unos 30 minutos, con Bruna (17) y el descubrimiento del Concilio.
 
 ## Decisiones del usuario
 
@@ -377,6 +390,28 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-15** — **Acto III, III-a: el Camino de los Peregrinos y las dunas** (el usuario: «continua»). Lo que pasa, en
+  `desierto.py`; lo que es canon, en `HISTORIA.md` 2.7.
+  - **La forma** (`zonas.py`, `mundo.py`): la vaguada baja desde la Puerta de los Peregrinos, se parte en dos alrededor de
+    **la Muela de los Nómadas** (un hueco que se rodea por los dos lados), cruza **la Gran Duna** y se cierra en **la
+    Garganta**, de unas 60 casillas, antes de abrirse a la llanura de Arena Eterna. `mundo.VERSION` pasa a 35.
+  - **Seis sitios** (`sitios.py`):
+    - **el Fielato del Oro**, donde la Iglesia pesa lo que llevan los peregrinos (con su libro);
+    - **el Carro de los Santos**, con cinco santos de cera que el sol derritió;
+    - **el Pozo del Patrono**, donde el agua se paga;
+    - **el Costillar**, los huesos enormes donde está rayado «Zahir y Hamid, padre e hijo»;
+    - **la Caravana Enterrada**, la que paró el Simún (con su bitácora);
+    - **la Puerta de los Reyes**, sellada, para III-f.
+  - **Alondra**, la hija que Casta buscaba desde el Acto II, está viva en el Carro con Don Eladio. Con la opción [1] se van
+    juntos a los Palafitos: Casta deja el camino y las dos quedan en casa. Se guarda (`desierto` en la partida).
+  - **Bernarda**, viajera nueva entre la Catedral y Arena Eterna, es la madre del gladiador Bruto.
+  - **Once grupos de enemigos** (nómadas y cobradores con sus frases), **tres ecos** («Lo que pesa un anillo», «Si cantan,
+    no escuchar» y «La canción de mi casa»), dos gracias y cinco piezas de decorado: cera derretida, costillas, calavera y
+    duna.
+  - La misión **«El precio del oro»** empieza cuando Aldren te cuenta tu origen. Condición nueva de las misiones:
+    `at:cancela`.
+  - Prueba nueva `t_desierto`; `t_ecos`, `t_sitios` y `t_escritos`, al día.
 
 - **2026-12-12** — **El Castillo Gris, escenario entero** (decisión del usuario del 2026-12-11; el usuario: «continua»).
   El recorrido y su porqué, en `CASTILLO.md`, con el plano en `docs/castillo_plano.png`.

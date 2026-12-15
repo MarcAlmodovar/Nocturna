@@ -16,6 +16,8 @@ _CAZA = ['¡Esa cara es la del cartel!', 'Cien coronas, y no pone si entero.', '
 _MONTEROS = ['¡Los perros han olido algo!', '¡Suelta! ¡Suéltalos!', 'El montero quiere la pieza viva.']
 _HEREJES = ['¡Otro de la Catedral!', 'Aquí no cantamos para nadie.', '¡Que no se lleve a nadie más!']
 _BARQUEROS = ['¿Vienes a por las barcas? Las barcas son de Abdón.', 'Uno más para la tinaja.', '¡Al agua con él!']
+_NOMADAS = ['¡El camino del oro se paga con agua!', '¡Otro que le lleva oro al Patrono!', 'Suelta el odre y vete descalzo.']
+_COBRADORES = ['El Patrono paga más por los que llegan vivos.', '¡Este pelea! ¡A la escuela con él!', 'No le deis en la cara.']
 _TEMPLARIOS = ['La Llama no se mira de frente.', '¡Arrodíllate ante la Catedral!', 'Nadie sale de la Necrópolis sin bendición.']
 
 GROUPS = [
@@ -106,4 +108,27 @@ GROUPS = [
     # (paso 3) en la calle del sur, al pie del Camino del Coro: los cantores muertos que siguen ensayando
     ('n_banshees', 3380, 905, [('banshee', 2)], False, None),
     ('n_inquisidor', 3410, 790, [('inquisidor', 1), ('templario', 1)], True, _TEMPLARIOS),
+
+    # =================================================================== Desierto de Ceniza Dorada (III-a, 2026-12-15)
+    # (los de la Iglesia están en su Fielato; los nómadas del pozo, las crías del Costillar y los muertos de los Reyes del
+    # Sol, en sus sitios, sitios.py)
+    # anidan entre las piedras de la salida de los riscos: los peregrinos descalzos no los ven
+    ('d_escorpiones', 4350, 930, [('escorpion', 3)], False, None),
+    # los chacales siguen a los carros de la Catedral desde que uno se paró al sol
+    ('d_chacales', 4425, 935, [('chacal', 4)], True, None),
+    # los vigías de la Muela bajan al camino en cuanto ven polvo
+    ('d_nomadas', 4545, 845, [('nomada', 2), ('danzarin', 1)], False, _NOMADAS),
+    # la vaguada del sur de la Muela: la arena blanda, donde cazan los gusanos
+    ('d_gusanos', 4545, 920, [('gusano', 2)], False, None),
+    # peregrinos que no llegaron: el sol los secó de pie
+    ('d_momias', 4665, 845, [('momia', 3)], False, None),
+    # el viento del Simún, que se queda con la forma de los que se lleva
+    ('d_djinn', 4725, 905, [('djinn', 1), ('chacal', 2)], False, None),
+    ('d_escorpiones2', 4655, 960, [('escorpion', 3)], False, None),
+    # --- (opcional) hacia las tumbas
+    ('d_nomadas2', 4690, 775, [('nomada', 2), ('danzarin', 1)], True, _NOMADAS),
+    ('d_momias2', 4860, 690, [('momia', 3)], False, None),
+    ('d_sacerdotes', 4900, 665, [('sacerdote_sol', 1), ('momia', 2)], True, None),
+    # --- pasada la Garganta del Simún: los cobradores del Patrono buscan gente para la arena a las puertas de la ciudad
+    ('d_cobradores', 4600, 1165, [('cazarrecompensas', 2), ('cazarrecompensas_arco', 1)], True, _COBRADORES),
 ]

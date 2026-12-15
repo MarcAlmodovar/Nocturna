@@ -60,6 +60,9 @@ class MisionesUI:
             elif part.startswith('jd:'):
                 if part[3:] not in (self.me.get('jd') or []):
                     return False
+            elif part.startswith('at:'):
+                if part[3:] not in (self.me.get('at') or []):
+                    return False
             elif part.startswith('ct:'):
                 if part[3:] not in self.ct_opened():
                     return False
@@ -109,6 +112,8 @@ class MisionesUI:
             return self.cg_goal_torre()
         if g == 'bosque':
             return self.qs_goal_bosque()
+        if g == 'oro':
+            return self.de_goal()                     # Acto III (client_desierto.py)
         if g == 'osric':
             a = jefes.ARENAS['puertas']
             return 'Sigue a las barcas hasta donde se acaba el agua, y luego a pie, a las Puertas de la Necrópolis', \

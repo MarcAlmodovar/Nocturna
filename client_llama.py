@@ -35,6 +35,9 @@ class LlamaUI:
         if k == 'ebano':                                 # Ébano: [2] canta (subir de nivel)
             self.eb_open()
             return
+        if k.startswith('de_'):                          # Acto III (client_desierto.py)
+            self.de_choose(k[3:])
+            return
         if k == 'leer':                                  # II-f: Odo lee en el Atrio; al final, la emboscada
             q = list(LL.LECTURA) + [('!', ['a2', 'iglesia'])]
         elif k == 'origen':                              # II-f3: Aldren te cuenta quién eres (con bandas y su tema)

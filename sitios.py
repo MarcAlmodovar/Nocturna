@@ -11,7 +11,8 @@ Leyenda propia de estos planos (además de la de planos.py):
 """
 from data import (T_FLOOR, D_GALLOWS, D_CART, D_BARS, D_RACK, D_TABLE, D_CRATES, D_BARREL, D_HAY, D_SIGN, D_BENCH, D_LAMP,
                   D_ALTAR, D_WELL, D_CROPS, D_FENCE_H, D_FENCE_V, D_LOG, D_GIANTTREE, D_BOAT, D_STAKE, D_JARS, D_REEDS,
-                  D_HERBS, D_DEADTREE, D_RUBBLE, T_BRIDGE, T_SHALLOW, T_DEEP, T_WALL, T_ROAD)
+                  D_HERBS, D_DEADTREE, D_RUBBLE, T_BRIDGE, T_SHALLOW, T_DEEP, T_WALL, T_ROAD, D_MELT, D_RIB_L, D_RIB_R, D_SKULL, D_PORTCULLIS,
+                  D_TENT, D_STATUE, D_PALM)
 
 PLANS = {}
 LOCAL = {}
@@ -458,3 +459,138 @@ RRRRRRRR...RRRRRRRR
             '2': ('Las placas del coro', 'Placas de bronce con los nombres de los maestros del coro de la Catedral. La '
                   'última: «Hermano Ezequiel, maestro del coro». Sin fecha de muerte. Debajo ya han clavado los clavos para '
                   'la siguiente, sin placa todavía. El maestro que vino después de Ezequiel fue el Hermano Odo.')})
+
+
+# =========================================================================================== Acto III, III-a: el Desierto
+# (2026-12-15, el usuario: «continua»: el Acto III.) El Camino de los Peregrinos baja de la Catedral con el oro y con los
+# santos, y cruza las dunas hasta Arena Eterna. Leyenda propia: Z santo derretido   ( ) costillas   W calavera
+# t tienda   S estatua   K reja sellada   * palmera
+_DESIERTO = {'Z': (None, D_MELT), '(': (None, D_RIB_L), ')': (None, D_RIB_R), 'W': (None, D_SKULL), 't': (None, D_TENT),
+             'S': (None, D_STATUE), 'K': (T_FLOOR, D_PORTCULLIS), '*': (None, D_PALM), 'O': (None, D_RUBBLE)}
+
+site('fielato_oro', 'El Fielato del Oro', """
+   l                    l   
+  ########      ########    
+  #.J2...#      #k..u.k#    
+  #.n....#  s   #......#    
+  #...k..#      #..3...#    
+  ###..###      ###..###    
+                            
+,,,,,,,,,,,-,,,,,-,,,,,,,,,,
+,,,,,,,,,,,,,,1,,,,,,,,,,,,,
+,,,,,,,,,,,-,,,,,-,,,,,,,,,,
+                            
+     c        l       c     
+        h            h      
+""", 'La aduana de la Iglesia en el Camino de los Peregrinos. Aquí se pesa el oro que baja a Arena Eterna y se apunta lo que '
+     'la Catedral vende allí. Al peregrino que no llega al peso se le cobra de otra manera.',
+     at=(4312, 874), kinds=['llama_penitente', 'llama_penitente', 'llama_ballestero', 'llama_hermano'], marks=_DESIERTO,
+     looks={'1': ('La romana', 'Una balanza de las de pesar ganado, colgada en mitad del camino. En un plato, pesas de plomo '
+                  'con la llama roja. En el otro se ha quedado lo último que pesaron: un anillo de boda, un diente de oro y '
+                  'un sonajero de plata.'),
+            '2': ('El libro del fielato', 'Salidas hacia Arena Eterna. «Una santa de cera, de doce años. Novecientas de oro. '
+                  'Para el palco del Patrono.» «Cinco santos chicos. Viajen de noche: con el sol se pierden.» Y más abajo, '
+                  'en una página aparte, con mejor letra: «El Campeón. Renta de los juegos: la mitad para la Llama, la '
+                  'mitad para el Rey. El Hijo no se vende. Se alquila».'),
+            '3': ('Los zapatos', 'Zapatos de peregrino, amontonados hasta el techo, atados por pares. Buenos, malos y de '
+                  'niño. Es lo que se deja cuando no se llega al peso. Desde aquí hasta la ciudad hay un día de arena '
+                  'caliente.')})
+
+site('carro_santos', 'El Carro de los Santos', """
+      ,,,,,,,        
+   Z    ,,,,,    Z   
+     1   c   2       
+   ,,,,,   ,,,,,     
+  Z    ,,,,,    Z    
+      O   Z    *     
+   ,,       ,,     4 
+""", 'Un carro de la Catedral que no viajó de noche. Llevaba cinco santos de cera para Arena Eterna. Al mediodía, el sol '
+     'hizo lo que la Madre Ilse no quiso hacer nunca.',
+     at=(4405, 912), marks=dict(_DESIERTO, **{'4': (None, 0)}), spur=(0, -4),
+     looks={'1': ('Los santos', 'Cinco charcos de cera con forma de persona. En dos hay alguien dentro, muy quieto; les han '
+                  'tapado la cara con un pañuelo. Los otros tres están huecos, como un zapato vacío, y de dos de ellos salen '
+                  'huellas descalzas hacia el este.'),
+            '2': ('El carro', 'La lona está echada a un lado y las argollas, abiertas. El carretero se fue corriendo y dejó '
+                  'el látigo. En la tabla, con tiza y letra de la Catedral: «FRÁGIL. NO PARAR AL SOL. SI CANTAN, NO '
+                  'ESCUCHAR».')})
+
+site('pozo_patrono', 'El Pozo del Patrono', """
+  t    ,,,,,    t  
+     ,,,,,,,,,     
+ t  ,,,,,o,,,,, u  
+    ,,,,,1,,,,,    
+  2  ,,,,,,,,,  t  
+   F   ,,,,,       
+        ,,,        
+""", 'El pozo de los nómadas de la Muela, el único del camino. El Patrono de los Juegos lo compró con un papel y lo hizo '
+     'tapar. Ahora el agua está en la ciudad, y los nómadas cobran la suya a quien baja por el camino del oro.',
+     at=(4478, 790), kinds=['nomada', 'nomada', 'danzarin'], marks=_DESIERTO, spur=(0, 4),
+     looks={'1': ('El pozo tapado', 'Una losa con una corona de laurel grabada tapa la boca del pozo, sujeta con plomo. '
+                  '«AGUA DE LOS JUEGOS. QUIEN LA BEBA, LA PAGARÁ EN LA ARENA.» Alrededor, la piedra está llena de marcas de '
+                  'cuchillo y de uñas. Debajo se oye correr el agua.'),
+            '2': ('Los odres', 'Odres vacíos colgados de una lanza, cada uno con un nombre cosido. A los de los muertos les '
+                  'han hecho un nudo. En este campamento hay más nudos que odres.')})
+
+site('costillar', 'El Costillar', """
+                          
+    (  (  (  (  (  (      
+                          
+      ,,,,,,,,,,,,,,,   W 
+  ,,,,,,1,,,,,,,,,2,,,    
+      ,,,,,,,,,,,,,       
+                          
+    )  )  )  )  )  )      
+                          
+""", 'Los huesos de un Devorador, el gusano más grande que ha visto nadie. Las caravanas dormían aquí dentro, a la sombra de '
+     'las costillas. Las crías vuelven a donde murió la madre.',
+     at=(4772, 742), kinds=['gusano', 'gusano'], marks=_DESIERTO,
+     looks={'1': ('Las costillas', 'Nombres de caravaneros, a punta de cuchillo, uno encima de otro, hasta donde llega un '
+                  'brazo. Uno está muy abajo, a la altura de un niño, con las letras torcidas: «Zahir y Hamid, padre e '
+                  'hijo. Dormimos aquí. Mi padre ronca».'),
+            '2': ('La calavera', 'Dentro de la boca hay cenizas de hoguera y un silbato de hueso, hecho con un diente '
+                  'pequeño del Devorador. Todavía suena. Es una canción de cuna: las tres primeras notas, nada más. El resto '
+                  'está roto.')})
+
+site('caravana_enterrada', 'La Caravana Enterrada', """
+      ,,,       c         
+  c        ,,,,       V V 
+     k  ,,,,,,,,,    V1.V 
+   h    ,,,,,,,,,,    VV  
+      c ,,,,,,,,,,        
+   u    ,,,,,,,,,,  J3    
+     2   ,,,,,,,     c    
+   k        ,,,           
+       c         h        
+""", 'Nueve carros del Patrono, comidos por la arena hasta los ejes. Los guiaba Zahir, el mejor jinete del desierto, hace '
+     'treinta y cuatro años. Dicen que el Simún se los tragó en una noche, y que desde entonces no ha parado.',
+     at=(4716, 985), marks=_DESIERTO, spur=(-9, 0),
+     looks={'1': ('El carro de barrotes', 'El único carro que no se hundió. La puerta está abierta de un sablazo, desde '
+                  'fuera. Dentro hay doce argollas pequeñas, de tobillo. Once están cortadas con prisa. La que hace doce '
+                  'está abierta con su llave, con cuidado, para no hacer daño.'),
+            '2': ('El cofre del Gremio', 'Un cofre forrado de plomo, con la bolsa y la balanza del Gremio en la tapa. Está '
+                  'abierto y vacío. En el plomo de dentro ha quedado la marca de una piedra pequeña, del tamaño de un '
+                  'puño, y alrededor, la arena se ha hecho cristal.'),
+            '3': ('La bitácora de Zahir', '«Día 1. Carga para el Patrono: aceite, seda, un cofre del Gremio que no se abre y '
+                  'doce críos para la escuela de la arena. No los miro. Un guía no mira la carga.» «Día 4. Uno de los '
+                  'críos silba de noche. Silba la canción de mi casa.» «Día 4, más tarde. He mirado. Es Hamid. Lo cobraron '
+                  'por mi deuda mientras yo estaba de viaje. Lo llevaba yo. Cuatro días lo he llevado yo.»')})
+
+site('puerta_reyes', 'La Puerta de los Reyes del Sol', """
+RRRRRRRRRRRRRRRRRRRRRRR
+RRRRRRRRRKKKKKRRRRRRRRR
+RRRRRRRR...1...RRRRRRRR
+  S   .............  S 
+      .............    
+  S    .....2.....   S 
+        .........      
+  O      .......    O  
+           ,,,         
+""", 'Antes de David, el desierto tenía sus reyes: los Reyes del Sol, que no rezaban a Manolo ni a nadie. La Iglesia '
+     'mandó sellar sus tumbas. Los muertos de fuera son los que quisieron quedarse a guardarlas.',
+     at=(4946, 634), kinds=['momia', 'momia', 'sacerdote_sol'], marks=dict(_DESIERTO, **{'1': (T_FLOOR, 0), '2': (T_FLOOR, 0)}),
+     looks={'1': ('La puerta sellada', 'Una reja de bronce con el sello de la Llama Velada, fundida con plomo a la piedra. '
+                  'Al otro lado, una escalera ancha baja a oscuras y sube un aire seco, que huele a incienso de hace mil '
+                  'años. El plomo está nuevo: alguien lo repasa cada año. Aún no se puede pasar.'),
+            '2': ('Las estatuas', 'Las estatuas de los Reyes del Sol, sentadas, con las manos en las rodillas. A todas les '
+                  'han arrancado la cara y les han puesto otra de yeso, la misma: la del Rey David. A una se le ha '
+                  'caído. Debajo, la cara vieja estaba sonriendo.')})

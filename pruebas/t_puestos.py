@@ -90,7 +90,7 @@ assert all(mundo.zone_d(q['x'] / TILE, q['y'] / TILE) >= 8 for q in grupos('brez
 # 4b) (mundo lineal, paso 2) todos los grupos colocados a mano tienen sitio, en su zona, lejos de pueblos, gracias y sitios
 import grupos as GR, zonas
 from collections import Counter
-ZK = {'l': 'limhaven', 'u': 'umbrio', 'c': 'cienaga', 'n': 'necropolis'}
+ZK = {'l': 'limhaven', 'u': 'umbrio', 'c': 'cienaga', 'n': 'necropolis', 'd': 'desierto'}
 spots = []
 for (key, gx, gy, parts, elite, says) in GR.GROUPS:
     for _ in range(40):

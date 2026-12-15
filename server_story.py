@@ -260,6 +260,8 @@ class StoryMixin:
             out.update(self.ct_snap_me(p))
         if hasattr(self, 'hu_open'):
             out.update(self.hu_snap_me(p))
+        if hasattr(self, 'de'):
+            out.update(self.de_snap_me(p))
         out.update(self.dn_snap_me(p))
         # arenas de jefe cercanas: [clave, estado (0 niebla, 1 pelea, 2 vencido), ¿estoy dentro?]
         out['ja'] = [[k, self.j_arena_state(k), 1 if p.id in self.j_fight.get(k, {}).get('ps', ()) else 0]

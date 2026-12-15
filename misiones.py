@@ -16,6 +16,7 @@ Condiciones (cadenas), que evalúa el cliente:
   'casa:arena' tienes el solar de Arena Eterna (casas.py)
   'a2>=etapa'   etapa del Acto II, la historia de Odo y Garza (llama.STAGES)
   'a2==a|b'     la etapa es justo una de esas (para las ramas: 'martir' o 'huida')
+  'at:cancela'  cancela de un paso abierta (atajos.GATES)
   'me:clave'    una marca de la partida que manda el servidor ('me:a2o': Aldren te ha contado tu origen)
 Varias separadas por ' & ' tienen que cumplirse todas.
 """
@@ -205,6 +206,21 @@ QUESTS = [
              ('jd:reina', 'La reina de Aguaclara se llamaba Nerea. Se tragó el Resquicio del lago para que el Rey no se lo '
                           'sacara a su gente, y le mandó al agua que subiera. El agua le obedeció y ya no paró. Ahora ha '
                           'parado: la marea se ha quedado baja y el puerto se ha vaciado.'),
+         ]),
+    # ---------------------------------------------------------------- Acto III (desierto.py)
+    # III-a/b (2026-12-15): del Camino de los Peregrinos a las puertas de Arena Eterna
+    dict(k='oro', name='El precio del oro', kind='main', where='El Desierto de Ceniza Dorada', who='Sir Aldren',
+         start='me:a2o', done='jd:ramiro', goal='oro',
+         entries=[
+             ('me:a2o', 'Aldren dice que empiece por Ramiro, el que sigue encadenado en el Gran Coliseo. Que no le deje '
+                        'ganar. La carta del Pontífice hablaba de Arena Eterna: allí compran los santos de la Catedral. Por '
+                        'detrás de ella sale el Camino de los Peregrinos, que baja al desierto.'),
+             ('at:peregrinos', 'El camino del oro baja entre riscos hasta las dunas. La Iglesia tiene un fielato donde pesa '
+                               'lo que llevan los peregrinos y apunta lo que vende. Del Campeón pone: «El Hijo no se vende. '
+                               'Se alquila».'),
+             ('jd:zahir', 'En la Garganta había una tormenta con un jinete dentro: Zahir, que fue guía de caravanas. '
+                          'Llevaba treinta y cuatro años parando a todo el que pasaba para mirarle la cara. Al caer ha '
+                          'dejado de soplar el viento, y al fondo se ve la muralla de Arena Eterna.'),
          ]),
     # 2026-12-10: la casa va en Arena Eterna (Acto III; casas.py). El rumor saldrá cuando se llegue a la ciudad.
     dict(k='raices', name='Echar raíces', kind='side', where='Arena Eterna', who='Casiano, mayordomo del Patrono',

@@ -87,7 +87,8 @@ ZONES = [
     ]),
     # ---- mapa nuevo (2026-12-11, MAPA_NUEVO.md): la mitad este del anillo, de momento solo la forma (sin contenido)
     ('desierto', 'Desierto de Ceniza Dorada', [                 # Acto III: las dunas de Zahir y Arena Eterna
-        [(4200, 860, 60), (4360, 880, 80), (4540, 820, 96), (4700, 940, 80), (4620, 1120, 70), (4480, 1270, 120)],
+        [(4200, 860, 60), (4360, 880, 80), (4535, 848, 104), (4690, 925, 72), (4684, 992, 50), (4662, 1052, 25),
+         (4644, 1096, 25), (4590, 1185, 56), (4480, 1270, 120)],         # la Garganta del Simún (4655, 1075): el estrecho antes de la ciudad
         [(4480, 1270, 90), (4640, 1420, 70), (4780, 1560, 90)],                     # el Gran Coliseo
         [(4540, 820, 50), (4760, 700, 50), (4940, 640, 66)],                        # (opcional) las tumbas reales
     ]),
@@ -141,6 +142,9 @@ HOLES = [
     ('cienaga', 'El Cañaveral de los Herejes', [(1300, 1700, 24), (1340, 1650, 22)]),
     ('cienaga', 'El Cañaveral Grande', [(1450, 1660, 26), (1500, 1610, 30), (1560, 1580, 24)]),
     ('cienaga', 'El Cañaveral de los Zuecos', [(1540, 1440, 22), (1600, 1390, 24)]),
+    # El Desierto. La Muela de los Nómadas: un peñón en mitad de las dunas; los nómadas acampan a su sombra y ven venir a
+    # quien baja por el camino del oro (que lo rodea por el norte; por el sur queda la vaguada de los chacales)
+    ('desierto', 'La Muela de los Nómadas', [(4520, 884, 17), (4568, 878, 17)]),
     # La Necrópolis. Las Calles de los Panteones: una manzana larga de panteones de las familias ricas de Solmeria, con
     # su tapia, parte el cementerio en dos calles (la del norte, por el Osario, sube a la Catedral; la del sur, por la
     # Cripta de los Cantores, acaba en el Camino del Coro, LINKS)

@@ -71,6 +71,7 @@ assert not cl.es_mirla()                      # ya no queda nada: se abre su men
 leer('atalaya_brezo', '1'); leer('cabana_monteros', '1')
 leer('garita_diezmo', '1'); leer('choza_bruja', '1')          # II-c
 leer('explanada_sepulturero', '3'); leer('osario_lazaro', '1')          # II-d
+leer('fielato_oro', '2'); leer('caravana_enterrada', '3')          # III-a
 cl.es_cg_text('libro'); cl.es_cg_text('cartas'); cl.es_cg_text('carro')
 cl.es_cg_text('cuaderno'); cl.es_cg_text('granero')          # el castillo entero (2026-12-12)
 print('libros', cl.es_books())

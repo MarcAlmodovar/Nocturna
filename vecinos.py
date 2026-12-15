@@ -246,7 +246,9 @@ VECINOS = {
         dict(k='gladiador1', name='Bruto, gladiador', route=[(82, 82)], look=_look(S3, (130, 60, 40), (90, 70, 50), hair=(20, 18, 16),
              helm='yelmo', bw=1.25, shw=1.3),
              lines=['Tres años en esta escuela. Si gano diez combates, soy libre. Llevo nueve. El décimo es contra los Gemelos '
-                    'de Bronce.']),
+                    'de Bronce.',
+                    'Mi madre dice que viene a verme. Le he escrito que no. Que de Solmeria aquí no hay camino para una mujer de '
+                    'su edad. No sabe leer: me lo habrá leído el cura.']),
         dict(k='gladiador2', name='Kira, reciaria', route=[(90, 82)], look=_look(S2, (60, 100, 120), (70, 60, 50), hair=(150, 40, 30),
              braids=True, bw=1.05),
              lines=['Red y tridente. El que me ataca se enreda solo. Kesh, la Lanza Roja, no se enreda: es demasiado rápida. '
@@ -388,6 +390,7 @@ VIAJEROS = [
     # Casta es la madre del eco de la Garita del Diezmo (ecos.py, «Treinta y siete»): le faltaron tres velas y se llevaron
     # a su hija, Alondra. Desde entonces anda cada día hasta la garita a preguntar por ella.
     dict(k='casta', name='Casta, de los Palafitos', road=('palafitos', 'barca_varada'), at=0.3, wait=(40, 80), speed=38,
+         de_only=('alo', {0}),                # cuando vuelve Alondra se queda en casa ('casta_casa', desierto.py)
          look=_look(S2, (110, 96, 70), (80, 70, 56), hair=(60, 40, 30), robe=True, carry=True),
          amb=['Alondra... Alondra...', 'Cuarenta velas. Las he contado tres veces.'],
          lines=['¿Vienes de la Catedral? ¿Has visto a una niña de nueve años, con trenzas? Se llama Alondra. Canta regular. '
@@ -407,6 +410,18 @@ VIAJEROS = [
                 'refectorio.',
                 'Las barcas blancas no son cosa mía, ¿eh? Yo llevo velas. Solo velas. Y no bajo al sótano: el Hermano '
                 'Bastian no deja.']),
+    # =========================================================== Acto III, III-a: el Camino de los Peregrinos
+    # Bernarda, viuda de Solmeria: baja a Arena Eterna a ver a su hijo, que se vendió a la escuela de gladiadores para
+    # pagarle a ella el entierro del padre. Dejó los zapatos en el Fielato.
+    dict(k='bernarda', name='Bernarda, la peregrina', road=('catedral', 'arena_eterna'), at=0.4, wait=(20, 40), speed=36,
+         look=_look(S1, (120, 104, 84), (90, 78, 64), hair=(170, 166, 160), robe=True, kerchief=(200, 190, 170)),
+         amb=['Quema. Quema. No quema. Quema.', 'Un día de arena. Un día lo aguanta cualquiera.'],
+         lines=['¿Tú también has dejado los zapatos en el Fielato? A mí me pesaron la bolsa y dijeron que faltaba. Siempre '
+                'falta.',
+                'Bajo a ver a mi Bruto. Se vendió a la escuela de gladiadores para pagar el entierro de su padre. Si gana diez '
+                'combates, es libre. Me escribió que lleva nueve.',
+                'Dicen que en la Garganta hay una tormenta que no se va. Que dentro hay un hombre que te mira a la cara y, si '
+                'no eres quien busca, te suelta. Yo no soy nadie. Pasaré.']),
 ]
 
 for _v in VECINOS['brezal']:
@@ -762,4 +777,36 @@ VECINOS['recodo'] = [
                     'Ramiro, en el Gran Coliseo del desierto. Empieza por él. Y no le dejes ganar: lleva mil años sin '
                     'poder perder.',
                     'Ceniza y yo nos quedamos aquí. Alguien tiene que tener el fuego encendido para cuando vuelvas.']),
+]
+
+# =============================================================== Acto III, III-a: el Carro de los Santos (desierto.py)
+_ALONDRA = _look(S2, (222, 212, 184), (200, 188, 160), hair=(60, 40, 30), braids=True, scale=0.68)
+_CASTA = _look(S2, (110, 96, 70), (80, 70, 56), hair=(60, 40, 30), robe=True)
+VECINOS['carro_santos'] = [
+    # Alondra, la hija de Casta: salió andando de la cera con el sol del mediodía. Se queda con los dos que no pudieron
+    dict(k='alondra', name='Una niña con cera en el pelo', route=[('4', 0, 0)], de_only=('alo', {0}), wait=(0, 1), look=_ALONDRA,
+         lines=['¿Eres de los del carro? ...No. Ellos no miran a la cara.',
+                'Me dormí en la Catedral y me desperté aquí. Se me había caído la cara al suelo. Bueno: la de cera.',
+                'Los otros dos echaron a andar hacia el agua. Yo me quedo con estos, para que no estén solos.',
+                'Canto regular. Lo dijo un señor en una mesa y lo apuntó. Por eso me pusieron detrás, con los chicos.'],
+         amb=['(Tararea una canción y se para siempre en la misma nota.)']),
+    dict(k='eladio', name='Don Eladio, peregrino', route=[('4', 2, 1)], de_only=('alo', {0}), wait=(0, 1),
+         look=_look(S1, (150, 130, 100), (110, 96, 76), hair=(200, 196, 188), robe=True, sash=(120, 90, 60)),
+         lines=['Bajaba a Arena Eterna a comprar una bendición. En el Fielato me dejaron sin zapatos, y aquí me encontré a '
+                'esta niña tapándoles la cara a dos muertos con un pañuelo.',
+                'No me dice de quién es. Solo que su madre hacía velas y que le faltaban tres.',
+                'Le doy mi sombra. Es lo único que no me pesaron.']),
+]
+VECINOS['palafitos'] += [
+    dict(k='casta_casa', face='casta', name='Casta, de los Palafitos', route=[('4', 15, -1)], de_only=('alo', {1}), wait=(0, 1),
+         look=_CASTA,
+         lines=['Canta regular. ¿La oyes? Regular. No se lo digas a nadie: aquí cantamos todos fatal.',
+                'Cuarenta velas pagaba, cada luna nueva, por si me la devolvían. Y me la ha traído un señor sin zapatos.',
+                'El viejo Eladio duerme en casa. Le estoy haciendo unos zuecos. Grandes. Esos no los cuelgo del árbol.'],
+         amb=['♪ ...regular, regular... ♪']),
+    dict(k='alondra_casa', face='alondra', name='Alondra', route=[('4', 17, -2)], de_only=('alo', {1}), wait=(0, 1), look=_ALONDRA,
+         lines=['Mi madre me ha dado cuarenta abrazos. Dice que los ha contado. Yo conté treinta y siete.',
+                'A los del carro les hicimos una casa de piedras. Don Eladio puso la puerta mirando al agua.',
+                'Todavía me sale cera de las orejas.'],
+         amb=['(Canta. La canción entera, hasta el final.)']),
 ]

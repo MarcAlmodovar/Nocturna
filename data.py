@@ -68,6 +68,10 @@ VILLAGE_DECOR |= {D_VAT, D_MOLD}
 # la Ciudad hundida (II-g, hundida.py): el tejado de una casa de Aguaclara que asoma del agua
 D_ROOF = 73
 VILLAGE_DECOR |= {D_ROOF}
+# Acto III, el Desierto de Ceniza Dorada (III-a): un santo de cera derretido por el sol, las costillas (izquierda y derecha)
+# y la calavera del Devorador muerto, y las dunas pequeñas (esas se pisan)
+D_MELT, D_RIB_L, D_RIB_R, D_SKULL, D_DUNE = 74, 75, 76, 77, 78
+VILLAGE_DECOR |= {D_MELT, D_RIB_L, D_RIB_R, D_SKULL, D_DUNE}
 # vida de los elementos destructibles y en qué se convierten al romperse
 DECOR_HP = {D_TREE: 60, D_BIGTREE: 170, D_GIANTTREE: 400, D_LOG: 90, D_PINE: 55, D_SNOWPINE: 55, D_DEADTREE: 25, D_PALM: 45, D_CACTUS: 30, D_BOULDER: 110,
             D_CRYSTAL: 80, D_TOMB: 60, D_ICESPIKE: 45, D_OBSIDIAN: 130, D_TENT: 35, D_PILLAR: 200, D_STATUE: 200, D_BUSH: 4,
@@ -82,7 +86,7 @@ SOLID_DECOR = {D_TREE, D_PINE, D_DEADTREE, D_PALM, D_CACTUS, D_BOULDER, D_CRYSTA
                D_OBSIDIAN, D_TENT, D_PILLAR, D_STATUE, D_BIGTREE, D_SNOWPINE, D_GIANTTREE, D_LOG,
                D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_SIGN, D_ANVIL, D_MILLBASE, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS,
                D_BED, D_TABLE, D_HEARTH, D_SHELF, D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH,
-               D_BOAT, D_STAKE, D_WAX, D_CANDLES, D_ORGAN, D_BELL, D_VAT, D_MOLD, D_ROOF}
+               D_BOAT, D_STAKE, D_WAX, D_CANDLES, D_ORGAN, D_BELL, D_VAT, D_MOLD, D_ROOF, D_MELT, D_RIB_L, D_RIB_R, D_SKULL}
 
 # ---------------------------------------------------------------- biomas
 (B_OCEAN, B_BEACH, B_PLAINS, B_FOREST, B_SWAMP, B_DESERT, B_SNOW, B_VOLCANO, B_CRYSTAL, B_CURSED,
@@ -103,7 +107,7 @@ BIOMES = {
                   decor=[(D_REEDS, .10), (D_DEADTREE, .04), (D_MUSHROOM, .03), (D_GLOWSHROOM, .015), (D_TUFT, .05)]),
     B_DESERT: dict(name='Desierto de Ceniza Dorada', tier=2, ground=T_DESERT, weather='arena',
                    enemies={'escorpion': 3, 'gusano': 2, 'momia': 3, 'nomada': 2, 'sacerdote_sol': 1, 'danzarin': 2, 'acechador': 1},
-                   decor=[(D_CACTUS, .025), (D_ROCK, .03), (D_BONES, .015), (D_BOULDER, .008), (D_PALM, .004)]),
+                   decor=[(D_CACTUS, .025), (D_ROCK, .03), (D_BONES, .015), (D_BOULDER, .008), (D_PALM, .004), (D_DUNE, .012)]),
     B_SNOW: dict(name='Cumbres Gélidas', tier=2, ground=T_SNOW, weather='nieve',
                  enemies={'lobo_escarcha': 4, 'yeti': 2, 'mago_hielo': 2, 'totem_hielo': 1, 'espiritu_nieve': 2, 'guardia_norte': 2, 'ballestero': 1},
                  decor=[(D_SNOWPINE, .05), (D_ICESPIKE, .012), (D_ROCK, .02), (D_BOULDER, .006)]),

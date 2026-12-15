@@ -144,6 +144,10 @@ DISENO = {
     'ines': _c('a', 14, hair='Melena corta', mexp=46, eshape='Redondos', esize=70, freck=20),
     'junco': _c('h', 28, face='Alargada', hair='Dos trenzas', mexp=56, tat='Líneas en la barbilla', tcol=(40, 80, 60)),
     # II-c: los del camino de los Palafitos a la Ciudad hundida
+    # --- Acto III: el Camino de los Peregrinos (desierto.py)
+    'alondra': _c('a', 9, hair='Dos trenzas', mexp=48, eyes=(110, 90, 60), eshape='Redondos', bags=40),     # los ojos de Casta
+    'eladio': _c('h', 72, face='Alargada', hair='Coronilla calva', beard='Barba completa', eshape='Caídos', mexp=60, nose='Romana'),
+    'bernarda': _c('m', 60, face='Redonda', hair='Moño alto', eshape='Caídos', mexp=52, cheek=60, nose='Ancha'),
     'casta': _c('m', 38, face='Alargada', hair='Moño alto', eshape='Caídos', mexp=36, bags=85, cheek=30, eyes=(110, 90, 60)),
     'cirilo': _c('h', 50, face='Redonda', hair='Coronilla calva', mexp=62, eshape='Redondos', cheek=70, hgray=40,
                  nose='Ancha'),
@@ -214,7 +218,7 @@ DISENO = {
 # los que salen en la historia con otra clave o con otro nombre
 ALIAS = {'liebre_celda': 'liebre', 'nico_celda': 'nico',
          # II-f: Odo y Garza en otros sitios (el Atrio, los Descendientes, los Palafitos)
-         'odo_atrio': 'odo', 'odo_martir': 'odo', 'odo_desc': 'odo', 'garza_casa': 'garza'}
+         'odo_atrio': 'odo', 'odo_martir': 'odo', 'odo_desc': 'odo', 'garza_casa': 'garza', 'casta_casa': 'casta', 'alondra_casa': 'alondra'}
 # quién lleva qué en la cabeza (y su ropa) cuando no viene de vecinos.py
 _JEFES_ROPA = {'ulric', 'gaspar', 'corvina', 'abdon', 'senen', 'osric', 'bastian', 'ilse', 'reina'}
 BESTIAS = ('bestia', 'lisandro', 'ciervo')

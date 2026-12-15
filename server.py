@@ -26,6 +26,7 @@ from server_puestos import PuestosMixin
 from server_llama import LlamaMixin
 from server_sanguijuela import SanguijuelaMixin
 from server_osric import OsricMixin
+from server_desierto import DesiertoMixin
 from server_bastian import BastianMixin
 from server_ilse import IlseMixin
 from server_reina import ReinaMixin
@@ -249,7 +250,7 @@ class Ent:
 # =================================================================== mundo
 class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin, MagiaMixin, ArmasMixin, PrologoMixin, CasasMixin, MolinoMixin, CastilloMixin,
             PerreraMixin, DonesMixin, PlantasMixin, FaunaMixin, CaminosMixin, PuestosMixin, LlamaMixin,
-            SanguijuelaMixin, OsricMixin, BastianMixin, IlseMixin, ReinaMixin, CatedralMixin, HundidaMixin, AtajosMixin):
+            SanguijuelaMixin, OsricMixin, BastianMixin, IlseMixin, ReinaMixin, CatedralMixin, HundidaMixin, AtajosMixin, DesiertoMixin):
     def __init__(self, gm, mode, speed, players, hub=False):
         self.gm = gm
         self.mode = mode
@@ -1222,7 +1223,7 @@ class World(FinalsMixin, ExtMixin, DungeonMixin, DMixin, StoryMixin, JefesMixin,
 
     def do_action(self, p, a):
         if self.story and (self.pr_action(p, a) or self.mg_action(p, a) or self.ar_action(p, a) or self.ca_action(p, a) or
-                           self.mol_action(p, a) or self.a2_action(p, a) or self.j_action(p, a)):
+                           self.mol_action(p, a) or self.a2_action(p, a) or self.de_action(p, a) or self.j_action(p, a)):
             return
         if self.story and a in ('roll', 'f'):
             self.pr_note(p, a)
@@ -4847,6 +4848,7 @@ class Server:
         self.world.pe_init(sv.get('perrera'))
         self.world.ct_init(sv.get('catedral'))  # las rejas de la Catedral (catedral.py)
         self.world.hu_init(sv.get('hundida'))   # la marea y los atajos de la Ciudad hundida (hundida.py)
+        self.world.de_init(sv.get('desierto'))   # Acto III: lo que has contado en el Desierto (desierto.py)
         self.world.at_init(sv.get('atajos'))     # las cancelas de los pasos (atajos.py)
         self.world.pu_load(sv)                  # los muertos siguen muertos (server_puestos)
         import os

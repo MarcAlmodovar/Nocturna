@@ -41,6 +41,7 @@ from client_caras import CarasUI  # noqa: E402
 from client_llama import LlamaUI  # noqa: E402
 from client_sanguijuela import SanguijuelaUI  # noqa: E402
 from client_osric import OsricUI  # noqa: E402
+from client_desierto import DesiertoUI  # noqa: E402
 from client_bastian import BastianUI  # noqa: E402
 from client_reina import ReinaUI  # noqa: E402
 from client_ilse import IlseUI  # noqa: E402
@@ -281,7 +282,7 @@ class View:
 class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI,
                  VecinosUI, HogarUI, MuerteUI, MolinoUI, CastilloUI, AtajosUI, EbanoUI, MisionesUI,
                  PerreraUI, DonesUI, SitiosUI, EcosUI, EscritosUI, CarasUI, LlamaUI,
-                 SanguijuelaUI, OsricUI, BastianUI, IlseUI, ReinaUI, CatedralUI, HundidaUI):
+                 SanguijuelaUI, OsricUI, BastianUI, IlseUI, ReinaUI, CatedralUI, HundidaUI, DesiertoUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -1312,6 +1313,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.ct_pev(pe)
         elif k == 'hu':
             self.hu_pev(pe)
+        elif k == 'de':
+            self.de_pev(pe)                       # Acto III: Alondra, Hamid (client_desierto.py)
         elif k == 'don':
             self.dn_pev(pe)
         elif k == 'grace':

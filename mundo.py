@@ -22,7 +22,7 @@ import plantas as _plantas
 HWORLD = WORLD + _plantas.BAND     # debajo del mundo, la franja de las plantas (interiores: plantas.py)
 NGC_H = HWORLD // GCH
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 34
+VERSION = 35
 # Las posiciones del diseño se escribieron para un mundo de 9216 casillas: los lugares y los sitios «sueltos» se escalan
 # (SC); lo que va pegado a otro sitio se escribe relativo a él (at=(ancla, dx, dy)) y no se escala.
 OLD_WORLD = 9216
@@ -187,6 +187,10 @@ EXTRA_GRACES = [
     # II-d (2026-12-11): donde se acaba el agua, antes de las Puertas de la Necrópolis. Las barcas blancas dejan aquí a los
     # niños, que siguen a pie; los de los Palafitos encienden velas en la barca varada (sitios.py 'barca_varada').
     ('barca_varada', 0, 4, 'La Barca Varada'),
+    # III-a (2026-12-15), el Desierto: la palmera donde se sientan los peregrinos al salir de los riscos, la última sombra
+    # antes de las dunas; y la Caravana Enterrada, al abrigo de los carros, antes de la Garganta del Simún
+    (None, 4262, 878, 'La Última Sombra'),
+    ('caravana_enterrada', 0, 5, 'La Caravana Enterrada'),
 ]
 
 # caminos entre lugares (se trazan con curvas suaves): (a, b) o (a, b, opciones)
@@ -216,7 +220,7 @@ ROADS = [
     # mapa nuevo (2026-12-11): la mitad este del anillo, en el orden de los actos (MAPA_NUEVO.md)
     # (cada uno por dentro de sus zonas y de su paso: zonas.py)
     ('catedral', 'arena_eterna', dict(path=[(3706, 768), (3760, 768), (3880, 780), (4040, 810), (4200, 860), (4360, 880), (4540, 830),
-                                            (4690, 950), (4620, 1120)])),     # el Camino de los Peregrinos
+                                            (4670, 920), (4690, 1000), (4655, 1075), (4615, 1150)])),     # el Camino de los Peregrinos
     ('arena_eterna', 'coliseo', dict(path=[(4640, 1420)])),
     ('coliseo', 'fragua', dict(path=[(4800, 1660), (4840, 1720), (4880, 1880), (4900, 2040), (4890, 2180)])),  # las caravanas
     ('fragua', 'forja', dict(path=[(4930, 2500)])),
@@ -254,6 +258,8 @@ RANGES = [
     ([(620, 2060), (1220, 2160), (1840, 2300), (2360, 2140)], 120, 2.5),     # el Espinazo, entre la Ciénaga y el Umbrío
     ([(3950, 280), (4170, 880), (3960, 1500)], 130, 3.1),                   # la sierra de la Necrópolis
     ([(4560, 1760), (4860, 1900), (5180, 1820)], 130, 2.3),                 # las Lomas de Ceniza (desierto y volcán)
+    # III-a: la Gran Duna, que el camino sube por los escalones de piedra del camino viejo: desde arriba se ve el Simún
+    ([(4600, 800), (4645, 890)], 70, 2.0),
     ([(4700, 4980), (5080, 5220), (5480, 5120)], 160, 2.8),                 # los Riscos de Cristal, al sur del Cristal
     ([(820, 3700), (1180, 3900), (1350, 4250)], 90, 1.8),                   # los Cerros del Umbrío, al oeste de Brezal
     # paso 2 del mapa nuevo (Limhaven y el Umbrío): la subida del camino real a las Lomas del Brezo, donde está la Atalaya

@@ -242,7 +242,7 @@ class VecinosUI:
         text = lines[i]
         n['hold'] = line_time(text) + 2.0
         n['bub'] = None
-        self.vc_dlg = {'n': n, 'text': text, 't': 0.0, 'dur': line_time(text) + 1.5, 'opt': self.a2_vc_option(n) or self.mol_vc_option(n) or self.eb_vc_option(n) or self.ca_vc_option(n)}
+        self.vc_dlg = {'n': n, 'text': text, 't': 0.0, 'dur': line_time(text) + 1.5, 'opt': self.a2_vc_option(n) or self.de_vc_option(n) or self.mol_vc_option(n) or self.eb_vc_option(n) or self.ca_vc_option(n)}
         if self.vc_dlg['opt']:
             self.vc_dlg['dur'] += 4.0
         self.sfx.play('ui', 0.4)

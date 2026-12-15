@@ -47,4 +47,7 @@ LIBROS = {
     # II-d
     'fosas': ('explanada_sepulturero', '3', 'El libro de las fosas'),
     'orden': ('osario_lazaro', '1', 'La orden del Hermano Lázaro'),
+    # III-a, el Desierto
+    'fielato': ('fielato_oro', '2', 'El libro del fielato'),
+    'bitacora': ('caravana_enterrada', '3', 'La bitácora de Zahir'),
 }

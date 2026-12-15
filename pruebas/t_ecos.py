@@ -36,7 +36,7 @@ import ecos as EC
 from worldgen import blocked
 alls = cl.ec_all()
 print('ecos', sorted(alls))
-assert len(alls) == len(EC.ECOS) == 10          # los 6 del Acto I, los 3 de la Ciénaga (II-c) y la cripta (II-d)
+assert len(alls) == len(EC.ECOS) == 13          # los 6 del Acto I, los 3 de la Ciénaga (II-c), la cripta (II-d) y los 3 del Desierto (III-a)
 for k, e in alls.items():
     x, y = e['pos']
     w.tp(p, x, y + 30)

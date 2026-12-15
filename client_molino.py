@@ -55,6 +55,8 @@ class MolinoUI:
     def vc_shown(self, n):
         if n.get('after_pro') and self.pr_stage() != 'hecho':
             return False                # Aldren: en el prólogo lo dibuja client_prologo
+        if n.get('de_only') and self.de_st(n['de_only'][0]) not in n['de_only'][1]:
+            return False                # Acto III: Alondra y Casta, según lo que has hecho (desierto.py)
         b = self.vc_beat()
         if n.get('only') is not None and b not in n['only']:
             return False

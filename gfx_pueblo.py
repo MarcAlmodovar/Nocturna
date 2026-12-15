@@ -5,7 +5,7 @@ import pygame
 from data import (D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_BENCH, D_SIGN,
                   D_ANVIL, D_HERBS, D_CROPS, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS, D_BED, D_TABLE, D_HEARTH, D_SHELF,
                   D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH, D_BOAT, D_STAKE, D_WAX, D_CANDLES, D_ORGAN, D_BELL,
-                  D_VAT, D_MOLD, D_ROOF)
+                  D_VAT, D_MOLD, D_ROOF, D_MELT, D_RIB_L, D_RIB_R, D_SKULL, D_DUNE)
 import math
 import random
 from gfx import shade
@@ -32,7 +32,8 @@ def prop(d, r, v):
          D_CROPS: _crops, D_FOUNTAIN: _fountain, D_DUMMY: _dummy, D_RACK: _rack, D_JARS: _jars,
          D_BED: _bed, D_TABLE: _table, D_HEARTH: _hearth, D_SHELF: _shelf, D_PEDESTAL: _pedestal, D_ALTAR: _altar,
          D_PORTCULLIS: _portcullis, D_GALLOWS: _gallows, D_LEVER: _lever, D_BARS: _bars, D_PERCH: _perch,
-         D_BOAT: _boat, D_STAKE: _stake, D_WAX: _wax, D_CANDLES: _candles, D_ORGAN: _organ, D_BELL: _bell, D_VAT: _vat, D_MOLD: _mold, D_ROOF: _roof}[d]
+         D_BOAT: _boat, D_STAKE: _stake, D_WAX: _wax, D_CANDLES: _candles, D_ORGAN: _organ, D_BELL: _bell, D_VAT: _vat, D_MOLD: _mold, D_ROOF: _roof,
+         D_MELT: _melt, D_RIB_L: _rib_l, D_RIB_R: _rib_r, D_SKULL: _skull, D_DUNE: _dune}[d]
     return f(r, v)
 
 
@@ -902,4 +903,123 @@ def _roof(r, v):
         pygame.draw.rect(s, (90, 84, 76), (cx, top - 10, 8, 3))
     for k in range(3):                                                                 # el agua en el alero
         pygame.draw.arc(s, (150, 190, 200, 160), (ax - 34 + k * 22, ay - 9, 24, 9), 3.4, 6.0, 1)
+    return ([(s, False)], ax, ay)
+
+
+# ---------------------------------------------------------------- Acto III: el Desierto de Ceniza Dorada
+BONE = (222, 208, 176)
+
+
+def _melt(r, v):
+    """Un santo de cera que se quedó al sol (el Carro de los Santos, sitios.py): un charco grande, los hombros y la cabeza
+    hundidos, y la vela doblada. Algunos (v) están huecos: lo que había dentro se levantó y se fue."""
+    W_, H_ = 60, 54
+    ax, ay = 30, 42
+    s = _surf(W_, H_)
+    rr = random.Random(v * 17 + 3)
+    pygame.draw.ellipse(s, shade(WAX, 0.72), (ax - 27, ay - 9, 54, 18))
+    pygame.draw.ellipse(s, shade(WAX, 0.9), (ax - 25, ay - 10, 50, 16))
+    for _ in range(5):
+        x, y = ax + rr.randint(-24, 20), ay + rr.randint(-5, 5)
+        pygame.draw.ellipse(s, shade(WAX, 0.96), (x, y, rr.randint(6, 12), 4))
+    body = [(ax - 13, ay - 3), (ax - 10, ay - 15), (ax - 4, ay - 21), (ax + 6, ay - 19), (ax + 12, ay - 9), (ax + 14, ay - 2)]
+    pygame.draw.polygon(s, WAX, body)
+    pygame.draw.polygon(s, shade(WAX, 0.8), [(ax + 2, ay - 19), (ax + 6, ay - 19), (ax + 12, ay - 9), (ax + 14, ay - 2), (ax + 4, ay - 2)])
+    if v % 2:                                                      # hueco: la forma de quien estaba dentro
+        pygame.draw.ellipse(s, (78, 54, 42), (ax - 7, ay - 17, 13, 12))
+        pygame.draw.ellipse(s, (112, 82, 60), (ax - 5, ay - 12, 9, 6))
+    else:                                                          # la cabeza, caída sobre el pecho
+        pygame.draw.circle(s, WAX, (ax - 3, ay - 24), 7)
+        pygame.draw.circle(s, shade(WAX, 0.8), (ax - 1, ay - 22), 5)
+        pygame.draw.line(s, shade(WAX, 0.5), (ax - 6, ay - 22), (ax - 3, ay - 21), 1)
+        pygame.draw.line(s, shade(WAX, 0.86), (ax - 8, ay - 22), (ax - 9, ay - 12), 2)
+    pygame.draw.lines(s, (246, 240, 222), False, [(ax + 9, ay - 12), (ax + 13, ay - 18), (ax + 19, ay - 17), (ax + 21, ay - 12)], 3)
+    return ([(s, False)], ax, ay)
+
+
+def _rib(r, v, sgn):
+    """Una costilla del Devorador muerto (el Costillar): sale de la arena y se curva hacia dentro, más alta que un carro."""
+    W_, H_ = 84, 132
+    ax, ay = (16 if sgn > 0 else W_ - 16), 122
+    s = _surf(W_, H_)
+    rr = random.Random(v * 11 + 2)
+    h = 104 + rr.randint(-12, 8)
+    if v % 4 == 3:
+        h = int(h * 0.55)                                          # partida
+    pts = []
+    for i in range(13):
+        t = i / 12
+        x = ax + sgn * (-9 * math.sin(t * math.pi) + 58 * t ** 2.6)
+        pts.append((x, ay - h * math.sin(t * math.pi / 2 * 0.98)))
+    if v % 4 == 3:
+        pts = pts[:8]
+    _shadow(s, ax + sgn * 6, ay, 34, 9)
+    for i in range(len(pts) - 1):
+        w = max(2, int(10 - 7 * i / 12))
+        pygame.draw.line(s, shade(BONE, 0.62), (pts[i][0] + 1, pts[i][1] + 1), (pts[i + 1][0] + 1, pts[i + 1][1] + 1), w + 2)
+    for i in range(len(pts) - 1):
+        w = max(2, int(10 - 7 * i / 12))
+        pygame.draw.line(s, shade(BONE, 0.94), pts[i], pts[i + 1], w)
+        pygame.draw.circle(s, shade(BONE, 0.94), (int(pts[i][0]), int(pts[i][1])), w // 2)
+        pygame.draw.line(s, shade(BONE, 1.12), (pts[i][0] - 2, pts[i][1]), (pts[i + 1][0] - 2, pts[i + 1][1]), max(1, w // 4))
+    for i in range(3):                                             # grietas
+        j = rr.randint(1, max(2, len(pts) - 4))
+        x, y = pts[j]
+        pygame.draw.line(s, shade(BONE, 0.5), (x - 3, y), (x + 2, y + rr.randint(2, 6)), 1)
+    pygame.draw.ellipse(s, (172, 142, 96), (ax - 14, ay - 6, 28, 10))          # la arena amontonada al pie
+    pygame.draw.ellipse(s, (194, 164, 112), (ax - 12, ay - 7, 22, 6))
+    return ([(s, False)], ax, ay)
+
+
+def _rib_l(r, v):
+    return _rib(r, v, 1)
+
+
+def _rib_r(r, v):
+    return _rib(r, v, -1)
+
+
+def _skull(r, v):
+    """La calavera del Devorador: una boca redonda de dientes en corro, medio enterrada; cabe una persona de pie."""
+    W_, H_ = 118, 96
+    ax, ay = 59, 84
+    s = _surf(W_, H_)
+    rr = random.Random(v * 5 + 9)
+    _shadow(s, ax + 4, ay, 104, 18)
+    pygame.draw.ellipse(s, shade(BONE, 0.7), (ax - 50, ay - 78, 100, 88))
+    pygame.draw.ellipse(s, shade(BONE, 0.95), (ax - 50, ay - 80, 94, 82))
+    pygame.draw.ellipse(s, shade(BONE, 1.08), (ax - 40, ay - 76, 60, 30))
+    pygame.draw.ellipse(s, shade(BONE, 0.6), (ax - 34, ay - 58, 66, 58))
+    pygame.draw.ellipse(s, (34, 24, 20), (ax - 29, ay - 53, 56, 50))
+    for i in range(13):                                            # los dientes, hacia dentro
+        a = math.pi + i / 12 * math.pi
+        x0, y0 = ax - 1 + math.cos(a) * 31, ay - 28 + math.sin(a) * 28
+        L = 0.62 + rr.random() * 0.14
+        x1, y1 = ax - 1 + math.cos(a) * 31 * L, ay - 28 + math.sin(a) * 28 * L
+        nx, ny = -math.sin(a) * 4, math.cos(a) * 4
+        pygame.draw.polygon(s, shade(BONE, 1.1), [(x0 - nx, y0 - ny), (x0 + nx, y0 + ny), (x1, y1)])
+    for sx in (-38, 34):                                           # las cuencas, ciegas
+        pygame.draw.ellipse(s, (58, 44, 34), (ax + sx - 5, ay - 62, 10, 8))
+    pygame.draw.line(s, shade(BONE, 0.55), (ax + 6, ay - 79), (ax + 16, ay - 60), 2)
+    pygame.draw.ellipse(s, (172, 142, 96), (ax - 56, ay - 12, 112, 20))
+    pygame.draw.ellipse(s, (194, 164, 112), (ax - 50, ay - 13, 96, 12))
+    return ([(s, False)], ax, ay)
+
+
+def _dune(r, v):
+    """Una duna pequeña: la cresta clara, la cara de sombra y las ondas que deja el viento. Se pisa."""
+    W_, H_ = 92, 34
+    ax, ay = 46, 26
+    s = _surf(W_, H_)
+    rr = random.Random(v * 23 + 1)
+    w, h = 34 + rr.randint(0, 9), 12 + rr.randint(0, 6)
+    flip = -1 if v % 2 else 1
+    crest = [(ax + flip * (-w + 2 * w * i / 10), ay - h * math.sin(i / 10 * math.pi) ** 1.3 * (0.7 + 0.3 * i / 10)) for i in range(11)]
+    pygame.draw.polygon(s, (196, 160, 104, 120), crest + [(ax + flip * w * 0.8, ay + 4), (ax - flip * w * 0.8, ay + 5)])
+    pygame.draw.polygon(s, (112, 84, 56, 96), crest[5:] + [(ax + flip * w * 0.7, ay + 3), (ax + flip * w * 0.2, ay + 2)])
+    pygame.draw.lines(s, (232, 200, 142, 150), False, crest[1:9], 2)
+    for k in range(3):
+        y = ay - 1 - k * 3
+        x = ax - flip * (w * 0.55 - k * 5)
+        pygame.draw.arc(s, (150, 118, 78, 120), (min(x, x + flip * 22), y - 2, 22, 5), 0.3, 2.8, 1)
     return ([(s, False)], ax, ay)

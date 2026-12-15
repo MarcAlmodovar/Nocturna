@@ -72,7 +72,7 @@ El esquema está en `docs/mapa_nuevo_propuesta.png`.
 | **Bosque Umbrío** | I | Linde (Ciervo) → bosque → **Perrera Real** (Lisandro) → Paso del Espinazo (cancela de Odo) | Aldea de los Descendientes, **Ruinas de los Primeros**, árbol hueco |
 | **Ciénaga Podrida** | II | Palafitos → Embarcadero (Sanguijuelas) → Barca Varada → Puertas (Osric) | **Ciudad hundida** (Reina Ahogada), Islote, Choza de la Bruja |
 | **Necrópolis** | II | Necrópolis → **Catedral** (Bastian, laboratorio, Ilse) | Criptas, Osario, Cripta de los Cantores |
-| **Desierto de Ceniza Dorada** | III | Dunas (Zahir) → **Arena Eterna**, la gran ciudad, con barrios, tu casa y el **Gran Coliseo** (Gemelos, Kesh, Ramiro) | **Mercado negro**, tumbas reales |
+| **Desierto de Ceniza Dorada** | III | Puerta de los Peregrinos → Fielato → la Muela (se rodea por los dos lados) → la Gran Duna → la Garganta (Zahir) → **Arena Eterna**, la gran ciudad, con barrios, tu casa y el **Gran Coliseo** (Gemelos, Kesh, Ramiro) | Pozo del Patrono, Costillar, Carro de los Santos, Caravana Enterrada, **mercado negro**, tumbas reales |
 | **Fauces del Volcán** | III | Fragua de los Juramentos → Forja (Bruna) | **Minas** (Gorm), dragón dormido |
 | **Cumbres Gélidas** | IV | Bastión del Norte → Ciudadela del Invierno (Halvard) | **Lago helado** (Coloso), campamento del Alba Rota |
 | **Bosque Cristalino** | IV | **Torre de las Mil Lentes** (Sibila, Elías) | Observatorio, espejos |

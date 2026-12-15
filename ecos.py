@@ -202,4 +202,65 @@ ECOS = {
                dict(d=5.0, mv={'bastian': ('1', 0, 6), 'p1': ('1', -1, 6), 'p2': ('1', 1, 6)},
                     say=('', 'El coro de la Catedral tuvo maestro nuevo esa misma semana: un monje joven que se llamaba '
                              'Odo.'))]),
+    # =============================================================================== Acto III, III-a: el Desierto
+    # ------------------------------------------------------------------------------- el Fielato del Oro
+    'fielato': dict(site='fielato_oro', name='Lo que pesa un anillo', at=('1', 0, 2),
+        actors={'escriba': dict(look=_look(S1, (226, 218, 198), (200, 194, 176), robe=True, helm='capucha',
+                                           head=(186, 46, 40)), at=('1', 2, 0), face=L),
+                'viudo': dict(look=_look(S2, (120, 104, 84), (90, 78, 64), hair=(120, 110, 100)), at=('1', -5, 0), face=R),
+                'hijo': dict(look=_look(S2, (130, 110, 80), (90, 76, 60), hair=(80, 60, 44), scale=0.68), at=('1', -6, 0),
+                             face=R)},
+        beats=[dict(d=4.0, mv={'viudo': ('1', -1, 0), 'hijo': ('1', -2, 0)},
+                    say=('El escriba', 'Una libra por cabeza. Dos cabezas, dos libras.')),
+               dict(d=4.4, say=('Un peregrino', 'Es por mi mujer, hermano. Murió sin bendecir. Llevo todo lo que hay en casa.')),
+               dict(d=3.4, fx='tiza', say=('El escriba', 'Falta.')),
+               dict(d=3.8, say=('Un peregrino', '(Se saca el anillo. Tarda.) ¿Y ahora?')),
+               dict(d=3.4, fx='tiza', say=('El escriba', 'Falta el de ella.')),
+               dict(d=4.2, face={'hijo': 'viudo'}, say=('Un niño', 'Papá, el sonajero. El mío. Es de plata.')),
+               dict(d=3.6, fx='tiza', face={'escriba': 'hijo'}, say=('El escriba', 'Justo. Que la Llama os guarde. Los zapatos, '
+                                                                                'ahí.')),
+               dict(d=4.6, mv={'viudo': ('1', 8, 0), 'hijo': ('1', 7, 0)},
+                    say=('', 'La bendición la daba el Padre Benigno en la puerta del templo. Tardaba lo que se tarda en decirla.'))]),
+    # ------------------------------------------------------------------------------- el Carro de los Santos
+    # «Si cantan, no escuchar»: el carretero paró porque Alondra cantaba (desierto.py)
+    'santos': dict(site='carro_santos', name='Si cantan, no escuchar', at=('c', 0, 3),
+        actors={'carretero': dict(look=_look(S3, (120, 96, 70), (84, 70, 56), hair=(90, 70, 50), helm='capucha',
+                                             head=(150, 120, 80)), at=('c', -3, 1), face=R),
+                'alondra': dict(look=_look(S2, (222, 212, 184), (200, 188, 160), hair=(60, 40, 30), braids=True, scale=0.68),
+                                at=('c', 2, 0), face=D, hidden=True)},
+        beats=[dict(d=4.2, say=('El carretero', 'De noche, me dijeron. De noche, y sin parar. Ya falta poco, ya falta poco.')),
+               dict(d=3.6, say=('', '(Bajo la lona, una voz de niña empieza a cantar.)')),
+               dict(d=4.6, mv={'carretero': ('c', -1, 1)}, face={'carretero': R},
+                    say=('El carretero', 'No. No escucho. Me lo pusieron con tiza... Esa me la cantaba mi madre.')),
+               dict(d=4.4, say=('El carretero', 'La primera parte, nada más. La oigo entera y sigo.')),
+               dict(d=3.6, fx='almas', say=('', 'La oyó entera. Cuando acabó, el sol estaba arriba.')),
+               dict(d=4.2, show=['alondra'], fx='humo', face={'alondra': 'carretero'},
+                    say=('Una niña', '¿Te sabes la segunda? A mí siempre se me olvida.')),
+               dict(d=4.4, mv={'carretero': ('c', -9, -2)},
+                    say=('', 'El carretero echó a correr. Dicen que todavía la va tarareando, por ahí, entre las dunas.'))]),
+    # ------------------------------------------------------------------------------- la Caravana Enterrada
+    # hace treinta y cuatro años: Zahir encuentra a su hijo en la jaula que él mismo lleva (server_zahir.py, desierto.py)
+    'caravana': dict(site='caravana_enterrada', name='La canción de mi casa', at=('1', -3, 1),
+        actors={'zahir': dict(look=_look(S4, (60, 90, 140), (180, 160, 120), helm='capucha', head=(60, 90, 140),
+                                         sash=(200, 170, 80), cape=(50, 76, 120)), at=('1', -8, 2), face=R),
+                'hamid': dict(look=_look(S4, (170, 150, 120), (120, 100, 80), hair=(20, 18, 16), scale=0.76), at=('1', 0, 0),
+                              face=L),
+                'g1': dict(look=_look(S2, (30, 28, 34), (40, 38, 44), sash=(200, 168, 70)), at=('1', -11, 5), face=R, hidden=True),
+                'g2': dict(look=_look(S3, (30, 28, 34), (40, 38, 44), sash=(200, 168, 70)), at=('1', -11, 3), face=R, hidden=True)},
+        beats=[dict(d=3.8, say=('', '(En el carro de barrotes, alguien silba. Tres notas, y otra vez.)')),
+               dict(d=4.6, mv={'zahir': ('1', -2, 1)}, say=('Zahir', '¿Quién silba ahí? Esa canción es de mi casa. ¿Quién te la ha '
+                                                                   'enseñado?')),
+               dict(d=3.0, face={'hamid': 'zahir'}, say=('Hamid', '...Tú.')),
+               dict(d=4.4, say=('Hamid', 'Vinieron a cobrar lo tuyo. Madre no tenía. Creía que sabías que era yo, y que no podías '
+                                         'mirar.')),
+               dict(d=3.6, fx='humo', mv={'zahir': ('1', -1, 0)}, say=('Zahir', '(La cerradura salta de un sablazo.)')),
+               dict(d=4.0, show=['g1', 'g2'], mv={'g1': ('1', -5, 3), 'g2': ('1', -5, 1)},
+                    say=('Un hombre del Gremio', '¡Guía! ¡La carga no se toca!')),
+               dict(d=4.2, face={'zahir': 'hamid'}, say=('Zahir', 'Corre a los huesos, Hamid. Al Costillar. Y no mires atrás.')),
+               dict(d=3.4, mv={'hamid': ('1', 4, -7)}, face={'zahir': 'g1'}, say=('', '(Hamid corre. Los otros once, detrás.)')),
+               dict(d=4.8, fx='almas', mv={'zahir': ('2', 1, 0)},
+                    say=('Zahir', 'Aquí dentro hay algo que cumple lo que se le pide, ¿no? Pues que sople. Que no pase nadie. '
+                                  '¡Que no pase nadie!')),
+               dict(d=4.8, fx='humo', hide=['g1', 'g2', 'zahir'],
+                    say=('', 'No ha vuelto a pasar nadie. Ni siquiera el que él esperaba.'))]),
 }

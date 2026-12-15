@@ -39,7 +39,7 @@ from data import TILE
 P = mundo.plan()
 sts = {st['k']: st for st in P.sites if st['k'] in SI.SITES}
 print('sitios', len(sts))
-assert len(sts) == len(SI.SITES) == 20          # los 10 del Acto I, el embarcadero (II-b), 5 de la Ciénaga (II-c) y 4 de II-d
+assert len(sts) == len(SI.SITES) == 26          # los 10 del Acto I, el embarcadero (II-b), 5 de la Ciénaga (II-c), 4 de II-d y 6 del Desierto (III-a)
 import planos as _pl
 for k in SI.LOOKS:
     for c in SI.LOOKS[k]:

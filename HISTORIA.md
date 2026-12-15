@@ -177,6 +177,19 @@ La lista completa de jefes obligatorios por acto está en la sección 4.2.
    - **Bruna, la Forjadora de Juramentos**, que forja las cadenas de los Hijos.
    - **Ramiro, el Campeón Eterno**, final del torneo.
    - Descubres que existe **el Concilio**.
+   - **Canon del desierto (2026-12-15, `desierto.py`):**
+     - La Catedral **vende sus santos** a Arena Eterna y **alquila a Ramiro**. En el libro del Fielato pone: «El Hijo no se
+       vende. Se alquila». El último encargo es una santa de doce años para el palco del Patrono.
+     - **Alondra**, la hija de Casta, la que «canta regular», iba en un carro de santos. El sol derritió la cera y tres de
+       los cinco se levantaron. La cuida **Don Eladio**, un peregrino al que el Fielato dejó sin zapatos.
+     - **Zahir** era el mejor guía de caravanas. Hace treinta y cuatro años llevaba un encargo del Patrono: doce niños para
+       la escuela de gladiadores y un cofre sellado del Gremio con un Resquicio. Al cuarto día oyó a uno de los niños silbar
+       la canción de su casa: era su hijo **Hamid**, de catorce años, cobrado por la deuda de Zahir. Rompió la jaula, le
+       mandó correr al Costillar («no mires») y abrió el cofre pidiéndole al viento que no pasara nadie.
+     - Desde entonces es **el Simún**: para a todo el que cruza la Garganta y le mira la cara, buscando a un niño.
+     - **Hamid** es hoy el caravanero de Arena Eterna. Tiene cuarenta y ocho años. Una vez Zahir lo tuvo delante y pasó de
+       largo.
+     - **Los Reyes del Sol** gobernaron el desierto antes que el Patrono. Su puerta está sellada (III-f).
 5. **Acto IV — Hijos de Dios** (Cumbres Gélidas y Bosque Cristalino).
    - **Halvard, el Lobo Blanco**, comandante de la Guardia Gris, en la Ciudadela del Invierno.
    - La academia de la **Torre de las Mil Lentes**; los ecos de la Noche Roja.
@@ -356,7 +369,7 @@ También habrá **puerto**, **caminos con posadas**, **puentes**, **evergaols** 
 | 9 | II | **Osric, el Sepulturero Mayor** | Puertas de la Necrópolis | Pala y ataúd a la espalda; entierra la arena y saca muertos |
 | 10 | II | **Bastian, el Inquisidor** | Nave de la Catedral | Mangual y hogueras; te marca y castiga si te curas |
 | 11 | II | **Madre Ilse, la Santa de Cera** | Altar de la Catedral de la Llama Velada | Lenta y enorme; la cera te pega los pies; velas que estallan |
-| 12 | III | **Zahir, el Jinete del Simún** | Dunas del Desierto | **Combate a caballo** dentro de una tormenta de arena |
+| 12 | III | **Zahir, el Jinete del Simún** | La Garganta, entre las dunas y Arena Eterna | Él va a caballo y tú a pie, dentro de una tormenta de arena |
 | 13 | III | **Los Gemelos de Bronce** | Torneo del Gran Coliseo (ronda 1) | Escudo y lanza; se cubren el uno al otro |
 | 14 | III | **Kesh, la Lanza Roja** | Torneo del Gran Coliseo (ronda 2) | Duelista rapidísima; esquiva y contraataca |
 | 15 | III | **Ramiro, el Campeón Eterno** | Final del torneo | Gladiador con red, tridente y escudo; el público cambia el combate |

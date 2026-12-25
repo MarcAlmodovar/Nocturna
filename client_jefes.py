@@ -181,6 +181,26 @@ KF['reina'].update({
     'gold_w': ((0.5, 8, 30, 0.3, 1.0), (-0.5, 8, 30, -0.3, 1.0), (-5, 0, 0, 0)),        # los brazos en alto: canta
     'rise': ((0.8, 12, 2, 0.4, 0.2), (-0.9, 11, 4, -0.4, 0.2), (0, 4, 0, 0)),
 })
+# III-b, Zahir: la lanza en la derecha (a pie, la cimitarra); la izquierda, en las riendas
+_I['zahir'] = ((0.8, 12, 2, 0.35, 0.5), (-0.4, 11, -2, 0.0, 0.0))
+KF['zahir'] = dict(KF['gaspar'])
+KF['zahir'].update({
+    'stab_w': ((0.6, 9, 6, 0.08, 0.1), (-0.4, 10, 0, 0.0, 0.0), (-4, 2, 0, -0.1)),      # baja la lanza
+    'stab_s': ((0.3, 20, 3, 0.0, 0.0), (-0.4, 10, 0, 0.0, 0.0), (7, 5, 0, 0)),           # ...y echado sobre el cuello
+    'side_w': ((2.1, 13, 10, 2.4, 0.2), (-0.4, 10, 0, 0.0, 0.0), (-3, 0, 0, -0.3)),
+    'side_s': ((-1.2, 22, 2, -1.5, 0.0), (-0.9, 9, 0, -0.6, 0.0), (6, 3, 0, 0.4)),
+    'thr_w': ((2.0, 10, 22, 0.1, 0.1), (-0.3, 14, 6, 0.0, 0.0), (-5, 0, 0, -0.3)),       # la jabalina, por encima del hombro
+    'thr_s': ((0.1, 24, 10, 0.0, 0.0), (-1.2, 9, 0, -0.6, 0.0), (7, 2, 0, 0.3)),
+    'taunt': ((1.1, 12, 4, 0.7, 0.7), (-0.15, 18, 2, 0.0, 0.0), (9, 6, 0, 0)),           # se agacha a mirarte la cara
+    'summon': ((0.5, 10, 28, 0.2, 1.0), (-0.3, 8, 16, 0.0, 0.4), (-4, 0, 0, 0)),         # levanta la lanza (o silba)
+    'jump_w': ((0.7, 12, 12, 0.3, 0.6), (-0.3, 12, 4, 0.0, 0.0), (4, 2, 0, 0)),          # agarrado a la yegua en alto
+    'jump_a': ((0.9, 12, 16, 0.5, 0.5), (-0.9, 12, 16, -0.5, 0.5), (4, 0, 34, 0)),
+    'jump_s': ((0.3, 20, -2, 0.0, -0.3), (-0.3, 11, 0, 0.0, 0.0), (4, 6, 0, 0)),
+    'back_w': ((1.3, 12, 2, 1.2, 0.2), (-0.3, 12, 0, 0.0, 0.0), (4, 3, 0, 0)),
+    'back_s': ((1.5, 19, 4, 1.8, 0.0), (-0.3, 12, 0, 0.0, 0.0), (6, 4, 0, -0.3)),
+    'spin_w': ((1.6, 14, 2, 1.6, 0.0), (-1.2, 10, 2, -1.0, 0.0), (0, 7, 0, 0)),
+    'spin_s': ((1.6, 20, 0, 1.6, 0.0), (-1.6, 12, 0, -1.6, 0.0), (0, 7, 0, 0)),
+})
 BODY0 = (0, 0, 0, 0)
 
 # estilo del muñeco de cada jefe
@@ -228,6 +248,11 @@ STYLE['ilse'] = dict(helm='calvo', head=(236, 222, 186), skin=(236, 222, 186), e
 STYLE['reina'] = dict(helm='calvo', head=(168, 186, 186), skin=(168, 186, 186), eyes=(226, 246, 250), bw=1.45, shw=1.2,
                       armw=1.3, armc=(62, 104, 104), handc=(168, 186, 186), legc=(52, 90, 92), bootc=(40, 66, 70),
                       cape=(34, 62, 66), sash=(170, 150, 96), robe=True)
+# Zahir: la túnica de guía, desteñida de sol, con las mangas (para que se lean contra la arena), la faja y la capa añiles; el turbante, el velo y los ojos van en
+# client_zahir.zh_extra
+STYLE['zahir'] = dict(helm='calvo', head=(92, 60, 42), skin=(92, 60, 42), eyes=(255, 214, 120), bw=1.2, shw=1.25, armw=1.25,
+                      armc=(66, 84, 136), handc=(110, 74, 52), legc=(120, 100, 76), bootc=(70, 48, 34), cape=(38, 50, 92),
+                      sash=(44, 58, 104), robe=False)
 GOLDL = (255, 222, 120)
 
 
@@ -328,6 +353,11 @@ class JefesUI:
             self.rn_sink(s, sx, sy, k, pose, pp, v.x, v.y)
             if pose == 'gone':
                 return                              # metida en el agua: solo se ven las ondas (client_reina.py)
+        mounted = kind == 'zahir' and d[0] > 0 and self.zh_on()
+        if kind == 'zahir' and pose in ('gone', 'vanish', 'appear'):
+            self.zh_hide(s, v, sx, sy, k, pose, pp)
+            if pose == 'gone':
+                return                              # metido en la tormenta (client_zahir.py)
         sty = dict(STYLE.get(kind, {}))
         if kind == 'corvina' and 'hair_fn' not in sty:
             from client_prologo import _hair
@@ -345,8 +375,14 @@ class JefesUI:
         elif kind == 'reina':                      # el pelo que flota, la corona de olas y las algas (client_reina.py)
             beast_extra = lambda s_, x_, y_, hy, shy, dx, dy, kk, C: self.rn_extra(s_, x_, y_, hy, shy, dx, dy, kk, C, p2,
                                                                                    glows, lights, v.x, v.y)
+        elif kind == 'zahir':                      # el turbante, el velo y los ojos de arena (client_zahir.py)
+            up_ = 96 if mounted else 52
+            beast_extra = lambda s_, x_, y_, hy, shy, dx, dy, kk, C: self.zh_extra(s_, x_, y_, hy, shy, dx, dy, kk, C, p2,
+                                                                                   glows, v.x, v.y, up_)
         else:
             beast_extra = None
+        if mounted:
+            x, y = self.zh_seat(s, v, x, y, sx, sy, k, pose, pp, jump, flash)      # la yegua, debajo de él
         if kind == 'ulric' and p2:
             sty['eyes'] = (255, 60, 50)       # con rabia, los ojos le brillan bajo la capucha
         if kind == 'gaspar' and v.mv > 0.4:
@@ -370,6 +406,8 @@ class JefesUI:
             return out[0][0], out[1][0], out[0][1], out[1][1]
         sty['hands'] = hand_pos
         sty['wdraw'] = lambda s_, side, hand, a, kk, C: self.jf_weapon(s_, kind, side, hand, a, kk, C, pose, p2, glows)
+        if kind == 'zahir':
+            sty['wdraw'] = lambda s_, side, hand, a, kk, C: self.zh_weapon(s_, side, hand, a, kk, C, pose, p2, mounted)
         if p2:
             glows.append((v.x, v.y - 20, 70 * k / 1.6, (200, 160, 60) if kind == 'gaspar' else (230, 130, 40) if kind == 'ilse'
                           else (170, 30, 30)))
@@ -676,6 +714,8 @@ class JefesUI:
                 self.il_dead_fx(d, t, k)                    # la Madre se derrite (client_ilse.py)
             elif d['kind'] == 'reina':
                 self.rn_dead_fx(d, t, k)                    # se le escurre el agua (client_reina.py)
+            elif d['kind'] == 'zahir':
+                self.zh_dead_fx(d, t, k)                    # el viento se lo lleva en arena (client_zahir.py)
             elif t > 1.4 and self.rng.random() < 0.95:
                 # cenizas que suben del cuerpo
                 for _ in range(3):
@@ -966,6 +1006,8 @@ class JefesUI:
             self.il_barrier(s, sx, sy, i, h)              # la cera tapa la escalera y el rastrillo (client_ilse.py)
         elif kind == 'agua':
             self.rn_barrier(s, sx, sy, i, h)              # una cortina de agua sobre la escalera (client_reina.py)
+        elif kind == 'simun':
+            self.zh_barrier(s, sx, sy, i, h)              # la tormenta se cierra en corro (client_zahir.py)
         elif kind == 'reja':
             # la reja del foso, que cae de golpe
             import gfx_pueblo
@@ -1045,6 +1087,8 @@ class JefesUI:
             return self.il_ev(ev)                       # la cera de la Madre Ilse (client_ilse.py)
         if k in ('rnond', 'rnahoga', 'rnmarea'):
             return self.rn_ev(ev)                       # el agua de la Reina Ahogada (client_reina.py)
+        if k[:2] == 'zh':
+            return self.zh_ev(ev)                       # Zahir y el simún (client_zahir.py)
         if k == 'jroots':
             # raíces que salen del suelo (el Ciervo de Musgo y lo que deja: el asta y el hechizo)
             x, y, r = ev[1:4]
@@ -1103,7 +1147,7 @@ class JefesUI:
             # la arena se cierra (jefes.ARENAS close): el ruido de lo que se levanta
             kind = J.ARENAS[ev[1]].get('close')
             self.__dict__.setdefault('jf_closed', {})[ev[1]] = self.t
-            self.sfx.play({'carros': 'crush', 'lanzas': 'magic', 'cuervos': 'swing', 'raices': 'crush', 'reja': 'crush', 'estacas': 'crush', 'hoguera': 'fire', 'cera': 'splash'}.get(kind, 'bell'),
+            self.sfx.play({'carros': 'crush', 'lanzas': 'magic', 'cuervos': 'swing', 'raices': 'crush', 'reja': 'crush', 'estacas': 'crush', 'hoguera': 'fire', 'cera': 'splash', 'simun': 'roar_big'}.get(kind, 'bell'),
                           0.7)
             self.shake = max(self.shake, 5)
             return True
@@ -1269,6 +1313,7 @@ class JefesUI:
         for i in [i for i in self.jf if i not in alive]:
             del self.jf[i]
         self.jf_dead_update(dt)
+        self.zh_update(dt)
 
     def jf_draw_fx(self, s, ox, oy):
         self.sg_draw_grabs(s, ox, oy)                     # la cuerda del garfio de Abdón

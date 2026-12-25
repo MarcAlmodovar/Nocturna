@@ -72,6 +72,12 @@ ARENAS = {
                   rect=(-16, -14, 16, 15), gates=[(g, 16) for g in range(-2, 3)],
                   story='El salón donde la reina de Aguaclara recibía a los pescadores. Está hundido, con el agua por los '
                         'tobillos, y al fondo, en el trono, el agua no se mueve. Algo respira debajo.'),
+    # III-b: la Garganta del Simún, donde la vaguada de las dunas se estrecha antes de Arena Eterna. La tormenta no para
+    # nunca; cuando Zahir te ve, se cierra en corro. Detrás, el muro de arena que tapa el paso (atajos.GATES['simun']).
+    'garganta': dict(name='La Garganta del Simún', boss='zahir', at=('caravana_enterrada', -52, 69), r=768, close='simun',
+                     clear=True,
+                     story='El paso entre las dunas y la llanura de Arena Eterna. Hace treinta y cuatro años que sopla '
+                           'el mismo viento. Dentro se oye trotar un caballo, siempre dando vueltas.'),
     'molino': dict(name='Prado del Molino', boss='bestia', at=('arena_molino', 0, 0), r=470, need='prado', close='niebla',
                    story='El prado al norte del molino de Brezal, donde las ovejas ya no pastan. Ahí duerme lo que fue Ruperto.'),
 }
@@ -315,6 +321,26 @@ DEFS['reina'] = dict(
          'kill': ['Uno más para la ciudad. Aquí nadie se va.', 'Ya está. Ya no tienes que respirar.'],
          'die': ['El agua... ya no me hace caso...', 'Decidle a la gente... que ya pueden... salir...']})
 
+# III-b: Zahir, el Jinete del Simún (HISTORIA.md 2.7). El mejor guía de caravanas del desierto. Llevaba doce niños para la
+# escuela de gladiadores del Patrono y un cofre del Gremio con un Resquicio; uno de los niños era Hamid, su hijo. Rompió la
+# jaula, lo mandó correr a los huesos del Costillar y abrió el cofre para que el viento parase a los demás. Los paró a todos
+# y no ha parado. Busca la cara de un niño de catorce años en cada uno que pasa (server_zahir.py).
+DEFS['zahir'] = dict(
+    n='Zahir, el Jinete del Simún', t='El que mira las caras', hp=5000, dmg=55, spd=205, r=28, scale=1.5,
+    runes=9400, p2=0.5, retreat=False,
+    col=(170, 148, 112), col2=(44, 58, 104),
+    say={'start': ['Para. Quiero verte la cara.', 'Nadie cruza hasta que yo lo encuentre.'],
+         'p2': ['(Se baja el velo. Debajo no hay barba ni boca: hay arena, que se va con el viento.) ¡Sopla! ¡Que no pase nadie!',
+                '¡Le pedí que no pasara nadie! ¡Y no pasa nadie! ¡¿Dónde está mi hijo?!'],
+         'heal': ['Bebe. En el Pozo del Patrono te cobrarían por eso.', 'El agua no se bebe deprisa en el desierto.'],
+         'mirar': ['Quieto. Déjame verte.', 'La cara. Enséñame la cara.', '¿Hamid?'],
+         'no_eres': ['No eres tú.', 'No. Tú no silbas.', 'Tampoco.'],
+         'simun': ['¡Cerrad los ojos, caravana!', '¡Agachaos! ¡Que viene!', '¡Viento!'],
+         'caida': ['¡La yegua! ¡Sujetad la yegua!', 'A pie también sé el camino.', '(Escupe arena.) Treinta años sin pisar el suelo.'],
+         'silba': ['(Silba tres notas.)'],
+         'kill': ['No era. Que siga la caravana.', 'La arena te tapa mejor que una manta.'],
+         'die': ['(Silba tres notas, y espera.) ...Ya no sopla. ¿Lo oyes, Hamid? Ya puedes mirar.']})
+
 # los jefes que pelean en pareja: el primero manda (su arena, su alma y su cartel); el segundo aparece con él
 PAIRS = {'abdon': 'senen'}
 PAIR_OF = {v: k for k, v in PAIRS.items()}
@@ -323,7 +349,7 @@ PAIR_OF = {v: k for k, v in PAIRS.items()}
 # enlazan (server_jefes.j_recover) y, con rabia, un ataque propio de cada jefe que solo sale en la fase 2:
 P2_MOVES = {'ulric': 'gransiega', 'gaspar': 'juicio', 'bestia': 'hambre', 'corvina': 'tormenta', 'ciervo': 'estampida',
             'lisandro': 'caceria', 'abdon': 'ahogadilla', 'senen': 'plaga',
-            'osric': 'ataud', 'bastian': 'autodefe', 'ilse': 'nana', 'reina': 'marea'}
+            'osric': 'ataud', 'bastian': 'autodefe', 'ilse': 'nana', 'reina': 'marea', 'zahir': 'simun'}
 
 DEATH_T = 3.2      # lo que dura la caída del jefe antes de darte su alma
 
@@ -413,6 +439,17 @@ LORE = {
                 'manos llenas de quemaduras viejas de cambiar velas. Te mira como se mira a un niño que vuelve tarde a '
                 'casa. Algo sale de su pecho, una luz caliente, y busca tu mano. En el coro, los niños de cera dejan de '
                 'cantar, y a alguno se le agrieta la cera, como un cascarón.'),
+    'zahir': dict(
+        intro=[(None, '(En medio de la tormenta, un hombre a caballo da vueltas, despacio. Lleva la cara tapada con un velo '
+                      'añil, y en la lanza, atado, un cordón rojo de niño.)'),
+               (None, 'Alto la caravana. Uno por uno. Que os vea la cara.'),
+               (None, 'Tiene catorce años. Silba. Le dije que corriera a los huesos y que no mirase.'),
+               (None, 'Tú tampoco. Nunca es ninguno. Pues de aquí no pasa nadie.')],
+        lore='El mejor guía de caravanas del desierto. Abrió un cofre que no era suyo para que el viento parase a los que se '
+             'llevaban a su hijo. Desde entonces es el viento el que guía.',
+        epitaph='Zahir cae de rodillas, de cara al norte, hacia el Costillar, y el viento se para por primera vez en treinta '
+                'y cuatro años. La yegua se acerca y le empuja el hombro con el hocico. Lo que queda de él es arena, y se va '
+                'posando, muy despacio, sin que nadie la empuje. En la mano tenía medio silbato de caña.'),
     'reina': dict(
         intro=[(None, '(En el trono, el agua no se mueve. Luego se mueve. Se levanta del asiento una mujer enorme, gris y '
                       'blanda como lo que lleva mucho tiempo en el agua, con una corona de olas de plata negra y el pelo '

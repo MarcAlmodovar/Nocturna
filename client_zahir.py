@@ -41,6 +41,10 @@ def _blob(w, h, rr, n, rmin, rmax, a):
     return pygame.transform.smoothscale(m, (w, h))
 
 
+def ca_side(a):
+    return math.cos(a) >= 0
+
+
 class ZahirUI:
     def zh_on(self):
         """¿Va a caballo? (me['zh'])"""
@@ -150,6 +154,8 @@ class ZahirUI:
         if side != 'r':
             return
         hx, hy = hand
+        if mounted and pose in ('idle', 'walk', 'over_r', 'appear'):
+            a = -math.pi / 2 + (0.28 if ca_side(a) else -0.28) + 0.03 * math.sin(self.t * 2.4)     # de guardia, la lanza en alto
         ca, sa = math.cos(a), math.sin(a)
         P = lambda f, sd=0: (hx + (f * ca - sd * sa) * k, hy + (f * sa + sd * ca) * k)
         W_ = lambda w: max(1, int(w * k))

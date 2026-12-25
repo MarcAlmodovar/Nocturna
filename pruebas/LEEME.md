@@ -81,6 +81,7 @@ Capturas sueltas del modo historia (V_*.png en capturas): un lugar o sitio por n
 
     .venv/bin/python pruebas/vista.py castillo brezal 1184,3808
 
-Toda la batería (unos 25 minutos; cada prueba termina en OK/ok y los fuzz en ERRS 0):
+Toda la batería, varias pruebas a la vez (`JOBS=8` para más; al final dice cuántas van bien y mal, y la salida de cada una
+queda en `/tmp/nocturna_bateria/out`):
 
     sh pruebas/todas.sh > /tmp/bateria.txt 2>&1

@@ -22,7 +22,7 @@ import plantas as _plantas
 HWORLD = WORLD + _plantas.BAND     # debajo del mundo, la franja de las plantas (interiores: plantas.py)
 NGC_H = HWORLD // GCH
 SEED = 20261206         # el mundo de la historia es siempre el mismo
-VERSION = 35
+VERSION = 36
 # Las posiciones del diseño se escribieron para un mundo de 9216 casillas: los lugares y los sitios «sueltos» se escalan
 # (SC); lo que va pegado a otro sitio se escribe relativo a él (at=(ancla, dx, dy)) y no se escala.
 OLD_WORLD = 9216
@@ -1256,6 +1256,15 @@ def _gen_iter(gx, gy):
                     tiles[ii], decor[ii] = T_CLIFF, 0
         else:
             planos.stamp(bp, sx, sy, X0, Y0, N, tiles, decor, biome)
+    # arenas de jefe a campo abierto que no llevan plano (jefes.ARENAS con clear): sin nada con lo que chocar
+    import jefes as _J
+    for a in _J.ARENAS.values():
+        R = a['r'] / TILE + 1
+        if not a.get('clear') or not (X0 - R < a['tx'] < X0 + N + R and Y0 - R < a['ty'] < Y0 + N + R):
+            continue
+        for ii in range(N * N):
+            if decor[ii] in SOLID_DECOR and math.hypot(X0 + ii % N - a['tx'], Y0 + ii // N - a['ty']) < R:
+                decor[ii] = 0
     # claros alrededor de las gracias
     for (gx_, gy_) in P.graces:
         cx, cy = gx_ // TILE, gy_ // TILE

@@ -17,6 +17,7 @@ from client_finals import FinalsFX
 from client_ext import ExtUI, EXT_EVENTS
 from client_dungeon import DungeonFX
 from client_ambient import AmbientFX
+import client_anim
 from client_anim import AnimFX
 from client_menus import MenusUI
 from client_d import DClient, D_EVENTS, cons_icon
@@ -42,6 +43,7 @@ from client_llama import LlamaUI  # noqa: E402
 from client_sanguijuela import SanguijuelaUI  # noqa: E402
 from client_osric import OsricUI  # noqa: E402
 from client_desierto import DesiertoUI  # noqa: E402
+from client_zahir import ZahirUI  # noqa: E402
 from client_bastian import BastianUI  # noqa: E402
 from client_reina import ReinaUI  # noqa: E402
 from client_ilse import IlseUI  # noqa: E402
@@ -282,7 +284,7 @@ class View:
 class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI, DClient, StoryUI, JefesUI, MagiaUI, ArmasUI, PrologoUI, HudUI, CasasUI,
                  VecinosUI, HogarUI, MuerteUI, MolinoUI, CastilloUI, AtajosUI, EbanoUI, MisionesUI,
                  PerreraUI, DonesUI, SitiosUI, EcosUI, EscritosUI, CarasUI, LlamaUI,
-                 SanguijuelaUI, OsricUI, BastianUI, IlseUI, ReinaUI, CatedralUI, HundidaUI, DesiertoUI):
+                 SanguijuelaUI, OsricUI, BastianUI, IlseUI, ReinaUI, CatedralUI, HundidaUI, DesiertoUI, ZahirUI):
     def __init__(self, screen, conn, welcome, server, sfx, fonts, name, pre=None):
         self.screen = screen
         self.conn = conn
@@ -1067,6 +1069,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         else:
             self.roll_v = (mx / l * 560, my / l * 560)
             self.roll_t = 0.3
+        self.roll_tot = self.roll_t
         self.roll_cd = 0.5
         self.pending_ev.append('roll')
         self.sfx.play('roll')
@@ -1313,6 +1316,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.ct_pev(pe)
         elif k == 'hu':
             self.hu_pev(pe)
+        elif k == 'zhciego':
+            self.zh_pev(pe)                       # arena en los ojos (client_zahir.py)
         elif k == 'de':
             self.de_pev(pe)                       # Acto III: Alondra, Hamid (client_desierto.py)
         elif k == 'don':
@@ -1459,7 +1464,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if k in D_EVENTS:
             self.on_d_ev(ev)
             return
-        if (k[:1] == 'j' or k in ('ilseal', 'ilnana', 'rnond', 'rnahoga', 'rnmarea')) and self.jf_event(ev):
+        if (k[:1] == 'j' or k in ('ilseal', 'ilnana', 'rnond', 'rnahoga', 'rnmarea') or k[:2] == 'zh') and self.jf_event(ev):
             return                  # (los de la Madre Ilse y la Reina Ahogada no empiezan por 'j': antes no llegaban)
         if k == 'casa':
             self.ca_ev(ev)
@@ -2207,6 +2212,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             self.os_draw_ground(self.alpha, ox, oy)      # las fosas de Osric, en el suelo (client_osric.py)
             self.hu_draw_tide(self.alpha, ox, oy)        # la marea de Aguaclara, subiendo o bajando (client_hundida.py)
             self.rn_draw_ground(self.alpha, ox, oy)      # las ondas y la marea del Salón del Trono (client_reina.py)
+            self.zh_draw_ground(self.alpha, ox, oy)      # por dónde va a cruzar el Simún (client_zahir.py)
         self.draw_hazards(self.alpha, ox, oy, glows, lights)
         if self.timestops:
             self.draw_timestops(self.alpha, ox, oy)
@@ -2218,6 +2224,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if self.story:
             self.jf_draw_fog(s, ox, oy, True)
             self.jf_draw_fx(s, ox, oy)
+            self.zh_draw_storm(s)                        # la tormenta de la Garganta (client_zahir.py)
             self.mg_draw_fx(s, ox, oy)
             self.ar_draw_marks(s, ox, oy)
         self.draw_projectiles(s, ox, oy, lights, glows)
@@ -2547,6 +2554,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                     col = (255, 170, 70) if typ == 8 else (240, 214, 150)      # las velas y la cera de la Madre Ilse
                 elif typ == 10:
                     col = (70, 170, 220)                                       # el agua de la Reina Ahogada
+                elif typ == 11:
+                    col = (230, 160, 70)                                       # la arena de Zahir
                 pygame.draw.circle(A, (*col, 46), (sx, sy), r)
                 pygame.draw.circle(A, (*col, 90), (sx, sy), max(1, r * prog))
                 pygame.draw.circle(A, (*col, 190), (sx, sy), r, 2)
@@ -2556,6 +2565,8 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                     self.il_draw_drip(A, x, y, sx, sy, r, prog, glows)
                 elif typ == 10:
                     self.rn_draw_water(A, x, y, sx, sy, r, prog, glows)              # client_reina.py
+                elif typ == 11:
+                    self.zh_draw_burst(A, x, y, sx, sy, r, prog)                     # client_zahir.py
                 elif typ == 1:
                     fall = (1 - prog) * 520
                     glows.append((x + fall * 0.4, y - fall, 30 + r * 0.15, mix(col, (255, 200, 120), 0.5)))
@@ -2970,6 +2981,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             items.extend(self.ec_items(ox, oy))
             items.extend(self.ca_items(ox, oy))
             items.extend(self.jf_dead_items(ox, oy))
+            items.extend(self.zh_items(ox, oy))         # la yegua suelta y el muro de tormenta (client_zahir.py)
         items.sort(key=lambda q: q[0])
         fade = (self.px - ox, self.py - oy - 20)
         for _, typ, v in items:
@@ -3009,7 +3021,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             # preparación de ataque: aviso
             pulse = 0.5 + 0.5 * math.sin(self.t * 25)
             glows.append((x, y, r * 2.2, (int(180 + 70 * pulse), 40, 30)))
-            sx += self.rng.uniform(-1.5, 1.5)
+            sx += self.rng.uniform(-0.7, 0.7)
         if fl & 1 and not boss:
             glows.append((x, y, r * 2.6, (200, 160, 50)))
         if boss:
@@ -3117,23 +3129,24 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         if shape == 'humanoid':
             kk = k if not boss else r / 15
             wpn = data.get('wpn')
-            wang = face + 0.7
-            if st == 1:
-                wang = face - 1.3
-            elif st == 2 and anim <= 0:
-                wang = face + 1.4
+            wang = self.gest_enemy(eid, v, st, face, wpn, moving, fl & 512)
             if ally:
                 gfx.draw_ghost(s, sx, sy, face, col, t, kk, flash, 120)
             gfx.draw_humanoid(s, sx, sy, face, col, col2, style, t, kk, wpn, wang, flash, moving)
+            gfx34.set_act()
             top_y = sy - 47 * kk
             if style in ('lich', 'nigromante', 'faraon', 'heraldo', 'errante'):
                 glows.append((x + math.cos(face) * 6 * kk, y + math.sin(face) * 6 * kk, 14 * kk, col2))
         if shape == 'quad':
             kq = k * (0.9 if boss else 1)
+            self.gest_enemy(eid, v, st, face, None, moving, fl & 512, 'quad')
             gfx.draw_quad(s, sx, sy, face, col, col2, style, t, kq, flash, moving or st == 3)
+            gfx34.set_act()
             top_y = sy - 34 * kq
         elif shape == 'big':
+            self.gest_enemy(eid, v, st, face, None, moving, fl & 512, 'big')
             gfx.draw_big(s, sx, sy, face, col, col2, style, t, r / 20, flash, moving)
+            gfx34.set_act()
             top_y = sy - 72 * r / 20
         if shape not in ('dummy', 'humanoid', 'quad', 'big'):
             tl = gfx34.Tilt(r * (2.6 if shape in ('dragon', 'hydra', 'nightlord') else 1.6))
@@ -3248,31 +3261,12 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
         lights.append((x, y, 300 if me else 220, (255, 220, 180)))
         t = self.t + pid
         sw = self.swings.get(pid)
-        wang = aim + (0.9 if WEAPON_CATS[wcat]['kind'] == 'melee' else 0)
         lift = 0
-        if sw:
-            p = (self.t - sw['t0']) / sw['dur']
-            if p >= 1:
-                self.swings.pop(pid, None)
-            else:
-                kd = sw['anim']
-                arc = sw['arc'] or 1.5
-                e = ease(p)
-                if kd == 'arc':
-                    wang = sw['ang'] - sw['dir'] * arc / 2 + sw['dir'] * arc * e
-                elif kd in ('thrust', 'cast', 'throw'):
-                    wang = sw['ang']
-                elif kd == 'spin':
-                    wang = sw['ang'] + e * TAU * sw['dir']
-                elif kd == 'whirl':
-                    wang = self.t * 22
-                elif kd == 'slam':
-                    wang = sw['ang'] - 1.6 * (1 - e) if p > 0.2 else sw['ang'] - 1.6
-                elif kd in ('parry', 'shield'):
-                    wang = sw['ang'] - 0.4
-                else:
-                    wang = sw['ang']
-                aim = sw['ang'] if kd not in ('spin', 'whirl') else aim
+        if sw and self.t - sw['t0'] >= sw['dur'] + client_anim.GEST_TAIL:
+            self.swings.pop(pid, None)
+            sw = None
+        if sw and self.t - sw['t0'] < sw['dur'] and sw['anim'] not in ('spin', 'whirl'):
+            aim = sw['ang']
         scale = 1.0
         if fl & 512:
             return
@@ -3352,12 +3346,17 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
                     self.parts.add(x - math.cos(hang) * 26, y - math.sin(hang) * 26, 0, -10, 0.5, 5, (90, 230, 220), 1)
         inv = fl & 4
         roll = me and self.roll_t > 0
+        if not me and abs(v.x - v.lx) + abs(v.y - v.ly) > 0.3:
+            v.mang = math.atan2(v.y - v.ly, v.x - v.lx)
+        wang = self.gest_player(pid, x, y, aim, sw, WEAPON_CATS[wcat]['kind'] == 'melee', self.move_ang if me else v.mang)
         form = WEAPON_CATS.get(wcat, {}).get('form')
         bdx, bdy, bk, red = self.body_mods(pid, v, x, y, moving, me)
         scale *= bk
         if not form and not fl & 2048 and lift == 0:
             self.draw_feet(s, pid, v, x, y, sx + bdx, sy + bdy, moving, me, c['col'])
-        if inv or roll or red > 0:
+        if roll and not form and not fl & 2048:
+            self.draw_tumble(s, sx, sy, aim, char, skin, wcat, t, scale, glowc, x, y, lights, glows)
+        elif inv or roll or red > 0:
             surf = pygame.Surface((200, 200), pygame.SRCALPHA)
             self.draw_body(surf, 100, 100, aim, char, skin, wcat, t, scale, wang, moving, glowc, x, y, lights, glows)
             self.tint_red(surf, red)
@@ -3366,6 +3365,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             s.blit(surf, (sx - 100 + bdx, sy - 100 - lift + bdy))
         else:
             self.draw_body(s, sx + bdx, sy - lift + bdy, aim, char, skin, wcat, t, scale, wang, moving, glowc, x, y, lights, glows)
+        gfx34.set_act()
         if sw and WEAPON_CATS[sw['cat']]['kind'] == 'thrust':
             p = (self.t - sw['t0']) / sw['dur']
         if not me:
@@ -3374,6 +3374,37 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             bw = 34
             pygame.draw.rect(s, (20, 10, 10), (sx - bw / 2 - 1, sy - 60, bw + 2, 5))
             pygame.draw.rect(s, (80, 220, 110) if self.mode == 'coop' else (220, 70, 60), (sx - bw / 2, sy - 59, bw * max(0, hp / max(1, mhp)), 3))
+
+    def draw_tumble(self, s, sx, sy, aim, char, skin, wcat, t, scale, glowc, x, y, lights, glows):
+        """La voltereta: el cuerpo se encoge y da una vuelta entera hacia donde rueda, con polvo y dos estelas."""
+        vx, vy = self.roll_v
+        tot = max(getattr(self, 'roll_tot', 0.3), self.roll_t, 0.01)
+        p = 1 - self.roll_t / tot
+        side = 1 if vx > 0 or (vx == 0 and math.cos(aim) >= 0) else -1
+        tuck = math.sin(math.pi * p)
+        g = self.gest.get(self.myid) or {'c': (0, 0)}
+        gfx34.set_act({'crouch': 9.0 * tuck, 'push': 4.0 * tuck, 'ph': p * 6, 'mang': math.atan2(vy, vx), 'cape': tuple(g['c'])})
+        surf = pygame.Surface((160, 160), pygame.SRCALPHA)
+        gfx34.no_shadows(True)
+        try:
+            face = math.atan2(vy * 0.5, vx) if vx else aim
+            self.draw_body(surf, 80, 98, face, char, skin, wcat, t, scale, face + 2.6, False, glowc, x, y, lights, glows)
+        finally:
+            gfx34.no_shadows(False)
+            gfx34.set_act()
+        shadow(s, sx, sy + 2, 13, 5, 90)
+        turn = p * p * (3 - 2 * p) * 360
+        hop = 5 * tuck
+        cy = sy - 18 + 7 * tuck - hop                     # el centro del cuerpo baja al hacerse una bola
+        for back, al in ((0.16, 50), (0.08, 95), (0.0, 255)):
+            if back and p < back:
+                continue
+            img = pygame.transform.rotozoom(surf, -side * (turn - back * 360), 1.0 - 0.10 * tuck)
+            img.set_alpha(al)
+            s.blit(img, (sx - vx * back * tot - img.get_width() / 2, cy - vy * back * tot - img.get_height() / 2))
+        if self.rng.random() < 0.6:
+            self.parts.add(x - vx * 0.03 + self.rng.uniform(-6, 6), y + 3, -vx * 0.12, -vy * 0.12 - 12, 0.45, 5,
+                           client_anim.DUST_COL.get(self.gm.tile(int(x // TILE), int(y // TILE)), (150, 140, 125)), 3)
 
     def draw_body(self, s, sx, sy, aim, char, skin, wcat, t, scale, wang, moving, glowc, x, y, lights, glows):
         col, col2, style, aura = gfx_ext.char_look(char, skin)
@@ -3462,7 +3493,7 @@ class GameClient(MetaUI, FinalsFX, ExtUI, DungeonFX, AmbientFX, AnimFX, MenusUI,
             if kind == 'cuervo':
                 self.jf_draw_crow(s, x, y, sx, sy, a, vx, vy, glows, lights)
                 continue
-            if self.sg_draw_proj(s, kind, x, y, sx, sy, a, vx, vy, glows, lights):
+            if self.sg_draw_proj(s, kind, x, y, sx, sy, a, vx, vy, glows, lights) or self.zh_draw_proj(s, kind, x, y, sx, sy, a, lights, glows):
                 continue
             if self.story and self.mg_draw_proj(s, kind, x, y, sx, sy, a, vx, vy, glows, lights):
                 continue

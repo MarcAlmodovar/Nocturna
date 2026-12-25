@@ -12,11 +12,13 @@ import math
 import random
 import pygame
 import ajustes
+import gfx34
 from data import *
 from gfx import shade, mix, add_glow
 
 TAU = math.tau
 W_, H_ = 1280, 720
+GEST_TAIL = 0.17       # lo que tarda en volver a la guardia después de un golpe
 
 PRINT_TILES = {T_SNOW: (200, 208, 225), T_SAND: (176, 150, 100), T_DESERT: (170, 140, 90), T_ASH: (40, 36, 36),
                T_SWAMP: (40, 52, 30), T_ICE: (170, 200, 225)}
@@ -38,6 +40,121 @@ class AnimFX:
         self.hurt = {}         # pid -> (t0, dir)
         self.step_ph = {}      # pid -> último signo del paso
         self.fx_freeze = 0.0
+        self.gest = {}         # quién -> su capa y su último golpe (gest_of)
+
+    # ------------------------------------------------------------------ gestos (gfx34.ACT)
+    def gest_of(self, key, x, y):
+        """Memoria del movimiento de cada uno: la capa sigue al cuerpo con retraso y sigue balanceándose al parar."""
+        g = self.gest.get(key)
+        if g is None:
+            if len(self.gest) > 400:
+                self.gest = {k: q for k, q in self.gest.items() if self.t - q['t'] < 3}
+            g = self.gest[key] = {'x': x, 'y': y, 't': self.t, 'c': [0.0, 0.0], 'v': [0.0, 0.0], 'st': 0, 'ts': -9.0, 'hit': -9.0}
+        dt = self.t - g['t']
+        if dt > 0:
+            if dt > 0.25 or abs(x - g['x']) + abs(y - g['y']) > 200:        # acaba de aparecer o lo han movido
+                g['c'], g['v'] = [0.0, 0.0], [0.0, 0.0]
+            else:
+                n = max(1, int(dt / 0.02) + 1)
+                h = dt / n
+                for i, (p1, p0, top) in enumerate(((x, g['x'], 13.0), (y, g['y'], 5.0))):
+                    want = max(-top, min(top, -(p1 - p0) / dt * 0.05))
+                    for _ in range(n):
+                        g['v'][i] += ((want - g['c'][i]) * 130 - g['v'][i] * 11) * h
+                        g['c'][i] += g['v'][i] * h
+            g['x'], g['y'], g['t'] = x, y, self.t
+        return g
+
+    def gest_player(self, pid, x, y, aim, sw, melee, mang):
+        """Pone el gesto del jugador y devuelve el ángulo del arma. El golpe: carga breve, tajo rápido, se pasa un poco y
+        vuelve a la guardia (GEST_TAIL), con el cuerpo detrás."""
+        g = self.gest_of(pid, x, y)
+        rest = aim + (0.9 if melee else 0.0)
+        a = {'ph': self.t * 13 + pid, 'mang': mang, 'cape': tuple(g['c'])}
+        if sw is None:
+            gfx34.set_act(a)
+            return rest
+        el = self.t - sw['t0']
+        p = max(0.0, min(1.0, el / sw['dur']))
+        kd, d0, A0 = sw['anim'], sw['dir'], sw['ang']
+        u = max(0.0, min(1.0, (p - 0.08) / 0.5))
+        e = 1 - (1 - u) ** 3
+        hump = math.sin(math.pi * min(1.0, p * 1.25))
+        reach, up, push, crouch, ang = 1.0, 0.0, 4.2 * hump, 0.0, A0
+        if kd == 'arc':
+            arc = (sw['arc'] or 1.5) + 0.5
+            over = 0.16 * math.sin(math.pi * max(0.0, min(1.0, (p - 0.5) / 0.5)))
+            ang = A0 + d0 * arc * (e - 0.5 + over - (0.06 if p < 0.08 else 0.0))
+            reach = 1.0 + 0.45 * math.sin(math.pi * e)
+        elif kd == 'thrust':
+            reach = 0.45 + 1.45 * (1 - (1 - min(1.0, p / 0.22)) ** 2) - 0.9 * max(0.0, (p - 0.5) / 0.5)
+            push = 6.0 * hump
+        elif kd == 'slam':
+            q = max(0.0, min(1.0, (p - 0.12) / 0.2))
+            up = 1.0 - q * q
+            push = -2.5 * (1 - q) + 6.0 * q * (1 - max(0.0, p - 0.6) * 2)
+            crouch = 4.0 * q * (1 - max(0.0, p - 0.5) * 2)
+            reach = 0.7 + 0.8 * q
+        elif kd == 'spin':
+            ang, reach, push, crouch = A0 + e * TAU * d0, 1.45, 0.0, 2.5 * hump
+        elif kd == 'whirl':
+            ang, reach, push, crouch = self.t * 22, 1.45, 0.0, 2.0
+        elif kd in ('cast', 'throw'):
+            up = (0.55 if kd == 'cast' else 0.8) * max(0.0, 1 - p * 3.2)
+            reach, push = 0.8 + 0.6 * hump, -1.5 + 5.0 * hump
+        elif kd in ('parry', 'shield'):
+            ang, reach, push, crouch = A0 - 0.4, 1.25, 2.5 * hump, 1.5 * hump
+        mix_ = min(1.0, el / 0.04)
+        if el > sw['dur']:
+            q = min(1.0, (el - sw['dur']) / GEST_TAIL)
+            q = q * q * (3 - 2 * q)
+            mix_, push, crouch, up = 1 - q, push * (1 - q), crouch * (1 - q), up * (1 - q)
+            ang += ((rest - ang + math.pi) % TAU - math.pi) * q
+        a.update(ang=ang, reach=reach, up=up, push=push, crouch=crouch, mix=mix_)
+        gfx34.set_act(a)
+        return ang
+
+    def gest_enemy(self, eid, v, st, face, wpn, moving, stun, cuerpo='persona'):
+        """Lo mismo para un enemigo: se echa atrás al preparar el golpe (st 1), lo suelta con todo el cuerpo y se recoge."""
+        g = self.gest_of(('e', eid), v.x, v.y)
+        if st != g['st']:
+            if g['st'] == 1 and st != 1 and not stun:
+                g['hit'] = self.t
+            g['st'], g['ts'] = st, self.t
+        a = {'ph': (self.t + eid * 0.37) * 10, 'cape': tuple(g['c'])}
+        dx, dy = v.x - v.lx, v.y - v.ly
+        if moving and abs(dx) + abs(dy) > 0.3:
+            a['mang'] = v.mang = math.atan2(dy, dx)
+        melee = WEAPON_CATS.get(wpn, {}).get('kind') == 'melee'
+        rest = face + 0.7
+        ang = rest
+        q = (self.t - g['hit']) / 0.42
+        if st == 1:
+            w = 1 - math.exp(-7 * (self.t - g['ts']))
+            ang = face + 0.7 - 2.3 * w if melee else rest - 0.7 * w
+            a.update(ang=ang, mix=w, reach=1.0 if melee else 0.75, up=0.3 * w if melee else 0.0, push=-3.4 * w, crouch=2.6 * w)
+        elif 0 <= q < 1:
+            u = min(1.0, q / 0.4)
+            e = 1 - (1 - u) ** 3
+            back = max(0.0, (q - 0.55) / 0.45)
+            if melee:
+                ang = face - 1.6 + 3.2 * e - 0.9 * back
+            else:
+                ang = face + 0.7 * back
+            a.update(ang=ang, mix=1 - back * back, reach=1.1 + 0.5 * math.sin(math.pi * u), push=(6.0 if melee else -2.0) * (1 - q) * min(1.0, q * 8),
+                     crouch=1.5 * (1 - q))
+        if cuerpo != 'persona':                 # bestias: agazaparse y saltar; gigantes: los puños en alto y abajo
+            if st == 1:
+                w = 1 - math.exp(-6 * (self.t - g['ts']))
+                a.update(push=-4.5 * w, crouch=4.0 * w if cuerpo == 'quad' else 0.0, up=w if cuerpo == 'big' else 0.0)
+            elif 0 <= q < 1:
+                hit = (1 - q) ** 1.5 * min(1.0, q * 10)
+                a.update(push=(8.0 if cuerpo == 'quad' else 5.0) * hit, crouch=0.0 if cuerpo == 'quad' else 5.0 * hit,
+                         up=max(0.0, 1 - q * 9) if cuerpo == 'big' else 0.0)
+        if stun:
+            a.update(push=-2.0 + math.sin(self.t * 5 + eid) * 1.2, crouch=4.0)
+        gfx34.set_act(a)
+        return ang
 
     # ------------------------------------------------------------------ eventos
     def anim_on_dmg(self, x, y, amt, kind):
@@ -209,7 +326,7 @@ class AnimFX:
                 k *= 1 - 0.07 * math.sin(math.pi * p)
                 red = 1 - p
         if not moving:
-            k *= 1 + 0.022 * math.sin(t * 2.6 + pid)
+            k *= 1 + 0.004 * math.sin(t * 2.6 + pid)      # (respira por los hombros: gfx34.draw_humanoid)
         return dx, dy, k, red
 
     def draw_feet(self, s, pid, v, x, y, sx, sy, moving, me, col):

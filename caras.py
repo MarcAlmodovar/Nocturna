@@ -206,6 +206,10 @@ DISENO = {
     'reina': _c('m', 30, face='Redonda', hair='Muy largo', mexp=40, eshape='Redondos', esize=60, cheek=74, fwid=66,
                 nose='Fina', brow='Finas', eyes=(214, 234, 238), skin=(168, 186, 186), hcol=(26, 30, 38),
                 lipc=(110, 120, 140), blush=0, bags=60),
+    # Zahir: lo que se le ve por encima del velo; la piel curtida, los ojos llenos de luz de arena, las cejas blancas de sol
+    'zahir': _c('h', 66, face='Alargada', hair='Calvo', beard='Barba corta', eshape='Hundidos', esize=50, mexp=40, fwid=44,
+                cheek=26, nose='Aguileña', brow='Pobladas', bags=85, eyes=(255, 214, 120), skin=(138, 94, 64),
+                bcol=(214, 196, 160)),
     # --- los jefes con cara de persona
     'ulric': _c('h', 54, face='Alargada', beard='Barba corta', eshape='Hundidos', mexp=34, scar='Mejilla',
                 bags=85, nose='Romana', hcol=(48, 34, 26), bcol=(104, 100, 98)),   # el segador de Espigal
@@ -220,7 +224,7 @@ ALIAS = {'liebre_celda': 'liebre', 'nico_celda': 'nico',
          # II-f: Odo y Garza en otros sitios (el Atrio, los Descendientes, los Palafitos)
          'odo_atrio': 'odo', 'odo_martir': 'odo', 'odo_desc': 'odo', 'garza_casa': 'garza', 'casta_casa': 'casta', 'alondra_casa': 'alondra'}
 # quién lleva qué en la cabeza (y su ropa) cuando no viene de vecinos.py
-_JEFES_ROPA = {'ulric', 'gaspar', 'corvina', 'abdon', 'senen', 'osric', 'bastian', 'ilse', 'reina'}
+_JEFES_ROPA = {'ulric', 'gaspar', 'corvina', 'abdon', 'senen', 'osric', 'bastian', 'ilse', 'reina', 'zahir'}
 BESTIAS = ('bestia', 'lisandro', 'ciervo')
 
 

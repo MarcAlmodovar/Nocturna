@@ -71,7 +71,8 @@ VILLAGE_DECOR |= {D_ROOF}
 # Acto III, el Desierto de Ceniza Dorada (III-a): un santo de cera derretido por el sol, las costillas (izquierda y derecha)
 # y la calavera del Devorador muerto, y las dunas pequeñas (esas se pisan)
 D_MELT, D_RIB_L, D_RIB_R, D_SKULL, D_DUNE = 74, 75, 76, 77, 78
-VILLAGE_DECOR |= {D_MELT, D_RIB_L, D_RIB_R, D_SKULL, D_DUNE}
+D_STORM = 79      # el muro de tormenta de la Garganta (III-b): no se pasa; lo que se ve lo dibuja client_zahir.py
+VILLAGE_DECOR |= {D_MELT, D_RIB_L, D_RIB_R, D_SKULL, D_DUNE, D_STORM}
 # vida de los elementos destructibles y en qué se convierten al romperse
 DECOR_HP = {D_TREE: 60, D_BIGTREE: 170, D_GIANTTREE: 400, D_LOG: 90, D_PINE: 55, D_SNOWPINE: 55, D_DEADTREE: 25, D_PALM: 45, D_CACTUS: 30, D_BOULDER: 110,
             D_CRYSTAL: 80, D_TOMB: 60, D_ICESPIKE: 45, D_OBSIDIAN: 130, D_TENT: 35, D_PILLAR: 200, D_STATUE: 200, D_BUSH: 4,
@@ -86,7 +87,7 @@ SOLID_DECOR = {D_TREE, D_PINE, D_DEADTREE, D_PALM, D_CACTUS, D_BOULDER, D_CRYSTA
                D_OBSIDIAN, D_TENT, D_PILLAR, D_STATUE, D_BIGTREE, D_SNOWPINE, D_GIANTTREE, D_LOG,
                D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_SIGN, D_ANVIL, D_MILLBASE, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS,
                D_BED, D_TABLE, D_HEARTH, D_SHELF, D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH,
-               D_BOAT, D_STAKE, D_WAX, D_CANDLES, D_ORGAN, D_BELL, D_VAT, D_MOLD, D_ROOF, D_MELT, D_RIB_L, D_RIB_R, D_SKULL}
+               D_BOAT, D_STAKE, D_WAX, D_CANDLES, D_ORGAN, D_BELL, D_VAT, D_MOLD, D_ROOF, D_MELT, D_RIB_L, D_RIB_R, D_SKULL, D_STORM}
 
 # ---------------------------------------------------------------- biomas
 (B_OCEAN, B_BEACH, B_PLAINS, B_FOREST, B_SWAMP, B_DESERT, B_SNOW, B_VOLCANO, B_CRYSTAL, B_CURSED,
@@ -407,6 +408,17 @@ STORY_UNIQUE = {
                             A(t='slam', off=100, aoe=88, m=1.3, cd=0.8, n='Gota de cera')],
                      heavy=A(t='slam', off=110, aoe=104, m=1.9, cd=1.1, st=24, n='La vela que estalla'),
                      art=A(t='whirl', dur=1.2, r=132, tick=0.24, m=0.55, acd=10, st=20, n='Corona de velas')),
+    # III-b: la lanza de Zahir, la que usaba para tantear las dunas y abrir camino a la caravana. Muy larga y ligera; el
+    # arte es su carga, pero a pie.
+    'u_lanza_guia': dict(name='Lanza del Guía', kind='melee', dmg=22, cd=0.5, st=13, kb=200, unique=True, story=True,
+                         look='lanza', ucol=(206, 168, 104), elem='', upass='frenesi',
+                         udesc='La lanza con la que Zahir tanteaba las dunas para que la caravana no pisara en falso. Lleva '
+                               'atado un cordón rojo, de los que se ponen a los niños para no perderlos en una tormenta.',
+                         combo=[A(t='thrust', rng=164, w=22, lunge=26, cd=0.46, n='Tantear la duna'),
+                                A(t='arc', rng=148, arc=150, dir=-1, cd=0.5, n='Abrir camino'),
+                                A(t='thrust', rng=172, w=26, m=1.35, lunge=60, cd=0.6, n='Lanzazo de jinete')],
+                         heavy=A(t='thrust', rng=200, w=30, m=2.0, lunge=110, cd=0.9, st=22, n='A fondo'),
+                         art=A(t='dash', dist=330, m=2.3, acd=8, st=18, n='Carga del Simún')),
 }
 WEAPON_CATS.update(STORY_UNIQUE)
 import magia as _magia     # catalizadores de la historia (bastones y sellos con potencia y requisitos)
@@ -932,6 +944,10 @@ BOSSES['ilse'] = dict(n='Madre Ilse, la Santa de Cera', t='La Santa de la Catedr
 # server_reina.py)
 BOSSES['reina'] = dict(n='La Reina Ahogada', t='Nerea, reina de Aguaclara', hp=4200, dmg=25, spd=96, r=28,
                        shape='jefe_h', col=(96, 140, 150), col2=(200, 236, 240), elem='hielo', atks=[], runes=7800,
+                       story=True)
+# III-b: Zahir, el Jinete del Simún, en la Garganta, entre las dunas y Arena Eterna (jefes.ARENAS['garganta'], server_zahir.py)
+BOSSES['zahir'] = dict(n='Zahir, el Jinete del Simún', t='El que mira las caras', hp=5000, dmg=28, spd=205, r=28,
+                       shape='jefe_h', col=(170, 148, 112), col2=(44, 58, 104), elem='', atks=[], runes=9400,
                        story=True)
 BOSSES['corvina'] = dict(n='Lady Corvina, la Castellana Cuervo', t='Señora del Castillo Gris', hp=1750, dmg=19, spd=150, r=18, shape='jefe_h',
                          col=(40, 36, 48), col2=(150, 30, 60), elem='', atks=[], runes=2800, story=True)

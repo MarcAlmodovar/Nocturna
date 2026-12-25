@@ -413,7 +413,7 @@ VIAJEROS = [
     # =========================================================== Acto III, III-a: el Camino de los Peregrinos
     # Bernarda, viuda de Solmeria: baja a Arena Eterna a ver a su hijo, que se vendió a la escuela de gladiadores para
     # pagarle a ella el entierro del padre. Dejó los zapatos en el Fielato.
-    dict(k='bernarda', name='Bernarda, la peregrina', road=('catedral', 'arena_eterna'), at=0.4, wait=(20, 40), speed=36,
+    dict(k='bernarda', name='Bernarda, la peregrina', road=('catedral', 'arena_eterna'), hasta='garganta', at=0.4, wait=(20, 40), speed=36,
          look=_look(S1, (120, 104, 84), (90, 78, 64), hair=(170, 166, 160), robe=True, kerchief=(200, 190, 170)),
          amb=['Quema. Quema. No quema. Quema.', 'Un día de arena. Un día lo aguanta cualquiera.'],
          lines=['¿Tú también has dejado los zapatos en el Fielato? A mí me pesaron la bolsa y dijeron que faltaba. Siempre '
@@ -421,7 +421,10 @@ VIAJEROS = [
                 'Bajo a ver a mi Bruto. Se vendió a la escuela de gladiadores para pagar el entierro de su padre. Si gana diez '
                 'combates, es libre. Me escribió que lleva nueve.',
                 'Dicen que en la Garganta hay una tormenta que no se va. Que dentro hay un hombre que te mira a la cara y, si '
-                'no eres quien busca, te suelta. Yo no soy nadie. Pasaré.']),
+                'no eres quien busca, te suelta. Yo no soy nadie. Pasaré.'],
+         by_jd={'zahir': ['Se ha parado el viento. Treinta y cuatro años, dicen, y se ha parado hoy, que venía yo.',
+                          'Me acerqué tres veces a la tormenta y tres veces di la vuelta. Ahora no tengo excusa: bajo a ver a '
+                          'mi Bruto en cuanto se me pase el miedo a lo que me encuentre.']}),
 ]
 
 for _v in VECINOS['brezal']:

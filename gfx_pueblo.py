@@ -5,7 +5,7 @@ import pygame
 from data import (D_FENCE_H, D_FENCE_V, D_WELL, D_STALL, D_BARREL, D_CRATES, D_HAY, D_CART, D_LAMP, D_BENCH, D_SIGN,
                   D_ANVIL, D_HERBS, D_CROPS, D_FOUNTAIN, D_DUMMY, D_RACK, D_JARS, D_BED, D_TABLE, D_HEARTH, D_SHELF,
                   D_PEDESTAL, D_ALTAR, D_PORTCULLIS, D_GALLOWS, D_LEVER, D_BARS, D_PERCH, D_BOAT, D_STAKE, D_WAX, D_CANDLES, D_ORGAN, D_BELL,
-                  D_VAT, D_MOLD, D_ROOF, D_MELT, D_RIB_L, D_RIB_R, D_SKULL, D_DUNE)
+                  D_VAT, D_MOLD, D_ROOF, D_MELT, D_RIB_L, D_RIB_R, D_SKULL, D_DUNE, D_STORM)
 import math
 import random
 from gfx import shade
@@ -33,7 +33,7 @@ def prop(d, r, v):
          D_BED: _bed, D_TABLE: _table, D_HEARTH: _hearth, D_SHELF: _shelf, D_PEDESTAL: _pedestal, D_ALTAR: _altar,
          D_PORTCULLIS: _portcullis, D_GALLOWS: _gallows, D_LEVER: _lever, D_BARS: _bars, D_PERCH: _perch,
          D_BOAT: _boat, D_STAKE: _stake, D_WAX: _wax, D_CANDLES: _candles, D_ORGAN: _organ, D_BELL: _bell, D_VAT: _vat, D_MOLD: _mold, D_ROOF: _roof,
-         D_MELT: _melt, D_RIB_L: _rib_l, D_RIB_R: _rib_r, D_SKULL: _skull, D_DUNE: _dune}[d]
+         D_MELT: _melt, D_RIB_L: _rib_l, D_RIB_R: _rib_r, D_SKULL: _skull, D_DUNE: _dune, D_STORM: _storm}[d]
     return f(r, v)
 
 
@@ -1023,3 +1023,12 @@ def _dune(r, v):
         x = ax - flip * (w * 0.55 - k * 5)
         pygame.draw.arc(s, (150, 118, 78, 120), (min(x, x + flip * 22), y - 2, 22, 5), 0.3, 2.8, 1)
     return ([(s, False)], ax, ay)
+
+
+def _storm(r, v):
+    """El pie del muro del Simún: arena amontonada. Lo que gira encima lo dibuja client_zahir.zh_wall."""
+    s = _surf(44, 22)
+    pygame.draw.ellipse(s, (150, 112, 64, 200), (1, 7, 42, 14))
+    pygame.draw.ellipse(s, (206, 168, 104, 220), (4 + v % 3, 6, 34, 10))
+    pygame.draw.ellipse(s, (240, 214, 156, 150), (9 + v % 5, 6, 18, 4))
+    return ([(s, False)], 22, 15)

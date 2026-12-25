@@ -77,6 +77,8 @@ class DMixin:
             if e.boss:
                 e.gen = None
                 e.hidden = False
+                if e.kind == 'zahir' and hasattr(self, 'zh_fall'):
+                    self.zh_fall(e)              # se cae del caballo (server_zahir.py)
             if e.state == 'windup':
                 e.state, e.st_t = 'recover', 0.2
             self.ev('pbreak', int(e.x), int(e.y), int(e.r))

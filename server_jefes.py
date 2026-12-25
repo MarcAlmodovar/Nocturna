@@ -76,6 +76,8 @@ class JefesMixin:
             self.bs_clear(b.arena)
             self.il_clear(b.arena)
             self.rn_clear(b.arena)
+        if b.kind == 'zahir':
+            self.zh_reset(b)
         b.x, b.y = getattr(b, 'home', (a['x'], a['y'] - 60))
         b.hp = b.mhp
         b.p2 = False
@@ -318,6 +320,8 @@ class JefesMixin:
             self.il_tick(b, dt)         # la cera que pega los pies (server_ilse.py)
         elif b.kind == 'reina':
             self.rn_tick(b, dt)         # el remolino que tira y el agarre que ahoga (server_reina.py)
+        elif b.kind == 'zahir':
+            self.zh_tick(b, dt)         # lo que aguanta a pie y las rachas de viento (server_zahir.py)
         tgt = self.j_target(b, F)
         if tgt is None:
             return
@@ -378,8 +382,12 @@ class JefesMixin:
             spd *= self.il_speed(b)
         elif b.kind == 'reina':
             spd *= self.rn_speed(b)
+        elif b.kind == 'zahir':
+            spd *= self.zh_speed(b)
         ux, uy = dx / dist, dy / dist
-        if dist > 150:
+        if b.kind == 'zahir' and b.mount:
+            self.zh_ride(b, tgt, dist, dt)          # a caballo, da vueltas alrededor
+        elif dist > 150:
             self.j_move(b, ux * spd * dt, uy * spd * dt)
             self.j_pose_set(b, 'walk', 0.6)
         elif dist < 70:
@@ -444,6 +452,8 @@ class JefesMixin:
             return self.j_choose_ilse(b, tgt, dist, behind)          # (server_ilse.py)
         if b.kind == 'reina':
             return self.j_choose_reina(b, tgt, dist, behind)         # (server_reina.py)
+        if b.kind == 'zahir':
+            return self.j_choose_zahir(b, tgt, dist, behind)         # (server_zahir.py)
         healing = getattr(tgt, 'flask_cd', 0) > 0.5
         if healing and dist < 560 and self.rnd.random() < 0.85:
             self.j_say(b, 'heal', 0.5)
@@ -489,7 +499,7 @@ class JefesMixin:
         return self.rnd.choice(opts)
 
     # ================================================================ ayudas de los ataques
-    NOFOLLOW = {'taunt', 'weep', 'beg', 'howl', 'roar', 'thicket', 'stomp', 'roots', 'murder', 'daggers', 'marca', 'velas'} | set(J.P2_MOVES.values())
+    NOFOLLOW = {'taunt', 'weep', 'beg', 'howl', 'roar', 'thicket', 'stomp', 'roots', 'murder', 'daggers', 'marca', 'velas', 'montar', 'mirar'} | set(J.P2_MOVES.values())
 
     def j_recover(self, b, dur):
         """Final de un ataque: a veces no se recupera y enlaza otro (eligiéndolo según dónde estés: si ruedas a su espalda,
@@ -1475,6 +1485,8 @@ class JefesMixin:
         self.j_end(k, e, won=True)
         self.j_boss.pop(k, None)
         self.j_pair.pop(k, None)
+        if e.kind == 'zahir':
+            self.zh_open()               # se para el viento: se abre el paso a Arena Eterna (server_zahir.py)
         self.ev('shake', e.x, e.y, 18)
         # el jefe no desaparece: el cliente lo anima cayendo (y deshaciéndose en cenizas o, si se retira, en luz)
         self.ev('jdown', e.kind, int(e.x), int(e.y), 1 if D['retreat'] else 0, round(e.face, 2), 1 if e.p2 else 0,

@@ -15,7 +15,7 @@ Gris (castillo.py: la poterna desde el Patio de los Carros, la reja de los calab
 las cancelas con `side` ('n', 's', 'e', 'o': el lado desde el que se abren) en las sendas de zonas.LINKS; desde el otro
 lado solo se leen (`back`). Los de la Catedral y la Ciudad hundida irán con su parte del Acto II.
 """
-from data import D_BARS, D_FENCE_H, D_PORTCULLIS, D_STAKE, SOLID_TILES, TILE
+from data import D_BARS, D_FENCE_H, D_PORTCULLIS, D_STAKE, D_STORM, SOLID_TILES, TILE
 
 GATES = {
     # El Paso del Espinazo, entre el Bosque Umbrío y la Ciénaga. La Iglesia de la Llama Velada lo cerró con una cancela
@@ -72,6 +72,12 @@ GATES = {
         look=('La Puerta de los Peregrinos', 'Un rastrillo con la llama roja de la Iglesia. Por debajo se cuela un aire '
               'caliente que huele a arena. En el suelo, roderas de carros cargados: el camino baja al este.'),
         opened='El rastrillo de los Peregrinos sube: el camino baja hacia el desierto'),
+    # La Garganta del Simún: la tormenta que abrió Zahir. No se abre a mano: se para cuando él cae (server_zahir.zh_open).
+    'simun': dict(
+        name='El muro del Simún', row=(1093, 4639), decor=D_STORM, need='jd:zahir', what='la tormenta',
+        look=('El muro del Simún', 'Un muro de arena que sube hasta donde alcanza la vista y gira sin avanzar. Metes la mano '
+              'y el viento te la devuelve. Dentro se oye silbar a alguien: tres notas, y luego espera.'),
+        opened='El viento se para. Al fondo se ve la muralla de Arena Eterna'),
     # Las Lomas de Ceniza: la cadena que cierra el paso de las caravanas del Coliseo a la Fragua.
     'caravanas': dict(
         name='Cadena de las Caravanas', row=(1960, 4890), decor=D_BARS, need='jd:ramiro',

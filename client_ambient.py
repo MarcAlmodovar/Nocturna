@@ -37,11 +37,11 @@ class AmbientFX:
 
     def _make_cloud(self, k):
         r = random.Random(50 + k)
-        sm = pygame.Surface((64, 40), pygame.SRCALPHA)
+        sm = pygame.Surface((96, 72), pygame.SRCALPHA)      # (con margen: si un círculo toca el borde, la sombra sale cortada recta)
         for i in range(r.randint(5, 8)):
-            pygame.draw.circle(sm, (8, 12, 24, 255), (r.randint(14, 50), r.randint(12, 28)), r.randint(7, 13))
-        tiny = pygame.transform.smoothscale(sm, (24, 15))
-        big = pygame.transform.smoothscale(tiny, (r.randint(520, 760), r.randint(300, 420)))
+            pygame.draw.circle(sm, (8, 12, 24, 255), (r.randint(30, 66), r.randint(28, 44)), r.randint(7, 13))
+        tiny = pygame.transform.smoothscale(sm, (36, 27))
+        big = pygame.transform.smoothscale(tiny, (int(r.randint(520, 760) * 1.5), int(r.randint(300, 420) * 1.8)))
         return big
 
     def day_factor(self):

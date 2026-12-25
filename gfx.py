@@ -1964,6 +1964,19 @@ def draw_unique_weapon(s, cat, x, y, a, k=1.0):
     P = lambda f, sd=0: (x + (f * ca - sd * sa) * k, y + (f * sa + sd * ca) * k)
     W_ = lambda n: max(1, int(n * k))
     t = pygame.time.get_ticks() / 1000.0
+    if cat == 'u_lanza_guia':
+        # la lanza de Zahir: asta de guía de caravanas, hoja de sauce y el cordón rojo de Hamid atado al cuello
+        pygame.draw.line(s, (70, 48, 32), P(-16), P(34), W_(2.6))
+        pygame.draw.line(s, (140, 102, 64), P(-16, -0.6), P(34, -0.6), W_(0.8))
+        for f in (-2, 6):
+            pygame.draw.line(s, (44, 58, 104), P(f, -1.6), P(f + 3, 1.6), W_(1.4))
+        pygame.draw.polygon(s, (176, 180, 186), [P(32), P(37, -3.4), P(47), P(37, 3.4)])
+        pygame.draw.line(s, (236, 240, 244), P(33), P(46), W_(0.9))
+        q = P(32)
+        for j in range(3):
+            sw = math.sin(t * 6 + j) * 1.6 * k
+            pygame.draw.line(s, (176, 44, 36), q, (q[0] - (4 + j * 2) * k, q[1] + (4 + j * 1.4) * k + sw), W_(1.1))
+        return P(47)
     if cat == 'u_hoces':
         # las dos hoces de Ulric: la de la mano y su gemela, cruzada detrás
         for sd, sh in ((7, 0.7), (0, 1.0)):

@@ -140,6 +140,14 @@ g = cl.qs_goal_of(QO)
 assert g[0] == DE.GOAL_PUERTA, g
 w.j_done.add('ilse'); w.at_open.add('peregrinos'); w.at_apply()
 run(0.5)
+import jefes as J_
+ar = J_.ARENAS['garganta']
+ir(ar['x'], ar['y'] - ar['r'] - 500)                 # pasadas las dunas: la tormenta de Zahir
+run(0.3)
+g = cl.qs_goal_of(QO)
+assert g[0] == DE.GOAL_SIMUN, g
+ir(gx + 120, gy)                                     # nada más cruzar la Puerta: las dunas
+run(0.3)
 g = cl.qs_goal_of(QO)
 assert g[0] == DE.GOAL_DUNAS, g
 assert len(cl.qs_entries(QO)) == 2

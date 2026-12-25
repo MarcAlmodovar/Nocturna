@@ -63,7 +63,12 @@ def build():
             out.append(n)
     for d in VC.VIAJEROS:                    # los viajeros de los caminos (paso 5b)
         pts = _road_pts(*d['road'])
-        if not pts:
+        if pts and d.get('hasta'):           # se da la vuelta antes de la arena de un jefe (Bernarda, ante la tormenta)
+            import jefes
+            a = jefes.ARENAS[d['hasta']]
+            cut = next((i for i, (x, y) in enumerate(pts) if math.hypot(x - a['x'], y - a['y']) < a['r'] + 260), len(pts))
+            pts = pts[:cut]
+        if not pts or len(pts) < 2:
             continue
         r = random.Random(hash(d['k']) & 0xffff)
         i = max(0, min(len(pts) - 2, int(d.get('at', 0) * (len(pts) - 1))))

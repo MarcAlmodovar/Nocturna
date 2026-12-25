@@ -155,6 +155,12 @@ SPELLS = {
                              'deja helado.',
                         story='Nerea de Aguaclara le mandaba al agua que subiera, y el agua subía. Contigo solo sale un '
                               'momento, y vuelve.'),
+    'simun': dict(n='Silbido del Simún', school='h', fp=23, req={'int': 16}, sl=1, dmg=20, fam='lanza', elem='',
+                  col=(220, 176, 100), mv=A(t='pdaggers', cnt=4, cd=0.95, pk='jabalina'), boss='zahir',
+                  desc='Silbas y cuatro jabalinas de arena esperan en el aire a tu alrededor; luego salen, una detrás de otra, '
+                       'contra lo que tengas delante.',
+                  story='Zahir silbaba tres notas para que la yegua volviera y para que su hijo le contestara. La yegua volvía '
+                        'siempre.'),
 }
 SCHOOL_NAME = {'h': 'Hechicería', 'm': 'Milagro'}
 SCHOOL_ATTR = {'h': 'int', 'm': 'fe'}
@@ -196,6 +202,10 @@ SOULS = {
                   story='Una gota de agua del lago, grande como un huevo, que no se derrama. Por dentro sube y baja, '
                         'despacio, como una marea. Está fría, y huele a la ciudad cuando todavía tenía gente.',
                   opts=[('w', 'u_cantaro'), ('s', 'marea_reina')]),
+    'zahir': dict(n='Medio silbato', runes=5000, col=(220, 176, 100),
+                  story='La mitad de un silbato de caña, gastado de los dientes. Solo suenan las tres primeras notas. El resto '
+                        'de la canción lo tiene quien llevaba la otra mitad.',
+                  opts=[('w', 'u_lanza_guia'), ('s', 'simun')]),
     'corvina': dict(n='Pluma de la Castellana', runes=3000, col=(150, 30, 60),
                     story='Una pluma negra, más larga que una mano, que sigue caliente. Si la miras mucho rato, la pluma te mira a ti.',
                     opts=[('w', 'u_estoque'), ('s', 'bandada')]),

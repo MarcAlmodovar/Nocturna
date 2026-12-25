@@ -651,6 +651,35 @@ def body_top(k=1.0):
     return 46 * k
 
 
+# El gesto de quien se va a dibujar ahora (client_anim.py lo pone antes de draw_humanoid y lo quita después):
+#   ph: fase del paso · mang: hacia dónde anda (si no, hacia donde mira) · cape: (x, y) retraso de la capa en unidades
+#   ang: ángulo del arma, y la mano va con ella · reach: hasta dónde estira el brazo (1 = normal) · up: 0..1 arma en alto
+#   push: cuerpo hacia delante (+) o hacia atrás (-) · crouch: cuánto se agacha
+ACT = {}
+
+
+def set_act(d=None):
+    ACT.clear()
+    if d:
+        ACT.update(d)
+
+
+def _limb(s, col, a, b, L, hint, w1, w2, kmax):
+    """Brazo o pierna de dos huesos de a a b: el codo o la rodilla sale hacia hint (x, y)."""
+    mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+    ex, ey = b[0] - a[0], b[1] - a[1]
+    d = math.hypot(ex, ey) or 1.0
+    h = min(kmax, math.sqrt(max(0.0, L * L - d * d / 4)))
+    nx, ny = -ey / d, ex / d
+    if nx * hint[0] + ny * hint[1] < 0:
+        nx, ny = -nx, -ny
+    j = (mx + nx * h, my + ny * h)
+    pygame.draw.line(s, col, a, j, w1)
+    pygame.draw.line(s, col, j, b, w2)
+    pygame.draw.circle(s, col, j, w2 / 2)
+    return j
+
+
 def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=None, fl=False, moving=True, glowc=None,
                   alpha=255, rarity_col=None, styles=None, extra=None):
     """Persona de pie con la base (los pies) en (x, y). Mira hacia `face` (ángulo en el suelo)."""
@@ -660,17 +689,29 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
     C = (lambda c: WHITE) if fl else (lambda c: c)
     dx, dy = math.cos(face), math.sin(face)
     adx = abs(dx)
-    ph = t * 10
+    act = ACT
+    ph = act.get('ph', t * 10)
     walk = math.sin(ph) if moving else 0.0
-    bob = abs(math.sin(ph)) * 1.2 * k if moving else math.sin(t * 2) * 0.4 * k
+    # el cuerpo baja cuando los pies están más separados y sube al pasar uno junto al otro
+    bob = abs(math.cos(ph)) * 1.5 * k if moving else 0.0
+    breath = 0.0 if moving else math.sin(t * 2) * 0.55 * k
+    ma = act.get('mang', face)
+    mdx, mdy = math.cos(ma), math.sin(ma)
+    push = act.get('push', 0.0)
     shadow(s, x, y + 2 * k, 11 * k, 4.5 * k, 80)
     body = col
     sec = col2 or shade(col, 1.2)
     robe = st.get('robe')
-    cr = st.get('crouch', 0.0) * k   # agacharse (jefes)
+    cr = (st.get('crouch', 0.0) + act.get('crouch', 0.0)) * k   # agacharse
     hipy = y - 11 * k - bob + cr * 0.6
-    shy = y - 27 * k - bob + cr       # hombros
-    hy = y - 35 * k - bob + cr        # centro de la cabeza
+    shy = y - 27 * k - bob + cr - breath + dy * push * 0.5 * k       # hombros
+    hy = y - 35 * k - bob + cr - breath * 1.25 + dy * push * 0.6 * k        # centro de la cabeza
+    # inclinación: hacia donde corre y hacia donde pega; los pies se quedan en su sitio
+    x0 = x                                   # pies
+    lean = dx * push * k + (mdx * 1.7 * k if moving and not st.get('hands') else 0.0)
+    xh = x + lean * 1.35                     # cabeza
+    xhip = x + lean * 0.25
+    x = x + lean * 0.8                       # torso, brazos y capa
     tw = (15 - 4 * adx) * k * st.get('bw', 1.0)   # ancho del torso
     back = dy < -0.25                 # de espaldas
     # vectores en pantalla
@@ -678,11 +719,24 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
     rpx, rpy = -dy * 8 * k, dx * 4 * k          # derecha del personaje
     if adx > 0.7:
         rpx *= 0.35
-    chx, chy = x, y - 20 * k - bob
+    chx, chy = x, y - 20 * k - bob + cr + dy * push * 0.4 * k
     swing_arm = wpn is not None
     rh = (chx + rpx + fwx * (0.8 if swing_arm else 0.15), chy + rpy + fwy * (0.8 if swing_arm else 0.15) + (0 if swing_arm else 5 * k))
     lh = (chx - rpx + fwx * 0.3, chy - rpy + fwy * 0.3 + 4 * k)
+    if moving:                                # los brazos, al revés que las piernas
+        lh = (lh[0] + mdx * walk * 4.2 * k, lh[1] + mdy * walk * 2 * k - abs(walk) * 0.8 * k)
+        g_ = 1.4 if swing_arm else 4.2
+        rh = (rh[0] - mdx * walk * g_ * k, rh[1] - mdy * walk * g_ * 0.5 * k)
     rwa = lwa = None
+    if swing_arm and 'ang' in act:            # la mano va con el arma: se estira, sube y baja con el golpe
+        a_, R_, up_ = act['ang'], 9.5 * act.get('reach', 1.0), act.get('up', 0.0)
+        m_ = act.get('mix', 1.0)
+        rh = (rh[0] + (chx + math.cos(a_) * R_ * k - rh[0]) * m_,
+              rh[1] + (chy + math.sin(a_) * R_ * 0.62 * k - 2 * k - up_ * 13 * k - rh[1]) * m_)
+        lh = (lh[0] - dx * push * 1.2 * k, lh[1] - push * 0.4 * k)            # el otro brazo compensa
+        if up_ > 0:
+            sa_ = screen_ang(a_)
+            rwa = sa_ + ((-math.pi / 2 - sa_ + math.pi) % math.tau - math.pi) * up_
     if st.get('hands'):
         # manos y ángulos de las armas puestos desde fuera (poses de los jefes)
         rh, lh, rwa, lwa = st['hands'](x, shy, k, face)
@@ -693,6 +747,7 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
     if 'cape' in st and st['cape'] is None:
         cape = None
     sway = math.sin(t * 6) * 2 * k + (walk * 2 * k)
+    cvx, cvy = act.get('cape') or ((-mdx * 6.0, -mdy * 2.0) if moving else (0.0, 0.0))
 
     def draw_cape(front):
         if not cape:
@@ -700,11 +755,23 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
         cc = C(shade(cape, 0.8 if not front else 0.95))
         bx = -dx * 6 * k
         L = (24 if not robe else 26) * k
-        pts = [(x - tw * 0.48, shy + 1 * k), (x + tw * 0.48, shy + 1 * k),
-               (x + tw * 0.62 + bx + sway, shy + L), (x + bx * 0.5 + sway * 0.5, shy + L + 3 * k), (x - tw * 0.62 + bx + sway, shy + L)]
-        pygame.draw.polygon(s, cc, pts)
+        # tela por tramos: cada uno llega más tarde que el de arriba, y una onda la recorre
+        amp = (1.0 + min(3.0, abs(cvx) * 0.22)) * k
+        mid, lf, rt = [], [], []
+        for i in range(6):
+            f = i / 5
+            px_ = x + bx * f + cvx * f * f * k + math.sin(t * 5.5 - f * 3.2) * amp * f
+            py_ = shy + 1 * k + (L - min(8.0, abs(cvx) * 0.55) * f * k + cvy * f * k) * f
+            w_ = tw * (0.48 + 0.16 * f)
+            mid.append((px_, py_ + 2 * f * k)); lf.append((px_ - w_, py_)); rt.append((px_ + w_, py_))
+        pygame.draw.polygon(s, cc, lf + [mid[-1]] + rt[::-1])
+        fold = C(shade(cape, 0.62))
+        lw_ = max(1, int(k * 0.9))
         if front:
-            pygame.draw.line(s, C(shade(cape, 0.65)), (x + bx * 0.3, shy + 4 * k), (x + bx * 0.5 + sway * 0.5, shy + L + 2 * k), max(1, int(k)))
+            pygame.draw.lines(s, fold, False, mid[1:], lw_)
+            pygame.draw.lines(s, C(shade(cape, 1.12)), False, [((a_[0] + b_[0]) / 2, a_[1]) for a_, b_ in zip(lf, mid)][1:], 1)
+        elif abs(cvx) > 2:
+            pygame.draw.lines(s, fold, False, (lf if cvx < 0 else rt)[1:], lw_)
 
     def draw_wings():
         fl_ = math.sin(t * 3) * 4 * k
@@ -718,7 +785,9 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
 
     def draw_arm(hand, sgn):
         sx_ = x + sgn * (rpx * 0.55 if abs(rpx) > 2 * k else tw * 0.3 * (1 if dx < 0 else -1) * sgn * 0)
-        pygame.draw.line(s, C(shade(st.get('armc', body), 0.8)), (sx_, shy + 2 * k), hand, max(2, int(4 * k * st.get('armw', 1.0))))
+        w_ = max(2, int(4 * k * st.get('armw', 1.0)))
+        _limb(s, C(shade(st.get('armc', body), 0.8)), (sx_, shy + 2.5 * k), hand, 7.6 * k, (-dx * 1.2 + sgn * -dy * 0.5, 1.0),
+              w_, max(2, int(w_ * 0.88)), 4.2 * k)
         pygame.draw.circle(s, C(st.get('handc') or (sec if not st.get('pauldron') else (170, 172, 185))), hand, max(2, int(3 * k)))
 
     def draw_weapon_hand():
@@ -769,12 +838,21 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
     legc = C(st.get('legc') or shade(body, 0.55))
     bootc = C(st.get('bootc') or (52, 42, 36))
     lx = 3.6 * k * (1 - 0.55 * adx)
-    for sd, ph_ in ((-1, walk), (1, -walk)):
-        fx_ = x + sd * lx + dx * ph_ * 4 * k
-        fy_ = y + 1 * k + dy * ph_ * 1.5 * k - max(0, ph_) * 1.5 * k * (1 if moving else 0)
+    legs = [(-1, ph), (1, ph + math.pi)]
+    if dx * 1 > 0.3:
+        legs.reverse()                        # la pierna del fondo, primero
+    for n_, (sd, ph_) in enumerate(legs):
+        lc_ = legc if n_ or adx < 0.5 or fl else shade(legc, 0.78)
+        if moving:
+            st_, up_ = math.sin(ph_), max(0.0, math.cos(ph_))       # zancada; el pie se levanta mientras avanza
+        else:
+            st_, up_ = push * 0.10 * (-1 if sd * (1 if dx >= 0 else -1) > 0 else 1), 0.0      # al pegar abre las piernas
+        fx_ = x0 + sd * lx + (mdx if moving else dx) * st_ * 5.6 * k
+        fy_ = y + 1 * k + (mdy if moving else dy) * st_ * 2.4 * k - up_ * 3.6 * k
         if not robe:
-            pygame.draw.line(s, legc, (x + sd * lx, hipy), (fx_, fy_ - 2 * k), max(2, int(5 * k)))
-        pygame.draw.ellipse(s, bootc, (fx_ - 3 * k + dx * 1 * k, fy_ - 3 * k, 6 * k + adx * 2 * k, 4 * k))
+            _limb(s, lc_, (xhip + sd * lx, hipy), (fx_, fy_ - 2 * k), 5.6 * k + bob * 0.5, (mdx if moving else dx * 0.6 + 0.01, -0.25),
+                  max(2, int(5 * k)), max(2, int(4.3 * k)), (2.6 + up_ * 1.6) * k)
+        pygame.draw.ellipse(s, bootc, (fx_ - 3 * k + dx * 1 * k - adx * k, fy_ - 3 * k, 6 * k + adx * 2 * k, 4 * k))
     # ---- torso
     if robe:
         rb = C(shade(body, 0.85))
@@ -810,9 +888,9 @@ def draw_humanoid(s, x, y, face, col, col2, style, t, scale=1.0, wpn=None, wang=
         if st.get('scarf'):
             pygame.draw.line(s, C(st['scarf']), (x, shy), (x - dx * 10 * k + sway, shy + 14 * k), max(2, int(3 * k)))
     # ---- cabeza
-    draw_head(s, x, hy, dx, dy, st, style, col, col2, k, C, t)
+    draw_head(s, xh, hy, dx, dy, st, style, col, col2, k, C, t)
     if extra:
-        extra(s, x, y, hy, shy, dx, dy, k, C)
+        extra(s, xh, y, hy, shy, dx, dy, k, C)
     # ---- lo que queda delante
     if l_depth >= 0:
         draw_shield_hand()
@@ -1135,7 +1213,16 @@ def draw_quad(s, x, y, face, col, col2, style, t, k=1.0, fl=False, moving=True):
     L *= lf
     ph = t * 12 if moving else 0
     hop = abs(math.sin(t * 6)) * 6 * k if style == 'sapo' and moving else 0
-    by = y - leg - Hb * 0.5 - hop            # centro del cuerpo
+    act = ACT
+    push, low = act.get('push', 0.0), act.get('crouch', 0.0)
+    x0 = x                                   # las patas pisan aquí; el cuerpo se adelanta o se recoge
+    x = x + d * push * 1.1 * k * max(0.35, abs(dx))
+    run = moving and style != 'sapo'
+    rise = math.sin(ph) * 1.5 * k if run else -math.sin(t * 2.2) * 0.35 * k
+    pit = math.cos(ph) * 1.7 * k if run else 0.0          # galope: sube el pecho cuando baja la grupa
+    if push < 0:
+        pit += -push * 0.5 * k                            # agazapado: el pecho, al suelo
+    by = y - leg - Hb * 0.5 - hop - rise + min(leg * 0.6, low * 0.9 * k)            # centro del cuerpo
     shadow(s, x, y + 1 * k, L * 0.62, 5 * k, 80)
     dark = C(shade(col, 0.55))
     head_back = dy < -0.35
@@ -1146,7 +1233,7 @@ def draw_quad(s, x, y, face, col, col2, style, t, k=1.0, fl=False, moving=True):
         if style == 'lobo_rey':
             hr = 8.5 * k
         hx = x + d * (L * 0.52) + ho * 5 * k
-        hy = by - Hb * 0.35 + dy * 3 * k - ho * 3 * k
+        hy = by - Hb * 0.35 + dy * 3 * k - ho * 3 * k + pit * 1.25
         if style == 'sapo':
             hx, hy = x + d * L * 0.35, by - Hb * 0.15
         pygame.draw.circle(s, C(shade(col, 0.95)), (hx, hy), hr)
@@ -1188,12 +1275,15 @@ def draw_quad(s, x, y, face, col, col2, style, t, k=1.0, fl=False, moving=True):
     # patas del lado de atrás
     def legs(side):
         for fx_ in (-0.32, 0.32):
-            sw = math.sin(ph + (fx_ > 0) * math.pi + (side > 0) * math.pi) * 4 * k
-            lx = x + d * fx_ * L + side * 2 * k
-            top = (lx, by + Hb * 0.2)
-            foot = (lx + d * sw, y - (max(0, math.cos(ph + (fx_ > 0) * math.pi)) * 2 * k if moving else 0))
+            # galope: las dos de atrás empujan casi a la vez y las de delante recogen después
+            pl = ph + (2.5 if fx_ > 0 else 0.0) + (0.7 if side > 0 else 0.0)
+            sw = math.sin(pl) * min(6.5, leg / k * 0.7) * k if moving else side * 0.8 * k
+            up_ = max(0.0, math.cos(pl)) * min(4.0, leg / k * 0.42) * k if moving else 0.0
+            top = (x + d * fx_ * L + side * 2 * k, by + Hb * 0.2 + (pit if fx_ > 0 else -pit) * 0.7)
+            foot = (x0 + d * fx_ * L + side * 2 * k + d * sw, y - up_)
             c = dark if side < 0 else C(shade(col, 0.7))
-            pygame.draw.line(s, c, top, foot, max(2, int((4 if style != 'jabali' else 5) * k)))
+            w_ = max(2, int((4 if style != 'jabali' else 5) * k))
+            _limb(s, c, top, foot, leg + Hb * 0.36, (d if fx_ > 0 else -d, 0.0), w_, max(2, int(w_ * 0.8)), 3.4 * k)
             pygame.draw.circle(s, C(shade(col, 0.4)), foot, max(1, int(2.2 * k)))
     if style != 'sapo':
         legs(-1)
@@ -1202,14 +1292,26 @@ def draw_quad(s, x, y, face, col, col2, style, t, k=1.0, fl=False, moving=True):
         pts = [(x - d * (L * 0.45 + i * 6 * k), by + i * 1.5 * k + math.sin(t * 8 + i) * 2 * k) for i in range(6)]
         pygame.draw.lines(s, C(col), False, pts, max(2, int(5 * k)))
     elif style not in ('sapo',):
-        tb = (x - d * L * 0.45, by - Hb * 0.25)
-        wag = math.sin(t * 7) * 3 * k
+        tb = (x - d * L * 0.45, by - Hb * 0.25 - pit)
+        wag = math.sin(t * 7) * 3 * k + (pit * 1.6 if run else 0.0)
         bushy = style in ('lobo', 'lobo_rey', 'bicefala')
         te = (tb[0] - d * (11 if bushy else 6) * k, tb[1] - (2 if bushy else -4) * k + wag)
-        pygame.draw.line(s, C(shade(col, 0.8)), tb, te, max(2, int((6 if bushy else 2) * k)))
+        if bushy:                             # peluda: gruesa en medio, y la punta llega tarde
+            tm = ((tb[0] + te[0]) / 2, (tb[1] + te[1]) / 2 - wag * 0.45)
+            pygame.draw.line(s, C(shade(col, 0.8)), tb, tm, max(2, int(5 * k)))
+            pygame.draw.circle(s, C(shade(col, 0.8)), tm, 3 * k)
+            pygame.draw.line(s, C(shade(col, 0.88)), tm, te, max(2, int(4 * k)))
+        else:
+            pygame.draw.line(s, C(shade(col, 0.8)), tb, te, max(2, int(2 * k)))
     # cuerpo
-    pygame.draw.ellipse(s, C(shade(col, 0.72)), (x - L / 2, by - Hb / 2, L, Hb))
-    pygame.draw.ellipse(s, C(col), (x - L / 2 + 1 * k, by - Hb / 2, L - 2 * k, Hb * 0.72))
+    if style == 'sapo' or L < 16 * k:
+        pygame.draw.ellipse(s, C(shade(col, 0.72)), (x - L / 2, by - Hb / 2, L, Hb))
+        pygame.draw.ellipse(s, C(col), (x - L / 2 + 1 * k, by - Hb / 2, L - 2 * k, Hb * 0.72))
+    else:                                     # grupa, lomo y pecho: cada uno sube y baja a su tiempo
+        for sh_, h_, ins in ((0.72, 1.0, 0.0), (1.0, 0.72, 1.0)):
+            for cx_, cy_, w_, hh in ((-0.19, -pit, 0.62, 0.96), (0.0, 0.0, 0.7, 0.9), (0.19, pit, 0.62, 1.0)):
+                ww = L * w_ - ins * 2 * k
+                pygame.draw.ellipse(s, C(shade(col, sh_)), (x + d * cx_ * L - ww / 2, by + cy_ - Hb * hh / 2, ww, Hb * hh * h_))
     if style in ('lobo', 'lobo_rey', 'bicefala'):
         for i in range(4):
             pygame.draw.line(s, C(shade(col, 0.6)), (x - d * L * 0.25 + d * i * 4 * k, by - Hb * 0.45), (x - d * L * 0.25 + d * i * 4 * k - d * 2 * k, by - Hb * 0.2), max(1, int(k)))
@@ -1245,24 +1347,34 @@ def draw_big(s, x, y, face, col, col2, style, t, k=1.0, fl=False, moving=True):
     back = dy < -0.3
     ph = t * 6
     walk = math.sin(ph) if moving else 0
-    bob = abs(walk) * 2 * k
-    shadow(s, x, y + 2 * k, 26 * k, 8 * k, 90)
+    bob = abs(math.cos(ph)) * 2.4 * k if moving else 0.0
+    push, low, up = ACT.get('push', 0.0), ACT.get('crouch', 0.0), ACT.get('up', 0.0)
+    x0 = x
+    sway = math.sin(ph) * 1.8 * k if moving else math.sin(t * 1.3) * 0.7 * k      # el peso, de un pie al otro
+    x = x + dx * push * 1.6 * k + sway
+    shadow(s, x0, y + 2 * k, 26 * k, 8 * k, 90)
     tw = (34 - 8 * adx) * k
-    hipy, shy = y - 18 * k - bob, y - 52 * k - bob
-    hy = shy - 8 * k
+    hipy = y - 18 * k - bob + low * 0.8 * k
+    shy = y - 52 * k - bob + low * 1.8 * k + (0.0 if moving else math.sin(t * 1.8) * 0.8 * k) + max(0.0, push) * 0.9 * k
+    hy = shy - 8 * k + max(0.0, push) * 0.6 * k
     lc = C(shade(col, 0.6))
     # piernas
     for sd, w_ in ((-1, walk), (1, -walk)):
-        lx = x + sd * 9 * k * (1 - 0.5 * adx)
-        foot = (lx + dx * w_ * 6 * k, y - max(0, w_) * 3 * k)
-        pygame.draw.line(s, lc, (lx, hipy), foot, max(4, int(11 * k)))
+        lx = x0 + sd * 9 * k * (1 - 0.5 * adx)
+        lift = max(0.0, math.cos(ph) * (-sd)) * 5 * k if moving else 0.0
+        foot = (lx + dx * w_ * 7 * k, y - lift)
+        _limb(s, lc, (lx + (x - x0) * 0.5, hipy), foot, 19 * k, (dx + 0.01, -0.2), max(4, int(11 * k)), max(4, int(10 * k)), 4 * k)
         pygame.draw.ellipse(s, C(shade(col, 0.45)), (foot[0] - 7 * k, foot[1] - 4 * k, 14 * k, 6 * k))
 
     def arm(sd, front):
         sx_ = x + sd * tw * 0.5
         swing = -walk * sd * 6 * k
-        hand = (sx_ + sd * 5 * k + dx * swing, hipy + 6 * k)
-        pygame.draw.line(s, C(shade(col, 0.7 if not front else 0.85)), (sx_, shy + 6 * k), hand, max(4, int(10 * k)))
+        hand = (sx_ + sd * 5 * k + dx * swing + dx * max(0.0, push) * 3.2 * k,
+                hipy + 6 * k - abs(swing) * 0.4 + dy * max(0.0, push) * 1.6 * k)
+        if up > 0:                            # los dos puños en alto antes de caer
+            hand = (hand[0] + (x + sd * 9 * k - dx * 4 * k - hand[0]) * up, hand[1] + (shy - 26 * k - hand[1]) * up)
+        _limb(s, C(shade(col, 0.7 if not front else 0.85)), (sx_, shy + 6 * k), hand, 42 * k, (sd - dx * 0.8, 0.4),
+              max(4, int(10 * k)), max(4, int(9 * k)), 7 * k)
         pygame.draw.circle(s, C(shade(col, 0.6 if not front else 0.8)), hand, max(3, int(7 * k)))
         if style == 'treant':
             for j in range(3):
@@ -1333,6 +1445,9 @@ HORSE_COATS = {
     # Ceniza, el caballo que te regala el caballero sin blasón: tordo rodado, crin oscura, manta gris de viaje
     'ceniza': ((156, 154, 158), (98, 96, 104), (58, 56, 62), (200, 198, 200), (74, 70, 74), (44, 40, 38),
                (92, 84, 74), (112, 74, 44)),
+    # la yegua de Zahir: color de duna, la crin casi blanca de sol y la manta añil de los guías de caravanas
+    'simun': ((190, 152, 100), (134, 98, 60), (236, 218, 176), (222, 190, 138), (120, 84, 60), (60, 46, 36),
+              (44, 58, 104), (120, 56, 36)),
 }
 
 

@@ -149,11 +149,8 @@ debe leerlo primero y actualizarlo al terminar cada paso. Lo más reciente va ar
   9. **Acto III, «El precio del oro»** (2026-12-15, el usuario: «continua»), por pasos:
      - ✔ (falta que lo pruebe el usuario) III-a: **el Camino de los Peregrinos y las dunas**: la forma del desierto, seis
        sitios con su historia, once grupos, tres ecos, Alondra y la misión «El precio del oro».
-     - III-b: **Zahir, el Jinete del Simún** (jefe 12), en la Garganta: él va a caballo y tú a pie. Cierra el paso a la
-       ciudad. Después, hablar con su hijo Hamid.
-       **A medias** (2026-12-15, parado por el usuario): `server_zahir.py` y `client_zahir.py` están escritos, pero el
-       juego no los usa todavía y no se han probado. Lo que falta, en `docs/pendiente/cablear_zahir.py`. Hasta entonces
-       la Garganta está abierta y vacía, y «El precio del oro» se queda en el objetivo de cruzar las dunas.
+     - ✔ (falta que lo pruebe el usuario) III-b: **Zahir, el Jinete del Simún** (jefe 12), en la Garganta: él va a
+       caballo y tú a pie. Cierra el paso a la ciudad. Después, hablar con su hijo Hamid.
      - III-c: **Arena Eterna, la gran ciudad**: barrios, el Zoco Bajo (mercado negro), Sabina, Pim, el Patrono y tu casa.
      - III-d: **el Gran Coliseo**, escenario entero, con el torneo: los Gemelos de Bronce (13) y Kesh (14).
      - III-e: **Ramiro, el Campeón Eterno** (15), con cinemática y Don.
@@ -390,6 +387,28 @@ Tanda 3:
   el guardado real (`~/.local/share/nocturna/progreso.json`).
 
 ## Registro
+
+- **2026-12-25** — **Animaciones de todo el juego y Acto III, III-b: Zahir** (el usuario: «mejora el juego, animaciones y
+  todo lo que puedas»).
+  - **Personas** (`gfx34.draw_humanoid`; vale para el jugador, vecinos, enemigos y jefes): brazos y piernas con codo y
+    rodilla (`_limb`), el pie se levanta mientras avanza, los brazos van al revés que las piernas, el cuerpo se inclina
+    hacia donde corre y respira por los hombros. La capa va por tramos y llega con retraso.
+  - **Gestos** (`gfx34.ACT`, `client_anim.gest_player` / `gest_enemy`): la mano va con el arma. Cada golpe carga, sale
+    rápido, se pasa un poco y vuelve a la guardia (`GEST_TAIL`). Solo es dibujo: los tiempos y el alcance del golpe los
+    sigue decidiendo el servidor igual que antes. El enemigo se echa atrás mientras prepara y suelta el golpe con el cuerpo.
+  - **Voltereta** (`client.draw_tumble`): el cuerpo se encoge y da una vuelta entera, con polvo y dos estelas (antes era
+    el muñeco de pie medio transparente).
+  - **Bestias y gigantes** (`draw_quad`, `draw_big`): galope con el lomo que ondula, agazaparse y saltar; los gigantes
+    levantan los puños y los dejan caer.
+  - **Sombras de nubes**: salían cortadas en recto; ahora tienen el borde entero.
+  - **Zahir**, conectado y probado (`server_zahir.py`, `client_zahir.py`). La arena de la Garganta se ha movido al centro
+    del cañón (se metía en el paredón) y se despeja al generar el terreno (`clear=True` en `jefes.ARENAS`).
+    `mundo.VERSION` 36. La lanza va en alto cuando está de guardia y las mangas son añiles (color arena no se veían).
+    Arma única: la Lanza del Guía, con el cordón rojo de Hamid.
+    Bernarda, la peregrina, se da la vuelta delante de la tormenta (`hasta` en `vecinos.VIAJEROS`) y dice otra cosa cuando
+    el viento se para.
+  - **Pruebas**: `t_gestos` (tiras de fotogramas `GE_*.png`) y `t_zahir` (tres trozos: caballo, pie, rabia).
+    `todas.sh` corre ahora varias a la vez, cada una con su carpeta temporal, y dice al final cuántas van bien y mal.
 
 - **2026-12-15** — **Acto III, III-a: el Camino de los Peregrinos y las dunas** (el usuario: «continua»). Lo que pasa, en
   `desierto.py`; lo que es canon, en `HISTORIA.md` 2.7.
